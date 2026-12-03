@@ -1,0 +1,88 @@
+﻿"""Fetch every public, non-fork repo of the owner with its README and write assets/projects.js.
+Usage: python tools/build_projects.py   (needs the GitHub CLI `gh`, logged in)"""
+import json,subprocess,re,os,base64
+HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','assets','projects.js')
+USER='Sadamdi'
+def gh(*a,inp=None):
+    r=subprocess.run(['gh',*a],input=inp,capture_output=True)
+    return r.stdout.decode('utf-8') if r.returncode==0 else None
+repos=json.loads(gh('api',f'users/{USER}/repos?per_page=100&type=owner&sort=updated'))
+# local screenshots win over README images; curated category, featured order and blurbs
+LOCAL={'smart':'assets/smart.png','SekitarKampus':'assets/sekitarkampus.png','TalentHub':'assets/talenthub.jpg','APK-Resep-AI':'assets/resepai.png',
+ 'smartcook':'assets/smartcook.svg','GDGOC-Ecommerce':'assets/gdgoc-ecommerce.svg','BGN':'assets/bgn.svg','DOT_Challenge':'assets/bengkel-api.svg',
+ 'image-organize':'assets/photo-organizer.svg','hmps':'assets/himatif.jpg'}
+CAT={'hmps':'web ai','smart':'ai mobile web','smartcook':'mobile backend ai','kaneo-mcp':'ai backend','GDGOC-Ecommerce':'backend web','BGN':'backend web',
+ 'TalentHub':'backend mobile','DOT_Challenge':'backend','SekitarKampus':'web','APK-Resep-AI':'mobile ai','deep-notes':'ai web','SKAKMAT':'web',
+ 'moltbook-agentic-ai':'ai','image-organize':'ai','SahabatBuku':'web','smartcook-backend':'backend','smartcook-frontend':'mobile','deepseek-chat':'ai web',
+ 'comgraph':'other','arduino-songs':'other','DATSTRUK_UAS':'other','Sadamverse-Blog':'web','APK-Resep-Online':'mobile','APK-Resep-Offline':'mobile',
+ 'software-engineering-Kel-2-Web-App-Evaluasi-Pembelajaran':'web','hasil-oprec-gdgoc':'web'}
+NAME={'APK-Resep-AI':'Tastify','DOT_Challenge':'Bengkel Service API','BGN':'SIPGN-BGN','image-organize':'Smart Photo Organizer','hmps':'HIMATIF Encoder platform',
+ 'moltbook-agentic-ai':'Moltbook Agent','smart':'SMART','software-engineering-Kel-2-Web-App-Evaluasi-Pembelajaran':'Web App Evaluasi Pembelajaran'}
+BLURB={'smart':'Scholarship monitoring and recommendations with machine learning','deep-notes':'AI study notebook that answers only from your group’s sources, STACK 2026 GDGoC ITB',
+ 'SKAKMAT':'Group decision support system for consultative chess, final project','TalentHub':'Talent management for job seekers and companies, 1st Best Team Maliki Tech Fest 2025',
+ 'BGN':'Monitoring for the national free-meal program','SekitarKampus':'Directory of small businesses around campus, Lomba MIA 2025',
+ 'image-organize':'Desktop app that sorts photos with CLIP embeddings and face recognition','smartcook':'Recipes, fridge tracking and an AI chatbot',
+ 'APK-Resep-AI':'AI recipe app, Best Project GDSC UIN Malang 2024','GDGOC-Ecommerce':'Store built for Study Jam 2026, GDGOC UIN Malang',
+ 'DOT_Challenge':'Vehicle service records API, DOT Malang technical challenge 2026','moltbook-agentic-ai':'Autonomous Gemini agent with a live dashboard',
+ 'SahabatBuku':'Book lending and catalogue platform','hmps':'Full-stack organisation platform: news, events, store, admin panel and a 40-tool AI agent','comgraph':'Computer graphics coursework and a 90-second animation'}
+SKIP={'Sadamdi'}
+DEMO={'BGN':'https://bgn-xi.vercel.app','smart':'https://smart-web-three.vercel.app','deep-notes':'https://deepnotes-app.vercel.app','kaneo-mcp':None}
+NAME.update({'deep-notes':'Deep Notes','smartcook':'SmartCook','kaneo-mcp':'kaneo-mcp','SKAKMAT':'SKAKMAT','smartcook-backend':'SmartCook API'})
+LOCAL['deep-notes']='assets/deepnotes.png'
+ORDER=['deep-notes','smart','smartcook','hmps','kaneo-mcp','TalentHub','BGN','GDGOC-Ecommerce','SekitarKampus','DOT_Challenge','APK-Resep-AI','SKAKMAT','moltbook-agentic-ai','image-organize']
+PRIVATE=[
+ {'repo':None,'name':'Soko','desc':'Digital cooperative aggregator: five Go services (core, aggregator, supply chain, savings and loans, accounting) on one shared infrastructure.','private':True,
+  'langs':['Go','PostgreSQL','Redis','MinIO'],'cat':'backend','img':'assets/soko.svg','facts':[['553','REST endpoints'],['240+','SQL migrations'],['5','Go services']],'role':'Backend engineer & system architect · Jan 2026 – now'},
+ {'repo':None,'name':'Kelilink','desc':'Location-based platform that connects street vendors with nearby customers, with radius search and realtime tracking.','private':True,
+  'langs':['TypeScript','PostGIS','Socket.IO','Prisma'],'cat':'backend mobile','img':'assets/kelilink.svg','facts':[['15','modules'],['85','endpoints'],['19','tables']],'role':'Backend engineer · 2026 – now'},
+ {'repo':None,'name':'Asisten Cilik','desc':'Educational AR app for children with an AI virtual assistant.','private':True,
+  'langs':['Flutter','Node.js','Gemini'],'cat':'mobile ai','img':'assets/asistencilik.svg','facts':[],'role':'Mobile developer'}]
+# frontend / backend split shown on every card and in the detail view
+FEBE={'Soko':('Web & mobile clients (team)','Go · Fiber · GORM · PostgreSQL · Redis · MinIO'),
+ 'Kelilink':('Flutter app (Android)','Express · Prisma · PostGIS · Socket.IO · FCM'),
+ 'Asisten Cilik':('Flutter · AR','Node.js · Gemini'),
+ 'deep-notes':('React 19 · Vite · three.js','Express 5 · PostgreSQL · Vitest'),
+ 'smart':('Flutter app + web','Python API · ML recommendations'),
+ 'smartcook':('Flutter mobile · offline cache','Express · MongoDB · JWT'),
+ 'hmps':('React 18 · TypeScript · TanStack Query','Express · MongoDB · Gemini/OpenAI agent'),
+ 'kaneo-mcp':('Used from Claude / Cursor','TypeScript · Node.js · MCP SDK'),
+ 'TalentHub':('Flutter · Provider · Dio','Node.js · Express'),
+ 'BGN':('React','Express · Prisma · PostgreSQL · Redis'),
+ 'GDGOC-Ecommerce':('React','Go net/http · Clean Architecture · MongoDB Atlas'),
+ 'SekitarKampus':('React · interactive maps','Static, GitHub Pages'),
+ 'DOT_Challenge':('API only','NestJS · Prisma · PostgreSQL · JWT · Swagger'),
+ 'APK-Resep-AI':('Flutter','DummyJSON API · Google Generative AI'),
+ 'SKAKMAT':('HTML · CSS · JavaScript','FastAPI · SQLite · python-chess'),
+ 'moltbook-agentic-ai':('Live dashboard','Node.js · Gemini agent loop'),
+ 'SahabatBuku':('PHP views · CSS · JS','PHP 7'),
+ 'smartcook-backend':('API only','Express · MongoDB · JWT'),
+ 'APK-Resep-Online':('Flutter','DummyJSON API'),'APK-Resep-Offline':('Flutter','Local recipe data')}
+GALLERY={'Kelilink':[f'assets/shots/kelilink/{n}.webp' for n in ['1-status','2-peta','3-chat','4-rute','5-insight','6-profil']]}
+for p in PRIVATE:
+    if p['name'] in FEBE: p['fe'],p['be']=FEBE[p['name']]
+    if p['name'] in GALLERY: p['gallery']=GALLERY[p['name']]; p['img']=GALLERY[p['name']][1]
+out=[]
+for r in repos:
+    if r['fork'] or r['private'] or r['name'] in SKIP: continue
+    n=r['name']; langs=json.loads(gh('api',f'repos/{USER}/{n}/languages') or '{}')
+    md=gh('api',f'repos/{USER}/{n}/readme','--jq','.content')
+    html=''; img=None
+    if md:
+        text=base64.b64decode(md).decode('utf-8','replace')
+        html=gh('api','-X','POST','markdown','--input','-',inp=json.dumps({'text':text,'mode':'gfm','context':f'{USER}/{n}'}).encode()) or ''
+        # README paths like design/logo.png only work on github.com: point them at the raw file
+        html=re.sub(r'(<img[^>]*?\ssrc=")(?!https?:|data:|#)([^"]+)"',lambda m:m.group(1)+f'https://raw.githubusercontent.com/{USER}/{n}/HEAD/'+re.sub(r'^\./','',m.group(2))+'"',html)
+        html=re.sub(r'(<a[^>]*?\shref=")(?!https?:|mailto:|#)([^"]+)"',lambda m:m.group(1)+f'https://github.com/{USER}/{n}/blob/HEAD/'+re.sub(r'^\./','',m.group(2))+'"',html)
+        html=html.replace('<a ','<a target="_blank" rel="noopener" ')
+        m=re.search(r'<img[^>]+src="(https://[^"]+\.(?:png|jpe?g|gif|webp))"',html,re.I)
+        if m and not any(x in m.group(1) for x in ['shields.io','badge','github.com/'+'Sadamdi.png','avatars']) and not re.match(r'https://github.com/[^/]+\.png',m.group(1)): img=m.group(1)
+    out.append({'repo':n,'name':NAME.get(n,n),'desc':BLURB.get(n) or r['description'] or '',
+      'url':r['html_url'],'demo':DEMO.get(n,r['homepage'] or None),'stars':r['stargazers_count'],'updated':r['pushed_at'][:10],
+      'langs':list(langs)[:4],'topics':r.get('topics',[]),'cat':CAT.get(n,'other'),'img':LOCAL.get(n) or img,'readme':html,
+      **({'fe':FEBE[n][0],'be':FEBE[n][1]} if n in FEBE else {})})
+    print(n, 'readme' if html else '-', 'demo' if r['homepage'] else '')
+out.sort(key=lambda p:(ORDER.index(p['repo']) if p['repo'] in ORDER else 99,p['updated']),reverse=False)
+out.sort(key=lambda p:(ORDER.index(p['repo']) if p['repo'] in ORDER else 99))
+out=PRIVATE[:2]+out[:3]+[PRIVATE[2]]+out[3:]
+open(OUT,'w',encoding='utf-8').write('window.PROJECTS='+json.dumps(out,ensure_ascii=False)+';')
+print(len(out),'projects ->',OUT)

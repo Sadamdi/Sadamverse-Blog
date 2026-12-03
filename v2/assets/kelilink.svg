@@ -1,0 +1,46 @@
+<svg width="640" height="320" viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2a0f22"/>
+      <stop offset="100%" stop-color="#3d1730"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#f9a8d4"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @keyframes chipFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes accentPulse { 0%,100% { opacity: 0.75; } 50% { opacity: 1; } }
+    @keyframes sheenSweep { 0% { transform: translateX(-140%) skewX(-12deg); } 100% { transform: translateX(260%) skewX(-12deg); } }
+    @keyframes lockPulse { 0%,100% { opacity: 0.8; } 50% { opacity: 1; } }
+    .chip { animation: chipFloat 3s ease-in-out infinite; }
+    .c0 { animation-delay: 0s; } .c1 { animation-delay: .3s; } .c2 { animation-delay: .6s; }
+    .accent-bar { animation: accentPulse 2.6s ease-in-out infinite; }
+    .sheen { animation: sheenSweep 5s ease-in-out infinite; }
+    .lock-badge { animation: lockPulse 2.2s ease-in-out infinite; transform-origin: 550px 43px; }
+  </style>
+  <rect width="640" height="320" fill="url(#bg)"/>
+  <rect class="sheen" x="0" y="0" width="160" height="320" fill="url(#sheen)"/>
+  <rect class="accent-bar" x="0" y="0" width="6" height="320" fill="url(#accent)"/>
+  <g class="lock-badge">
+    <rect x="500" y="28" width="100" height="30" rx="15" fill="#25091d" stroke="#ec4899" stroke-width="1"/>
+    <text x="520" y="48" font-family="Segoe UI, sans-serif" font-size="13" fill="#f9a8d4">🔒 Private</text>
+  </g>
+  <text x="40" y="72" font-family="Segoe UI, sans-serif" font-size="34" font-weight="700" fill="#fdf2f8">Kelilink</text>
+  <text x="40" y="102" font-family="Segoe UI, sans-serif" font-size="16" fill="#fbcfe8">Platform LBS + AI buat pedagang keliling</text>
+  <text x="40" y="150" font-family="Segoe UI, sans-serif" font-size="14" fill="#fce7f3" opacity="0.85">
+    <tspan x="40" dy="0">Menghubungkan pedagang keliling dengan</tspan>
+    <tspan x="40" dy="22">konsumen terdekat secara realtime.</tspan>
+  </text>
+  <g font-family="Segoe UI, sans-serif" font-size="13" fill="#2a0f22">
+    <g class="chip c0"><rect x="40" y="252" width="76" height="26" rx="13" fill="#f9a8d4"/><text x="52" y="269">Node.js</text></g>
+    <g class="chip c1"><rect x="124" y="252" width="130" height="26" rx="13" fill="#f9a8d4"/><text x="136" y="269">Location-based</text></g>
+    <g class="chip c2"><rect x="262" y="252" width="82" height="26" rx="13" fill="#f9a8d4"/><text x="274" y="269">Realtime</text></g>
+  </g>
+</svg>
