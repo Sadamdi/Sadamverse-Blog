@@ -25,7 +25,7 @@ BLURB={'smart':'Scholarship monitoring and recommendations with machine learning
  'APK-Resep-AI':'AI recipe app, Best Project GDSC UIN Malang 2024','GDGOC-Ecommerce':'Store built for Study Jam 2026, GDGOC UIN Malang',
  'DOT_Challenge':'Vehicle service records API, DOT Malang technical challenge 2026','moltbook-agentic-ai':'Autonomous Gemini agent with a live dashboard',
  'SahabatBuku':'Book lending and catalogue platform','hmps':'Full-stack organisation platform: news, events, store, admin panel and a 40-tool AI agent','comgraph':'Computer graphics coursework and a 90-second animation'}
-SKIP={'Sadamdi'}
+SKIP={'Sadamdi','hasil-oprec-gdgoc','smartcook-backend','moltbook-agentic-ai','deepseek-chat','DATSTRUK_UAS','comgraph','APK-Resep-Offline','APK-Resep-Online'}  # kept off the portfolio on purpose
 DEMO={'BGN':'https://bgn-xi.vercel.app','smart':'https://smart-web-three.vercel.app','deep-notes':'https://deepnotes-app.vercel.app','kaneo-mcp':None}
 NAME.update({'deep-notes':'Deep Notes','smartcook':'SmartCook','kaneo-mcp':'kaneo-mcp','SKAKMAT':'SKAKMAT','smartcook-backend':'SmartCook API'})
 LOCAL['deep-notes']='assets/deepnotes.png'

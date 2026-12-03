@@ -1,3 +1,4 @@
+DirectoryIndex index.html home.html
 AddType video/webm .webm
 AddType video/mp4 .mp4
 AddType image/webp .webp
