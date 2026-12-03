@@ -1,0 +1,41 @@
+<svg width="640" height="320" viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#1e2a4a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4285F4"/>
+      <stop offset="100%" stop-color="#8ab4f8"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @keyframes chipFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes accentPulse { 0%,100% { opacity: 0.75; } 50% { opacity: 1; } }
+    @keyframes sheenSweep { 0% { transform: translateX(-140%) skewX(-12deg); } 100% { transform: translateX(260%) skewX(-12deg); } }
+    .chip { animation: chipFloat 3s ease-in-out infinite; }
+    .c0 { animation-delay: 0s; } .c1 { animation-delay: .3s; } .c2 { animation-delay: .6s; }
+    .accent-bar { animation: accentPulse 2.6s ease-in-out infinite; }
+    .sheen { animation: sheenSweep 5s ease-in-out infinite; }
+  </style>
+  <rect width="640" height="320" fill="url(#bg)"/>
+  <rect class="sheen" x="0" y="0" width="160" height="320" fill="url(#sheen)"/>
+  <rect class="accent-bar" x="0" y="0" width="6" height="320" fill="url(#accent)"/>
+  <text x="40" y="72" font-family="Segoe UI, sans-serif" font-size="34" font-weight="700" fill="#eef2ff">GDGOC E-Commerce</text>
+  <text x="40" y="102" font-family="Segoe UI, sans-serif" font-size="16" fill="#c5d3fb">GDGOC UIN Malang · Study Jam 2026</text>
+  <text x="40" y="150" font-family="Segoe UI, sans-serif" font-size="14" fill="#dbe4ff" opacity="0.85">
+    <tspan x="40" dy="0">E-commerce platform dengan Go backend</tspan>
+    <tspan x="40" dy="22">clean architecture dan React storefront,</tspan>
+    <tspan x="40" dy="22">dibangun buat Study Jam GDGOC.</tspan>
+  </text>
+  <g font-family="Segoe UI, sans-serif" font-size="13" fill="#111827">
+    <g class="chip c0"><rect x="40" y="252" width="50" height="26" rx="13" fill="#8ab4f8"/><text x="52" y="269">Go</text></g>
+    <g class="chip c1"><rect x="98" y="252" width="58" height="26" rx="13" fill="#8ab4f8"/><text x="110" y="269">React</text></g>
+    <g class="chip c2"><rect x="164" y="252" width="98" height="26" rx="13" fill="#8ab4f8"/><text x="176" y="269">MongoDB</text></g>
+  </g>
+</svg>
