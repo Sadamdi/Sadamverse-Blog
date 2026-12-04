@@ -357,7 +357,7 @@ dialog{width:min(1180px,96vw);max-height:94vh}
 .mp-now{display:grid;grid-template-columns:72px 1fr;gap:14px;padding:14px 14px 6px;align-items:center}
 .mp-now img{width:72px;height:72px;border-radius:8px;object-fit:cover;background:#1b2120;border:1px solid #2a3331}
 .mp-t{color:#fff;font-weight:700;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mp-a{color:#2dd4bf;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mp-src{color:#6b7774;font-size:11.5px}
-.mp-viz{display:block;width:100%;height:30px;padding:0 14px;box-sizing:border-box}
+.mp-viz{display:block;flex:none;width:100%;height:38px;padding:0 14px;box-sizing:border-box}
 .mp-prog{display:flex;align-items:center;gap:8px;padding:2px 14px;color:#9aa5a2;font-size:12px}.mp-prog input{flex:1}
 .mp input[type=range]{-webkit-appearance:none;appearance:none;height:16px;background:none;cursor:pointer;margin:0}
 .mp input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#2dd4bf var(--p,0%),#26302e var(--p,0%))}
@@ -491,13 +491,16 @@ dialog{width:min(1180px,96vw);max-height:94vh}
 .plant{position:absolute;width:18px;height:22px;z-index:5}.plant::before{content:"";position:absolute;left:2px;right:2px;bottom:0;height:9px;background:#78716c;border-radius:0 0 3px 3px}.plant::after{content:"";position:absolute;left:0;right:0;bottom:7px;height:15px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#4ade80,#15803d)}
 .brack{position:absolute;width:24px;height:12px;z-index:5;border:2px solid #64748b;border-bottom:0;border-radius:7px 7px 0 0}
 .ped.sit .bd{transform:translateY(7px)}.ped.sit .lg{transform:rotate(-80deg)}
-.cset{position:absolute;right:max(16px,4%);bottom:44px;z-index:12;display:none}.ft.big .cset{display:block}
+.cset{position:absolute;right:max(16px,4%);bottom:44px;z-index:12;display:none}.ft.up .cset,.ft.big .cset{display:block}.ft.up:not(.big) .cset{top:12px;bottom:auto!important;right:12px!important;left:auto!important}.ft.up:not(.big) .ccard{position:fixed;top:76px;bottom:auto;right:12px!important;left:auto!important;max-height:calc(100vh - 150px);overflow:auto;z-index:90}.ccard{max-height:min(78vh,620px);overflow:auto}
 .cbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--tx);font-size:17px;cursor:pointer;box-shadow:0 6px 16px -8px #0006}.cbtn[aria-expanded=true]{border-color:var(--ac);color:var(--ac)}
 .ccard{position:absolute;right:0;bottom:42px;width:min(300px,calc(100vw - 32px));padding:12px 14px;border-radius:12px;background:#0b0d0d;border:1px solid #26302e;color:#d6dcda;font:600 12px var(--mono);box-shadow:0 18px 40px -12px #000a}
 .ccard h5{margin:6px 0 6px;font:800 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#2dd4bf}.ccard .row{display:flex;align-items:center;gap:8px;margin:6px 0}.ccard input[type=range]{flex:1;min-width:0;accent-color:#2dd4bf}.ccard input[type=checkbox]{accent-color:#2dd4bf}
 .ccard select,.ccard button{background:#151a19;color:#e7ecea;border:1px solid #2a3331;border-radius:6px;font:600 11.5px var(--mono);padding:3px 6px}.ccard select[data-c=ev]{flex:1;min-width:0}.ccard button{cursor:pointer;color:#2dd4bf}.ccard .hint{margin:6px 0 0;color:#7d8a87;font-size:11px;min-height:1em}.ccard b{color:#5eead4;white-space:nowrap}
 @media (max-width:860px){.cset{left:12px;right:auto;bottom:58px}.ccard{left:0;right:auto}}
 @media (max-width:860px){.site{bottom:100px}.ft.big{padding-bottom:calc(var(--sh,380px) + 112px)!important}}
+.bld.campus .logo{bottom:calc(100% + 70px)}
+.stn.stg>*{transform:scaleY(0);opacity:0;transform-origin:50% 100%;transition:transform .9s cubic-bezier(.3,1.2,.5,1),opacity .4s}.stn.stg>.on{transform:none;opacity:1}
+.stn .sup{position:absolute;bottom:0;top:-8px;width:8px;border-left:2px solid #f59e0b;border-right:2px solid #f59e0b;background:repeating-linear-gradient(0deg,#f59e0b 0 2px,transparent 2px 14px);z-index:2}
 /* crane */
 .crane{position:absolute;width:150px;height:250px;transform-origin:85% 100%;transition:transform 1s ease-in,opacity .6s;z-index:3}.crane.gone{transform:scaleY(0)}.crane .jib{transform:scaleX(0);transform-origin:88% 50%;transition:transform 1.1s cubic-bezier(.3,1.2,.5,1)}.crane.jb .jib{transform:none}.crane .cw,.crane .cab,.crane .trol{opacity:0;transition:opacity .4s .7s}.crane.jb .cw,.crane.jb .cab,.crane.jb .trol{opacity:1}
 .crane .mast{position:absolute;right:14px;bottom:0;width:12px;height:calc(244px * var(--m,0));transition:height .5s cubic-bezier(.3,1.2,.5,1);background:repeating-linear-gradient(45deg,#eab308 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,#eab308 0 2px,transparent 2px 9px);border-left:2px solid #eab308;border-right:2px solid #eab308}
@@ -523,7 +526,7 @@ dialog{width:min(1180px,96vw);max-height:94vh}
 .wk .ar{transform-box:fill-box;transform-origin:15% 10%}.wk.weld .ar{animation:wr .22s infinite alternate}
 .ac.jump .bd{animation:jmp .45s 2}
 .ped .bag2{display:none}.ped.brief .bag2{display:block}.ac.in{transition:opacity .6s;opacity:0}
-.mix .drum path{stroke-dasharray:9 5}.mix.spin .drum path{animation:drum .5s linear infinite}@keyframes drum{to{stroke-dashoffset:-14}}.dig.work .arm{transform-box:fill-box;transform-origin:0 50%;animation:dig .6s ease-in-out infinite alternate}@keyframes dig{to{transform:rotate(16deg)}}
+.mix .drum path{stroke-dasharray:9 5}.mix.spin .drum path{animation:drum .5s linear infinite}@keyframes drum{to{stroke-dashoffset:-14}}.dig.dgw .arm{transform-box:fill-box;transform-origin:0 50%;animation:dig .6s ease-in-out infinite alternate}@keyframes dig{to{transform:rotate(16deg)}}
 .car svg circle:nth-of-type(odd),.moto svg circle{transform-box:fill-box;transform-origin:center}
 .bird svg{animation:flap .3s infinite alternate;transform-origin:center}@keyframes flap{to{transform:scaleY(-.6)}}
 .tree{position:absolute;width:52px;height:78px;transform-origin:50% 100%;animation:grow .8s cubic-bezier(.3,1.5,.5,1);z-index:3}.tree svg{width:100%;height:100%}@keyframes grow{from{transform:scale(0)}}.tree.gone{transform:scale(0);transition:transform .6s}
@@ -684,7 +687,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)as.forE
 </section>
 <div class="mp-dz" id="mpDz"><div>drop to add to ~/music<small>saved in this browser only, never uploaded</small></div></div>
 <audio id="mpAu" preload="none" crossorigin="anonymous"></audio>
-<script src="music/tracks.js?v=2"></script><script src="assets/media.js"></script><script src="assets/projects.js"></script>
+<script src="music/tracks.js?v=3"></script><script src="assets/media.js"></script><script src="assets/projects.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -1013,7 +1016,7 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
  const warmQ=['pong · 240ms · fans getting loud','pong · 410ms · that’s a lot of pings','pong · 690ms · please, I have a family'],hotQ=['pong · 1200ms · CPU 98%','pong · 2900ms · smells like toast'];
  let heat=0,busy=false;setInterval(()=>{if(!busy&&heat>0){heat--;paint()}},4000);
  const paint=()=>{const t=typeof hit!=='undefined'&&hit&&hit.isConnected?hit:tgt();site.querySelectorAll('.bld.warm,.bld.hot').forEach(b=>b!==t&&b.classList.remove('warm','hot'));if(t!==rk)rk.classList.remove('warm','hot');t.classList.toggle('warm',heat>=4&&heat<6);t.classList.toggle('hot',heat>=6)};
- const sleep=ms=>new Promise(r=>setTimeout(r,ms)),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ let turbo=false,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;const sleep=ms=>new Promise(r=>setTimeout(r,turbo?0:ms));
  const fx=(cls,x,y,html,anim,dur)=>{const e=document.createElement('div');e.className=cls;e.style.left=x+'px';e.style.top=y+'px';if(html)e.innerHTML=html;ft.appendChild(e);e.animate(anim,{duration:dur,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove()};
  const spot=()=>{const f=ft.getBoundingClientRect(),r=rk.getBoundingClientRect();return{x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height,W:f.width,b:f.bottom-r.bottom}};
  const smoke=n=>{const s=spot();for(let i=0;i<n;i++)fx('puff',s.x+s.w*(.2+Math.random()*.6),s.y,'',[{transform:'translate(0,0) scale(.6)',opacity:.7},{transform:`translate(${(Math.random()-.5)*40}px,-${50+Math.random()*40}px) scale(2.4)`,opacity:0}],1200+Math.random()*600)};
@@ -1028,7 +1031,7 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
  const sparkAt=(x,y,n=3)=>{for(let i=0;i<n;i++){const a=-Math.random()*3.1,d=14+Math.random()*22;fx('spark',x,y,'',[{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],380)}};
  const rel=el=>{const f=ft.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height}};
  function tgt(){return site.querySelector('.bld.main')||rk}
- const name=b=>b===rk?'the rack':((b.querySelector('.logo')||{}).textContent||'the building').trim();
+ const name=b=>{if(b===rk)return'the rack';const l=b.querySelector('.logo');return l?[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()||'the building':b.classList.contains('pad')?'the launch pad':'the building'};
  // ---------- the world: a strip of street under the footer, drawn at 1000 units and scaled to fit
  site.innerHTML='<div class="wd" id="wd"><div class="sky"><div class="stars"></div><div class="sun"></div><div class="moon"></div><div class="cloud c1"></div><div class="cloud c2"></div></div><div class="road"></div><div class="side"></div><div class="clk" id="clk"></div></div>';
  const wd=$('wd'),Wd={k:1,w:1000},X=x=>(Wd.w-880)/2+x-120;// the story lives in x 120..1000, centred on any screen
@@ -1054,6 +1057,7 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
  const DIG='<svg viewBox="0 0 120 70" aria-hidden="true"><rect x="10" y="52" width="64" height="14" rx="7" fill="#1f2937"/><circle cx="20" cy="59" r="4" fill="#4b5563"/><circle cx="42" cy="59" r="4" fill="#4b5563"/><circle cx="64" cy="59" r="4" fill="#4b5563"/><rect x="16" y="26" width="50" height="26" rx="3" fill="#f59e0b"/><rect x="22" y="10" width="22" height="18" rx="2" fill="#eab308"/><rect x="26" y="13" width="14" height="10" fill="#bae6fd"/><g class="arm"><path d="M60 32L90 8l22 26" stroke="#d97706" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M106 32l12 6-6 11-14-6z" fill="#57534e"/></g></svg>';
  const TREE='<svg viewBox="0 0 60 90" aria-hidden="true"><rect x="27" y="52" width="7" height="38" rx="2" fill="#7c4a2d"/><circle cx="30" cy="34" r="22" fill="#15803d"/><circle cx="18" cy="44" r="14" fill="#16a34a"/><circle cx="43" cy="42" r="15" fill="#22c55e"/><circle cx="30" cy="22" r="13" fill="#22c55e"/></svg>';
  const BIRD='<svg viewBox="0 0 24 10" aria-hidden="true"><path d="M0 6Q6 0 12 6Q18 0 24 6" stroke="#334155" stroke-width="2" fill="none"/></svg>';
+ const STG=['0 · one rack','1 · rack upgrade','2 · dc-01 building','3 · company + canteen','4 · grand opening + MRT','5 · tower, kiosks, bus stop','6 · academy + houses','7 · wind + solar','8 · city park','9 · ground station + rocket','10 · anniversary, unbreakable'];
  const LOGO=(t='Sadamverse')=>`<div class="logo"><b>S</b>${t}</div>`;
  const MCR='<svg viewBox="0 0 124 64" aria-hidden="true"><g class="boom"><path d="M96 30L14 30" stroke="#dc2626" stroke-width="7" stroke-linecap="round"/><path d="M40 30L24 30" stroke="#b91c1c" stroke-width="4"/><path d="M14 30v16" stroke="#475569" stroke-width="1.5"/><path d="M9 46h10l-2 5h-6z" fill="#334155"/></g><rect x="6" y="38" width="88" height="12" rx="2" fill="#475569"/><rect x="62" y="22" width="30" height="18" rx="2" fill="#dc2626"/><path d="M94 22h14l12 12v16H94z" fill="#dc2626"/><path d="M98 26h9l8 8H98z" fill="#bae6fd"/><rect x="2" y="48" width="10" height="4" fill="#facc15"/><circle cx="22" cy="54" r="8" fill="#1f2937"/><circle cx="44" cy="54" r="8" fill="#1f2937"/><circle cx="84" cy="54" r="8" fill="#1f2937"/><circle cx="108" cy="54" r="8" fill="#1f2937"/><circle cx="22" cy="54" r="3" fill="#9ca3af"/><circle cx="44" cy="54" r="3" fill="#9ca3af"/><circle cx="84" cy="54" r="3" fill="#9ca3af"/><circle cx="108" cy="54" r="3" fill="#9ca3af"/></svg>';
  const ROLLER='<svg viewBox="0 0 100 54" aria-hidden="true"><rect x="36" y="14" width="40" height="22" rx="3" fill="#facc15"/><rect x="50" y="2" width="22" height="16" rx="2" fill="#eab308"/><rect x="54" y="5" width="14" height="9" fill="#bae6fd"/><g class="drm"><circle cx="20" cy="38" r="15" fill="#6b7280"/><path d="M8 38h24M20 26v24" stroke="#4b5563" stroke-width="2"/></g><rect x="16" y="20" width="26" height="5" fill="#ca8a04"/><circle cx="80" cy="42" r="11" fill="#1f2937"/><circle cx="80" cy="42" r="4" fill="#9ca3af"/></svg>';
@@ -1069,7 +1073,7 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
  const floors=(b,p)=>b.style.setProperty('--p',p);
  // a crane next to a building lifts a beam for every floor
  async function crane(b){const x=b._x+b._w-36,c=put('crane',CRANE,x,46);if(reduce){c.style.setProperty('--m',1);c.classList.add('jb');return c}
-  const t=actor('mcr',MCR,Wd.w+20,8);await move(t,X(x)+140,150);dust(t._x+20,30,4,.6);t.classList.add('up');log('crane: mobile crane lifting the tower sections');await sleep(1000);
+  const t=actor('mcr',MCR,Wd.w+20,8);await move(t,X(x)+70,150);t.classList.remove('fl');dust(t._x+20,30,4,.6);t.classList.add('up');log('crane: mobile crane lifting the tower sections');await sleep(1000);
   for(let i=1;i<=6;i++){t.classList.toggle('sw',i%2===1);c.style.setProperty('--m',i/6);await sleep(520);const q=rel(c);sparkAt(q.x+q.w-20,q.y+q.h*(1-.976*i/6)+4,5);await sleep(260)}
   log('crane: bolting the jib on');c.classList.add('jb');await sleep(1100);t.classList.remove('up','sw');await sleep(700);move(t,Wd.w+30,150).then(()=>t.remove());return c}
  async function lift(c,top){if(!c||reduce)return;const cab=c.querySelector('.cable');const a=cab.animate([{height:'200px'},{height:Math.max(20,236-top)+'px'}],{duration:1300,easing:'ease-in-out',fill:'forwards'});try{await a.finished}catch{}}
@@ -1125,9 +1129,15 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
   if(r<.8){const p=pedAt(Math.random()<.5?-30:Wd.w+10);Math.random()<.4?goIn(p,rnd(bs)):walkOff(p);return}
   if(life>=4&&h>7&&h<18){const b=actor('bird',BIRD,-30,170+Math.random()*60);move(b,Wd.w+30,90).then(()=>b.remove())}}
  // the MRT: every half minute a train calls at the station; in the morning workers get off and walk to the offices
- setInterval(async()=>{if(!vis||reduce||life<4)return;const stn=wd.querySelector('.stn');if(!stn)return;const y=+stn.dataset.y,sx=X(+stn.dataset.x),t=actor('train',TRAIN,-230,y);
-  await move(t,sx-30,260);S.horn();await sleep(400);const h=hr();if(h>=6&&h<10){for(let i=0;i<4;i++){const bs=doors();if(!bs.length)break;goIn(pedAt(sx+110),rnd(bs));await sleep(300)}}
-  await sleep(2200);await move(t,Wd.w+20,260);t.remove()},30000);
+ // the MRT: riders get off and on at every stop. Mornings bring workers in, evenings take them home, nights are quiet
+ async function trainRun(n=0){const stn=wd.querySelector('.stn');if(!stn)return;const y=+stn.dataset.y,sx=X(+stn.dataset.x),t=actor('train',TRAIN,-230,y);const h=hr(),bs=doors();
+  const off=n||(h>=6&&h<10?5:h>=21||h<5?1:2),on=n||(h>=16.5&&h<19.5?5:h>=21||h<5?0:2);
+  const wait=[];for(let i=0;i<on;i++){const p=bs.length&&h>=16?pedAt(doorX(rnd(bs))):pedAt(Math.random()<.5?-30:Wd.w+10);wait.push(p);move(p,sx+40+i*10,70)}
+  await move(t,sx-30,260);S.horn();await sleep(500);if(n)log(`🚇 MRT at Sadamverse station · ${off} off, ${on} on`);
+  for(let i=0;i<off;i++){const p=pedAt(sx+110);if(bs.length&&h>=6&&h<12)goIn(p,rnd(bs));else walkOff(p);await sleep(260)}
+  await sleep(900);wait.forEach(p=>{if(p.isConnected){p.classList.add('in');setTimeout(()=>p.remove(),600)}});await sleep(1500);await move(t,Wd.w+20,260);t.remove()}
+ setInterval(()=>{if(!vis||reduce||life<4)return;trainRun()},30000);
+
  // ---------- city sound: generated with WebAudio (no files). BGM follows the clock, ambience follows the hour and the weather,
  // events have their own effects. It plays only once the city exists and you are at the bottom of the page (or anywhere, if you choose),
  // and it goes quiet whenever the music player is playing.
@@ -1172,6 +1182,7 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
    <h5>cheats</h5>
    <label class="row">time <input type="range" min="0" max="1430" step="10" data-c="time"> <b data-o="time"></b></label>
    <label class="row">day <select data-c="day">${DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select> speed <select data-c="speed"><option value="0">pause</option><option value="1" selected>1×</option><option value="4">4×</option><option value="12">12×</option></select></label>
+   <label class="row">stage <select data-c="stg">${STG.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}<option value="b">💸 bankrupt</option></select> <button type="button" data-c="go">go ▶</button></label>
    <label class="row">event <select data-c="ev"></select> <button type="button" data-c="run">run ▶</button></label>
    <p class="hint" data-o="hint"></p></div>`;ft.appendChild(ui);
   const q=x=>ui.querySelector(x),card=q('.ccard');
@@ -1186,6 +1197,7 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
    save();gains()};
   q('[data-c=run]').onclick=async()=>{const n=q('[data-c=ev]').value,e=EVENTS.find(x=>x[0]===n);if(!e||busy||evOn){paintUi();return}if(!wd.classList.contains('day')){q('[data-o=hint]').textContent='// the city isn’t built yet: crash the server twice';return}
    evOn=busy=true;q('[data-o=hint]').textContent='// running: '+n;try{await e[2]()}catch{}evOn=busy=false;paintUi()};
+  q('[data-c=go]').onclick=async()=>{if(busy||evOn){q('[data-o=hint]').textContent='// busy: wait for the current scene';return}const v=q('[data-c=stg]').value;card.hidden=true;await goTo(v==='b'?'b':+v)};
   addEventListener('pointerdown',e=>{if(!card.hidden&&!ui.contains(e.target)){card.hidden=true;q('.cbtn').setAttribute('aria-expanded','false')}});
   return{boot,rain:v=>{rain=v},
    boom:fx(t=>{burst(1.2,{f:120,type:'lowpass',vol:.9});tone(90,t,.8,{to:30,vol:.5})}),
@@ -1211,14 +1223,39 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
  const bye=async g=>{g.forEach(p=>p.isConnected&&walkOff(p));await sleep(1500)};
  const anyB=()=>[...wd.querySelectorAll('.bld.door-on:not(.fire)')];
  // the launch pad's own rocket: lift-off, stage separation, then a train of satellites in low orbit
- async function launch(){const pad=wd.querySelector('.pad');if(!pad||reduce)return;const x=+pad.dataset.x;log('🚀 sadamsat launch · T-3… 2… 1…','#f59e0b');
-  const r=put('rkt eg',ROCKET,x+9,52);await sleep(1600);log('🚀 lift-off!');S.rumble(5);
+ // a fire that keeps flickering on anything (the pad has no .fire layer of its own)
+ const blaze=el=>{const iv=setInterval(()=>{if(!el.isConnected||!el.classList.contains('fire')){clearInterval(iv);return}const q=rel(el);fx('boom',q.x+Math.random()*q.w,q.y+q.h*(.4+Math.random()*.6),'🔥',[{transform:'translateY(0) scale(.8)',opacity:1},{transform:'translateY(-30px) scale(1.4)',opacity:0}],900)},160)};
+ async function panic(b){const bx=X(b._x)+b._w/2;log('😱 people run from '+name(b),'#ef4444');for(let i=0;i<8;i++){const p=pedAt(bx-20+Math.random()*40);bubble(p,rnd(['😱','🏃','‼','😨']),1600);move(p,i%2?-30:Wd.w+10,160+Math.random()*60).then(()=>p.remove())}await sleep(1200)}
+ // something falls on a building: it burns, people run, the fire brigade comes, then a crew rebuilds it
+ async function wreck(b,cause){if(!b)return;b.classList.add('fire','broke');S.boom();const q=rel(b);fx('boom',q.x+q.w/2,q.y,'💥',[{transform:'scale(.4)',opacity:1},{transform:'scale(2.6)',opacity:0}],800);
+  log(`🔥 ${cause} hit ${name(b)}!`,'#ef4444');await panic(b);await douse(b);const crew=hire(4,1),tx=X(b._x);await Promise.all(crew.map((w,i)=>move(w,tx+6+i*20,110)));crew.forEach(w=>w.classList.add('weld'));
+  const sp=setInterval(()=>{const r=rel(b);sparkAt(r.x+Math.random()*r.w,r.y+Math.random()*r.h,3)},200);for(const m of ['crew: clearing the debris','crew: new panels and wiring',`crew: ${name(b)} is back online`]){log(m);await sleep(reduce?200:1300)}
+  clearInterval(sp);crew.forEach(w=>w.classList.remove('weld'));b.classList.remove('broke');await crewLeave(crew)}
+ const victim=()=>{const bs=[...wd.querySelectorAll('.bld.door-on:not(.fire):not(.house)')];return bs.length?rnd(bs):null};
+ // the pad's rocket: most launches put a satellite train in low orbit; some scrub with a pad fire, break up, or drop a satellite
+ let launches=0;
+ async function launch(kind){const pad=wd.querySelector('.pad');if(!pad||reduce)return;const x=+pad.dataset.x;pad._x=x;pad._w=48;pad._h=120;
+  if(!kind){const r=Math.random();kind=r<.7?'ok':r<.8?'padfire':r<.9?'lost':'fall'}
+  launches++;const N=launches%3===0?20:14;log(`🚀 sadamsat batch ${launches} · ${N} satellites · T-3… 2… 1…`,'#f59e0b');
+  const r=put('rkt eg',ROCKET,x+9,52);await sleep(1600);
+  if(kind==='padfire'){log('⚠️ fuel leak on the pad, launch scrubbed','#ef4444');pad.classList.add('fire');blaze(pad);S.boom();await sleep(1500);
+   for(let i=0;i<5;i++){const p=pedAt(X(x)-40-i*14);bubble(p,rnd(['😱','‼','📸']),1500);move(p,-30,170).then(()=>p.remove())}
+   await douse(pad);done(r);const crew=hire(3,4);await Promise.all(crew.map((w,i)=>move(w,X(x)-20+i*18,110)));crew.forEach(w=>w.classList.add('weld'));log('crew: repairing the pad and the fuel lines');
+   await sleep(reduce?200:3000);crew.forEach(w=>w.classList.remove('weld'));await crewLeave(crew);log('pad repaired. next window in a few hours');return}
+  log('🚀 lift-off!');S.rumble(5);
   const t0=performance.now(),sm=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/3800);dust(X(x+22),52+k*k*260,4,1.2,'#e5e7eb')},90);
+  if(kind==='lost'){const a=r.animate([{transform:'translateY(0)'},{transform:'translateY(-30px)',offset:.3},{transform:'translateY(-150px) rotate(30deg)'}],{duration:2400,easing:'ease-in',fill:'forwards'});await a.finished.catch(()=>{});clearInterval(sm);
+   const q=rel(r);fx('boom',q.x,q.y,'💥',[{transform:'scale(.5)',opacity:1},{transform:'scale(3.4)',opacity:0}],900);S.boom();r.remove();log('💥 anomaly! the rocket broke up','#ef4444');
+   const b=victim();if(!b){await sleep(1500);return}const bq=rel(b);for(let i=0;i<5;i++)fx('boom',q.x,q.y,'🔩',[{transform:'translate(0,0) rotate(0)'},{transform:`translate(${bq.x+bq.w*Math.random()-q.x}px,${bq.y-q.y}px) rotate(${360+Math.random()*360}deg)`}],1400);
+   await sleep(1400);await wreck(b,'falling debris');log('investigation opened. next launch in a few hours');return}
   const a=r.animate([{transform:'translateY(0)'},{transform:'translateY(-30px)',offset:.25},{transform:'translateY(-250px) rotate(14deg)'}],{duration:3800,easing:'ease-in',fill:'forwards'});await a.finished.catch(()=>{});clearInterval(sm);
   const q=rel(r);fx('boom',q.x,q.y,'✦',[{transform:'scale(.4)',opacity:1},{transform:'scale(2)',opacity:0}],700);log('stage separation · deploying satellites');
   r.animate([{transform:'translateY(-250px) rotate(14deg)',opacity:1},{transform:'translateY(-330px) translateX(60px) rotate(40deg)',opacity:0}],{duration:1600,fill:'forwards'}).onfinish=()=>r.remove();
-  const sx=X(x+20);for(let i=0;i<12;i++){const s=actor('sat','',sx,330-(i%2)*2);s.animate([{opacity:0},{opacity:1}],400);move(s,Wd.w+30,46).then(()=>s.remove());await sleep(380)}
-  log('🛰️ 12 sadamsats in low orbit, lined up like a train')}
+  const sx=X(x+20);let bad=null;for(let i=0;i<N;i++){const s=actor('sat','',sx,330-(i%2)*2);s.animate([{opacity:0},{opacity:1}],400);if(kind==='fall'&&i===5)bad=s;else move(s,Wd.w+30,70).then(()=>s.remove());await sleep(200)}
+  log(`🛰️ ${N} sadamsats in low orbit, lined up like a train`);
+  if(bad){await sleep(1200);const b=victim();if(!b){bad.remove();return}log('⚠️ one satellite failed to raise its orbit and is coming down','#ef4444');const sq=rel(bad),bq=rel(b);bad.remove();
+   fx('boom',sq.x,sq.y,'🛰️',[{transform:'translate(0,0) rotate(0)'},{transform:`translate(${bq.x+bq.w/2-sq.x}px,${bq.y-sq.y}px) rotate(540deg)`}],2000);await sleep(2000);await wreck(b,'a falling satellite')}}
+
  const EVENTS=[
   ['fire',()=>1,async()=>{const bs=anyB();if(!bs.length)return;const b=rnd(bs);b.classList.add('fire');log(`🔥 smoke at ${name(b)}! someone calls 113`,'#f59e0b');await sleep(1500);await douse(b);log('all clear')}],
   ['pickpocket',h=>h>=8&&h<19,async()=>{const v=pedAt(-30),th=dress(actor('ped',PERSON,Wd.w+10,30)),mid=X(450+Math.random()*300);th.style.setProperty('--c','#111827');
@@ -1231,7 +1268,34 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
   ['rain',()=>1,async()=>{const r=document.createElement('div');r.className='rain';wd.appendChild(r);await sleep(30);r.classList.add('on');S.rain(1);log('🌧️ rain over Sadamverse');await sleep(14000);r.classList.remove('on');S.rain(0);await sleep(1000);r.remove();log('🌤️ rain stopped');if(hr()>7&&hr()<17)await EVB.rainbow()}],
   ['thunderstorm',()=>life>=5,async()=>{const r=document.createElement('div');r.className='rain on';wd.appendChild(r);log('⛈️ thunderstorm','#f59e0b');S.rain(1);for(let i=0;i<4;i++){await sleep(2500);wd.animate([{filter:'brightness(2.2)'},{filter:'none'}],250);S.thunder()}S.rain(0);await sleep(2000);r.remove();log('storm passed, lightning rods did their job')}],
   ['power dip',h=>life>=5&&(h<6||h>=19),async()=>{wd.classList.add('dark');log('⚡ grid power dip! generators starting…','#f59e0b');await sleep(2500);wd.classList.remove('dark');log('generators on, zero downtime ✅')}],
-  ['rocket launch',()=>life>=9,launch],
+  ['rocket launch',()=>life>=9,()=>launch('ok')],
+  ['launch: pad fire',()=>life>=9,()=>launch('padfire')],
+  ['launch: rocket lost',()=>life>=9,()=>launch('lost')],
+  ['launch: satellite falls',()=>life>=9,()=>launch('fall')],
+  ['satellite flyover',h=>life>=9&&(h>=19||h<5),async()=>{log('🛰️ a sadamsat train passes overhead');for(let i=0;i<16;i++){const s=actor('sat','',-30,300+(i%2)*2);move(s,Wd.w+30,80).then(()=>s.remove());await sleep(220)}await sleep(4000)}],
+  ['shooting star',h=>h>=20||h<4,async()=>{const s=emo('🌠',Wd.w-40,330,20);log('🌠 a shooting star, make a wish');s.animate([{transform:`translateX(${Wd.w-40}px)`,opacity:1},{transform:`translate(${Wd.w*.3}px,90px)`,opacity:0}],{duration:1600,fill:'forwards'});await sleep(1700);s.remove()}],
+  ['friday prayers',(h,d)=>life>=3&&d===4&&h>=11.5&&h<13,async()=>{const bs=anyB();if(!bs.length)return;log('🕌 Friday prayers, the offices empty out for an hour');for(let i=0;i<10;i++){const p=pedAt(doorX(rnd(bs)));bubble(p,'🕌',1500);move(p,-30,80).then(()=>p.remove());await sleep(300)}await sleep(3000)}],
+  ['car free day',(h,d)=>d===6&&h>=6&&h<10,async()=>{log('🚲 car free day: the road belongs to people');for(let i=0;i<12;i++){const p=i%3?pedAt(-30):actor('moto',MOTO,-60,16);p.style.bottom='16px';move(p,Wd.w+20,i%3?60:120).then(()=>p.remove());await sleep(500)}await sleep(5000)}],
+  ['bike to work',(h,d)=>life>=3&&d<5&&h>=7&&h<9,async()=>{log('🛵 commuters ride in');for(let i=0;i<5;i++){const m=actor('moto',MOTO,-60,16);m.style.setProperty('--c',rnd(['#0f766e','#ef4444','#3b82f6']));move(m,Wd.w+20,150).then(()=>m.remove());await sleep(700)}await sleep(2500)}],
+  ['fire drill',(h,d)=>life>=4&&d<5&&h>=9&&h<16,async()=>{const bs=anyB();if(!bs.length)return;log('🔔 fire drill: everyone out to the assembly point','#f59e0b');S.bell();const g=[];for(let i=0;i<12;i++){const p=pedAt(doorX(rnd(bs)));g.push(p);bubble(p,'🦺',1200);move(p,X(250+i*14),70)}
+   await sleep(4500);log('safety: everyone accounted for, back to work');await Promise.all(g.map(p=>goIn(p,rnd(bs))))}],
+  ['film shoot',h=>life>=4&&h>=9&&h<17,async()=>{log('🎬 a film crew shoots a scene by HQ');const g=crowd(7,560,700);await talk(g,['🎬','🎥','🎤','🤫','✨'],5,2200);await bye(g)}],
+  ['tourist group',h=>life>=6&&h>=9&&h<16,async()=>{log('🚩 a tour group visits the academy');const g=crowd(9,520,640);bubble(g[0],'🚩 this way!',2000);await talk(g,['📸','😮','🤳','🏛️'],5,2000);await bye(g)}],
+  ['flash mob',h=>life>=8&&h>=16&&h<20,async()=>{log('💃 flash mob in the plaza');const g=crowd(10,600,780);await sleep(3500);for(let k=0;k<4;k++){g.forEach(p=>p.isConnected&&p.classList.add('jump'));bubble(rnd(g),rnd(['💃','🕺','🎶']),900);await sleep(700);g.forEach(p=>p.classList.remove('jump'));await sleep(500)}await bye(g)}],
+  ['server delivery',h=>life>=3&&h>=8&&h<17,async()=>{const B=wd.querySelector('.bld.main');if(!B)return;const t=actor('car',CAR,-110,16);t.style.setProperty('--c','#64748b');bubble(t,'🖥️ new racks',3000);await move(t,X(B._x)-90,150);log('📦 new servers arrive at '+name(B));
+   const crew=hire(3,0);await Promise.all(crew.map((w,i)=>move(w,X(B._x)-60+i*16,120)));for(let k=0;k<2;k++)for(const w of crew){w.classList.add('c-box');await move(w,doorX(B),90);w.classList.remove('c-box');await move(w,X(B._x)-60,90)}
+   log('ops: racks installed, capacity up');await crewLeave(crew);await move(t,Wd.w+20,150);t.remove()}],
+  ['stray dog',()=>1,async()=>{const d=emo('🐕',-30,10,18);log('🐕 a stray dog trots down the street');const p=pedAt(-80);bubble(p,'🦴 here, boy!',2500);await Promise.all([move(d,Wd.w+20,110),move(p,Wd.w+10,90)]);d.remove();p.remove()}],
+  ['bakso cart',h=>h>=15&&h<22,async()=>{const c=emo('🍜',-30,14,22);bubble(c,'🔔 bakso!',4000);log('🍜 the bakso cart rings its bell');await move(c,X(560),60);const q=[];for(let i=0;i<3;i++){const p=pedAt(Math.random()<.5?-30:Wd.w+10);q.push(p);move(p,X(540)+i*14,60)}await sleep(5000);q.forEach(walkOff);await move(c,Wd.w+20,60);c.remove()}],
+  ['press conference',h=>life>=5&&h>=10&&h<15,async()=>{log('🎙️ press conference outside HQ');const g=crowd(8,600,700);const ceo=dress(actor('ped vip',PERSON,X(650),40));ceo.style.setProperty('--c','#111827');bubble(ceo,'🎙️ uptime is our promise',2600);await talk(g,['📸','🎙️','✍️'],5,1600);ceo.remove();await bye(g)}],
+  ['open house',(h,d)=>life>=6&&d>=5&&h>=9&&h<14,async()=>{const C=wd.querySelector('.campus');if(!C)return;log('🏫 open house at Sadamverse Academy');const g=crowd(10,540,640);await talk(g,['🎒','❓','🤩','📝'],5,2000);await Promise.all(g.filter(p=>p.isConnected).map(p=>goIn(p,C)))}],
+  ['late night coders',h=>life>=3&&(h>=22||h<2),async()=>{const bs=doors();if(!bs.length)return;log('💻 the night shift heads home');for(let i=0;i<4;i++){const p=pedAt(doorX(rnd(bs)));bubble(p,rnd(['💻','😴','☕']),2000);walkOff(p);await sleep(900)}}],
+  ['rush hour',h=>life>=4&&((h>=7&&h<9)||(h>=17&&h<19)),async()=>{log('🚇 rush hour: a packed train');await trainRun(9)}],
+  ['traffic light out',h=>life>=4&&h>=8&&h<20,async()=>{log('🚦 traffic light out, an officer directs traffic','#f59e0b');const o=dress(actor('ped',PERSON,X(560),16));o.style.setProperty('--c','#1e3a8a');bubble(o,'👮 🫸',9000);for(let i=0;i<4;i++){carC(rnd(['#ef4444','#3b82f6','#f8fafc']),'',140,i%2?3:16);await sleep(1800)}await sleep(5000);log('🚦 the light is fixed');o.remove()}],
+  ['wedding photos',(h,d)=>life>=8&&d>=5&&h>=8&&h<17,async()=>{log('💍 a wedding photo shoot in the park');const a=pedAt(-30),b=pedAt(-50),ph=pedAt(Wd.w+10);a.style.setProperty('--c','#f8fafc');b.style.setProperty('--c','#111827');await Promise.all([move(a,X(720),70),move(b,X(704),70),move(ph,X(800),70)]);
+   bubble(a,'💍',2500);bubble(ph,'📸',2500);await sleep(3000);bubble(b,'❤️',2000);await sleep(2500);[a,b,ph].forEach(walkOff)}],
+  ['charity bazaar',(h,d)=>life>=5&&d>=5&&h>=9&&h<15,async()=>{log('🎁 charity bazaar for the neighbourhood');const L=put('kantin eg','<div class="aw"></div><i class="po a"></i><i class="po b"></i><div class="ct"></div>',520,46,'transform:scale(.8);transform-origin:50% 100%');const g=crowd(9,480,620);await talk(g,['🎁','🧸','💝','🍪'],5,2200);await bye(g);done(L)}],
+
   ['marching band',(h,d)=>life>=4&&h>=9&&h<16&&d>=5,async()=>{log('🥁 weekend parade on the main road');const g=[];for(let i=0;i<10;i++){const p=dress(actor('ped',PERSON,-30-i*22,16));p.style.setProperty('--c',i%2?'#dc2626':'#f8fafc');g.push(p)}
    await Promise.all(g.map((p,i)=>{if(i%3===0)bubble(p,rnd(['🥁','🎺','🚩']),7000);return move(p,Wd.w+20+i*0,60).then(()=>p.remove())}))}],
   ['marathon',(h,d)=>h>=6&&h<9&&d===6,async()=>{log('🏃 Sunday fun run passes by');for(let i=0;i<14;i++){const p=pedAt(-30);p.style.bottom='16px';move(p,Wd.w+20,90+Math.random()*40).then(()=>p.remove());await sleep(350)}await sleep(4000)}],
@@ -1274,10 +1338,14 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
    const w=[];for(let i=0;i<3;i++){const p=pedAt(Math.random()<.5?-30:Wd.w+10);w.push(p);move(p,x+20+i*8,45)}await move(b,x,150);await sleep(1800);w.forEach(p=>{p.classList.add('in');setTimeout(()=>p.remove(),600)});
    for(let i=0;i<2;i++){walkOff(pedAt(x+30));await sleep(300)}log('🚌 the city bus stops by the data hall');await move(b,Wd.w+20,150);b.remove()}],
   ['home time',h=>life>=4&&h>=17&&h<18.5,async()=>{const bs=anyB();if(!bs.length)return;log('🏠 office hours over, everyone heads home');for(let i=0;i<10;i++){const p=pedAt(doorX(rnd(bs)));walkOff(p);await sleep(300)}}]];
- if(location.hash==='#evtest')window.__ev={list:()=>EVENTS.map(e=>e[0]),run:async n=>{const e=EVENTS.find(x=>x[0]===n);busy=true;try{await e[2]()}finally{busy=false}},set:(l,h)=>{life=l;clock=h*60;dayTick(0)}};
+ if(location.hash==='#evtest')window.__ev={st:()=>({c:crashes,b:busy,l:life}),list:()=>EVENTS.map(e=>e[0]),run:async n=>{const e=EVENTS.find(x=>x[0]===n);busy=true;try{await e[2]()}finally{busy=false}},set:(l,h)=>{life=l;clock=h*60;dayTick(0)}};
  const EVB={rainbow:async()=>{const r=put('rbow eg','',300,120);log('🌈 a rainbow after the rain');await sleep(7000);done(r)}};
  setInterval(async()=>{if(evOn||busy||!vis||reduce||life<3||document.hidden)return;if(Math.random()<.4)return;const h=hr(),d=day%7,ok=EVENTS.filter(e=>e[1](h,d));if(!ok.length)return;
   const e=rnd(ok);evOn=busy=true;try{await e[2]()}catch(err){}evOn=busy=false},25000);
+ // launches: every 4–6 city hours once the pad exists; most go fine, some don't
+ let nextL=0;setInterval(async()=>{if(!vis||reduce||life<9||busy||evOn||document.hidden)return;const T=day*1440+clock;if(!nextL){nextL=T+120;return}if(T<nextL)return;nextL=T+240+Math.random()*120;evOn=busy=true;try{await launch()}catch{}evOn=busy=false},1000);
+ // the city bus calls at the stop now and then: people get off and on
+ setInterval(()=>{if(!vis||reduce||life<5||busy||evOn)return;const h=hr();if(h<6||h>=21||Math.random()<.5)return;const e=EVENTS.find(x=>x[0]==='city bus');evOn=true;e[2]().catch(()=>{}).finally(()=>{evOn=false})},40000);
  // a satellite crosses the sky after stage 9
  setInterval(()=>{if(!vis||reduce||life<9)return;const s=actor('sat','',-30,250);move(s,Wd.w+30,60).then(()=>s.remove())},45000);
  setInterval(spawn,1500);
@@ -1315,8 +1383,8 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
   move(pv,Wd.w+30,150).then(()=>pv.remove());await move(ro,Wd.w-100,130);move(ro,Wd.w+30,150).then(()=>ro.remove());wd.style.setProperty('--r',1)}
  async function stage2(){log('tech: a rack won’t cut it. we need a building 🏗️');await focus();sky(true);log('city: permit approved, first the road');await pave();
   const B=building(640,150,150,{cls:'main',brand:'dc-01',cols:4});log('surveyor: marking the plot');
-  const dg=actor('dig',DIG,-130,12);await move(dg,X(520),140);dg.classList.add('work');log('excavator: digging the foundation');const pl=put('pile','',575,40);
-  for(let i=1;i<=6&&!reduce;i++){await sleep(600);dust(dg._x+108,44,3,.7,'#92400e');pl.style.setProperty('--g',Math.min(1,i/5))}dg.classList.remove('work');B.classList.add('fnd');log('excavator: pit dug, footings ready');setTimeout(()=>done(pl),9000);
+  const dg=actor('dig',DIG,-130,12);await move(dg,X(520),140);dg.classList.add('dgw');log('excavator: digging the foundation');const pl=put('pile','',575,40);
+  for(let i=1;i<=6&&!reduce;i++){await sleep(600);dust(dg._x+108,44,3,.7,'#92400e');pl.style.setProperty('--g',Math.min(1,i/5))}dg.classList.remove('dgw');B.classList.add('fnd');log('excavator: pit dug, footings ready');setTimeout(()=>done(pl),9000);
   const mx=actor('mix',MIXER,-140,8);move(dg,-140,160).then(()=>dg.remove());await move(mx,X(500),120);mx.classList.add('spin','fl');log('mixer: pouring the foundation slab');mx.classList.add('pour');await sleep(reduce?0:1600);mx.classList.remove('pour');
   const crew=hire(5);const walkIn=Promise.all(crew.map((w,i)=>sleep(i*300).then(()=>move(w,X(560+i*20),80))));const c=await crane(B);await walkIn;
   const job={on:true};crew.forEach(w=>haul(w,job,X(500),X(645)));log('crew(5): hauling cement and bricks');
@@ -1385,13 +1453,19 @@ await sleep(200);cp.classList.add('on');pd.classList.add('on');A.classList.add('
   const tr=document.createElement('div');tr.className='trk eg';tr.style.bottom=Y+'px';const N=9,pct=i=>i*11.5+3;
   tr.innerHTML=[...Array(N)].map((_,i)=>`<i style="left:${pct(i)}%;--h:0px"></i>`).join('');tr.style.clipPath='inset(0 100% 0 0)';tr.style.transition='clip-path .9s linear';wd.appendChild(tr);
   const pil=[...tr.children],mcr2=actor('mcr',MCR,-130,8);const crew2=crew.slice(0,4);
-  for(let i=0;i<N;i++){const px=Wd.w*pct(i)/100;await move(mcr2,Math.max(-40,px-60),reduce?9999:170);crew2.forEach((w,k)=>move(w,px-30+k*14,120));mcr2.classList.add('up');
+  for(let i=0;i<N;i++){const px=Wd.w*pct(i)/100;await move(mcr2,px-106,reduce?9999:170);mcr2.classList.add('fl');crew2.forEach((w,k)=>move(w,px-30+k*14,120));mcr2.classList.add('up');
    pil[i].style.transition='height .7s cubic-bezier(.3,1.2,.5,1)';pil[i].style.setProperty('--h',(Y-46)+'px');await sleep(reduce?0:700);dust(px+6,46,4,.8);
    tr.style.clipPath=`inset(0 ${Math.max(0,100-pct(i)-11.5)}% 0 0)`;log(`crew: MRT pillar ${i+1}/${N} and deck`);await sleep(reduce?0:500);mcr2.classList.remove('up')}
   tr.style.clipPath='inset(0 0 0 0)';move(mcr2,Wd.w+30,170).then(()=>mcr2.remove());
-  const st=put('stn eg','<div class="roof"></div><div class="gl"></div><i class="col" style="left:10px"></i><i class="col" style="left:60px"></i><div class="st"></div><b>MRT · Sadamverse</b>',120,46,'height:'+(Y-46+40)+'px;clip-path:inset(100% 0 0 0);transition:clip-path 2.4s cubic-bezier(.4,0,.2,1)');
-  log('crew: building the station');crew2.forEach((w,k)=>move(w,X(130)+k*22,100).then(()=>w.classList.add('weld')));await sleep(60);st.style.clipPath='inset(0 0 0 0)';
-  const sp=setInterval(()=>{const q=rel(st);sparkAt(q.x+Math.random()*q.w,q.y+Math.random()*q.h,2)},200);await sleep(reduce?0:2500);clearInterval(sp);crew2.forEach(w=>w.classList.remove('weld'));
+  const st=put('stn eg stg','<i class="sup" style="left:-6px"></i><i class="sup" style="right:-6px"></i><i class="sup" style="left:68px"></i><i class="col" style="left:10px"></i><i class="col" style="left:60px"></i><div class="st"></div><div class="gl"></div><div class="roof"></div><b>MRT · Sadamverse</b>',120,46,'height:'+(Y-46+40)+'px');
+  log('crew: building the station, step by step');const mc3=actor('mcr',MCR,Wd.w+20,8);await move(mc3,X(120)+160,reduce?9999:170);mc3.classList.remove('fl');
+  crew2.forEach((w,k)=>move(w,X(130)+k*22,100).then(()=>w.classList.add('weld')));
+  const sp=setInterval(()=>{const q=rel(st);sparkAt(q.x+Math.random()*q.w,q.y+q.h*(.3+Math.random()*.7),2)},220);
+  for(const [sel,m] of [['.sup','crew: scaffolding and temporary supports'],['.col','crew: steel columns up'],['.st','crew: stairs to the platform'],['.gl','crew: glass walls and the platform'],['.roof','crane: lifting the roof on'],['b','crew: station sign']]){
+   log(m);mc3.classList.add('up');st.querySelectorAll(sel).forEach(e=>e.classList.add('on'));S.clank();dust(X(120)+75,50,4,.7);await sleep(reduce?0:1100);mc3.classList.remove('up');await sleep(reduce?0:300)}
+  log('crew: temporary supports down');st.querySelectorAll('.sup').forEach(e=>e.classList.remove('on'));setTimeout(()=>st.querySelectorAll('.sup').forEach(e=>e.remove()),1000);
+  move(mc3,Wd.w+30,170).then(()=>mc3.remove());clearInterval(sp);crew2.forEach(w=>w.classList.remove('weld'));
+
   st.dataset.y=Y+9;const mayor=dress(actor('ped vip',PERSON,X(130),30));bubble(mayor,'🚇 MRT open!',1600);log('mayor: the Sadamverse MRT line is open 🚇');await sleep(1600);mayor.classList.add('in');setTimeout(()=>mayor.remove(),600);
   setTimeout(()=>done(gv),4000);life=4;await crewLeave(crew)}
  function fireworks(){if(reduce)return;S.fireworks();for(let b=0;b<4;b++)setTimeout(()=>{const x=X(200+Math.random()*700),y=190+Math.random()*80,c=rnd(['#f59e0b','#2dd4bf','#ef4444','#a855f7','#fde047']);
@@ -1439,7 +1513,7 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   await Promise.all(crew.map((w,i)=>sleep(i*120).then(()=>move(w,X(300+i*16),85))));if(brk)await fix(brk,crew.slice(0,4),['crew: repairing '+name(brk),'crew: backup generators']);
   const d=put('dish eg','<div class="ms"></div><div class="pl"></div>',330,46,'height:0;overflow:hidden;transition:height 2s');await sleep(50);d.style.height='130px';log('crew: ground station dish');await sleep(reduce?0:2200);d.style.overflow='visible';
   log('crew: launch pad and service tower 🚀');const pd=put('pad eg','<i></i>',958,46,'height:0;overflow:hidden;transition:height 2s');await sleep(50);pd.style.height='120px';await sleep(reduce?0:2200);pd.style.overflow='visible';
-  await launch();
+  await launch('ok');
   log('🛰️ sadamsat-1 in orbit · ping from anywhere');await cheer(crew);life=9;await crewLeave(crew)}
  // ---------- stage 10: anniversary night. drones draw the logo, fireworks. After this it can't crash.
  async function stage10(){log('ceo: ten outages, ten upgrades. let’s celebrate 🌃');await focus();const crew=hire(6,1);
@@ -1458,6 +1532,13 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   log('liquidator: selling everything except one slightly toasted rack');await sleep(1200);bs.forEach(b=>b.remove());wd.querySelectorAll('.eg,.tree,.ac').forEach(e=>e.remove());clock=7*60;sky(false);wd.classList.remove('night','dusk');wd.style.setProperty('--r',0);
   ft.classList.remove('big');rk.classList.remove('big');rk.querySelectorAll('.ux').forEach(u=>u.classList.remove('in'));crashes=0;god=false;load=0;
   online('active (running), back to one small rack. humble beginnings');log('$ ping sadamverse → pong · 12ms · we start again')}
+ // cheat: jump to any stage. The world is wiped, then every crash replays at full speed.
+ function wipe(){wd.querySelectorAll('.bld,.eg,.tree,.ac,.jet,.rain').forEach(e=>e.remove());clock=7*60;life=0;sky(false);wd.classList.remove('night','dusk','dark');wd.style.setProperty('--r',0);
+  ft.classList.remove('big');rk.classList.remove('big','dead','hot','warm');rk.querySelectorAll('.ux').forEach(u=>u.classList.remove('in'));crashes=0;god=false;load=0;heat=0;hit=null;brk=null}
+ async function goTo(n){if(busy)return;const r0=reduce;busy=true;reduce=true;turbo=true;log('⏩ skipping ahead…','#f59e0b');
+  try{wipe();const k=n==='b'?10:n;for(let i=0;i<k;i++){hit=null;busy=false;await explode()}if(n==='b'){reduce=r0;turbo=false;await focus();await bankrupt()}}
+  finally{reduce=r0;turbo=false;busy=false}
+  if(n===0)online('active (running), one small rack');if(crashes>=2){await focus();clock=9*60;dayTick(0)}}
  const godQ=['pong · 2ms · auto-scaler added 3 nodes','pong · 1ms · traffic shifted to ap-southeast','pong · 2ms · liquid cooling at 18°C','pong · 1ms · nice try','pong · 3ms · 99.999% and counting'];
  function godPing(){rk.classList.remove('ping');void rk.offsetWidth;rk.classList.add('ping');load++;
   if(load>=80){bankrupt();return}const p=Math.round(load/80*100);
@@ -1618,8 +1699,6 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
  let lyFor=null,played=false;const ensureLy=()=>{if(cur&&lyFor!==cur){lyFor=cur;lyrics(cur)}};
  function play(i){if(i!=null&&lib[i]!==cur)load(i);if(!cur)load(order[pos]);played=true;ensureLy();viz();au.play().catch(()=>{})}
  const step=d=>{if(!lib.length)return;pos=(pos+d+order.length)%order.length;load(order[pos]);play()};
- // visualizer: WebAudio analyser, only drawn while playing and while the panel is open
- let ac,an,raf=0;const cv=$('mpV'),g=cv.getContext('2d');
  // YouTube songs play in YouTube's official embedded player (shown above the tabs); `au` hides which engine is playing
  const yt={p:null,on:false,paused:true,ready:null,vid:''},H={},Ls={};
  const ytLoad=()=>yt.ready||(yt.ready=new Promise(r=>{window.onYouTubeIframeAPIReady=()=>{yt.p=new YT.Player('mpYt',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',videoId:yt.vid,playerVars:{playsinline:1,rel:0,modestbranding:1},
@@ -1637,9 +1716,30 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
    else{if(yt.on&&yt.p&&yt.p.stopVideo)yt.p.stopVideo();yt.on=false;box.hidden=true;au0.src=v}},
   addEventListener(k,f){(Ls[k]=Ls[k]||[]).push(f);au0.addEventListener(k,f)}};
  ['ontimeupdate','onplay','onpause','onloadedmetadata','onerror','onended'].forEach(k=>Object.defineProperty(au,k,{set(f){H[k]=f;au0[k]=f},get(){return H[k]}}));
- function viz(){if(reduce||ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=128;ac.createMediaElementSource(au0).connect(an);an.connect(ac.destination)}catch{ac=null}}
- function draw(){raf=0;if(!an||au.paused||mp.hidden)return;const w=cv.width=cv.clientWidth*devicePixelRatio,h=cv.height,a=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(a);
-  g.clearRect(0,0,w,h);const n=40,bw=w/n;for(let i=0;i<n;i++){const v=a[Math.floor(i*a.length*.75/n)]/255,bh=Math.max(2,v*h);g.fillStyle=i%2?'#2dd4bf':'#14b8a6';g.globalAlpha=.35+v*.65;g.fillRect(i*bw+1,h-bh,bw-2,bh)}
+ // visualizer: log-spaced bands (like a 1/3-octave analyser) in dB, fast attack, slow release, peak caps.
+ // Audio files are read through WebAudio. A YouTube embed can't be read by the page, so on a computer you can click
+ // the bars to share this tab's audio; otherwise they only breathe while it plays.
+ let ac=null,an=null,an2=null,cap=null,raf=0,fd=null,lv=[],pk=[],ph=[];const cv=$('mpV'),g=cv.getContext('2d');
+ const mkAn=()=>{const a=ac.createAnalyser();a.fftSize=4096;a.smoothingTimeConstant=.55;a.minDecibels=-90;a.maxDecibels=-12;return a};
+ function viz(){if(reduce||ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();an=mkAn();ac.createMediaElementSource(au0).connect(an);an.connect(ac.destination)}catch{ac=null}}
+ const canCap=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!matchMedia('(pointer:coarse)').matches;
+ cv.addEventListener('click',async()=>{if(!yt.on||cap||!canCap())return;try{viz();const st=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true,selfBrowserSurface:'include'});
+  st.getVideoTracks().forEach(t=>t.stop());if(!st.getAudioTracks().length){$('mpS').textContent='// no audio shared: tick "share tab audio" next time';return}
+  cap=st;an2=mkAn();ac.createMediaStreamSource(st).connect(an2);ac.resume();st.getAudioTracks()[0].onended=()=>{cap=null;an2=null};kick()}catch{}});
+ function draw(){raf=0;if(au.paused||mp.hidden)return;const dpr=devicePixelRatio||1,w=cv.width=cv.clientWidth*dpr,h=cv.height=cv.clientHeight*dpr||60;
+  const src=yt.on?an2:an,n=Math.max(24,Math.min(72,Math.round(cv.clientWidth/7))),now=performance.now();
+  if(lv.length!==n){lv=Array(n).fill(0);pk=Array(n).fill(0);ph=Array(n).fill(0)}
+  let tgt;
+  if(src){if(!fd||fd.length!==src.frequencyBinCount)fd=new Float32Array(src.frequencyBinCount);src.getFloatFrequencyData(fd);const ny=ac.sampleRate/2,lo=32,hi=Math.min(16000,ny),bin=f=>Math.min(fd.length-1,Math.max(1,Math.round(f/ny*fd.length)));
+   tgt=lv.map((_,i)=>{const a=bin(lo*Math.pow(hi/lo,i/n)),b=Math.max(a,bin(lo*Math.pow(hi/lo,(i+1)/n))-1);let m=-200;for(let k=a;k<=b;k++)if(fd[k]>m)m=fd[k];
+    const tilt=i/n*7;return Math.max(0,Math.min(1,(m+tilt-src.minDecibels)/(src.maxDecibels-src.minDecibels)))})}
+  else{const t=now/1000;tgt=lv.map((_,i)=>.12+.1*Math.sin(t*2.1+i*.45)*Math.sin(t*.7+i*.13)+.05*Math.sin(t*5+i))}
+  g.clearRect(0,0,w,h);const bw=w/n,gr=g.createLinearGradient(0,h,0,0);gr.addColorStop(0,'#0f766e');gr.addColorStop(.6,'#2dd4bf');gr.addColorStop(1,'#99f6e4');
+  for(let i=0;i<n;i++){const v=tgt[i];lv[i]=v>lv[i]?lv[i]+(v-lv[i])*.6:lv[i]*.9+v*.1;
+   if(lv[i]>=pk[i]){pk[i]=lv[i];ph[i]=now}else if(now-ph[i]>350)pk[i]=Math.max(lv[i],pk[i]-.012);
+   const bh=Math.max(2*dpr,lv[i]*h*.92);g.globalAlpha=.55+lv[i]*.45;g.fillStyle=gr;g.fillRect(i*bw+dpr,h-bh,bw-2*dpr,bh);
+   if(src){g.globalAlpha=.9;g.fillStyle='#f0fdfa';g.fillRect(i*bw+dpr,h-pk[i]*h*.92-2*dpr,bw-2*dpr,1.5*dpr)}}
+  g.globalAlpha=1;cv.title=yt.on&&!an2?(canCap()?'click to read this tab’s audio (Chrome asks which tab)':'YouTube audio can’t be read here, the bars only breathe'):'';cv.style.cursor=yt.on&&!an2&&canCap()?'pointer':'';
   raf=requestAnimationFrame(draw)}
  const kick=()=>{if(!raf)raf=requestAnimationFrame(draw)};
  // controls
