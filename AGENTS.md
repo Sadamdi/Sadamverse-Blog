@@ -35,3 +35,49 @@ Project data is in `assets/projects.js` (`window.PROJECTS`) and `assets/media.js
 2. Serve locally: `python -m http.server 8130`.
 3. Check desktop and mobile; `tools/_pw.py` can take screenshots with Playwright.
 4. Commit, then deploy as in `docs/deploy.md`.
+
+## Footer city (easter egg)
+
+The server rack in the footer grows into a small city: 10 stages, from one rack to a ground station with rockets, an ISS and defences.
+
+- **Code:** `assets/city.js`, an ES module with one default export `({$, reduce})`. Its CSS stays in `index.html`. The loader at the end of the main module imports it only when the footer is within 900 px of the viewport, or when the URL has `#evtest`. Bump `city.js?v=N` in that loader after every change, or browsers keep the old file.
+- **Deploy:** upload both `index.html` (to `htdocs`) and `assets/city.js` (to `htdocs/assets`) to both hosts.
+- **Events:** the `EVENTS` table holds `[name, condition(h, day), run, prep]`.
+  - A scheduler rolls every 12 s.
+  - Weights live in `WEIGHT`.
+  - An event that ran in the last 6 rolls gets ×0.15; one that has never run gets ×2.5.
+  - Names starting with `cheat:` only appear in the ⚙ menu.
+  - The ⚙ "run" button queues an event if a scene is still busy.
+- **Space:**
+  - Missions: `launch(kind, pay)`, where `pay` is `sats`, `iss`, `crew`, `repair` or `sentinel`.
+  - The ISS has 8 modules (`MODS`, ports in `PART`).
+  - Docking: `rendezvous()` → `bringISS()` → `issPt()`.
+  - The ISS retires 30 real minutes after it is complete.
+- **Defences:**
+  - Aegis: up to 3, on a roof or on the plaza ground.
+  - Sentinel: up to 3, in orbit.
+  - Shield generators: up to 2.
+  - Each has HP (`hurt`, `hpPaint`, repaired by technicians).
+  - The dome energy (`shp`) refills slowly.
+- **Damage:**
+  - `wreck`, `collapse` and `rebuild`: a ruin is rebuilt about 25 s later, and roof guns go down with their building.
+  - `rail damage` closes the MRT until the rail is repaired.
+  - A 5 s safety net sends a fire truck to anything left burning.
+- **Testing:** `#evtest` exposes `window.__ev`:
+  - `list()`, `run(name)`, `set(stage, hour)` and `st()`.
+  - Jump to a stage with the ⚙ stage menu, then run events.
+  - Leave the page idle for a few minutes and read `#ftL3` to see the scheduler working.
+
+Gotchas we hit:
+
+- **Class names collide.** `.dock` is the side nav. Giving the ISS `.dock` hid it on desktop and pinned it to the right edge on mobile. The ISS uses `.issdk`, and `.fdk` is the food truck, not `.ftk` (the fire truck). Check the class names before you reuse one.
+- **Hoisted `var`.** A `var x = null` placed later in the file resets a value assigned earlier. Declare it without the initialiser.
+- **Animation durations.** `go()` and `move()` clamp their durations, because `animate()` throws on a negative or NaN duration (it happened with a missing `_x`).
+- **Leftover upper stages.** A new launch removes every old `.msn` and `.bstr`.
+
+## Skills
+
+The skills used to build this site live in `SKILLS\` (see its `README.md`), each linked into `~/.claude/skills`:
+
+- `anti-slop`, `impeccable`, `taste-skill`, `humanizer`;
+- `adam-workflows`: `infinityfree-deploy`, `playwright-viewport-check`, `lyric-forced-alignment`, `no-ai-attribution-commit`, `anchored-html-patch`.
