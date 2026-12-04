@@ -1114,7 +1114,7 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
  p.style.left=x0+'px';p.style.top=y0+'px';document.body.appendChild(p);const dx=innerWidth-x0+80,dy=-y0-120;
  p.animate([{transform:'translate(0,0) rotate(-10deg) scale(.4)',opacity:0},{transform:'translate(0,0) rotate(-6deg) scale(1)',opacity:1,offset:.12},{transform:`translate(${dx*.25}px,${40}px) rotate(8deg) scale(1)`,offset:.4},{transform:`translate(${dx*.6}px,${dy*.35}px) rotate(-18deg) scale(.9)`,offset:.7},{transform:`translate(${dx}px,${dy}px) rotate(-28deg) scale(.6)`,opacity:.9}],{duration:1500,easing:'cubic-bezier(.45,0,.35,1)'}).onfinish=()=>p.remove()}
 // ---- footer city: its code is fetched only when you get near the bottom (or open #evtest)
-(()=>{const ft=document.querySelector('.ft');if(!ft)return;let go=false;const load=()=>{if(go)return;go=true;import('./assets/city.js?v=14').then(m=>m.default({$,reduce})).catch(e=>{go=false;console.warn('city',e)})};
+(()=>{const ft=document.querySelector('.ft');if(!ft)return;let go=false;const load=()=>{if(go)return;go=true;import('./assets/city.js?v=15').then(m=>m.default({$,reduce})).catch(e=>{go=false;console.warn('city',e)})};
  if(location.hash==='#evtest')load();else new IntersectionObserver(([e],o)=>{if(e.isIntersecting){o.disconnect();load()}},{rootMargin:'900px 0px'}).observe(ft)})();
 const dlg=$('dlg');const KN={web:'Web',design:'Design',mobile:'Mobile',video:'Video',diagram:'Diagram',art:'Artwork',logo:'Brand'};
 let cur=null,ci=0,kf='all';
@@ -1215,7 +1215,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
  // lyrics follow the song like a streaming app: the active line fills left to right, the pane glides to keep it in view.
  // Scrolling by hand stops following (the highlight keeps going) until "back to the beat" or a tap on a line.
  let follow=true,lyRaf=0,glide=0;const lyBox=$('mpLy'),syncB=$('mpSync');
- function center(i,inst){const p=lyBox.children[i];if(!p)return;const H=lyBox.clientHeight,k=H<220?.12:H<360?.17:.22,pt=Math.round(H*k)+'px',pb=Math.round(H*(1-k))+'px';if(lyBox.style.paddingTop!==pt){lyBox.style.setProperty('padding-top',pt,'important');lyBox.style.setProperty('padding-bottom',pb,'important')}const to=p.offsetTop-H*k-p.offsetHeight*.2;cancelAnimationFrame(glide);
+ function center(i,inst){const p=lyBox.children[i];if(!p)return;const H=lyBox.clientHeight,k=H<220?.07:H<360?.1:.13,pt=Math.round(H*k)+'px',pb=Math.round(H*(1-k))+'px';if(lyBox.style.paddingTop!==pt){lyBox.style.setProperty('padding-top',pt,'important');lyBox.style.setProperty('padding-bottom',pb,'important')}const to=p.offsetTop-H*k-p.offsetHeight*.2;cancelAnimationFrame(glide);
   if(inst||reduce){lyBox.scrollTop=to;return}const from=lyBox.scrollTop,t0=performance.now(),d=480;(function g(n){const q=Math.min(1,(n-t0)/d),e=1-Math.pow(1-q,3);lyBox.scrollTop=from+(to-from)*e;if(q<1)glide=requestAnimationFrame(g)})(t0)}
  // timing shift for this song: the visitor's own (±0.1 s buttons, kept on their device) or the automatic one
  const offs=JSON.parse(localStorage.getItem('ly-off')||'{}'),autoO={},okey=()=>cur?cur.a+'|'+cur.t:'',off=()=>{const k=okey();return k in offs?offs[k]:autoO[k]||0};
