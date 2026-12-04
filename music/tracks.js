@@ -5,28 +5,32 @@ window.TRACKS=[
 "t": "Terbuang Dalam Waktu",
 "f": "music/barasuara-terbuang-dalam-waktu.mp3",
 "c": "music/covers/barasuara-terbuang-dalam-waktu.jpg",
-"d": 281.5
+"d": 281.5,
+"ly": 1
 },
 {
 "a": "Djo",
 "t": "End of Beginning (acoustic cover)",
 "f": "music/djo-end-of-beginning-acoustic.mp3",
 "c": "music/covers/djo-end-of-beginning-acoustic.jpg",
-"d": 164.9
+"d": 164.9,
+"ly": 1
 },
 {
 "a": "Gigi Perez",
 "t": "Sailor Song (acoustic cover)",
 "f": "music/gigi-perez-sailor-song-acoustic.mp3",
 "c": "music/covers/gigi-perez-sailor-song-acoustic.jpg",
-"d": 201.1
+"d": 201.1,
+"ly": 1
 },
 {
 "a": "Justin Bieber ft. Nicki Minaj",
 "t": "Beauty and a Beat",
 "f": "music/justin-bieber-beauty-and-a-beat.mp3",
 "c": "music/covers/justin-bieber-beauty-and-a-beat.jpg",
-"d": 228.1
+"d": 228.1,
+"ly": 1
 },
 {
 "a": "Peterpan",
