@@ -639,7 +639,7 @@ function skBuild(){skb.innerHTML='';const list=sf==='all'?SK:SK.filter(s=>s[2]==
 skf.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;skf.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));sf=b.dataset.k;skBuild()};
 $('sksp').onchange=e=>{tsp=spd=+e.target.value};
 // hovering anywhere on the track eases it to a stop; leaving eases it back (frame-rate independent)
-skb.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;tsp=0}});skb.addEventListener('click',e=>{if(e.pointerType==='mouse')return;hover=!hover;tsp=hover?0:+$('sksp').value;skb.classList.toggle('held',hover)});skb.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;hover=false;tsp=+$('sksp').value});
+skb.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;tsp=0}});let tapAt=null;skb.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')tapAt=[e.clientX,e.clientY]});skb.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||!tapAt)return;const m=Math.hypot(e.clientX-tapAt[0],e.clientY-tapAt[1]);tapAt=null;if(m>12)return;hover=!hover;tsp=hover?0:+$('sksp').value;skb.classList.toggle('held',hover)});skb.addEventListener('pointercancel',()=>tapAt=null);skb.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;hover=false;tsp=+$('sksp').value});
 let skT=performance.now();(function skLoop(now){const dt=Math.min(.05,((now||skT)-skT)/1000);skT=now||skT;
  if(!reduce){spd+=(tsp-spd)*(1-Math.exp(-dt*(tsp?2.2:5)));const dx=spd*48*dt;
   skEls.forEach(d=>{d._x-=dx;if(d._x<-GAP)d._x+=skW;d.style.transform=`translate3d(${(d._x-d._l).toFixed(2)}px,0,0)`})}requestAnimationFrame(skLoop)})();
