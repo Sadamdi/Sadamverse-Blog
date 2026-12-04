@@ -56,14 +56,14 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 .help h2{margin:0 0 6px;font-size:22px}.help p{margin:0 0 14px;color:var(--mu);line-height:1.6}
 .help dl{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;margin:0 0 18px;font-size:14px;align-items:center}.help dt{font:600 12px var(--mono)}.help dd{margin:0}
 .help button{width:100%;padding:12px;border-radius:12px;border:0;background:var(--ac);color:#fff;font:700 15px var(--sans);cursor:pointer}
-.ld{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--bg);font:600 14px var(--mono);color:var(--mu);transition:opacity .5s}.ld.done{opacity:0;pointer-events:none}
-.ld i{display:block;width:140px;height:3px;margin:12px auto 0;background:var(--line);overflow:hidden;border-radius:3px}.ld i:after{content:"";display:block;width:40%;height:100%;background:var(--ac);animation:ld 1s ease-in-out infinite alternate}@keyframes ld{to{transform:translateX(150%)}}
+.ld{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#0b0d0d;font:600 14px/1.8 var(--mono);color:#d6dcda;clip-path:circle(150% at 50% 50%);transition:clip-path .7s cubic-bezier(.7,0,.25,1)}.ld.done{clip-path:circle(0 at 50% 50%);pointer-events:none}.ld p{margin:0}.ld .mu{color:#7d8a87}
+.ld i{display:block;width:180px;height:3px;margin:12px 0 0;background:#26302e;overflow:hidden;border-radius:3px}.ld i:after{content:"";display:block;width:40%;height:100%;background:var(--ac);animation:ld 1s ease-in-out infinite alternate}@keyframes ld{to{transform:translateX(150%)}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
-<div class="ld" id="ld"><div>building the room…<i></i></div></div>
-<header class="top"><a class="back" href="./">← Portfolio</a><span class="ttl">sadamverse <b>/playground</b></span>
+<div class="ld" id="ld"><div><p id="ldA">$ cd ./playground</p><p class="mu" id="ldB">building the room…</p><i></i></div></div>
+<header class="top"><a class="back" href="./#playground">← Portfolio</a><span class="ttl">sadamverse <b>/playground</b></span>
 <div class="r"><button class="ib" id="nightBtn" aria-pressed="false" title="Toggle night">🌙</button><button class="ib" id="helpBtn" title="Controls">?</button></div></header>
 <canvas id="c" tabindex="0" aria-label="3D room. Use the buttons at the bottom to visit each corner."></canvas>
 <div id="labels"></div>
@@ -388,6 +388,10 @@ function frame(){if(!running)return;requestAnimationFrame(frame);const dt=Math.m
 document.addEventListener('visibilitychange',()=>{running=!document.hidden;if(running){clock.getDelta();frame()}});
 R.shadowMap.needsUpdate=true;frame();
 requestAnimationFrame(()=>requestAnimationFrame(()=>$('ld').classList.add('done')));
+// leaving for the portfolio: close the curtain first, the home page opens it again
+addEventListener('pageshow',e=>{if(e.persisted)$('ld').classList.add('done')});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="./"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button||matchMedia('(prefers-reduced-motion:reduce)').matches)return;e.preventDefault();
+ $('ldA').textContent='$ cd ~/sadamverse';$('ldB').textContent='back to the portfolio…';sessionStorage.setItem('pt','1');$('ld').classList.remove('done');setTimeout(()=>location.href=a.href,700)});
 </script>
 </body>
 </html>
