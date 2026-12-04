@@ -667,19 +667,19 @@ const skImg={};SK.forEach(([n,src])=>{if(src){const i=new Image();i.src=src;skIm
 function skMake(x){const [n,src]=skQ[skI++%skQ.length];const d=document.createElement('div');d.className='sk';
  d.innerHTML=`<div class="tile">${src?`<img src="${src}" alt="">`:`<b class="ini">${ini(n)}</b>`}</div><span>${n}</span>`;
  const im=d.querySelector('img');if(im)im.onerror=()=>{im.replaceWith(Object.assign(document.createElement('b'),{className:'ini',textContent:ini(n)}))};
- d.title=n;d._x=x;d.style.left='0';d.style.willChange='transform,opacity';skb.appendChild(d);skEls.push(d);return d}
+ d.title=n;d._x=x;d.style.left='0';d.style.opacity='0';d.style.transform=`translate3d(${x}px,0,0)`;d.style.willChange='transform,opacity';skb.appendChild(d);skEls.push(d);return d}
 function skFill(){const W=skb.clientWidth;let r=skEls.length?skEls[skEls.length-1]._x:-GAP+24;while(r<W+GAP){r+=GAP;skMake(r)}}
-skf.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;skf.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));if(sf===b.dataset.k)return;sf=b.dataset.k;skQ=skList();skI=0;skEls.forEach(d=>d.classList.add('old'));skBoost=1;if(tsp===0&&!hover)tsp=+$('sksp').value};
+skf.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;skf.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));if(sf===b.dataset.k)return;sf=b.dataset.k;skQ=skList();skI=0;skEls.forEach(d=>d.classList.add('old'));};
 $('sksp').onchange=e=>{tsp=spd=+e.target.value};
 // hovering anywhere on the track eases it to a stop; leaving eases it back (frame-rate independent)
 skb.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;tsp=0}});let tapAt=null;skb.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')tapAt=[e.clientX,e.clientY]});skb.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||!tapAt)return;const m=Math.hypot(e.clientX-tapAt[0],e.clientY-tapAt[1]);tapAt=null;if(m>12)return;const tile=e.target.closest('.sk');skb.querySelectorAll('.sk.on').forEach(x=>x!==tile&&x.classList.remove('on'));if(tile&&!tile.classList.contains('on')){tile.classList.add('on');hover=true;tsp=0;skb.classList.add('held')}else skRel()});const skRel=()=>{skb.querySelectorAll('.sk.on').forEach(x=>x.classList.remove('on'));hover=false;tsp=+$('sksp').value;skb.classList.remove('held')};document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&hover&&!skb.contains(e.target))skRel()});skb.addEventListener('pointercancel',()=>tapAt=null);skb.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;hover=false;tsp=+$('sksp').value});
 let skT=performance.now();(function skLoop(now){const dt=Math.min(.05,((now||skT)-skT)/1000);skT=now||skT;
  if(!reduce){spd+=(tsp-spd)*(1-Math.exp(-dt*(tsp?2.2:5)));const dx=spd*48*dt;
   const W=skb.clientWidth,FADE=56;let old=0;
-  for(let i=skEls.length-1;i>=0;i--){const d=skEls[i];d._x-=dx*(skBoost&&!hover?4:1);
+  for(let i=skEls.length-1;i>=0;i--){const d=skEls[i];d._x-=dx;
    if(d._x<-GAP){if(d.classList.contains('on'))skRel();d.remove();skEls.splice(i,1);continue}if(d.classList.contains('old'))old++;
-   const o=Math.max(0,Math.min(1,(d._x+40)/FADE,(W-d._x-24)/FADE));d.style.transform=`translate3d(${d._x.toFixed(2)}px,0,0)`;d.style.opacity=(d.classList.contains('old')?.55:1)*o}
-  if(!old)skBoost=0;skFill()}else if(!skEls.length){skFill();skEls.forEach(d=>d.style.transform=`translate3d(${d._x}px,0,0)`)}requestAnimationFrame(skLoop)})();
+   const o=Math.max(0,Math.min(1,(d._x+40)/FADE,(W-d._x-24)/FADE));d.style.transform=`translate3d(${d._x.toFixed(2)}px,0,0)`;const ta=d.classList.contains('old')?.4:1;d._a=(d._a??1)+(ta-(d._a??1))*(1-Math.exp(-dt*3));d.style.opacity=(d._a*o).toFixed(3)}
+  skFill()}else if(!skEls.length){skFill();skEls.forEach(d=>d.style.transform=`translate3d(${d._x}px,0,0)`)}requestAnimationFrame(skLoop)})();
 skFill();
 
 // ---- resume line fills as you scroll through it
