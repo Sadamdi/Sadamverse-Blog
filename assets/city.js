@@ -340,8 +340,13 @@ export default function({$,reduce}){
  {const i=EVENTS.findIndex(e=>e[0]==='ISS hacked (old)');if(i>=0){issHackFn=EVENTS[i][2];EVENTS.splice(i,1)}}
  if(location.hash==='#evtest')window.__ev={st:()=>({c:crashes,b:busy,l:life}),list:()=>EVENTS.map(e=>e[0]),run:async n=>{const e=EVENTS.find(x=>x[0]===n);if(e[3])e[3]();busy=true;try{await e[2]()}finally{busy=false}},set:(l,h)=>{life=l;clock=h*60;dayTick(0)}};
  const EVB={rainbow:async()=>{const r=put('rbow eg','',300,120);log('🌈 a rainbow after the rain');await sleep(7000);done(r)}};
- setInterval(async()=>{if(evOn||busy||!vis||reduce||life<3||document.hidden)return;if(Math.random()<.4)return;const h=hr(),d=day%7,ok=EVENTS.filter(e=>e[1](h,d));if(!ok.length)return;
-  const e=wpick(ok,h,d);evOn=busy=true;try{await e[2]()}catch(err){}evOn=busy=false},25000);
+ // events: a quick roll every 12 s; ones that ran recently are less likely, ones that never ran get a push
+ const seen={},recent=[];
+ setInterval(async()=>{if(evOn||busy||!vis||reduce||life<3||document.hidden)return;if(Math.random()<.2)return;const h=hr(),d=day%7,ok=EVENTS.filter(e=>!/^cheat/.test(e[0])&&e[1](h,d));if(!ok.length)return;
+  const W0=WEIGHT;const e=(()=>{const w=ok.map(x=>(W0[x[0]]?W0[x[0]](h,d):1)*(recent.includes(x[0])?.15:1)*(seen[x[0]]?1:2.5)),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i]}return ok[ok.length-1]})();
+  seen[e[0]]=1;recent.push(e[0]);if(recent.length>6)recent.shift();evOn=busy=true;try{await e[2]()}catch(err){}evOn=busy=false},12000);
+ // safety net: anything still burning with nobody on it gets a fire truck
+ setInterval(()=>{if(document.hidden||life<3)return;wd.querySelectorAll('.bld.fire,.stn.fire,.kantin.fire').forEach(b=>{if(b._dz||!isFinite(b._x))return;b._ft=(b._ft||0)+1;if(b._ft>=2){b._ft=0;douse(b)}})},5000);
  // the city bus calls at the stop now and then: people get off and on
  setInterval(()=>{if(!vis||reduce||life<5||busy||evOn)return;const h=hr();if(h<6||h>=21||Math.random()<.5)return;const e=EVENTS.find(x=>x[0]==='city bus');evOn=true;e[2]().catch(()=>{}).finally(()=>{evOn=false})},40000);
  // ---------- low Earth orbit: once the launch pad exists the world grows a band of space above the sky.
@@ -385,7 +390,7 @@ export default function({$,reduce}){
   if(Math.random()<demand(h)/3)queueUp(1+(Math.random()*demand(h)*3|0));
   const now=performance.now();if(mrt.running||now<mrt.next)return;mrt.next=now+headway(h);mrtRun()},1000);
  // ---------- picking events: some are likelier at some hours (pickpockets at quiet nights, festivals at weekend nights)
- const WEIGHT={pickpocket:h=>h>=21||h<4?4:h>=18?2:.4,'police patrol':h=>h>=21||h<4?2:1,'weekend festival':()=>5,'night market':(h,d)=>d>=4?2:1,'train collision':()=>.35,'station breakdown':()=>.5,'kantin damage':()=>.5,'rail damage':()=>.35,'alien attack':()=>.5,'alien invasion':()=>.25,'meteor strike':()=>.4,'small meteor':()=>.6,'huge meteor':()=>.2,'meteor storm':()=>.15,reconstruction:()=>8,'defence rebuild':()=>6};
+ const WEIGHT={pickpocket:h=>h>=21||h<4?4:h>=18?2:.4,'police patrol':h=>h>=21||h<4?2:1,'weekend festival':()=>5,'night market':(h,d)=>d>=4?2:1,'train collision':()=>.35,'station breakdown':()=>.5,'kantin damage':()=>.5,'rail damage':()=>.35,'alien attack':()=>.5,'alien invasion':()=>.25,'meteor strike':()=>.4,'small meteor':()=>.6,'huge meteor':()=>.2,'meteor storm':()=>.15,reconstruction:()=>3,'defence rebuild':()=>2};
  function wpick(ok,h,d){const w=ok.map(e=>WEIGHT[e[0]]?WEIGHT[e[0]](h,d):1),s=w.reduce((a,b)=>a+b,0);let r=Math.random()*s;for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i]}return ok[ok.length-1]}
  // ---------- a food truck that looks like one
  const FOODT='<svg viewBox="0 0 120 64" aria-hidden="true"><rect x="2" y="12" width="84" height="40" rx="4" fill="var(--c,#f59e0b)"/><rect x="14" y="2" width="56" height="11" rx="3" fill="#111827"/><text x="42" y="10.5" font-size="8" text-anchor="middle" fill="#fde047" font-family="monospace" font-weight="800">EATS</text><rect x="12" y="22" width="48" height="17" rx="1" fill="#1f2937"/><rect x="16" y="26" width="9" height="9" rx="2" fill="#fbbf24"/><rect x="28" y="28" width="7" height="7" rx="2" fill="#ef4444"/><rect x="38" y="25" width="10" height="10" rx="2" fill="#a3e635"/><rect x="10" y="39" width="52" height="3" fill="#e5e7eb"/><g class="aw2"><path d="M8 18h56l-3 6H11z" fill="#f8fafc"/><path d="M14 18h6l-1 6h-6zM26 18h6l-1 6h-6zM38 18h6l-1 6h-6zM50 18h6l-1 6h-6z" fill="#dc2626"/></g><rect x="66" y="22" width="14" height="18" rx="1" fill="#111827"/><path d="M69 26h8M69 30h8M69 34h6" stroke="#f8fafc" stroke-width="1.2"/><path d="M86 20h18l14 14v18H86z" fill="var(--c2,#d97706)"/><path d="M90 24h12l10 10H90z" fill="#bae6fd"/><rect x="2" y="48" width="116" height="4" rx="2" fill="#374151"/><circle cx="24" cy="54" r="8" fill="#1f2937"/><circle cx="24" cy="54" r="3" fill="#9ca3af"/><circle cx="100" cy="54" r="8" fill="#1f2937"/><circle cx="100" cy="54" r="3" fill="#9ca3af"/></svg>';
@@ -459,7 +464,7 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
  const pop=p=>{const e=wdEl('ac emo',p.x-11,p.y-11,'<span>💥</span>');e.style.fontSize='22px';e.style.zIndex=7;e.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(2.2)',opacity:0}],700).onfinish=()=>e.remove()};
  // ---------- missions: a two-stage rocket. The booster flips and lands back on the pad; the upper stage opens its fairing in orbit.
  let launches=0,issAt=1+(Math.random()*3|0);var want={sentinel:false};
- const plan=()=>want.sentinel?'sentinel':iss>=2&&Math.random()<.18?'crew':sats>12&&Math.random()<.12?'repair':(launches+1>=issAt&&iss<8&&(!iss||(launches>=4&&Math.random()<.45)))?'iss':'sats';
+ const plan=()=>want.sentinel||(launches>=3&&spc&&spc.querySelectorAll('.sent').length<CAPS.sent&&Math.random()<.3)?'sentinel':iss>=2&&Math.random()<.18?'crew':sats>12&&Math.random()<.12?'repair':(launches+1>=issAt&&iss<8&&(!iss||(launches>=4&&Math.random()<.45)))?'iss':'sats';
  const ROCKET2=pay=>`<div class="rku"><svg viewBox="0 0 26 52" aria-hidden="true"><rect x="6" y="26" width="14" height="22" fill="#e5e7eb" stroke="#94a3b8" stroke-width=".6"/><rect x="6" y="44" width="14" height="4" fill="#111827"/></svg><i class="pl ${pay}"></i><svg class="fr fr1" viewBox="0 0 13 30" aria-hidden="true"><path d="M13 0Q2 9 2 20V30H13z" fill="#f8fafc" stroke="#cbd5e1"/></svg><svg class="fr fr2" viewBox="0 0 13 30" aria-hidden="true"><path d="M0 0Q11 9 11 20V30H0z" fill="#f8fafc" stroke="#cbd5e1"/></svg></div>`+
   `<div class="rkb"><svg viewBox="0 0 26 64" aria-hidden="true"><rect x="5" y="0" width="16" height="54" rx="2" fill="#f8fafc" stroke="#94a3b8"/><rect x="5" y="8" width="16" height="5" fill="#0f766e"/><g><rect x="1" y="2" width="4" height="4" fill="#475569"/><rect x="21" y="2" width="4" height="4" fill="#475569"/></g><path d="M8 54h10l2 6H6z" fill="#334155"/><g class="lgs"><path d="M6 48L-3 63" stroke="#334155" stroke-width="2"/><path d="M20 48L29 63" stroke="#334155" stroke-width="2"/></g></svg><i class="flm"></i></div>`;
  const BOOSTER='<svg viewBox="0 0 26 64" aria-hidden="true"><rect x="5" y="0" width="16" height="54" rx="2" fill="#f8fafc" stroke="#94a3b8"/><rect x="5" y="8" width="16" height="5" fill="#0f766e"/><g><rect x="1" y="2" width="4" height="4" fill="#475569"/><rect x="21" y="2" width="4" height="4" fill="#475569"/></g><path d="M8 54h10l2 6H6z" fill="#334155"/><g class="lgs"><path d="M6 48L-3 63" stroke="#334155" stroke-width="2"/><path d="M20 48L29 63" stroke="#334155" stroke-width="2"/></g></svg><i class="flm"></i>';
@@ -542,7 +547,7 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   if(!kind){const r=Math.random();kind=r<.78?'ok':r<.86?'padfire':r<.93?'lost':'fall'}pay=pay||plan();if(pay!=='sats')kind=kind==='fall'?'ok':kind;
   padBusy=true;launches++;const N=10+(Math.random()*11|0);
   log(`🚀 mission ${launches} · ${pay==='sats'?N+' sadamsats':pay==='iss'?'ISS '+MODS[Math.min(iss,7)]+' module':pay==='crew'?'crewed flight, 3 astronauts':pay==='repair'?'satellite servicing tug':'Sentinel defence satellite'} · T-3… 2… 1…`,'#f59e0b');
-  wd.querySelectorAll('.bstr').forEach(e=>e.remove());const R=put('msn eg',ROCKET2(pay),x+11,52);
+  wd.querySelectorAll('.bstr,.msn').forEach(e=>e.remove());const R=put('msn eg',ROCKET2(pay),x+11,52);
   try{log('🏗 assembly: crane stacks the booster, the upper stage, then the '+(pay==='sats'?'satellite fairing':pay==='iss'?'ISS module':'Sentinel'),'#94a3b8');
    const crew=hire(3,4);await Promise.all(crew.map((w,i)=>move(w,X(x)-26+i*16,110)));crew.forEach(w=>w.classList.add('weld'));
    const tw=put('eg',`<svg viewBox="0 0 30 150" width="30" height="150" aria-hidden="true"><path d="M4 150V4h22M4 20h22M4 50h22M4 80h22M4 110h22M4 140h22M26 4v146M4 20l22 30M4 80l22 30" stroke="#f59e0b" stroke-width="2" fill="none"/></svg>`,x-14,52);
@@ -796,7 +801,8 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
  // fire brigade: one engine for a small building, two (one each side) for a wide one; each jet arcs from its nozzle onto the flames
  function jet(x0,y0,x1,y1){const H=Wd.h,sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','jet');sv.setAttribute('width',Wd.w);sv.setAttribute('height',H);
   const cx=(x0+x1)/2,cy=Math.max(y0,y1)+50;sv.innerHTML=`<path d="M${x0} ${H-y0}Q${cx} ${H-cy} ${x1} ${H-y1}" stroke="#7dd3fc" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M${x0} ${H-y0}Q${cx} ${H-cy-6} ${x1} ${H-y1+4}" stroke="#e0f2fe" stroke-width="1.6" fill="none"/>`;wd.appendChild(sv);return sv}
- async function douse(b){if(!b.classList.contains('fire'))return;const two=b._w>=140,bx=X(b._x),by=46+(b.classList.contains('far')?0:0);
+ async function douse(b){if(!b.classList.contains('fire')||b._dz)return;b._dz=1;try{return await douse0(b)}finally{b._dz=0}}
+ async function douse0(b){const two=b._w>=140,bx=X(b._x),by=46+(b.classList.contains('far')?0:0);
   log(two?'🚒🚒 two fire engines on the way':'🚒 fire engine on the way');
   const spots=[{x:Math.max(4,bx-128),r:true}];if(two)spots.push({x:Math.min(Wd.w-124,bx+b._w+4),r:false});
   const tr=spots.map(sp=>{const t=actor('ftk',FTRUCK,sp.r?-130:Wd.w+20,8);return t});
