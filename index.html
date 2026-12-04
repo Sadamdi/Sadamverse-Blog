@@ -370,7 +370,13 @@ dialog{width:min(1180px,96vw);max-height:94vh}
 .mp-ctl .vol{width:70px;margin-left:6px}
 .mp-tabs{display:flex;gap:4px;padding:0 14px;border-bottom:1px solid #1d2423}.mp-tabs button{border:0;background:none;color:#6b7774;font:700 12px var(--mono);padding:8px 8px;cursor:pointer;border-bottom:2px solid transparent}.mp-tabs button[aria-selected=true]{color:#fff;border-color:#2dd4bf}
 .mp-pane{flex:1;min-height:170px;overflow:auto;padding:12px 14px 14px;scrollbar-width:thin;scrollbar-color:#2a3331 transparent}.mp-pane[hidden]{display:none}
-.mp-ly p{margin:0 0 6px;color:#5d6866;transition:color .3s,transform .3s;transform-origin:0 50%}.mp-ly p.on{color:#fff;transform:scale(1.04)}.mp-ly p.past{color:#8b9794}.mp-ly .c{color:#6b7774}
+.mp-ly{position:relative;padding:40% 16px 45%!important;scroll-behavior:auto;-webkit-mask:linear-gradient(transparent,#000 14%,#000 80%,transparent);mask:linear-gradient(transparent,#000 14%,#000 80%,transparent)}
+.mp-ly p{margin:0 0 12px;font:700 16.5px/1.38 var(--sans);letter-spacing:-.01em;color:#4b5654;cursor:pointer;transform-origin:0 50%;transition:color .35s,opacity .35s,transform .45s cubic-bezier(.2,.9,.3,1.2),filter .35s;filter:blur(.4px)}
+.mp-ly p:hover{color:#9aa5a2}.mp-ly p.past{color:#7d8a87;filter:none}
+.mp-ly p.on{filter:none;transform:scale(1.045);color:transparent;background:linear-gradient(90deg,#fff calc(var(--k,0)*100%),#56625f calc(var(--k,0)*100% + 6%));-webkit-background-clip:text;background-clip:text;text-shadow:0 0 18px #2dd4bf33}
+.mp-ly.plain p{filter:none;color:#b9c2c0;cursor:default;font-weight:600}.mp-ly .c{font:12px var(--mono);color:#6b7774;cursor:default;filter:none}
+.mp-sync{position:absolute;right:14px;bottom:14px;z-index:2;height:32px;padding:0 13px;border-radius:999px;border:0;background:#2dd4bf;color:#062c27;font:700 12px var(--mono);cursor:pointer;box-shadow:0 8px 22px -6px #2dd4bf99;transition:opacity .25s,transform .25s}.mp-sync[hidden]{display:block;opacity:0;transform:translateY(10px);pointer-events:none}
+@media (max-width:860px){.mp-ly p{font-size:17.5px}}
 .mp-ls{list-style:none;margin:0;padding:0}.mp-ls li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:6px 6px;border-radius:6px;cursor:pointer}
 .mp-ls li:hover{background:#151a19}.mp-ls li.on{background:#0f2f2b}.mp-ls li.on .n{color:#2dd4bf}.mp-ls .n{color:#56625f;font-size:11.5px}
 .mp-ls .tt{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mp-ls .tt b{color:#e7ecea;font-weight:600}.mp-ls .tt span{color:#6b7774}
@@ -381,25 +387,67 @@ dialog{width:min(1180px,96vw);max-height:94vh}
 .mp-dz.on{opacity:1}.mp-dz div{padding:34px 40px;border:2px dashed #2dd4bf;border-radius:18px;text-align:center}.mp-dz small{display:block;margin-top:8px;color:#7d8a87;font-weight:500}
 @media (max-width:860px){.mp-pill{left:12px;bottom:12px;max-width:calc(100vw - 84px)}.mp{left:8px;right:8px;bottom:8px;width:auto;max-height:calc(100dvh - 70px)}.mp-ctl .vol{display:none}}
 @media (prefers-reduced-motion:reduce){.mp-viz{display:none}}
-.rack .u.ux{display:none}.rack.big .u.ux{display:flex;animation:ux .5s}@keyframes ux{from{opacity:0;transform:scaleY(.2)}}.rack.big{border-color:#0f766e}
-.ft{transition:padding-bottom .9s cubic-bezier(.4,0,.2,1);padding-bottom:84px!important}.ft.big{padding-bottom:300px!important}.ft .site{bottom:64px}
-.site{position:absolute;left:0;right:0;bottom:0;height:220px;pointer-events:none;z-index:2}
-.site .road{position:absolute;left:0;bottom:0;height:14px;width:0;background:#2b2f30;transition:width 1.6s ease-out}.site .road::after{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:repeating-linear-gradient(90deg,#facc15 0 16px,transparent 16px 34px)}
-.site.road .road{width:100%}
-.site .hq{position:absolute;right:max(5%,16px);bottom:14px;width:min(230px,42vw);height:170px}
-.site .bldg{position:absolute;left:0;right:0;bottom:0;height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:calc(170px/6 - 4px);align-content:end;gap:6px 8px;padding:8px 10px;box-sizing:border-box;background:linear-gradient(#1f2928,#141a19);border:2px solid #2a3331;border-bottom:0;border-radius:6px 6px 0 0;overflow:hidden;transition:height 1.1s cubic-bezier(.3,1.3,.5,1)}
-.site .bldg i{display:block;background:#26302e;border-radius:2px;transition:background .5s,box-shadow .5s}
-.site .bldg i.lit{background:#2dd4bf;box-shadow:0 0 8px #2dd4bf88;animation:led 2.3s steps(1) infinite}.site .bldg i.lit:nth-child(3n){animation-duration:1.4s;background:#22c55e}.site .bldg i.lit:nth-child(5n){animation-duration:.8s}
-.site .sign{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translate(-50%,-40px);opacity:0;white-space:nowrap;padding:4px 10px;border-radius:6px;background:#0b0d0d;border:1.5px solid #2dd4bf;color:#5eead4;font:800 12px var(--mono);letter-spacing:.06em;box-shadow:0 0 18px #2dd4bf55;transition:transform .6s cubic-bezier(.3,1.6,.5,1),opacity .3s}
-.site.open .sign{transform:translate(-50%,0);opacity:1}
-.site .crane{position:absolute;right:calc(max(5%,16px) + min(230px,42vw) - 30px);bottom:14px;width:120px;height:150px;transform-origin:50% 100%;transform:scaleY(0);transition:transform .9s cubic-bezier(.3,1.4,.5,1)}.site .crane svg{width:100%;height:100%}
-.site.crane .crane{transform:none}.site .jib{transform-origin:36px 20px;animation:jib 4s ease-in-out infinite alternate}@keyframes jib{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
-.site .veh{position:absolute;bottom:10px;left:0;transition:transform 2.2s cubic-bezier(.3,.8,.4,1)}.site .truck{width:96px;transform:translateX(-120px)}.site .dig{width:100px;transform:translateX(-260px)}
-.site.trucks .truck{transform:translateX(min(30vw,300px))}.site.trucks .dig{transform:translateX(min(12vw,140px))}.site .dig .arm{transform-origin:60px 30px}.site.trucks .dig .arm{animation:dig 1s ease-in-out infinite alternate}@keyframes dig{to{transform:rotate(14deg)}}
-.site .hq.fail .bldg i{background:#ef4444!important;box-shadow:0 0 8px #ef4444;animation:led .3s steps(1) infinite}.site .hq.fail .sign{border-color:#ef4444;color:#fca5a5}
-.site.fall .bldg{height:0!important;transition:height 1.4s cubic-bezier(.6,0,.9,.4)}.site.fall .sign{transform:translate(-30%,150px) rotate(24deg);opacity:0;transition:transform 1.2s cubic-bezier(.6,0,.9,.4),opacity 1.2s}.site.fall .crane{transform:rotate(-80deg);transition:transform 1.2s ease-in}.site.fall .road{opacity:0;transition:opacity 1s}
-.tech.crew .bd{filter:hue-rotate(var(--h,0deg))}.tech.crew .tb{opacity:1}
-@media (max-width:860px){.ft.big{padding-bottom:280px!important}.site .crane{width:84px;height:110px}.site .truck{width:70px}.site .dig{width:72px}}
+/* ---- footer easter egg: the rack grows, then a street with Sadamverse buildings */
+.rack .u.ux{max-height:0;margin-top:-5px;opacity:0;overflow:hidden;transform:translateX(30px);transition:max-height .45s,margin .45s,opacity .35s,transform .45s cubic-bezier(.3,1.4,.5,1)}.rack .u.ux.in{max-height:22px;margin-top:0;opacity:1;transform:none}.rack.big{border-color:#0f766e}
+.ft{transition:padding-bottom .9s cubic-bezier(.4,0,.2,1);padding-bottom:84px!important}.ft.big{padding-bottom:calc(var(--sh,260px) + 70px)!important}
+.bub.peek{left:auto;right:96%;bottom:72%;transform:none;font-size:15px;padding:5px 11px;animation:popl .25s}@keyframes popl{from{transform:scale(.4);opacity:0}}
+.site{position:absolute;left:0;right:0;bottom:64px;height:var(--sh,260px);pointer-events:none;z-index:2;opacity:0;transition:opacity .6s}.ft.big .site{opacity:1}
+.wd{position:absolute;left:0;bottom:0;height:260px;transform-origin:0 100%}
+.wd .road{position:absolute;left:0;right:0;bottom:0;height:30px;background:#2b2f30}.wd .road::after{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:repeating-linear-gradient(90deg,#facc15 0 18px,transparent 18px 38px)}
+.wd .side{position:absolute;left:0;right:0;bottom:30px;height:16px;background:repeating-linear-gradient(90deg,#a8a29e 0 38px,#9a948f 38px 40px);border-top:2px solid #d6d3d1}
+:root[data-theme=dark] .wd .side{background:repeating-linear-gradient(90deg,#3f3c38 0 38px,#35322f 38px 40px);border-color:#4b4742}
+.wd .sky{position:absolute;inset:0 0 46px;opacity:0;transition:opacity 1.2s}.wd.day .sky{opacity:1}
+.wd .sun{position:absolute;top:18px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#fde047 55%,#fbbf24);box-shadow:0 0 40px #fde04799}
+.wd .sun::before{content:"";position:absolute;inset:-16px;border-radius:50%;background:repeating-conic-gradient(#fde04766 0 8deg,transparent 8deg 30deg);animation:spin 30s linear infinite;-webkit-mask:radial-gradient(circle,transparent 26px,#000 27px);mask:radial-gradient(circle,transparent 26px,#000 27px)}
+.wd .cloud{position:absolute;width:90px;height:26px;border-radius:20px;background:#fff;opacity:.85;animation:cl 70s linear infinite}.wd .cloud::before{content:"";position:absolute;left:18px;top:-14px;width:40px;height:34px;border-radius:50%;background:#fff}
+.wd .c1{top:30px;animation-delay:-20s}.wd .c2{top:70px;animation-duration:95s;animation-delay:-60s;scale:.7}@keyframes cl{from{left:-120px}to{left:100%}}
+:root[data-theme=dark] .wd .cloud,:root[data-theme=dark] .wd .cloud::before{background:#3a3f44}
+.site.off *,.site.off *::before{animation-play-state:paused!important}
+/* buildings */
+.bld{position:absolute;pointer-events:auto;cursor:pointer;transition:height 1.4s cubic-bezier(.3,.9,.4,1)}
+.bld::before{content:"";position:absolute;left:-10px;right:-10px;bottom:-3px;height:3px;border-top:2px dashed #f59e0b;opacity:0;transition:opacity .4s}.bld.mark::before{opacity:1}.bld.door-on::before{opacity:0}
+.bld .fd{position:absolute;left:-8px;right:-8px;bottom:-2px;height:8px;background:#78716c;border-radius:2px;transform:scaleX(0);transition:transform .8s}.bld.fnd .fd{transform:none}
+.bld .body{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-auto-rows:1fr;gap:7px 8px;padding:14px 10px 40px;box-sizing:border-box;background:linear-gradient(100deg,#1f2b2a,#121a19 70%);border:2px solid #2f3b39;border-bottom:0;border-radius:4px 4px 0 0;clip-path:inset(calc((1 - var(--p,0)) * 100%) 0 0 0);transition:clip-path 1s cubic-bezier(.3,.9,.4,1)}
+.bld .body::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff12 45%,transparent 60%);pointer-events:none}
+.bld .body i{background:#26302e;border-radius:2px;transition:background .6s,box-shadow .6s}.bld.door-on .body i.on{background:#fde68a;box-shadow:0 0 6px #fde68a66}.bld.door-on .body i.on:nth-child(3n){background:#5eead4;box-shadow:0 0 6px #5eead466}.bld.door-on .body i.tw{animation:led 3.4s steps(1) infinite}
+.bld.dc .body{background:linear-gradient(#0f1514,#0b100f);grid-template-columns:repeat(6,1fr)}.bld.dc .body i,.bld.dc.door-on .body i.on{background-color:#16191a!important;animation:none!important;box-shadow:inset 0 0 0 1px #2a3331;background-image:radial-gradient(#22c55e 1.4px,transparent 2px)!important;background-size:7px 7px;background-position:3px 2px}
+.bld .scaf{position:absolute;left:-9px;right:-9px;bottom:0;height:calc(var(--p,0) * 100% + 8px);background:repeating-linear-gradient(90deg,#d97706 0 3px,transparent 3px 26px),repeating-linear-gradient(0deg,#d97706 0 3px,transparent 3px 22px);opacity:0;transition:height 1s cubic-bezier(.3,.9,.4,1),opacity .6s;z-index:2}.bld.bu .scaf{opacity:.85}
+.bld .door{position:absolute;bottom:0;left:50%;width:24px;height:30px;margin-left:-12px;background:linear-gradient(#5eead455,#0b1211);border:2px solid #64748b;border-bottom:0;border-radius:2px 2px 0 0;opacity:0;transition:opacity .5s}.bld.door-on .door{opacity:1}
+.bld .logo{position:absolute;left:50%;bottom:calc(100% + 6px);display:flex;align-items:center;gap:6px;white-space:nowrap;padding:4px 10px 4px 5px;border-radius:7px;background:#0b0d0d;border:1.5px solid #2a3331;color:#e7ecea;font:800 13px var(--sans);letter-spacing:-.01em;transform:translate(-50%,-30px);opacity:0;transition:transform .7s cubic-bezier(.3,1.6,.5,1),opacity .4s,border-color .4s,box-shadow .4s}
+.bld .logo b{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;font:900 12px var(--sans)}
+.bld.open .logo{transform:translate(-50%,0);opacity:1}.bld.brand .logo{border-color:#2dd4bf;box-shadow:0 0 18px #2dd4bf66;font-size:15px}
+.bld.grow .logo{opacity:0}
+.bld.warm{animation:shake .25s infinite}.bld.hot{animation:shake .12s infinite}.bld.hot .body i,.bld.warm .body i{background:#ef4444!important;box-shadow:0 0 8px #ef4444!important}.bld.warm .body i{background:#f59e0b!important;box-shadow:0 0 8px #f59e0b!important}
+.bld.broke .body{filter:grayscale(1) brightness(.55)}.bld.broke .logo{transform:translate(-50%,0) rotate(8deg);opacity:.6}
+.bld.ping{animation:shake .3s}
+.bld.fall .body{clip-path:inset(100% 0 0 0)!important;transition:clip-path 1.5s cubic-bezier(.6,0,.9,.4)}.bld.fall .logo{transform:translate(-30%,180px) rotate(30deg);opacity:0;transition:transform 1.3s cubic-bezier(.6,0,.9,.4),opacity 1.3s}.bld.fall .door,.bld.fall .fd{opacity:0;transition:opacity 1s}
+.bld .rib{position:absolute;left:50%;bottom:10px;width:80px;margin-left:-40px;height:6px;display:none}.bld.ribbon .rib{display:block}.bld .rib i{position:absolute;top:0;width:50%;height:6px;background:#dc2626;transition:transform 1s cubic-bezier(.5,0,.8,.6)}.bld .rib i:first-child{left:0;transform-origin:0 50%}.bld .rib i+i{right:0;transform-origin:100% 50%}
+.bld.cut .rib i:first-child{transform:rotate(70deg)}.bld.cut .rib i+i{transform:rotate(-70deg)}
+/* crane */
+.crane{position:absolute;width:150px;height:250px;transform-origin:85% 100%;transform:scaleY(0);transition:transform 1s cubic-bezier(.3,1.3,.5,1),opacity .6s;z-index:3}.crane.up{transform:none}.crane.gone{transform:scaleY(0);transition-timing-function:ease-in}
+.crane .mast{position:absolute;right:14px;bottom:0;width:12px;height:244px;background:repeating-linear-gradient(45deg,#eab308 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,#eab308 0 2px,transparent 2px 9px);border-left:2px solid #eab308;border-right:2px solid #eab308}
+.crane .jib{position:absolute;left:0;right:0;top:4px;height:9px;background:repeating-linear-gradient(45deg,#eab308 0 2px,transparent 2px 8px);border-top:2px solid #eab308;border-bottom:2px solid #eab308}
+.crane .cw{position:absolute;right:-6px;top:13px;width:22px;height:14px;background:#57534e}.crane .cab{position:absolute;right:12px;top:15px;width:18px;height:14px;background:#0f766e;border-radius:2px}
+.crane .trol{position:absolute;left:34px;top:13px;width:14px;height:6px;background:#334155;animation:trol 4s ease-in-out infinite alternate}@keyframes trol{to{transform:translateX(30px)}}
+.crane .cable{position:absolute;left:6px;top:6px;width:2px;height:200px;background:#475569}.crane .beam{position:absolute;left:-21px;top:100%;width:44px;height:7px;background:#b45309;border-radius:1px}
+/* actors */
+.ac{position:absolute;left:0;will-change:transform;z-index:4}.ac.fl .bd,.ac.fl>svg{transform:scaleX(-1)}
+.ac svg{width:100%;height:100%;overflow:visible;display:block}.ac .bd{width:100%;height:100%;transform-origin:50% 100%}
+.wk{width:34px;height:49px}.ped{width:17px;height:36px;z-index:5}.car{width:84px;height:33px;z-index:6}.moto{width:44px;height:35px;z-index:6}.mix{width:118px;height:58px;z-index:3}.dig{width:104px;height:61px;z-index:3}.bird{width:22px;height:9px;z-index:1}
+.wk .lg,.ped .lg{transform-box:fill-box;transform-origin:50% 0}.walk .l1{animation:stp .34s infinite alternate}.walk .l2{animation:stp .34s infinite alternate-reverse}.ac.walk .bd{animation:bob .17s infinite alternate}
+.wk .cg{opacity:0;transition:opacity .2s}.wk.c-bag .bag,.wk.c-brk .brk,.wk.c-box .box{opacity:1}
+.wk .ar{transform-box:fill-box;transform-origin:15% 10%}.wk.weld .ar{animation:wr .22s infinite alternate}
+.ac.jump .bd{animation:jmp .45s 2}
+.ped .bag2{display:none}.ped.brief .bag2{display:block}.ac.in{transition:opacity .6s;opacity:0}
+.mix .drum path{stroke-dasharray:9 5}.mix.spin .drum path{animation:drum .5s linear infinite}@keyframes drum{to{stroke-dashoffset:-14}}.dig.work .arm{transform-box:fill-box;transform-origin:0 50%;animation:dig .6s ease-in-out infinite alternate}@keyframes dig{to{transform:rotate(16deg)}}
+.car svg circle:nth-of-type(odd),.moto svg circle{transform-box:fill-box;transform-origin:center}
+.bird svg{animation:flap .3s infinite alternate;transform-origin:center}@keyframes flap{to{transform:scaleY(-.6)}}
+.tree{position:absolute;width:52px;height:78px;transform-origin:50% 100%;animation:grow .8s cubic-bezier(.3,1.5,.5,1);z-index:3}.tree svg{width:100%;height:100%}@keyframes grow{from{transform:scale(0)}}.tree.gone{transform:scale(0);transition:transform .6s}
+.dust{position:absolute;width:12px;height:12px;border-radius:50%;background:#a8a29e;pointer-events:none;z-index:7}
+.cf{position:absolute;width:6px;height:10px;border-radius:1px;z-index:8;pointer-events:none}
+.ac .bub{font-size:12px}
+.ac .bub{font-size:17px;padding:3px 7px;bottom:104%}
+
 /* ---- playground teaser + page transition */
 .pgc{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center;padding:36px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
 .pgc .lede{margin:10px 0 22px}.pgc .keys{margin-top:14px;font:12.5px var(--mono);color:var(--mu)}.pgc kbd{display:inline-block;min-width:22px;padding:1px 6px;margin:0 2px;border:1px solid var(--line);border-radius:5px;font:700 11px var(--mono);text-align:center;background:var(--bg)}
@@ -546,7 +594,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)as.forE
 <div class="mp-prog"><span id="mpCur">0:00</span><input type="range" id="mpSeek" min="0" max="1000" value="0" aria-label="Seek"><span id="mpDur">0:00</span></div>
 <div class="mp-ctl"><button type="button" id="mpSh" aria-pressed="true" title="Shuffle" aria-label="Shuffle">⇄</button><button type="button" id="mpPr" title="Previous" aria-label="Previous">|◀</button><button type="button" class="pp" id="mpPP" aria-label="Play">▶ play</button><button type="button" id="mpNx" title="Next" aria-label="Next">▶|</button><button type="button" id="mpLp" aria-pressed="false" title="Repeat one" aria-label="Repeat one">↻1</button><input class="vol" type="range" id="mpVol" min="0" max="100" value="80" aria-label="Volume"></div>
 <div class="mp-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-t="ly">cat lyrics.lrc</button><button type="button" role="tab" aria-selected="false" data-t="ls">ls ./music</button></div>
-<div class="mp-pane mp-ly" id="mpLy" role="tabpanel"></div>
+<div class="mp-pane mp-ly" id="mpLy" role="tabpanel"></div><button class="mp-sync" id="mpSync" type="button" hidden>⤓ back to the beat</button>
 <div class="mp-pane" id="mpLs" role="tabpanel" hidden><ul class="mp-ls" id="mpList"></ul><div class="mp-drop" id="mpDrop" role="button" tabindex="0"><b>+ drop your own .mp3 here</b> or tap to pick<br>stays on your device, nothing is uploaded</div><input type="file" id="mpFile" accept="audio/*" multiple hidden></div>
 </section>
 <div class="mp-dz" id="mpDz"><div>drop to add to ~/music<small>saved in this browser only, never uploaded</small></div></div>
@@ -879,7 +927,7 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
  // ping it too often and it heats up: amber at 4, red at 6, boom at 8 (heat cools by one every 4 s)
  const warmQ=['pong · 240ms · fans getting loud','pong · 410ms · that’s a lot of pings','pong · 690ms · please, I have a family'],hotQ=['pong · 1200ms · CPU 98%','pong · 2900ms · smells like toast'];
  let heat=0,busy=false;setInterval(()=>{if(!busy&&heat>0){heat--;paint()}},4000);
- const paint=()=>{rk.classList.toggle('warm',heat>=4&&heat<6);rk.classList.toggle('hot',heat>=6)};
+ const paint=()=>{const t=tgt();t.classList.toggle('warm',heat>=4&&heat<6);t.classList.toggle('hot',heat>=6)};
  const sleep=ms=>new Promise(r=>setTimeout(r,ms)),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const fx=(cls,x,y,html,anim,dur)=>{const e=document.createElement('div');e.className=cls;e.style.left=x+'px';e.style.top=y+'px';if(html)e.innerHTML=html;ft.appendChild(e);e.animate(anim,{duration:dur,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove()};
  const spot=()=>{const f=ft.getBoundingClientRect(),r=rk.getBoundingClientRect();return{x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height,W:f.width,b:f.bottom-r.bottom}};
@@ -888,64 +936,166 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
  const TECH='<div class="bd"><svg viewBox="0 0 64 92" aria-hidden="true"><g class="tb"><rect x="2" y="58" width="18" height="13" rx="2" fill="#dc2626"/><rect x="7" y="54" width="8" height="5" rx="2" fill="none" stroke="#7f1d1d" stroke-width="2"/></g><g class="lg l1"><rect x="23" y="60" width="8" height="26" rx="3" fill="#1e3a5f"/><rect x="22" y="84" width="12" height="6" rx="2" fill="#111"/></g><g class="lg l2"><rect x="33" y="60" width="8" height="26" rx="3" fill="#24476f"/><rect x="32" y="84" width="12" height="6" rx="2" fill="#111"/></g><rect x="18" y="34" width="28" height="30" rx="7" fill="#0f766e"/><rect x="18" y="56" width="28" height="4" fill="#134e4a"/><rect x="27" y="40" width="10" height="7" rx="1.5" fill="#99f6e4"/><circle cx="32" cy="23" r="11" fill="#e8b98a"/><circle cx="37" cy="22" r="1.7" fill="#1f2937"/><path d="M36 28q3 1 5-1" stroke="#7c4a2d" stroke-width="1.4" fill="none"/><path d="M20 21a12 12 0 0 1 24 0z" fill="#facc15"/><rect x="18" y="19" width="30" height="3.5" rx="1.5" fill="#eab308"/><g class="ar"><rect x="40" y="37" width="6" height="20" rx="3" fill="#0f766e"/><circle cx="43" cy="58" r="3.4" fill="#e8b98a"/><path d="M43 58l9 9" stroke="#9ca3af" stroke-width="3.2" stroke-linecap="round"/><circle cx="53" cy="68" r="3.4" fill="none" stroke="#9ca3af" stroke-width="2.4"/></g></svg></div>';
  const walkTo=async(t,x,ms)=>{t.classList.add('walk');t.style.transition=`transform ${ms}ms linear`;t.style.transform=`translateX(${x}px)`;await sleep(ms);t.classList.remove('walk')};
  const log=(t,c)=>{L3.innerHTML=c?`<span style="color:${c}">${t}</span>`:t};
- // every crash moves the story on: 1 patch it · 2 build a bigger rack · 3 a crew builds Sadamverse Server Co. · 4 the company goes bust, back to one rack
- let crashes=0;const site=$('site');
+ // every crash levels the story up: 1 patch + more units · 2 a server building · 3 three buildings, Sadamverse the company
+ // 4 repairs and a grand opening · 5 a campus that can't crash any more, unless you ping it ten times harder. A refresh starts over.
+ let crashes=0,god=false,load=0;const site=$('site');
  const tech=(cls='')=>{const t=document.createElement('div');t.className='tech '+cls;t.innerHTML=TECH;ft.appendChild(t);return t};
  const sparkAt=(x,y,n=3)=>{for(let i=0;i<n;i++){const a=-Math.random()*3.1,d=14+Math.random()*22;fx('spark',x,y,'',[{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],380)}};
- async function overheat(lines){busy=true;rk.classList.remove('warm');rk.classList.add('hot');
-  for(const m of lines){log(m,'#ef4444');smoke(3);await sleep(reduce?250:420)}
-  const s=spot();ft.classList.add('flash','quake');rk.classList.remove('hot');rk.classList.add('dead');smoke(10);
-  if(!reduce){fx('boom',s.x+s.w*.15,s.y-10,'BOOM',[{transform:'scale(.3)',opacity:1},{transform:'scale(1.6) rotate(-8deg)',opacity:0}],900);for(let i=0;i<14;i++){const a=Math.random()*6.28,d=40+Math.random()*60;fx('spark',s.x+s.w/2,s.y+s.h/2,'',[{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],600)}}
+ const rel=el=>{const f=ft.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height}};
+ function tgt(){return site.querySelector('.bld.main')||rk}
+ // ---------- the world: a strip of street under the footer, drawn at 1000 units and scaled to fit
+ site.innerHTML='<div class="wd" id="wd"><div class="sky"><div class="sun" data-x="330"></div><div class="cloud c1"></div><div class="cloud c2"></div></div><div class="road"></div><div class="side"></div></div>';
+ const wd=$('wd'),Wd={k:1,w:1000},X=x=>(Wd.w-1000)/2+x;
+ function fit(){const sw=site.clientWidth||ft.clientWidth;Wd.k=Math.min(1,Math.max(sw/1000,.5));Wd.w=sw/Wd.k;wd.style.width=Wd.w+'px';wd.style.transform=`scale(${Wd.k})`;ft.style.setProperty('--sh',260*Wd.k+'px');
+  wd.querySelectorAll('[data-x]').forEach(e=>e.style.left=X(+e.dataset.x)+'px')}
+ fit();addEventListener('resize',fit);
+ let vis=false;new IntersectionObserver(([e])=>{vis=e.isIntersecting;site.classList.toggle('off',!vis)}).observe(ft);
+ const put=(cls,html,x,y,css='')=>{const e=document.createElement('div');e.className=cls;e.innerHTML=html;e.dataset.x=x;e.style.cssText=`left:${X(x)}px;bottom:${y}px;`+css;wd.appendChild(e);return e};
+ // moving things keep their x in world units and glide with transforms
+ const actor=(cls,html,x,y,css='')=>{const e=document.createElement('div');e.className='ac '+cls;e.innerHTML=html;e.style.cssText=`bottom:${y}px;`+css;e._x=x;e.style.transform=`translateX(${x}px)`;wd.appendChild(e);return e};
+ async function move(e,x,speed=70){const d=Math.abs(x-e._x);if(d<1)return;e.classList.toggle('fl',x<e._x);e.classList.add('walk');
+  const a=e.animate([{transform:`translateX(${e._x}px)`},{transform:`translateX(${x}px)`}],{duration:reduce?1:d/speed*1000,easing:'linear',fill:'forwards'});e._x=x;
+  try{await a.finished}catch{}e.style.transform=`translateX(${x}px)`;a.cancel();e.classList.remove('walk')}
+ const dust=(x,y,n=4,big=1)=>{if(reduce)return;for(let i=0;i<n;i++){const d=document.createElement('i');d.className='dust';d.style.left=x+'px';d.style.bottom=y+'px';wd.appendChild(d);
+  d.animate([{transform:'scale(.5)',opacity:.75},{transform:`translate(${(Math.random()-.5)*50*big}px,${-20-Math.random()*40*big}px) scale(${2+big})`,opacity:0}],{duration:900+Math.random()*700,easing:'ease-out'}).onfinish=()=>d.remove()}};
+ const bubble=(e,t,ms)=>{const b=document.createElement('span');b.className='bub';b.textContent=t;e.appendChild(b);if(ms)setTimeout(()=>b.remove(),ms);return b};
+ // ---------- assets (inline SVG, drawn here)
+ const WK='<div class="bd"><svg viewBox="0 0 64 92" aria-hidden="true"><g class="lg l1"><rect x="23" y="60" width="8" height="26" rx="3" fill="#334155"/><rect x="22" y="84" width="12" height="6" rx="2" fill="#111"/></g><g class="lg l2"><rect x="33" y="60" width="8" height="26" rx="3" fill="#3f4f66"/><rect x="32" y="84" width="12" height="6" rx="2" fill="#111"/></g><rect x="18" y="34" width="28" height="30" rx="7" fill="#f97316"/><path d="M18 46h28M18 52h28" stroke="#fde047" stroke-width="2.5"/><circle cx="32" cy="23" r="11" fill="var(--sk,#e8b98a)"/><circle cx="37" cy="22" r="1.7" fill="#1f2937"/><path d="M20 21a12 12 0 0 1 24 0z" fill="var(--hat,#facc15)"/><rect x="18" y="19" width="30" height="3.5" rx="1.5" fill="var(--hat,#facc15)" style="filter:brightness(.85)"/><g class="ar"><rect x="40" y="37" width="6" height="20" rx="3" fill="#ea580c"/><circle cx="43" cy="58" r="3.4" fill="var(--sk,#e8b98a)"/></g><g class="cg bag"><rect x="22" y="2" width="34" height="17" rx="6" fill="#d6d3d1" stroke="#a8a29e" stroke-width="1.5"/><text x="39" y="13.5" font-size="7.5" text-anchor="middle" fill="#57534e" font-family="monospace" font-weight="800">SEMEN</text></g><g class="cg brk"><rect x="40" y="40" width="20" height="6" fill="#b91c1c"/><rect x="40" y="46" width="20" height="6" fill="#dc2626"/><rect x="40" y="52" width="20" height="6" fill="#b91c1c"/></g><g class="cg box"><rect x="38" y="30" width="22" height="30" rx="2" fill="#16191a" stroke="#2dd4bf"/><circle cx="43" cy="36" r="1.6" fill="#22c55e"/><circle cx="43" cy="44" r="1.6" fill="#22c55e"/><circle cx="43" cy="52" r="1.6" fill="#f59e0b"/></g></svg></div>';
+ const PERSON='<div class="bd"><svg viewBox="0 0 30 64" aria-hidden="true"><g class="lg l1"><rect x="9" y="38" width="5" height="22" rx="2" fill="var(--p,#1f2937)"/></g><g class="lg l2"><rect x="15" y="38" width="5" height="22" rx="2" fill="var(--p,#1f2937)"/></g><rect x="7" y="18" width="15" height="23" rx="5" fill="var(--c,#3b82f6)"/><circle cx="15" cy="10" r="7" fill="var(--sk,#e8b98a)"/><path d="M8 9a7 7 0 0 1 14 0c-3-2-10-2-14 0z" fill="var(--hr,#1f2937)"/><rect class="bag2" x="20" y="32" width="8" height="7" rx="1.5" fill="#78350f"/></svg></div>';
+ const CAR='<svg viewBox="0 0 96 38" aria-hidden="true"><path d="M6 26v-7q0-4 4-5l14-3 10-8h28l14 9 12 3q4 1 4 5v6z" fill="var(--c,#ef4444)"/><path d="M36 6h24l10 8H30z" fill="#bae6fd"/><path d="M48 6v8" stroke="var(--c,#ef4444)" stroke-width="3"/><rect x="84" y="18" width="6" height="3" rx="1" fill="#fde68a"/><circle cx="24" cy="28" r="8" fill="#1f2937"/><circle cx="24" cy="28" r="3" fill="#9ca3af"/><circle cx="74" cy="28" r="8" fill="#1f2937"/><circle cx="74" cy="28" r="3" fill="#9ca3af"/></svg>';
+ const MOTO='<svg viewBox="0 0 70 56" aria-hidden="true"><circle cx="14" cy="44" r="10" fill="none" stroke="#1f2937" stroke-width="4"/><circle cx="56" cy="44" r="10" fill="none" stroke="#1f2937" stroke-width="4"/><path d="M14 44l14-12h18l10 12M44 32l6-10" stroke="var(--c,#0f766e)" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="24" y="26" width="22" height="8" rx="4" fill="var(--c,#0f766e)"/><path d="M30 26l4-14 8 2" stroke="#334155" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="28" y="8" width="12" height="14" rx="5" fill="var(--j,#f59e0b)"/><circle cx="36" cy="5" r="6" fill="var(--h,#ef4444)"/></svg>';
+ const MIXER='<svg viewBox="0 0 130 64" aria-hidden="true"><rect x="2" y="40" width="96" height="8" fill="#475569"/><g class="drum"><ellipse cx="52" cy="26" rx="40" ry="17" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/><path d="M22 14l14 26M42 9l14 32M62 9l14 30" stroke="#f97316" stroke-width="4"/></g><path d="M98 18h16l12 14v16H98z" fill="#0f766e"/><path d="M103 22h10l8 10h-18z" fill="#bae6fd"/><circle cx="24" cy="52" r="9" fill="#1f2937"/><circle cx="24" cy="52" r="3.5" fill="#9ca3af"/><circle cx="50" cy="52" r="9" fill="#1f2937"/><circle cx="50" cy="52" r="3.5" fill="#9ca3af"/><circle cx="110" cy="52" r="9" fill="#1f2937"/><circle cx="110" cy="52" r="3.5" fill="#9ca3af"/></svg>';
+ const DIG='<svg viewBox="0 0 120 70" aria-hidden="true"><rect x="10" y="52" width="64" height="14" rx="7" fill="#1f2937"/><circle cx="20" cy="59" r="4" fill="#4b5563"/><circle cx="42" cy="59" r="4" fill="#4b5563"/><circle cx="64" cy="59" r="4" fill="#4b5563"/><rect x="16" y="26" width="50" height="26" rx="3" fill="#f59e0b"/><rect x="22" y="10" width="22" height="18" rx="2" fill="#eab308"/><rect x="26" y="13" width="14" height="10" fill="#bae6fd"/><g class="arm"><path d="M60 32L90 8l22 26" stroke="#d97706" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M106 32l12 6-6 11-14-6z" fill="#57534e"/></g></svg>';
+ const TREE='<svg viewBox="0 0 60 90" aria-hidden="true"><rect x="27" y="52" width="7" height="38" rx="2" fill="#7c4a2d"/><circle cx="30" cy="34" r="22" fill="#15803d"/><circle cx="18" cy="44" r="14" fill="#16a34a"/><circle cx="43" cy="42" r="15" fill="#22c55e"/><circle cx="30" cy="22" r="13" fill="#22c55e"/></svg>';
+ const BIRD='<svg viewBox="0 0 24 10" aria-hidden="true"><path d="M0 6Q6 0 12 6Q18 0 24 6" stroke="#334155" stroke-width="2" fill="none"/></svg>';
+ const LOGO=(t='Sadamverse')=>`<div class="logo"><b>S</b>${t}</div>`;
+ const CRANE='<div class="mast"></div><div class="jib"></div><div class="cw"></div><div class="cab"></div><div class="trol"><i class="cable"><i class="beam"></i></i></div>';
+ // ---------- buildings
+ function building(x,w,h,o={}){const n=o.cols||4,rows=o.rows||Math.max(3,Math.round(h/28));const b=put('bld'+(o.cls?' '+o.cls:''),
+   `<div class="fd"></div><div class="scaf"></div><div class="body" style="--cols:${n}">${'<i></i>'.repeat(n*rows)}</div><div class="door"></div>${o.brand===false?'':LOGO(o.brand||undefined)}<div class="rib"><i></i><i></i></div>`,x,46,`width:${w}px;height:${h}px`);
+  b._x=x;b._w=w;b._h=h;[...b.querySelectorAll('.body i')].forEach(i=>{if(Math.random()<.55)i.classList.add('on');if(Math.random()<.2)i.classList.add('tw')});return b}
+ const floors=(b,p)=>b.style.setProperty('--p',p);
+ // a crane next to a building lifts a beam for every floor
+ const crane=(b)=>{const c=put('crane',CRANE,b._x+b._w-36,46);requestAnimationFrame(()=>c.classList.add('up'));return c};
+ async function lift(c,top){if(!c||reduce)return;const cab=c.querySelector('.cable');const a=cab.animate([{height:'200px'},{height:Math.max(20,236-top)+'px'}],{duration:1300,easing:'ease-in-out',fill:'forwards'});try{await a.finished}catch{}}
+ const done=(e,ms=700)=>{e.classList.add('gone');setTimeout(()=>e.remove(),ms)};
+ // workers haul cement and bricks from the mixer to the site until `job.on` goes false
+ function hire(n,hatSeed=0){const out=[];for(let i=0;i<n;i++){const w=actor('wk',WK,Wd.w+20+i*26,34);const k=(hatSeed+i)%6;
+   w.style.setProperty('--hat',['#facc15','#f8fafc','#38bdf8','#f97316','#a3e635','#f472b6'][k]);w.style.setProperty('--sk',['#e8b98a','#c68e5e','#f1c9a0','#a86f45'][i%4]);out.push(w)}return out}
+ async function haul(w,job,from,to){await sleep(Math.random()*900);while(job.on){await move(w,from+Math.random()*30,80);if(!job.on)break;
+   const c=['bag','brk','bag','box'][Math.floor(Math.random()*(job.box?4:3))];w.classList.add('c-'+c);await sleep(350);
+   await move(w,to+Math.random()*24,62);w.classList.remove('c-'+c);dust(w._x+18,40,3,.5);await sleep(300)}}
+ // put up one building: survey line, foundation, scaffolding, floors (with the crane), then the sign
+ async function construct(b,{F=4,ms=1600,c=null}={}){b.classList.add('mark');await sleep(reduce?0:500);b.classList.add('fnd');dust(X(b._x)+b._w/2,40,6,1);await sleep(reduce?0:800);
+  b.classList.add('bu');for(let f=1;f<=F;f++){lift(c,b._h*f/F);await sleep(reduce?0:ms*.55);floors(b,f/F);dust(X(b._x)+Math.random()*b._w,46+b._h*f/F,3,.6);await sleep(reduce?0:ms*.45)}
+  b.classList.remove('bu');b.classList.add('door-on');await sleep(reduce?0:400)}
+ const openSign=b=>b.classList.add('open');
+ // ---------- ambient life: sun and clouds, then traffic, then people, birds and trees
+ let life=0;const sky=on=>wd.classList.toggle('day',on);
+ const rnd=a=>a[Math.random()*a.length|0];
+ function spawn(){if(!vis||reduce||!life)return;const r=Math.random();
+  if(life>=1&&r<.45){const d=Math.random()<.5,c=actor('car'+(d?'':' fl'),CAR,d?-110:Wd.w+10,d?16:3);c.style.setProperty('--c',rnd(['#ef4444','#3b82f6','#f8fafc','#111827','#eab308','#0f766e','#a855f7']));move(c,d?Wd.w+10:-110,150+Math.random()*80).then(()=>c.remove());return}
+  if(life>=2&&r<.62){const d=Math.random()<.5,m=actor('moto'+(d?'':' fl'),MOTO,d?-80:Wd.w+10,d?16:3);m.style.setProperty('--c',rnd(['#0f766e','#dc2626','#2563eb','#111827']));m.style.setProperty('--h',rnd(['#ef4444','#f8fafc','#facc15','#111827']));move(m,d?Wd.w+10:-80,210).then(()=>m.remove());return}
+  if(life>=2&&r<.9){const d=Math.random()<.5,p=actor('ped'+(Math.random()<.4?' brief':''),PERSON,d?-30:Wd.w+10,30);['--c','--p','--hr'].forEach((v,i)=>p.style.setProperty(v,rnd([['#3b82f6','#ef4444','#f8fafc','#0f766e','#a855f7','#f59e0b'],['#1f2937','#334155','#78350f','#1e3a8a'],['#1f2937','#78350f','#facc15','#111']][i])));p.style.setProperty('--sk',rnd(['#e8b98a','#c68e5e','#f1c9a0','#a86f45']));
+   const bs=[...wd.querySelectorAll('.bld.door-on')],go=bs.length&&Math.random()<.5?rnd(bs):null;
+   if(go){move(p,X(go._x)+go._w/2-9,34).then(()=>{p.classList.add('in');setTimeout(()=>p.remove(),600)})}else move(p,d?Wd.w+10:-30,32).then(()=>p.remove());return}
+  if(life>=2){const b=actor('bird',BIRD,-30,170+Math.random()*60);move(b,Wd.w+30,90).then(()=>b.remove())}}
+ setInterval(spawn,1500);
+ // ---------- stage helpers
+ const focus=async()=>{ft.classList.add('big');fit();await sleep(60);const go=()=>scrollTo({top:document.documentElement.scrollHeight,behavior:reduce?'auto':'smooth'});go();await sleep(900);go();await sleep(500)};
+ async function bang(el,lines){busy=true;const isRack=el===rk;el.classList.remove('warm');el.classList.add('hot');
+  for(const m of lines){log(m,'#ef4444');const q=rel(el);for(let i=0;i<3;i++)fx('puff',q.x+q.w*(.2+Math.random()*.6),q.y,'',[{transform:'translate(0,0) scale(.6)',opacity:.7},{transform:`translate(${(Math.random()-.5)*40}px,-${50+Math.random()*40}px) scale(2.4)`,opacity:0}],1200);await sleep(reduce?250:420)}
+  const s=rel(el);ft.classList.add('flash','quake');el.classList.remove('hot');el.classList.add(isRack?'dead':'broke');
+  if(!reduce){fx('boom',s.x+s.w*.2,s.y-10,'BOOM',[{transform:'scale(.3)',opacity:1},{transform:'scale(1.6) rotate(-8deg)',opacity:0}],900);for(let i=0;i<16;i++){const a=Math.random()*6.28,d=40+Math.random()*70;fx('spark',s.x+s.w/2,s.y+s.h/3,'',[{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],650)}}
   L2.innerHTML='<span style="color:#ef4444">●</span> failed (Result: core-dump), oops';log('$ ping sadamverse → request timed out','#9ca3af');
   setTimeout(()=>ft.classList.remove('flash','quake'),700);await sleep(1300)}
- // one technician: peeks in, panics, fetches the toolbox, works through `jobs`, then leaves
- async function visit(jobs,shout){const s=spot();if(reduce){log('a technician is on the way…');await sleep(1200);for(const m of jobs){log(m);await sleep(700)}return}
+ // the technician: peeks in from the right; `shout` stays up until he is halfway back in
+ async function visit(jobs,{shout='?',units=0}={}){const s=spot();if(reduce){log('a technician is on the way…');await sleep(900);for(const m of jobs){log(m);await sleep(600)}rk.classList.add(...(units?['big']:[]));rk.querySelectorAll('.ux').forEach(u=>units&&u.classList.add('in'));return}
   const t=tech('flip');t.style.bottom=Math.max(8,s.b-6)+'px';const tw=t.offsetWidth,W=s.W;t.style.transform=`translateX(${W+8}px)`;void t.offsetWidth;
-  t.style.transition='transform .5s ease-out';t.style.transform=`translateX(${W-tw*.55}px)`;await sleep(600);say(t,shout||'?',900);await sleep(1000);
-  t.classList.add('jump');say(t,'!!',800);await sleep(800);t.classList.remove('jump','flip');await walkTo(t,W+10,450);await sleep(500);
-  t.classList.add('tool','flip');log('tech: grabbing the toolbox…');const tx=s.x+s.w-tw*.25;await walkTo(t,tx,Math.max(900,(W-tx)*4.2));
+  t.style.transition='transform .5s ease-out';t.style.transform=`translateX(${W-tw*.55}px)`;await sleep(600);
+  const b=bubble(t,shout);b.classList.add('peek');await sleep(1300);t.classList.add('jump');await sleep(500);t.classList.remove('jump','flip');await walkTo(t,W+10,450);await sleep(400);
+  t.classList.add('tool','flip');log(units?'tech: grabbing the toolbox and two new units…':'tech: grabbing the toolbox…');const tx=s.x+s.w-tw*.25,mid=(W+tx)/2;
+  await walkTo(t,mid,Math.max(500,(W-mid)*4.2));b.remove();await walkTo(t,tx,Math.max(500,(mid-tx)*4.2));
   t.classList.add('fix');const sp=setInterval(()=>{const q=spot();sparkAt(q.x+q.w-6,q.y+q.h*.55)},160);
-  for(const m of jobs){log(m);await sleep(900)}clearInterval(sp);t.classList.remove('fix');
+  for(const m of jobs){log(m);await sleep(900)}
+  if(units){rk.classList.add('big');for(const [i,u] of [...rk.querySelectorAll('.ux')].entries()){log(`tech: racking unit ${4+i}/5, screwing it in`);u.classList.add('in');await sleep(400);const q=spot();sparkAt(q.x+q.w*.5,q.y+q.h*.5,6);await sleep(700)}}
+  clearInterval(sp);t.classList.remove('fix');
   log('$ sudo systemctl restart sadamverse');rk.classList.remove('dead');rk.classList.add('boot');await sleep(1000);rk.classList.remove('boot');
-  say(t,'👍 fixed',1100);await sleep(1100);t.classList.remove('flip','tool');await walkTo(t,W+20,Math.max(900,(W-tx)*3.6));t.remove()}
+  bubble(t,'👍 fixed',1100);await sleep(1100);t.classList.remove('flip','tool');await walkTo(t,W+20,Math.max(900,(W-tx)*3.6));t.remove()}
  const online=m=>{rk.classList.remove('dead','boot');L2.innerHTML='<span style="color:#22c55e">●</span> '+m;heat=0;busy=false};
- // the company: road, crane, truck, a datacenter that rises floor by floor while the crew grows to ten
- const CRANE='<svg viewBox="0 0 120 150" aria-hidden="true"><path d="M30 150V20M42 150V20M30 30l12 10M42 40l-12 10M30 50l12 10M42 60l-12 10M30 70l12 10M42 80l-12 10M30 90l12 10M42 100l-12 10M30 110l12 10M42 120l-12 10M30 130l12 10" stroke="#eab308" stroke-width="3" fill="none"/><g class="jib"><path d="M0 20h120M36 20V6M36 6L0 20M36 6l84 14" stroke="#eab308" stroke-width="3" fill="none"/><rect x="2" y="22" width="16" height="12" fill="#57534e"/><path d="M100 20v44" stroke="#9ca3af" stroke-width="1.5"/><rect x="92" y="64" width="16" height="8" fill="#0f766e"/></g></svg>';
- const TRUCK='<svg viewBox="0 0 110 52" aria-hidden="true"><rect x="2" y="8" width="66" height="30" rx="3" fill="#f59e0b"/><path d="M8 14h54v10H8z" fill="#b45309"/><path d="M68 18h22l14 12v8H68z" fill="#eab308"/><path d="M74 21h14l8 7H74z" fill="#bae6fd"/><circle cx="20" cy="42" r="8" fill="#1f2937"/><circle cx="20" cy="42" r="3" fill="#9ca3af"/><circle cx="86" cy="42" r="8" fill="#1f2937"/><circle cx="86" cy="42" r="3" fill="#9ca3af"/></svg>';
- const DIGGER='<svg viewBox="0 0 120 70" aria-hidden="true"><rect x="10" y="50" width="64" height="14" rx="7" fill="#1f2937"/><rect x="16" y="24" width="50" height="26" rx="3" fill="#f59e0b"/><rect x="22" y="10" width="22" height="16" rx="2" fill="#eab308"/><rect x="26" y="13" width="14" height="9" fill="#bae6fd"/><g class="arm"><path d="M60 30L92 8l20 26" stroke="#d97706" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M106 32l12 6-6 10-14-6z" fill="#57534e"/></g></svg>';
- const crew=[];
- async function hire(n,hq){for(let i=0;i<n;i++){const t=tech('crew flip');t.style.setProperty('--h',(crew.length*47)%360+'deg');t.style.bottom='78px';
-   const W=ft.clientWidth,x=hq.l-30+((crew.length*37)%Math.max(60,hq.w+60));t.style.transform=`translateX(${W+10}px)`;crew.push(t);
-   walkTo(t,x,Math.max(900,(W-x)*3)).then(()=>{t.classList.add('fix')});await sleep(380)}}
- const hqBox=()=>{const f=ft.getBoundingClientRect(),r=site.querySelector('.hq').getBoundingClientRect();return{l:r.left-f.left,w:r.width,t:r.top-f.top,h:r.height}};
- async function company(){ft.classList.add('big');log('tech: one rack won’t cut it. calling the crew 📞');
-  site.innerHTML=`<div class="road"></div><div class="crane">${CRANE}</div><div class="veh truck">${TRUCK}</div><div class="veh dig">${DIGGER}</div><div class="hq"><div class="sign">SADAMVERSE SERVER CO.</div><div class="bldg">${'<i></i>'.repeat(24)}</div></div>`;
-  const B=site.querySelector('.bldg'),win=[...B.children],floor=f=>{B.style.height=f*25+'%';win.slice(0,f*6).forEach(w=>w.classList.add('lit'))};
-  if(reduce){site.classList.add('road','crane','trucks');floor(4);site.classList.add('open');for(const m of ['crew: 10 engineers on site','Sadamverse Server Co. is open for business']){log(m);await sleep(700)}rk.classList.add('big');return}
-  await sleep(900);const hq=hqBox();await hire(3,hq);site.classList.add('road');log('crew(3): paving the road…');await sleep(1700);
-  site.classList.add('trucks');log('crew(3): heavy machinery rolling in 🚚');await sleep(1600);
-  site.classList.add('crane');log('crew(3): pouring the foundation');floor(1);await sleep(1300);
-  await hire(2,hq);log('crew(5): framing floor 2');floor(2);await sleep(1500);
-  await hire(2,hq);log('crew(7): racking servers, floor 3');floor(3);await sleep(1500);
-  await hire(3,hq);log('crew(10): cabling floor 4, zip ties everywhere');floor(4);
-  const sp=setInterval(()=>{const b=hqBox();sparkAt(b.l+Math.random()*b.w,b.t+Math.random()*b.h,2)},220);await sleep(2200);clearInterval(sp);
-  site.classList.add('open');rk.classList.remove('dead');rk.classList.add('big','boot');log('🎉 Sadamverse Server Co. is open for business');
-  crew.forEach((t,i)=>setTimeout(()=>{t.classList.remove('fix');t.classList.add('jump');say(t,i%3?'🎉':'🥳',900)},i*90));await sleep(1500);
-  rk.classList.remove('boot');site.classList.remove('trucks');crew.forEach(t=>t.classList.remove('jump','flip'));
-  await Promise.all(crew.map((t,i)=>sleep(i*120).then(()=>walkTo(t,ft.clientWidth+20,1600)).then(()=>t.remove())));crew.length=0;site.classList.remove('crane')}
- async function bankrupt(){const hq=site.querySelector('.hq');if(hq)hq.classList.add('fail');
-  for(const m of ['finance: burn rate 1000%','finance: the electricity bill has its own electricity bill','📉 Sadamverse Server Co. files for bankruptcy']){log(m,'#ef4444');await sleep(reduce?500:1000)}
-  if(!reduce&&hq){const b=hqBox();for(let i=0;i<16;i++)fx('puff',b.l+Math.random()*b.w,b.t+b.h*Math.random(),'',[{transform:'scale(.8)',opacity:.8},{transform:`translate(${(Math.random()-.5)*60}px,-${30+Math.random()*60}px) scale(3)`,opacity:0}],1400+Math.random()*700);
-   site.classList.add('fall');await sleep(1600)}
-  log('liquidator: selling everything except one slightly toasted rack');await sleep(reduce?600:1200);
-  site.className='site';site.innerHTML='';ft.classList.remove('big');rk.classList.remove('big');await sleep(reduce?0:800)}
- async function explode(){crashes++;const big=crashes>=4;
-  await overheat(big?['ERROR: datacenter overheated','ERROR: 10 engineers, 0 coffee','kernel: all racks on fire, this is fine']:['ERROR: stack overflow','ERROR: stack overflow ×12','ERROR: stack overflow ×4096','kernel: core temp 104°C, shutting down…']);
-  if(crashes===1){await visit(['tech: reseating RAM…','tech: new thermal paste, extra','tech: rate limiting your pings ;)']);online('active (running), patched and back online');log('$ ping sadamverse → pong · 8ms · good as new')}
-  else if(crashes===2){await visit(['tech: this one is toast, unboxing a new rack','tech: two more units, bigger fans','tech: please stop pinging it so hard'],'again?');rk.classList.add('big');online('active (running), new rack, twice the units');log('$ ping sadamverse → pong · 6ms · upgraded')}
-  else if(crashes===3){await company();online('active (running), Sadamverse Server Co. · 1 datacenter');log('$ ping sadamverse.co → pong · 2ms · enterprise grade')}
-  else{await bankrupt();crashes=0;online('active (running), back to one small rack. humble beginnings');log('$ ping sadamverse → pong · 12ms · we start again')}}
- rk.onclick=()=>{if(busy)return;if(!on){on=true;ft.classList.add('up')}rk.classList.remove('ping');void rk.offsetWidth;rk.classList.add('ping');heat++;
+ const crewLeave=async crew=>{await Promise.all(crew.map((w,i)=>sleep(i*110).then(()=>move(w,Wd.w+30+i*8,90)).then(()=>w.remove())))};
+ const cheer=async(crew,t)=>{crew.forEach((w,i)=>setTimeout(()=>{w.classList.add('jump');bubble(w,rnd(['🎉','🥳','👏','🙌']),900)},i*80));await sleep(1200);crew.forEach(w=>w.classList.remove('jump'));if(t)log(t)};
+ // ---------- stage 2: one server building (5 crew)
+ async function stage2(){log('tech: a rack won’t cut it. we need a building 🏗️');await focus();sky(true);
+  const B=building(640,150,150,{cls:'main',brand:'dc-01',cols:4});log('surveyor: marking the plot');
+  const dg=actor('dig',DIG,-130,12);await move(dg,X(520),140);dg.classList.add('work');log('excavator: digging the foundation');await sleep(reduce?0:1500);dg.classList.remove('work');
+  const mx=actor('mix',MIXER,-140,8);move(dg,-140,160).then(()=>dg.remove());await move(mx,X(470),120);mx.classList.add('spin');log('mixer: cement truck on site');
+  const crew=hire(5);const c=crane(B);await Promise.all(crew.map((w,i)=>sleep(i*300).then(()=>move(w,X(560+i*20),80))));
+  const job={on:true};crew.forEach(w=>haul(w,job,X(500),X(645)));log('crew(5): hauling cement and bricks');
+  const msgs=['crew(5): ground floor','crew(5): floor 2, more cement!','crew(5): floor 3','crew(5): roof and cooling'];let k=0;const lt=setInterval(()=>log(msgs[Math.min(k++,3)]),1600);
+  await construct(B,{F:4,ms:1600,c});clearInterval(lt);job.on=false;await sleep(900);openSign(B);done(c);
+  rk.classList.add('boot');await sleep(600);await cheer(crew,'🎉 dc-01 is online. a real server building');rk.classList.remove('boot');
+  mx.classList.remove('spin');move(mx,Wd.w+20,140).then(()=>mx.remove());await crewLeave(crew)}
+ // ---------- stage 3: three buildings, the company is born (10 crew)
+ async function fix(b,crew,lines){const tx=X(b._x);await Promise.all(crew.map((w,i)=>move(w,tx+10+i*22,90)));crew.forEach(w=>w.classList.add('weld'));
+  const sp=setInterval(()=>{const q=rel(b);sparkAt(q.x+Math.random()*q.w,q.y+Math.random()*q.h,3)},180);for(const m of lines){log(m);await sleep(reduce?300:1000)}clearInterval(sp);crew.forEach(w=>w.classList.remove('weld'));b.classList.remove('broke')}
+ async function stage3(){log('ops: dc-01 can’t take it alone. calling 10 engineers 📞');await focus();const A=tgt();
+  const crew=hire(10,2);const mx=actor('mix',MIXER,-140,8);move(mx,X(330),120).then(()=>mx.classList.add('spin'));
+  await Promise.all(crew.slice(0,4).map((w,i)=>sleep(i*250).then(()=>move(w,X(700+i*16),80))));
+  await fix(A,crew.slice(0,4),['crew: patching dc-01','crew: new cooling for dc-01']);
+  const L=building(450,120,120,{brand:'dc-02',cols:3}),R=building(810,120,130,{brand:'dc-03',cols:3});const c1=crane(L),c2=crane(R);
+  crew.slice(4).forEach((w,i)=>move(w,X(460+i*14),80));
+  const j1={on:true},j2={on:true,box:true};crew.slice(0,5).forEach(w=>haul(w,j1,X(345),X(455)));crew.slice(5).forEach(w=>haul(w,j2,X(345),X(815)));
+  log('crew(10): two more buildings at once');await Promise.all([construct(L,{F:4,ms:1500,c:c1}),sleep(500).then(()=>construct(R,{F:4,ms:1500,c:c2}))]);
+  j1.on=j2.on=false;await sleep(900);done(c1);done(c2);openSign(L);openSign(R);
+  log('legal: registering the company…');await sleep(1100);A.querySelector('.logo').innerHTML='<b>S</b>Sadamverse';A.classList.add('brand');openSign(A);
+  await cheer(crew,'🏢 Sadamverse is now a company · 3 buildings');life=1;mx.classList.remove('spin');move(mx,Wd.w+20,140).then(()=>mx.remove());await crewLeave(crew)}
+ // ---------- stage 4: repair, then the grand opening
+ async function stage4(){log('ceo: fix it, then let’s make it official');await focus();const A=tgt();const crew=hire(10,4);
+  await Promise.all(crew.map((w,i)=>sleep(i*150).then(()=>move(w,X(560+i*14),85))));await fix(A,crew.slice(0,6),['crew: replacing the burnt racks','crew: fire suppression installed','crew: double power feeds']);
+  // line up by the door, a VIP walks in with scissors
+  A.classList.add('ribbon');const dx=X(A._x)+A._w/2;await Promise.all(crew.map((w,i)=>move(w,dx-150+i*30+(i>4?40:0),80)));crew.forEach(w=>w.classList.remove('fl'));
+  const vip=actor('ped vip',PERSON,Wd.w+10,30);vip.style.setProperty('--c','#111827');vip.style.setProperty('--p','#111827');log('🎀 grand opening ceremony');await move(vip,dx-9,60);
+  bubble(vip,'✂️',1000);await sleep(1000);A.classList.add('cut');log('ceo: Sadamverse is officially open!');confetti(dx);await cheer(crew.concat([vip]));
+  await sleep(600);A.classList.remove('ribbon','cut');vip.classList.add('in');setTimeout(()=>vip.remove(),600);life=2;await crewLeave(crew)}
+ function confetti(x){if(reduce)return;for(let i=0;i<46;i++){const c=document.createElement('i');c.className='cf';c.style.left=x+'px';c.style.bottom='170px';c.style.background=rnd(['#2dd4bf','#f59e0b','#ef4444','#a855f7','#3b82f6','#22c55e']);wd.appendChild(c);
+  const a=Math.random()*Math.PI,v=60+Math.random()*120;c.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${-Math.sin(a)*v*.6}px) rotate(200deg)`,offset:.3},{transform:`translate(${Math.cos(a)*v*1.4}px,${130+Math.random()*30}px) rotate(${400+Math.random()*400}deg)`,opacity:.9}],{duration:2200+Math.random()*900,easing:'cubic-bezier(.2,.6,.4,1)'}).onfinish=()=>c.remove()}}
+ // ---------- stage 5: the campus. HQ grows into a tower, a data hall opens, trees go in. Nothing breaks it after this.
+ async function stage5(){log('board: one more outage? then we go enterprise 🚀');await focus();const A=tgt();const crew=hire(10,1);
+  await Promise.all(crew.map((w,i)=>sleep(i*140).then(()=>move(w,X(520+i*18),85))));await fix(A,crew.slice(0,5),['crew: clearing the damage','crew: reinforcing the frame']);
+  const mx=actor('mix',MIXER,-140,8);move(mx,X(200),120).then(()=>mx.classList.add('spin'));
+  const c=crane(A);log('crew(10): HQ goes up to 8 floors');A.classList.add('bu','grow');A.style.height='235px';A._h=235;floors(A,.62);{const bd=A.querySelector('.body');bd.innerHTML='<i></i>'.repeat(4*8);[...bd.children].forEach(i=>{if(Math.random()<.6)i.classList.add('on');if(Math.random()<.2)i.classList.add('tw')})}
+  const H=building(240,200,100,{cls:'dc',brand:'Sadamverse Cloud',cols:6,rows:3});const job={on:true,box:true};crew.slice(0,5).forEach(w=>haul(w,job,X(215),X(250)));crew.slice(5).forEach(w=>haul(w,{on:true,get on(){return job.on}},X(215),X(640)));
+  await Promise.all([(async()=>{for(let f=1;f<=3;f++){await lift(c,235*(.62+f*.126));floors(A,.62+f*.126);await sleep(reduce?0:700)}A.classList.remove('bu')})(),construct(H,{F:3,ms:1600})]);
+  job.on=false;done(c);openSign(H);A.classList.remove('grow');await sleep(700);
+  log('crew: planting trees 🌳');for(const [i,x] of [140,190,585,940,985].entries()){const t=put('tree',TREE,x,40);await sleep(reduce?0:260)}
+  await cheer(crew,'🌆 Sadamverse campus · tower, data hall, 3 sites');mx.classList.remove('spin');move(mx,Wd.w+20,140).then(()=>mx.remove());life=3;await crewLeave(crew)}
+ // ---------- bankruptcy: only after ~10× the pings, and it cools 10× slower
+ async function bankrupt(){busy=true;const bs=[...wd.querySelectorAll('.bld')];bs.forEach(b=>b.classList.add('hot'));
+  for(const m of ['monitor: 3 regions at 100% CPU','finance: the electricity bill has its own electricity bill','📉 Sadamverse files for bankruptcy']){log(m,'#ef4444');await sleep(reduce?500:1100)}
+  if(!reduce)bs.forEach(b=>{const q=rel(b);for(let i=0;i<6;i++)fx('puff',q.x+Math.random()*q.w,q.y+Math.random()*q.h,'',[{transform:'scale(.8)',opacity:.8},{transform:`translate(${(Math.random()-.5)*60}px,-${30+Math.random()*60}px) scale(3)`,opacity:0}],1500)});
+  bs.forEach(b=>b.classList.add('fall'));wd.querySelectorAll('.tree').forEach(t=>done(t));life=0;await sleep(reduce?300:1700);
+  log('liquidator: selling everything except one slightly toasted rack');await sleep(1200);bs.forEach(b=>b.remove());sky(false);
+  ft.classList.remove('big');rk.classList.remove('big');rk.querySelectorAll('.ux').forEach(u=>u.classList.remove('in'));crashes=0;god=false;load=0;
+  online('active (running), back to one small rack. humble beginnings');log('$ ping sadamverse → pong · 12ms · we start again')}
+ const godQ=['pong · 2ms · auto-scaler added 3 nodes','pong · 1ms · traffic shifted to ap-southeast','pong · 2ms · liquid cooling at 18°C','pong · 1ms · nice try','pong · 3ms · 99.999% and counting'];
+ function godPing(){rk.classList.remove('ping');void rk.offsetWidth;rk.classList.add('ping');load++;
+  if(load>=80){bankrupt();return}const p=Math.round(load/80*100);
+  log(`$ ping sadamverse → ${godQ[load%godQ.length]} · load ${p}%`,p>75?'#ef4444':p>45?'#f59e0b':null)}
+ setInterval(()=>{if(god&&!busy&&load>0)load--},40000);
+ async function explode(){crashes++;const n=crashes;
+  if(n===1){await bang(rk,['ERROR: stack overflow','ERROR: stack overflow ×12','ERROR: stack overflow ×4096','kernel: core temp 104°C, shutting down…']);
+   await visit(['tech: reseating RAM…','tech: new thermal paste, extra'],{shout:'huh?',units:2});online('active (running), patched and upgraded to 5 units');log('$ ping sadamverse → pong · 6ms · upgraded')}
+  else if(n===2){await bang(rk,['ERROR: 5 units, still too many pings','ERROR: rack at 99°C','kernel: shutting down…']);
+   const s=spot(),t=tech('flip');t.style.bottom=Math.max(8,s.b-6)+'px';t.style.transform=`translateX(${s.W+8}px)`;void t.offsetWidth;t.style.transition='transform .5s ease-out';t.style.transform=`translateX(${s.W-t.offsetWidth*.55}px)`;
+   const b=bubble(t,'huh… again?');b.classList.add('peek');await sleep(1800);b.remove();t.style.transform=`translateX(${s.W+20}px)`;await sleep(500);t.remove();
+   await stage2();online('active (running), dc-01 server building online');log('$ ping sadamverse → pong · 4ms · building-grade')}
+  else if(n===3){await bang(tgt(),['ERROR: dc-01 overloaded','ERROR: cooling failure, floor 3','kernel: dc-01 going dark']);await stage3();online('active (running), Sadamverse · 3 buildings');log('$ ping sadamverse → pong · 3ms · company-grade')}
+  else if(n===4){await bang(tgt(),['ERROR: HQ breaker tripped','ERROR: generators coughing','kernel: HQ offline']);await stage4();online('active (running), Sadamverse · officially open');log('$ ping sadamverse → pong · 2ms · grand opening')}
+  else{await bang(tgt(),['ERROR: HQ at max capacity','ERROR: three sites, one bottleneck','kernel: rebooting the company']);await stage5();god=true;load=0;
+   online('active (running), Sadamverse campus · auto-scaling, 3 regions, liquid cooling');log('$ ping sadamverse → pong · 1ms · it can’t crash any more (probably)')}}
+ site.addEventListener('click',e=>{const b=e.target.closest('.bld');if(!b||busy)return;b.classList.remove('ping');void b.offsetWidth;b.classList.add('ping');rk.onclick()});
+ rk.onclick=()=>{if(busy)return;if(god){godPing();return}if(!on){on=true;ft.classList.add('up')}rk.classList.remove('ping');void rk.offsetWidth;rk.classList.add('ping');heat++;
   if(heat>=8){explode();return}paint();L3.textContent='$ ping sadamverse → '+(heat>=6?hotQ[(heat-6)%2]:heat>=4?warmQ[heat-4]:quips[q++%quips.length])}})();// ---- detail view: media viewer, overview / README tabs, info sidebar
 const dlg=$('dlg');const KN={web:'Web',design:'Design',mobile:'Mobile',video:'Video',diagram:'Diagram',art:'Artwork',logo:'Brand'};
 let cur=null,ci=0,kf='all';
@@ -1026,19 +1176,34 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
  // lyrics: lrclib.net, synced if it has them
  const clean=s=>s.replace(/\s*\(.*?\)|\s*\[.*?\]/g,'').replace(/\s+(ft|feat)\.?\s.*$/i,'').split(/,| & | x /i)[0].trim();
  const lyCache={};
+ const dur=t=>new Promise(r=>{if(isFinite(au.duration)&&cur===t&&au.duration)return r(au.duration);const x=new Audio();x.preload='metadata';x.onloadedmetadata=()=>r(x.duration);x.onerror=()=>r(0);x.src=t.f;setTimeout(()=>r(0),4000)});
  async function lyrics(t){const ly=$('mpLy');lrc=[];lyI=-1;const key=t.a+'|'+t.t;ly.innerHTML='<p class="c">// fetching lyrics from lrclib.net…</p>';
-  try{let d=lyCache[key];if(!d){const q=`artist_name=${encodeURIComponent(clean(t.a))}&track_name=${encodeURIComponent(clean(t.t))}`;
-    let r=await fetch('https://lrclib.net/api/get?'+q);d=r.ok?await r.json():null;
-    if(!d||(!d.syncedLyrics&&!d.plainLyrics)){r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(clean(t.a)+' '+clean(t.t)));const a=r.ok?await r.json():[];d=a.find(x=>x.syncedLyrics)||a.find(x=>x.plainLyrics)||null}
+  // lrclib keeps several versions of a song (album, radio edit, live…); take the synced one whose length is closest to this file
+  try{let d=lyCache[key];if(!d){const len=t.d||await dur(t),A=clean(t.a),T=clean(t.t),pick=a=>{const s=a.filter(x=>x.syncedLyrics);return(len&&s.length?s.sort((x,y)=>Math.abs(x.duration-len)-Math.abs(y.duration-len))[0]:s[0])||a.find(x=>x.plainLyrics)||null};
+    let r=await fetch(`https://lrclib.net/api/search?artist_name=${encodeURIComponent(A)}&track_name=${encodeURIComponent(T)}`);d=pick(r.ok?await r.json():[]);
+    if(!d||(len&&Math.abs(d.duration-len)>4)){r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(A+' '+T));const e=pick(r.ok?await r.json():[]);if(e&&(!d||!len||Math.abs(e.duration-len)<Math.abs(d.duration-len)))d=e}
+    if(d&&len&&d.syncedLyrics&&Math.abs(d.duration-len)>6)d={plainLyrics:d.plainLyrics||d.syncedLyrics.replace(/^\[[^\]]*\]\s*/gm,'')};
     lyCache[key]=d||{}}
    if(cur!==t)return;
    if(d&&d.syncedLyrics){lrc=d.syncedLyrics.split('\n').map(l=>{const m=l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);return m?{s:+m[1]*60+ +m[2],x:m[3]}:null}).filter(Boolean);
-    ly.innerHTML=lrc.map(l=>`<p>${esc(l.x)||'♪'}</p>`).join('')+'<p class="c">// lyrics: lrclib.net</p>'}
-   else if(d&&d.plainLyrics)ly.innerHTML=d.plainLyrics.split('\n').map(l=>`<p class="past">${esc(l)||'&nbsp;'}</p>`).join('')+'<p class="c">// lyrics: lrclib.net (not synced)</p>';
+    ly.classList.remove('plain');ly.innerHTML=lrc.map((l,i)=>`<p data-i="${i}">${esc(l.x)||'♪ ♪ ♪'}</p>`).join('')+'<p class="c">// lyrics: lrclib.net</p>';follow=true;$('mpSync').hidden=true;ly.scrollTop=0}
+   else if(d&&d.plainLyrics){ly.classList.add('plain');ly.innerHTML=d.plainLyrics.split('\n').map(l=>`<p class="past">${esc(l)||'&nbsp;'}</p>`).join('')+'<p class="c">// lyrics: lrclib.net (not synced)</p>';}
    else ly.innerHTML='<p class="c">// no lyrics found for this one. just vibe ♪</p>'}catch{if(cur===t)ly.innerHTML='<p class="c">// lyrics offline right now</p>'}}
- function syncLy(){if(!lrc.length)return;const s=au.currentTime+.25;let i=-1;for(let k=0;k<lrc.length&&lrc[k].s<=s;k++)i=k;if(i===lyI)return;lyI=i;
-  const ps=$('mpLy').children;for(let k=0;k<lrc.length;k++){ps[k].classList.toggle('on',k===i);ps[k].classList.toggle('past',k<i)}
-  if(i>=0&&!mp.hidden){const p=ps[i],box=$('mpLy');box.scrollTo({top:p.offsetTop-box.clientHeight*.4,behavior:reduce?'auto':'smooth'})}}
+ // lyrics follow the song like a streaming app: the active line fills left to right, the pane glides to keep it in view.
+ // Scrolling by hand stops following (the highlight keeps going) until "back to the beat" or a tap on a line.
+ let follow=true,lyRaf=0,glide=0;const lyBox=$('mpLy'),syncB=$('mpSync');
+ function center(i,inst){const p=lyBox.children[i];if(!p)return;const to=p.offsetTop-lyBox.clientHeight/2+p.offsetHeight/2;cancelAnimationFrame(glide);
+  if(inst||reduce){lyBox.scrollTop=to;return}const from=lyBox.scrollTop,t0=performance.now(),d=480;(function g(n){const q=Math.min(1,(n-t0)/d),e=1-Math.pow(1-q,3);lyBox.scrollTop=from+(to-from)*e;if(q<1)glide=requestAnimationFrame(g)})(t0)}
+ function syncLy(){if(!lrc.length)return;const s=au.currentTime+.15;let i=-1;for(let k=0;k<lrc.length&&lrc[k].s<=s;k++)i=k;
+  const ps=lyBox.children;if(i>=0){const a=lrc[i].s,b=(lrc[i+1]||{s:a+4}).s;ps[i].style.setProperty('--k',Math.max(0,Math.min(1,(s-a)/Math.max(.3,b-a))).toFixed(3))}
+  if(i===lyI)return;lyI=i;for(let k=0;k<lrc.length;k++){ps[k].classList.toggle('on',k===i);ps[k].classList.toggle('past',k<i)}
+  if(i>=0&&!mp.hidden&&follow&&!lyBox.hidden)center(i)}
+ const lyLoop=()=>{lyRaf=0;if(au.paused||mp.hidden)return;syncLy();lyRaf=requestAnimationFrame(lyLoop)};const lyKick=()=>{if(!lyRaf)lyRaf=requestAnimationFrame(lyLoop)};
+ const unfollow=()=>{if(!lrc.length||!follow)return;follow=false;cancelAnimationFrame(glide);syncB.hidden=false};
+ ['wheel','touchmove'].forEach(ev=>lyBox.addEventListener(ev,unfollow,{passive:true}));lyBox.addEventListener('keydown',e=>{if(/Arrow|Page|Home|End/.test(e.key))unfollow()});
+ lyBox.addEventListener('pointerdown',e=>{if(e.target===lyBox)unfollow()});
+ syncB.onclick=()=>{follow=true;syncB.hidden=true;if(lyI>=0)center(lyI)};
+ lyBox.addEventListener('click',e=>{const p=e.target.closest('p[data-i]');if(!p||!lrc.length)return;au.currentTime=lrc[+p.dataset.i].s;follow=true;syncB.hidden=true;lyI=-2;if(au.paused)play();syncLy()});
  // list
  function render(){$('mpList').innerHTML=lib.map((t,i)=>`<li data-i="${i}" class="${t===cur?'on':''}"><span class="n">${t===cur&&!au.paused?'▶':String(i+1).padStart(2,'0')}</span><span class="tt"><b>${esc(t.t)}</b> <span>· ${esc(t.a)}</span></span>${t.local?`<span><span class="lc">local</span> <button class="rm" type="button" data-rm="${i}" aria-label="Remove">✕</button></span>`:'<span></span>'}</li>`).join('')}
  $('mpList').onclick=async e=>{const rm=e.target.closest('[data-rm]');if(rm){const t=lib[+rm.dataset.rm];try{await tx('readwrite',s=>s.delete(t.id))}catch{}
@@ -1067,13 +1232,13 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
  const vol=$('mpVol'),seek=$('mpSeek');vol.oninput=()=>{au.volume=vol.value/100;vol.style.setProperty('--p',vol.value+'%')};vol.oninput();
  seek.oninput=()=>{if(au.duration)au.currentTime=seek.value/1000*au.duration};
  au.ontimeupdate=()=>{const p=au.duration?au.currentTime/au.duration*1000:0;seek.value=p;seek.style.setProperty('--p',p/10+'%');$('mpCur').textContent=fmt(au.currentTime);syncLy()};
- au.onloadedmetadata=()=>$('mpDur').textContent=fmt(au.duration);au.onplay=au.onpause=ui;au.onended=()=>step(1);
+ au.addEventListener('play',lyKick);au.onloadedmetadata=()=>$('mpDur').textContent=fmt(au.duration);au.onplay=au.onpause=ui;au.onended=()=>step(1);
  au.onerror=()=>{if(cur){$('mpS').textContent='// could not load this file, skipping';setTimeout(()=>step(1),1200)}};
  if('mediaSession' in navigator){const ms=navigator.mediaSession;ms.setActionHandler('play',()=>play());ms.setActionHandler('pause',()=>au.pause());ms.setActionHandler('nexttrack',()=>step(1));ms.setActionHandler('previoustrack',()=>step(-1))}
  // open / close
- const open=o=>{mp.hidden=!o;pill.style.opacity=o?0:1;pill.style.pointerEvents=o?'none':'';if(o){ensureLy();kick();syncLy()}};
+ const open=o=>{mp.hidden=!o;pill.style.opacity=o?0:1;pill.style.pointerEvents=o?'none':'';if(o){ensureLy();kick();lyKick();lyI=-2;follow=true;syncB.hidden=true;syncLy()}};
  pill.onclick=()=>open(true);$('mpX').onclick=()=>open(false);addEventListener('keydown',e=>{if(e.key==='Escape'&&!mp.hidden)open(false)});
- const tab=k=>{document.querySelectorAll('.mp-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k));$('mpLy').hidden=k!=='ly';$('mpLs').hidden=k!=='ls'};
+ const tab=k=>{document.querySelectorAll('.mp-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k));$('mpLy').hidden=k!=='ly';$('mpLs').hidden=k!=='ls';if(k!=='ly')syncB.hidden=true;else{follow=true;if(lyI>=0)center(lyI,true)}};
  document.querySelector('.mp-tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)};
  // adding songs: picker, drop on the panel, or drop anywhere on the page
  const fi=$('mpFile'),dz=$('mpDz');$('mpDrop').onclick=()=>fi.click();$('mpDrop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}};fi.onchange=()=>{add([...fi.files]);fi.value=''};
