@@ -23,4 +23,18 @@ if (!$gh) {
   } elseif (is_file($cache)) $gh = json_decode(file_get_contents($cache), true);
 }
 if ($gh) $out += $gh;
+// site visits: our own counter, +1 when the page asks with ?hit=1 (the page sends it once per browser session)
+$vf = __DIR__ . '/visits.json';
+$fp = @fopen($vf, 'c+');
+$visits = 0;
+if ($fp && flock($fp, LOCK_EX)) {
+  $visits = (int) (json_decode(stream_get_contents($fp), true)['n'] ?? 0);
+  if (isset($_GET['hit'])) {
+    $visits++;
+    ftruncate($fp, 0); rewind($fp); fwrite($fp, json_encode(['n' => $visits]));
+  }
+  flock($fp, LOCK_UN); fclose($fp);
+}
+$out['site_visits'] = $visits;
+$out['total_views'] = ($out['views'] ?? 0) + $visits;
 echo json_encode($out);
