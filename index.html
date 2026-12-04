@@ -1009,9 +1009,10 @@ skf.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;skf.querySelector
 $('sksp').onchange=e=>{tsp=spd=+e.target.value};
 // hovering anywhere on the track eases it to a stop; leaving eases it back (frame-rate independent)
 skb.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;tsp=0}});let tapAt=null;skb.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')tapAt=[e.clientX,e.clientY]});skb.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||!tapAt)return;const m=Math.hypot(e.clientX-tapAt[0],e.clientY-tapAt[1]);tapAt=null;if(m>12)return;const tile=e.target.closest('.sk');skb.querySelectorAll('.sk.on').forEach(x=>x!==tile&&x.classList.remove('on'));if(tile&&!tile.classList.contains('on')){tile.classList.add('on');hover=true;tsp=0;skb.classList.add('held')}else skRel()});const skRel=()=>{skb.querySelectorAll('.sk.on').forEach(x=>x.classList.remove('on'));hover=false;tsp=+$('sksp').value;skb.classList.remove('held')};document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&hover&&!skb.contains(e.target))skRel()});skb.addEventListener('pointercancel',()=>tapAt=null);skb.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;hover=false;tsp=+$('sksp').value});
-let skT=performance.now();(function skLoop(now){const dt=Math.min(.05,((now||skT)-skT)/1000);skT=now||skT;
+let skT=performance.now(),skVis=true,skBW=skb.clientWidth;new IntersectionObserver(([e])=>{skVis=e.isIntersecting},{rootMargin:'100px'}).observe(skb);new ResizeObserver(()=>{skBW=skb.clientWidth}).observe(skb);
+(function skLoop(now){if(!skVis||document.hidden){skT=now||performance.now();requestAnimationFrame(skLoop);return}const dt=Math.min(.05,((now||skT)-skT)/1000);skT=now||skT;
  if(!reduce){spd+=(tsp-spd)*(1-Math.exp(-dt*(tsp?2.2:5)));const dx=spd*48*dt;
-  const W=skb.clientWidth,FADE=56;let old=0;
+  const W=skBW,FADE=56;let old=0;
   for(let i=skEls.length-1;i>=0;i--){const d=skEls[i];d._x-=dx;
    if(d._x<-GAP){if(d.classList.contains('on'))skRel();d.remove();skEls.splice(i,1);continue}if(d.classList.contains('old'))old++;
    const o=Math.max(0,Math.min(1,(d._x+40)/FADE,(W-d._x-24)/FADE));d.style.transform=`translate3d(${d._x.toFixed(2)}px,0,0)`;const ta=d.classList.contains('old')?.4:1;d._a=(d._a??1)+(ta-(d._a??1))*(1-Math.exp(-dt*3));d.style.opacity=(d._a*o).toFixed(3)}
@@ -1047,7 +1048,7 @@ function layTL(){const items=[...tl.children].filter(e=>!e.classList.contains('t
   if(e.classList.contains('tl-g')){e.style.width='100%';e.style.margin='0';const top=Math.max(L,R)+(L||R?36:0);e.style.top=top+'px';L=R=top+e.offsetHeight+28;last=-1e9;return}
   const r=e.classList.contains('r');const top=Math.max(r?R:L,last+90);e.style.top=top+'px';last=top;const b=top+e.offsetHeight;r?R=b:L=b});
  tl.style.height=Math.max(L,R)+'px'}
-const tlc=$('tlCube');layTL();addEventListener('resize',layTL);document.fonts?.ready.then(layTL);addEventListener('load',layTL);addEventListener('scroll',()=>{const r=tl.getBoundingClientRect();const pr=cl((innerHeight*.6-r.top)/r.height);tlf.style.height=(pr*100)+'%';tlc.style.transform=`rotateX(${pr*720}deg) rotateY(${pr*540}deg)`},{passive:true});
+const tlc=$('tlCube');layTL();addEventListener('resize',layTL);document.fonts?.ready.then(layTL);addEventListener('load',layTL);let tlQ=0,tlV=true,tlP=-1;new IntersectionObserver(([e])=>{tlV=e.isIntersecting},{rootMargin:'200px'}).observe(tl);const tlU=()=>{tlQ=0;const r=tl.getBoundingClientRect();const pr=cl((innerHeight*.6-r.top)/r.height);if(Math.abs(pr-tlP)<.001)return;tlP=pr;tlf.style.height=(pr*100)+"%";tlc.style.transform=`rotateX(${pr*720}deg) rotateY(${pr*540}deg)`};addEventListener('scroll',()=>{if(tlV&&!tlQ)tlQ=requestAnimationFrame(tlU)},{passive:true});tlU();
 
 // ---- media for every project (real screenshots, design renders, demo clips) from assets/media.js
 const MED=window.MEDIA||{};const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1114,7 +1115,7 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
  p.style.left=x0+'px';p.style.top=y0+'px';document.body.appendChild(p);const dx=innerWidth-x0+80,dy=-y0-120;
  p.animate([{transform:'translate(0,0) rotate(-10deg) scale(.4)',opacity:0},{transform:'translate(0,0) rotate(-6deg) scale(1)',opacity:1,offset:.12},{transform:`translate(${dx*.25}px,${40}px) rotate(8deg) scale(1)`,offset:.4},{transform:`translate(${dx*.6}px,${dy*.35}px) rotate(-18deg) scale(.9)`,offset:.7},{transform:`translate(${dx}px,${dy}px) rotate(-28deg) scale(.6)`,opacity:.9}],{duration:1500,easing:'cubic-bezier(.45,0,.35,1)'}).onfinish=()=>p.remove()}
 // ---- footer city: its code is fetched only when you get near the bottom (or open #evtest)
-(()=>{const ft=document.querySelector('.ft');if(!ft)return;let go=false;const load=()=>{if(go)return;go=true;import('./assets/city.js?v=15').then(m=>m.default({$,reduce})).catch(e=>{go=false;console.warn('city',e)})};
+(()=>{const ft=document.querySelector('.ft');if(!ft)return;let go=false;const load=()=>{if(go)return;go=true;import('./assets/city.js?v=16').then(m=>m.default({$,reduce})).catch(e=>{go=false;console.warn('city',e)})};
  if(location.hash==='#evtest')load();else new IntersectionObserver(([e],o)=>{if(e.isIntersecting){o.disconnect();load()}},{rootMargin:'900px 0px'}).observe(ft)})();
 const dlg=$('dlg');const KN={web:'Web',design:'Design',mobile:'Mobile',video:'Video',diagram:'Diagram',art:'Artwork',logo:'Brand'};
 let cur=null,ci=0,kf='all';
