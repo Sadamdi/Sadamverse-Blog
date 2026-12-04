@@ -396,6 +396,16 @@ dialog{width:min(1180px,96vw);max-height:94vh}
 .mp-dz.on{opacity:1}.mp-dz div{padding:34px 40px;border:2px dashed #2dd4bf;border-radius:18px;text-align:center}.mp-dz small{display:block;margin-top:8px;color:#7d8a87;font-weight:500}
 @media (max-width:860px){.ft-log{padding-right:56px}.mp-pill{left:12px;bottom:12px;max-width:calc(100vw - 84px)}.mp{left:8px;right:8px;bottom:8px;width:auto;max-height:calc(100dvh - 70px)}.mp-ctl .vol{display:none}}
 @media (prefers-reduced-motion:reduce){.mp-viz{display:none}}
+/* player as a widget: drag anywhere, resize from the corner, layout follows the size */
+.mp-bar{cursor:grab;touch-action:none;user-select:none}.mp.drag,.mp.drag .mp-bar{cursor:grabbing;transition:none}.mp.drag{opacity:.92}
+.mp.sized{max-height:none}.mp.sized .mp-pane{min-height:0}
+.mp-rz{position:absolute;right:0;bottom:0;z-index:5;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,#3b4a47 52% 60%,transparent 60% 70%,#3b4a47 70% 78%,transparent 78%)}
+.mp-rz:hover{background:linear-gradient(135deg,transparent 52%,#2dd4bf 52% 60%,transparent 60% 70%,#2dd4bf 70% 78%,transparent 78%)}
+.mp.w-s .mp-now{grid-template-columns:48px 1fr;gap:10px;padding:10px 12px 4px}.mp.w-s .mp-ctl .vol,.mp.w-s .mp-src{display:none}.mp.w-s .mp-ctl{gap:4px;padding:4px 8px 8px}
+.mp.w-xs .mp-now{grid-template-columns:1fr}.mp.w-xs .mp-now img,.mp.w-xs .mp-bar span{display:none}.mp-x{margin-left:auto}
+.mp.h-s .mp-tabs,.mp.h-s .mp-pane,.mp.h-s .mp-off,.mp.h-s .mp-sync{display:none!important}.mp.h-xs .mp-viz,.mp.h-xs .mp-yt{display:none}
+.mp-pill{touch-action:none;user-select:none}.mp-pill.drag{transition:none;transform:scale(1.06);cursor:grabbing}.mp-pill.snap{transition:left .3s cubic-bezier(.2,.9,.3,1.15),top .3s cubic-bezier(.2,.9,.3,1.15),transform .25s,opacity .25s}
+
 /* ---- footer easter egg: the rack grows, then a street with Sadamverse buildings */
 .rack .u.ux{max-height:0;margin-top:-5px;opacity:0;overflow:hidden;transform:translateX(30px);transition:max-height .45s,margin .45s,opacity .35s,transform .45s cubic-bezier(.3,1.4,.5,1)}.rack .u.ux.in{max-height:22px;margin-top:0;opacity:1;transform:none}.rack.big{border-color:#0f766e}
 .ft{transition:padding-bottom .9s cubic-bezier(.4,0,.2,1);padding-bottom:84px!important}.ft.big{padding-bottom:calc(var(--sh,380px) + 96px)!important}
@@ -1880,6 +1890,53 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
  // start: bundled + saved songs, shuffled fresh on every visit, nothing plays until asked
  tx('readonly',s=>s.getAll()).then(a=>{(a||[]).forEach(t=>lib.push(mine(t)))}).catch(()=>{}).finally(()=>{const sv=JSON.parse(localStorage.getItem('mp-list')||'[]');if(sv.length)lib.sort((x,y)=>{const a=sv.indexOf(x.id),b=sv.indexOf(y.id);return(a<0?1e4:a)-(b<0?1e4:b)});reorder();if(lib.length)load(order[0])});
  addEventListener('pagehide',()=>urls.forEach(u=>URL.revokeObjectURL(u)))})();
+</script>
+<script>
+// music player as a movable, resizable widget (pill and window), saved per device
+(()=>{const mp=document.getElementById('mp'),pill=document.getElementById('mpPill');if(!mp||!pill)return;
+ const K='sv-mp-lay',vw=()=>innerWidth,vh=()=>innerHeight,M=8,mob=()=>vw()<=860;let L={};try{L=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+ const save=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const rz=document.createElement('div');rz.className='mp-rz';rz.title='drag to resize';rz.setAttribute('aria-hidden','true');mp.appendChild(rz);
+ // layout classes follow the widget size, like a phone home-screen widget
+ const fitCls=()=>{const r=mp.getBoundingClientRect();if(!r.width)return;mp.classList.toggle('w-s',r.width<340);mp.classList.toggle('w-xs',r.width<270);mp.classList.toggle('h-s',mp.classList.contains('sized')&&r.height<330);mp.classList.toggle('h-xs',mp.classList.contains('sized')&&r.height<230)};
+ new ResizeObserver(fitCls).observe(mp);
+ const putP=()=>{const p=L.p;if(!p){pill.style.cssText='';return}const r=pill.getBoundingClientRect(),w=r.width||200,h=r.height||44;
+  const x=p.side==='r'?vw()-w-M-4:M+4,y=cl(p.y*vh(),M,vh()-h-M);Object.assign(pill.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto'})};
+ const putW=()=>{const w=L.w;if(!w){mp.style.cssText='';mp.classList.remove('sized');placeNearPill();return}
+  const W=cl(w.w,240,vw()-2*M),H=w.h?cl(w.h,150,vh()-2*M):0;mp.style.width=W+'px';mp.style.right='auto';mp.style.bottom='auto';
+  if(H){mp.style.height=H+'px';mp.classList.add('sized')}else{mp.style.height='';mp.classList.remove('sized')}
+  const h=mp.offsetHeight||H||400;mp.style.left=cl(w.x*vw(),M,vw()-W-M)+'px';mp.style.top=cl(w.y*vh(),M,vh()-h-M)+'px';fitCls()};
+ // no saved window: open from the corner the pill sits in
+ function placeNearPill(){if(!L.p)return;const r=mp.offsetHeight||480,W=mob()?vw()-16:Math.min(400,vw()-32);mp.style.width=W+'px';mp.style.right='auto';mp.style.bottom='auto';
+  mp.style.left=(L.p.side==='r'?vw()-W-M:M)+'px';const pr=pill.getBoundingClientRect();mp.style.top=cl(pr.bottom-r,M,vh()-r-M)+'px';mp.style.transformOrigin=(L.p.side==='r'?'100% ':'0 ')+(L.p.y>.5?'100%':'0')}
+ // generic pointer drag
+ const drag=(el,on)=>el.addEventListener('pointerdown',e=>{if(e.button>0)return;on(e)});
+ drag(mp.querySelector('.mp-bar'),e=>{if(e.target.closest('button'))return;e.preventDefault();const r=mp.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;let moved=0;
+  const mv=ev=>{if(!moved){moved=1;mp.classList.add('drag');mp.style.width=r.width+'px';mp.style.right='auto';mp.style.bottom='auto'}
+   mp.style.left=cl(ev.clientX-ox,M,vw()-r.width-M)+'px';mp.style.top=cl(ev.clientY-oy,M,vh()-mp.offsetHeight-M)+'px'};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);mp.classList.remove('drag');if(!moved)return;
+   const q=mp.getBoundingClientRect();L.w={x:q.left/vw(),y:q.top/vh(),w:q.width,h:mp.classList.contains('sized')?q.height:0};save()};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+ drag(rz,e=>{e.preventDefault();e.stopPropagation();const r=mp.getBoundingClientRect();mp.classList.add('drag','sized');Object.assign(mp.style,{left:r.left+'px',top:r.top+'px',right:'auto',bottom:'auto',width:r.width+'px',height:r.height+'px'});
+  const mv=ev=>{mp.style.width=cl(ev.clientX-r.left,240,vw()-r.left-M)+'px';mp.style.height=cl(ev.clientY-r.top,150,vh()-r.top-M)+'px'};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);mp.classList.remove('drag');const q=mp.getBoundingClientRect();L.w={x:q.left/vw(),y:q.top/vh(),w:q.width,h:q.height};save()};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+ // double-click the title bar: back to the default size and place
+ mp.querySelector('.mp-bar').addEventListener('dblclick',e=>{if(e.target.closest('button'))return;delete L.w;save();putW()});
+ // pill: drag past a small threshold, then it snaps to the nearest side; a plain tap still opens the player
+ let eat=0;pill.addEventListener('click',e=>{if(eat){e.stopImmediatePropagation();e.preventDefault();eat=0}},true);
+ drag(pill,e=>{const r=pill.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top,sx=e.clientX,sy=e.clientY;let moved=0;
+  const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<7)return;if(!moved){moved=1;pill.classList.remove('snap');pill.classList.add('drag')}
+   Object.assign(pill.style,{left:cl(ev.clientX-ox,0,vw()-r.width)+'px',top:cl(ev.clientY-oy,0,vh()-r.height)+'px',right:'auto',bottom:'auto'})};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(!moved)return;eat=1;setTimeout(()=>eat=0,350);
+   const q=pill.getBoundingClientRect();pill.classList.remove('drag');pill.classList.add('snap');L.p={side:q.left+q.width/2>vw()/2?'r':'l',y:q.top/vh()};save();putP();if(!L.w)placeNearPill()};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+ // pill text changes width: keep it on its side
+ new ResizeObserver(()=>{if(L.p&&!pill.classList.contains('drag'))putP()}).observe(pill);
+ // reopen: re-clamp in case the window changed while hidden
+ new MutationObserver(()=>{if(!mp.hidden){if(L.w)putW();else placeNearPill()}}).observe(mp,{attributes:true,attributeFilter:['hidden']});
+ let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{putP();putW()},120)});
+ putP();putW()})();
 </script>
 <script>// ---- page transition to and from the playground: a curtain that grows from the click
 (()=>{const pt=document.getElementById('pt'),red=matchMedia('(prefers-reduced-motion:reduce)').matches;
