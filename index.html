@@ -367,9 +367,11 @@ dialog{width:min(1180px,96vw);max-height:94vh}
 <div class="tbar"><i></i><i></i><i></i><span>adam@sadamverse: ~</span></div>
 <div class="tbody"><p class="cmd"><b>$</b> <span class="typ" data-t="curl -s sadamverse/api/stats | jq"></span></p>
 <div class="tout">
-<div class="tr"><span class="k">"rest_endpoints"</span><span class="num" data-n="553">0</span><span class="c">// 5 Go services · Soko</span></div>
-<div class="tr"><span class="k">"api_endpoints"</span><span class="num" data-n="85">0</span><span class="c">// 15 modules, PostGIS + Socket.IO · Kelilink</span></div>
-<div class="tr"><span class="k">"agent_tools"</span><span class="num" data-n="40">0</span><span class="c">// each call checked against user rights</span></div>
+<div class="tr"><span class="k">"projects_shipped"</span><span class="num" id="stP" data-n="18">0</span><span class="c">// all on this page, scroll down</span></div>
+<div class="tr"><span class="k">"rest_endpoints"</span><span class="num" data-n="553">0</span><span class="c">// biggest build: Soko, 5 Go services</span></div>
+<div class="tr"><span class="k">"github_commits"</span><span class="num" id="stC" data-n="2115">0</span><span class="c">// public, live from the GitHub API</span></div>
+<div class="tr"><span class="k">"public_repos"</span><span class="num" id="stR" data-n="27">0</span><span class="c">// github.com/Sadamdi</span></div>
+<div class="tr"><span class="k">"profile_views"</span><span class="num" id="stV" data-n="1113">0</span><span class="c">// GitHub + this site, +1 per visit</span></div>
 <div class="tr"><span class="k">"google_student_ambassador"</span><span class="num s">"1 of 800"</span><span class="c">// first cohort, 2025</span></div>
 </div><p class="cmd last"><b>$</b> <i class="cur"></i></p></div></div></div></div>
 
@@ -605,6 +607,10 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return
  if(el.dataset.n){const n=+el.dataset.n,t0=performance.now();(function c(now){const p=Math.min(1,(now-t0)/1200);el.textContent=Math.round(n*(1-Math.pow(1-p,3))).toLocaleString('en');if(p<1)requestAnimationFrame(c)})(t0)}
  else el.classList.add('in')}),{threshold:.15});
 document.querySelectorAll('[data-n],.reveal,.ti').forEach(el=>io.observe(el));
+// live numbers: project count from the data file, GitHub + visit counter from stats.php (falls back to the last known values)
+{const put=(id,v)=>{const el=$(id);if(!el||!(v>0))return;el.dataset.n=v;if(el.textContent!=='0')el.textContent=(+v).toLocaleString('en')};
+if(window.PROJECTS)put('stP',PROJECTS.length);
+if(location.protocol.startsWith('http')&&!/localhost|127\.0/.test(location.hostname))fetch('stats.php',{cache:'no-store'}).then(r=>r.json()).then(d=>{put('stC',d.commits);put('stR',d.repos);put('stV',d.views)}).catch(()=>{})}
 
 // ---- skills: grayscale logos drifting left, hover eases to a stop and shows colour + name (old site behaviour)
 const D='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/',SI='https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/',S2='https://cdn.simpleicons.org/';
