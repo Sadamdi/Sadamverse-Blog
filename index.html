@@ -525,15 +525,70 @@ dialog{width:min(1180px,96vw);max-height:94vh}
 .iss.dock{animation-play-state:paused!important}
 .issm{position:absolute;width:22px;height:8px;border-radius:2px;background:#e2e8f0;box-shadow:0 0 6px #e0f2fe;z-index:2}
 .beam{position:absolute;left:0;bottom:0;z-index:8;pointer-events:none}
-.aegis{position:absolute;width:30px;height:0;z-index:3;overflow:visible;transition:height 1.6s cubic-bezier(.3,1.2,.5,1)}.aegis::before{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:#334155;border-radius:3px 3px 0 0}
-.aegis i{position:absolute;left:11px;bottom:10px;width:8px;height:calc(100% - 10px);background:linear-gradient(90deg,#64748b,#cbd5e1,#64748b);border-radius:3px 3px 0 0}.aegis i::after{content:"";position:absolute;left:-3px;right:-3px;top:-4px;height:6px;border-radius:50%;background:#22d3ee;box-shadow:0 0 10px #22d3ee}
+.aegis{position:absolute;width:30px;height:0;z-index:3;overflow:visible;transition:height 1.6s cubic-bezier(.3,1.2,.5,1)}
+
 .aegis b{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);font:700 8px var(--mono);color:#22d3ee;white-space:nowrap}
 
-.space .moonx{position:absolute;left:9%;top:26px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#f8fafc,#cbd5e1 55%,#94a3b8);box-shadow:0 0 18px #e2e8f055,inset -7px -4px 0 #64748b55}
-.space .moonx::before,.space .moonx::after{content:"";position:absolute;border-radius:50%;background:#94a3b866}.space .moonx::before{left:7px;top:9px;width:6px;height:6px}.space .moonx::after{left:17px;top:17px;width:4px;height:4px}
+
+
 .space .plnt{position:absolute;left:72%;top:18px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde68a,#d97706);opacity:.85}.space .plnt::after{content:"";position:absolute;left:-9px;right:-9px;top:7px;height:4px;border-radius:50%;border:1.5px solid #fcd34daa;transform:rotate(-18deg)}
 .sent{position:absolute;left:58%;top:118px;width:34px;height:16px;z-index:2;animation:hov 3s ease-in-out infinite alternate}.sent::before{content:"";position:absolute;left:0;right:0;top:6px;height:4px;background:#1d4ed8;box-shadow:0 0 4px #60a5fa}.sent i{position:absolute;left:11px;top:2px;width:12px;height:12px;border-radius:50%;background:#e2e8f0;box-shadow:0 0 10px #22d3ee}.sent b{position:absolute;left:50%;top:18px;transform:translateX(-50%);font:700 8px var(--mono);color:#22d3ee;white-space:nowrap}
 @keyframes hov{to{transform:translateY(-4px)}}
+/* ---- egg9: missions, orbit, ISS, front lot, shield, aliens, food truck */
+.msn{position:absolute;width:26px;height:116px;z-index:2;transform-origin:50% 100%}
+.msn .rku{position:absolute;left:0;top:0;width:26px;height:52px}.msn .rku>svg{position:absolute;inset:0;width:100%;height:100%}
+.msn .fr{position:absolute;top:0;width:13px;height:30px;transition:transform 1.2s ease-out,opacity 1.2s}.msn .fr1{left:0;transform-origin:0 100%}.msn .fr2{left:13px;transform-origin:100% 100%}
+.msn.fo .fr1{transform:translate(-14px,-6px) rotate(-50deg);opacity:0}.msn.fo .fr2{transform:translate(14px,-6px) rotate(50deg);opacity:0}
+.msn .pl{position:absolute;left:8px;top:9px;width:10px;height:16px;border-radius:2px;background:#cbd5e1}.msn .pl.sats{background:repeating-linear-gradient(#1e3a8a 0 3px,#cbd5e1 3px 5px)}.msn .pl.iss{background:#f1f5f9;border-radius:4px}.msn .pl.sentinel{background:#1d4ed8;box-shadow:0 0 6px #22d3ee}
+.msn .rkb{position:absolute;left:0;top:52px;width:26px;height:64px}.msn .rkb svg,.bstr svg{width:100%;height:100%;overflow:visible;display:block}
+.msn .flm,.bstr .flm{position:absolute;left:7px;top:100%;width:12px;height:26px;border-radius:50% 50% 50% 50%/30% 30% 70% 70%;background:linear-gradient(#fef3c7,#f97316 40%,#ef444400);transform-origin:50% 0;opacity:0}
+.msn.burn .rkb .flm,.bstr.burn .flm{opacity:1;animation:flk .12s infinite alternate}@keyframes flk{to{transform:scaleY(1.35) scaleX(.85)}}
+.msn.s2 .rku::after{content:"";position:absolute;left:8px;top:100%;width:10px;height:18px;border-radius:50%;background:linear-gradient(#bfdbfe,#3b82f600);animation:flk .1s infinite alternate}
+.bstr{position:absolute;width:26px;height:64px;z-index:2;transform-origin:50% 50%}.bstr .lgs{transform-origin:13px 48px;transform:scaleY(.15);transition:transform .6s}.bstr.lg .lgs{transform:none}
+.dsat{position:absolute;width:12px;height:5px;margin-left:-6px;border-radius:1px;background:linear-gradient(90deg,#1e3a8a 0 35%,#e2e8f0 35% 65%,#1e3a8a 65%);box-shadow:0 0 5px #e0f2fe;z-index:6}
+.wcap{position:absolute;width:16px;height:8px;margin-left:-8px;border-radius:3px;background:#f1f5f9;box-shadow:0 0 6px #e0f2fe;z-index:6}.wcap::after{content:"";position:absolute;left:-7px;top:1px;width:6px;height:6px;background:#1d4ed8}
+.puff{position:absolute;width:4px;height:4px;border-radius:50%;background:#f8fafc;z-index:6}
+.reent{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fde68a;box-shadow:0 0 6px #f97316,0 0 14px #ef4444;z-index:6}
+.reent::after{content:"";position:absolute;left:3px;bottom:3px;width:34px;height:3px;transform-origin:0 50%;transform:rotate(-35deg);background:linear-gradient(90deg,#f97316,#fde04700);border-radius:2px}
+.reent.big{width:10px;height:10px;margin:-5px}.reent.big::after{width:60px;height:5px}
+.orb{width:13px;height:6px;background:linear-gradient(90deg,#1e3a8a 0 34%,#cbd5e1 34% 66%,#1e3a8a 66%)}
+.iss{line-height:0}.iss svg{display:block;overflow:visible}.iss b{top:-12px!important;white-space:nowrap}
+.iss.cmd b{color:#fde047!important}.iss.cmd::after{content:"";position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;border-radius:50%;border:1.5px solid #fde04788;animation:png 1.6s ease-out infinite;pointer-events:none}
+@keyframes png{from{transform:scale(.2);opacity:1}to{transform:scale(1);opacity:0}}
+.sent{transition:none}.sent.dep::before{animation:dep 1s ease-out}@keyframes dep{from{transform:scaleX(.15)}}
+.aegis{width:34px}.aegis .ab{position:absolute;left:3px;right:3px;bottom:0;height:12px;background:linear-gradient(#475569,#1e293b);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)}
+.aegis .tur{position:absolute;left:13px;bottom:8px;width:8px;height:36px;transform-origin:50% 100%;transition:transform .3s ease-out;background:linear-gradient(90deg,#334155 0 30%,#94a3b8 30% 40%,#0f172a 40% 60%,#94a3b8 60% 70%,#334155 70%);border-radius:2px 2px 0 0}
+.aegis .tur::before{content:"";position:absolute;left:-5px;right:-5px;bottom:0;height:12px;background:#1e293b;border-radius:3px;border-top:2px solid #38bdf8}
+.aegis i.tip{position:absolute;left:1px;top:-3px;width:6px;height:6px;border-radius:50%;background:#38bdf8;box-shadow:0 0 10px #38bdf8}
+.aegis .dsh{position:absolute;left:-9px;bottom:12px;width:15px;height:15px;border-radius:0 0 15px 15px;border:2px solid #cbd5e1;border-top:0;transform-origin:50% 0;animation:dsh 4s ease-in-out infinite alternate}@keyframes dsh{from{transform:rotate(-40deg)}to{transform:rotate(25deg)}}
+.aegis.hurt{filter:brightness(.6) sepia(.7)}
+.dome{position:absolute;bottom:30px;width:900px;height:330px;border-radius:50% 50% 0 0/100% 100% 0 0;border:2px solid #67e8f9;border-bottom:0;background:radial-gradient(ellipse at 50% 100%,#22d3ee00 55%,#22d3ee1f 80%,#67e8f955);opacity:0;transform:scaleY(.05);transform-origin:50% 100%;transition:opacity .6s,transform .9s cubic-bezier(.3,1.3,.5,1);pointer-events:none;z-index:5}
+.dome.on{opacity:1;transform:none}.dome.crk{animation:dflk .12s 7}@keyframes dflk{50%{opacity:.15}}
+.rip{position:absolute;width:40px;height:40px;border-radius:50%;border:2px solid #a5f3fc;box-shadow:0 0 14px #22d3ee;z-index:6;pointer-events:none}
+.ufo{position:absolute;left:0;top:0;z-index:3;filter:drop-shadow(0 0 8px #a3e63588)}.ufo svg{display:block}.ufo.hit{animation:ush .3s}@keyframes ush{25%{translate:3px 0}75%{translate:-3px 0}}
+.lot{position:absolute;left:0;bottom:0;height:150px;transform-origin:0 100%;z-index:3}
+.lot .lg2{position:absolute;inset:0;background:linear-gradient(#a8a29e 0 6px,#bbf7d0 6px,#86efac 40%,#84cc16)}
+.lot .lpath{position:absolute;left:0;right:0;bottom:38px;height:24px;background:repeating-linear-gradient(90deg,#e7e5e4 0 30px,#d6d3d1 30px 32px);border-top:2px solid #f5f5f4;border-bottom:2px solid #a8a29e}
+.lot.night .lg2{filter:brightness(.45) saturate(.7)}.lot.night .lpath{filter:brightness(.5)}
+[data-theme=dark] .lot .lg2{filter:brightness(.7)}
+.lot .lamp{position:absolute;width:4px;height:70px;background:#475569;z-index:1}.lot .lamp::after{content:"";position:absolute;left:-6px;top:-4px;width:16px;height:6px;border-radius:3px;background:#94a3b8}
+.lot.night .lamp::after{background:#fde68a;box-shadow:0 0 18px 6px #fde68a88}
+.lot .lsign{position:absolute;padding:2px 8px;border-radius:4px;background:#0b0d0d;color:#5eead4;font:800 9.5px var(--mono);white-space:nowrap;z-index:2}
+.shg{position:absolute;width:40px;height:96px;z-index:2}.shg::before{content:"";position:absolute;left:4px;right:4px;bottom:0;height:16px;background:#334155;border-radius:4px 4px 0 0}
+.shg i{position:absolute;left:15px;bottom:16px;width:10px;height:56px;background:repeating-linear-gradient(#b45309 0 3px,#f59e0b 3px 6px);border-radius:3px}
+.shg u{position:absolute;left:8px;top:0;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e0f2fe,#22d3ee 60%,#0e7490);box-shadow:0 0 12px #22d3ee88}
+.shg.on u{animation:shp 1s ease-in-out infinite alternate}@keyframes shp{to{box-shadow:0 0 30px #22d3ee,0 0 60px #22d3ee88}}
+.shg b,.mcc b{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);font:700 8px var(--mono);color:#134e4a;white-space:nowrap;background:#f0fdfacc;padding:0 3px;border-radius:2px}
+.mcc{position:absolute;width:112px;height:64px;z-index:2;background:linear-gradient(#e2e8f0,#cbd5e1);border-radius:4px 4px 0 0;border-top:4px solid #0f766e}
+.mcc i{position:absolute;top:12px;width:20px;height:14px;background:#0f172a;border:2px solid #475569}.mcc i::after{content:"";position:absolute;inset:3px;background:linear-gradient(90deg,#22d3ee55,#2dd4bf);opacity:.7}
+.mcc.alert i::after{background:#ef4444;animation:dflk .4s infinite}
+.mcc .dp{position:absolute;right:8px;top:-26px;width:26px;height:22px}.mcc .dp::before{content:"";position:absolute;left:0;top:0;width:24px;height:12px;border-radius:0 0 24px 24px;border:2px solid #f8fafc;border-top:0;transform:rotate(-25deg)}.mcc .dp::after{content:"";position:absolute;left:11px;top:10px;width:3px;height:14px;background:#64748b}
+.fstg{position:absolute;width:150px;height:96px;z-index:2}.fstg::before{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:#1f2937;border-top:3px solid #f59e0b}
+.fstg i{position:absolute;bottom:16px;width:5px;height:80px;background:repeating-linear-gradient(45deg,#9ca3af 0 2px,#4b5563 2px 6px)}.fstg u{position:absolute;left:0;right:0;top:0;height:6px;background:#4b5563}
+.fstg.live u{box-shadow:0 6px 18px #f472b6aa,20px 10px 26px #22d3ee88,-20px 10px 26px #fde04788}
+.fdk{width:120px;height:64px;z-index:4}.fdk .aw2{transform-origin:50% 0;transform:scaleY(.2);transition:transform .5s}.fdk.open .aw2{transform:none}
+.lot .ac{z-index:3}
+.space .plnt{transition:left 1s linear}
 /* crane */
 .crane{position:absolute;width:150px;height:250px;transform-origin:85% 100%;transition:transform 1s ease-in,opacity .6s;z-index:3}.crane.gone{transform:scaleY(0)}.crane .jib{transform:scaleX(0);transform-origin:88% 50%;transition:transform 1.1s cubic-bezier(.3,1.2,.5,1)}.crane.jb .jib{transform:none}.crane .cw,.crane .cab,.crane .trol{opacity:0;transition:opacity .4s .7s}.crane.jb .cw,.crane.jb .cab,.crane.jb .trol{opacity:1}
 .crane .mast{position:absolute;right:14px;bottom:0;width:12px;height:calc(244px * var(--m,0));transition:height .5s cubic-bezier(.3,1.2,.5,1);background:repeating-linear-gradient(45deg,#eab308 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,#eab308 0 2px,transparent 2px 9px);border-left:2px solid #eab308;border-right:2px solid #eab308}
@@ -1064,11 +1119,11 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
  const sparkAt=(x,y,n=3)=>{for(let i=0;i<n;i++){const a=-Math.random()*3.1,d=14+Math.random()*22;fx('spark',x,y,'',[{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],380)}};
  const rel=el=>{const f=ft.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height}};
  function tgt(){return site.querySelector('.bld.main')||rk}
- const name=b=>{if(b===rk)return'the rack';const l=b.querySelector('.logo');return l?[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()||'the building':b.classList.contains('pad')?'the launch pad':'the building'};
+ const name=b=>{if(b===rk)return'the rack';if(b.classList.contains('stn'))return'the MRT station';if(b.classList.contains('kantin'))return'the kantin';const l=b.querySelector('.logo');return l?[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()||'the building':b.classList.contains('pad')?'the launch pad':'the building'};
  // ---------- the world: a strip of street under the footer, drawn at 1000 units and scaled to fit
  site.innerHTML='<div class="wd" id="wd"><div class="sky"><div class="stars"></div><div class="sun"></div><div class="moon"></div><div class="cloud c1"></div><div class="cloud c2"></div></div><div class="road"></div><div class="side"></div><div class="clk" id="clk"></div></div>';
  const wd=$('wd'),Wd={k:1,w:1000,h:380},X=x=>(Wd.w-880)/2+x-120;// the story lives in x 120..1000, centred on any screen
- function fit(){const sw=site.clientWidth||ft.clientWidth;Wd.k=Math.min(1,Math.max(sw/900,.4));Wd.w=sw/Wd.k;wd.style.width=Wd.w+'px';wd.style.transform=`scale(${Wd.k})`;Wd.h=wd.classList.contains('sp')?530:380;ft.style.setProperty('--sh',Wd.h*Wd.k+'px');wd.style.setProperty('--w',(Wd.w+40)+'px');if(spc)renderOrbit();
+ function fit(){const sw=site.clientWidth||ft.clientWidth;Wd.k=Math.min(1,Math.max(sw/900,.4));Wd.w=sw/Wd.k;wd.style.width=Wd.w+'px';wd.style.transform=`scale(${Wd.k})`;Wd.h=wd.classList.contains('sp')?530:380;const LH=lotOn?150:0;ft.style.setProperty('--sh',(Wd.h+LH)*Wd.k+'px');wd.style.bottom=LH*Wd.k+'px';lotFit();wd.style.setProperty('--w',(Wd.w+40)+'px');if(spc)renderOrbit();
   wd.querySelectorAll('[data-x]').forEach(e=>e.style.left=X(+e.dataset.x)+'px')}
  fit();addEventListener('resize',fit);
  let vis=false;new IntersectionObserver(([e])=>{vis=e.isIntersecting;site.classList.toggle('off',!vis)}).observe(ft);
@@ -1132,6 +1187,7 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
   wd.style.setProperty('--s1',mixc(A[1],B[1],t));wd.style.setProperty('--s2',mixc(A[2],B[2],t));
   const sun=wd.querySelector('.sun'),moon=wd.querySelector('.moon'),sp=(h-6)/13,mp=((h+24-18.5)%24)/11.5;
   sun.style.left=X(120+sp*860)+'px';sun.style.bottom=(90+Math.sin(Math.max(0,Math.min(1,sp))*Math.PI)*220)+'px';sun.style.opacity=sp>0&&sp<1?1:0;
+  const stx=-(h/24)*Wd.w+'px 0',st=wd.querySelector('.stars');if(st)st.style.backgroundPosition=stx;if(spc){const s2=spc.querySelector('.st2'),pl=spc.querySelector('.plnt');if(s2)s2.style.backgroundPosition=stx;if(pl)pl.style.left=(((h/24+.35)%1)*(Wd.w+40)-20)+'px'}
   moon.style.left=X(120+mp*860)+'px';moon.style.bottom=(100+Math.sin(Math.max(0,Math.min(1,mp))*Math.PI)*200)+'px';moon.style.opacity=mp>0&&mp<1?1:0;
   wd.classList.toggle('night',h<5.6||h>=19);wd.classList.toggle('dusk',(h>=17.3&&h<19)||(h>=5.6&&h<6.6));
   $('clk').textContent=`${DAYS[day%7]} ${String(Math.floor(h)).padStart(2,'0')}:${String(Math.floor(clock%60/10)*10).padStart(2,'0')}`;
@@ -1151,8 +1207,8 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
  function sitDown(){const bs=[...wd.querySelectorAll('.sbench')].filter(b=>!b._taken);if(!bs.length)return;const b=rnd(bs);b._taken=1;const p=pedAt(Math.random()<.5?-30:Wd.w+10);
   move(p,X(+b.dataset.x)+6,36).then(async()=>{p.style.bottom='36px';p.classList.add('sit');bubble(p,rnd(['📱','☕','📖','🥪','😌','🎧']),2500);await sleep(6000+Math.random()*6000);p.classList.remove('sit');p.style.bottom='30px';b._taken=0;walkOff(p)})}
  setInterval(()=>{if(vis&&!reduce&&life>=3&&hr()>=7&&hr()<21&&Math.random()<.6)sitDown()},7000);
- function spawn(){if(!vis||reduce||life<3)return;const h=hr(),r=Math.random(),night=h<5.5||h>=21,bs=doors(),kt=wd.querySelector('.kantin'),stn=wd.querySelector('.stn');
-  if(r<(night?.25:.4)){const d=Math.random()<.5,c=actor('car'+(d?'':' fl'),CAR,d?-110:Wd.w+10,d?16:3);c.style.setProperty('--c',rnd(['#ef4444','#3b82f6','#f8fafc','#111827','#eab308','#0f766e','#a855f7']));move(c,d?Wd.w+10:-110,150+Math.random()*80).then(()=>c.remove());return}
+ function spawn(){if(!vis||reduce||life<3||crowded())return;const h=hr(),r=Math.random(),night=h<5.5||h>=21,bs=doors(),kt=wd.querySelector('.kantin'),stn=wd.querySelector('.stn');
+  if(r<(night?.12:demand(h)>=3?.55:wkend()?.3:.4)){const d=Math.random()<.5,c=actor('car'+(d?'':' fl'),CAR,d?-110:Wd.w+10,d?16:3);c.style.setProperty('--c',rnd(['#ef4444','#3b82f6','#f8fafc','#111827','#eab308','#0f766e','#a855f7']));move(c,d?Wd.w+10:-110,150+Math.random()*80).then(()=>c.remove());return}
   if(life>=4&&r<.55&&!night){const d=Math.random()<.5,m=actor('moto'+(d?'':' fl'),MOTO,d?-80:Wd.w+10,d?16:3);m.style.setProperty('--c',rnd(['#0f766e','#dc2626','#2563eb','#111827']));m.style.setProperty('--h',rnd(['#ef4444','#f8fafc','#facc15','#111827']));move(m,d?Wd.w+10:-80,210).then(()=>m.remove());return}
   if(night){if(r<.4)walkOff(pedAt(Math.random()<.5?-30:Wd.w+10));return}
   if(!bs.length)return;
@@ -1169,7 +1225,6 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
   await move(t,sx-30,260);S.horn();await sleep(500);if(n)log(`🚇 MRT at Sadamverse station · ${off} off, ${on} on`);
   for(let i=0;i<off;i++){const p=pedAt(sx+110);if(bs.length&&h>=6&&h<12)goIn(p,rnd(bs));else walkOff(p);await sleep(260)}
   await sleep(900);wait.forEach(p=>{if(p.isConnected){p.classList.add('in');setTimeout(()=>p.remove(),600)}});await sleep(1500);await move(t,Wd.w+20,260);t.remove()}
- setInterval(()=>{if(!vis||reduce||life<4)return;trainRun()},30000);
 
  // ---------- city sound: generated with WebAudio (no files). BGM follows the clock, ambience follows the hour and the weather,
  // events have their own effects. It plays only once the city exists and you are at the bottom of the page (or anywhere, if you choose),
@@ -1265,41 +1320,16 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
   const sp=setInterval(()=>{const r=rel(b);sparkAt(r.x+Math.random()*r.w,r.y+Math.random()*r.h,3)},200);for(const m of ['crew: clearing the debris','crew: new panels and wiring',`crew: ${name(b)} is back online`]){log(m);await sleep(reduce?200:1300)}
   clearInterval(sp);crew.forEach(w=>w.classList.remove('weld'));b.classList.remove('broke');await crewLeave(crew)}
  const victim=()=>{const bs=[...wd.querySelectorAll('.bld.door-on:not(.fire):not(.house)')];return bs.length?rnd(bs):null};
- // the pad's rocket: most launches put a satellite train in low orbit; some scrub with a pad fire, break up, or drop a satellite
- let launches=0,issAt=1+(Math.random()*3|0);
- async function launch(kind){const pad=wd.querySelector('.pad');if(!pad||reduce)return;const x=+pad.dataset.x;pad._x=x;pad._w=48;pad._h=120;
-  if(!kind){const r=Math.random();kind=r<.7?'ok':r<.8?'padfire':r<.9?'lost':'fall'}
-  padBusy=true;setTimeout(()=>padBusy=false,20000);launches++;const N=launches%3===0?20:14;log(`🚀 sadamsat batch ${launches} · ${N} satellites · T-3… 2… 1…`,'#f59e0b');
-  const r=put('rkt eg',ROCKET,x+9,52);await sleep(1600);
-  if(kind==='padfire'){log('⚠️ fuel leak on the pad, launch scrubbed','#ef4444');pad.classList.add('fire');blaze(pad);S.boom();await sleep(1500);
-   for(let i=0;i<5;i++){const p=pedAt(X(x)-40-i*14);bubble(p,rnd(['😱','‼','📸']),1500);move(p,-30,170).then(()=>p.remove())}
-   await douse(pad);done(r);const crew=hire(3,4);await Promise.all(crew.map((w,i)=>move(w,X(x)-20+i*18,110)));crew.forEach(w=>w.classList.add('weld'));log('crew: repairing the pad and the fuel lines');
-   await sleep(reduce?200:3000);crew.forEach(w=>w.classList.remove('weld'));await crewLeave(crew);log('pad repaired. next window in a few hours');return}
-  log('🚀 lift-off!');S.rumble(5);
-  const t0=performance.now(),sm=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/3800);dust(X(x+22),52+k*k*260,4,1.2,'#e5e7eb')},90);
-  if(kind==='lost'){const a=r.animate([{transform:'translateY(0)'},{transform:'translateY(-30px)',offset:.3},{transform:'translateY(-150px) rotate(30deg)'}],{duration:2400,easing:'ease-in',fill:'forwards'});await a.finished.catch(()=>{});clearInterval(sm);
-   const q=rel(r);fx('boom',q.x,q.y,'💥',[{transform:'scale(.5)',opacity:1},{transform:'scale(3.4)',opacity:0}],900);S.boom();r.remove();log('💥 anomaly! the rocket broke up','#ef4444');
-   const b=victim();if(!b){await sleep(1500);return}const bq=rel(b);for(let i=0;i<5;i++)fx('boom',q.x,q.y,'🔩',[{transform:'translate(0,0) rotate(0)'},{transform:`translate(${bq.x+bq.w*Math.random()-q.x}px,${bq.y-q.y}px) rotate(${360+Math.random()*360}deg)`}],1400);
-   await sleep(1400);await wreck(b,'falling debris');log('investigation opened. next launch in a few hours');return}
-  const a=r.animate([{transform:'translateY(0)'},{transform:'translateY(-30px)',offset:.25},{transform:'translateY(-250px) rotate(14deg)'}],{duration:3800,easing:'ease-in',fill:'forwards'});await a.finished.catch(()=>{});clearInterval(sm);
-  const q=rel(r);fx('boom',q.x,q.y,'✦',[{transform:'scale(.4)',opacity:1},{transform:'scale(2)',opacity:0}],700);log('stage separation · deploying satellites');
-  r.animate([{transform:'translateY(-250px) rotate(14deg)',opacity:1},{transform:'translateY(-330px) translateX(60px) rotate(40deg)',opacity:0}],{duration:1600,fill:'forwards'}).onfinish=()=>r.remove();
-  const sx=X(x+20);let bad=null;for(let i=0;i<N;i++){const s=actor('sat','',sx,330-(i%2)*2);s.animate([{opacity:0},{opacity:1}],400);if(kind==='fall'&&i===5)bad=s;else move(s,Wd.w+30,70).then(()=>s.remove());await sleep(200)}
-  setSats(sats+N-(bad?1:0));log(`🛰️ ${N} sadamsats in low orbit, lined up like a train · ${sats} total`);
-  if(!iss&&launches>=issAt){iss=1;drawISS();log('🛰️ this rocket also carried the first module of the ISS');await sleep(1500)}
-  else if(iss&&launches>=5&&iss<8&&Math.random()<.5)await dockISS();
-  if(bad){await sleep(1200);const b=victim();if(!b){bad.remove();return}log('⚠️ one satellite failed to raise its orbit and is coming down','#ef4444');const sq=rel(bad),bq=rel(b);bad.remove();
-   fx('boom',sq.x,sq.y,'🛰️',[{transform:'translate(0,0) rotate(0)'},{transform:`translate(${bq.x+bq.w/2-sq.x}px,${bq.y-sq.y}px) rotate(540deg)`}],2000);await sleep(2000);await wreck(b,'a falling satellite')}}
 
  const EVENTS=[
   ['fire',()=>1,async()=>{const bs=anyB();if(!bs.length)return;const b=rnd(bs);b.classList.add('fire');log(`🔥 smoke at ${name(b)}! someone calls 113`,'#f59e0b');await sleep(1500);await douse(b);log('all clear')}],
-  ['pickpocket',h=>h>=8&&h<19,async()=>{const v=pedAt(-30),th=dress(actor('ped',PERSON,Wd.w+10,30)),mid=X(450+Math.random()*300);th.style.setProperty('--c','#111827');
+  ['pickpocket',()=>life>=3,async()=>{const v=pedAt(-30),th=dress(actor('ped',PERSON,Wd.w+10,30)),mid=X(450+Math.random()*300);th.style.setProperty('--c','#111827');
    await Promise.all([move(v,mid-6,32),move(th,mid+8,36)]);bubble(v,'‼ copet!',1800);log('👜 pickpocket! police on the way','#f59e0b');move(th,-40,140).then(()=>th.remove());await sleep(500);
    await carC('#1e3a8a','🚨',260,3);log('police: thief caught, bag returned 👮');walkOff(v)}],
   ['night market',(h,d)=>life>=4&&h>=18&&h<23,async()=>{log('🎪 night market in front of HQ','#f59e0b');const L=put('lant eg','',430,150,'width:320px'),st=[460,560,660].map(x=>put('kantin eg','<div class="aw"></div><i class="po a"></i><i class="po b"></i><div class="ct"></div><i class="stm"></i>',x,46,'transform:scale(.8);transform-origin:50% 100%'));
    const g=crowd(12,450,770);await talk(g,['🎶','🍢','🎉','🧋','🎈'],6,2500);await bye(g);[L,...st].forEach(e=>done(e));log('night market: see you next week')}],
-  ['food truck',h=>h>=10.5&&h<15,async()=>{const t=actor('car',CAR,-110,16);t.style.setProperty('--c','#f59e0b');await move(t,X(520),150);bubble(t,'🌮 food truck',4000);log('🌮 a food truck parks by HQ');
-   const q=[];for(let i=0;i<4;i++){const p=pedAt(Math.random()<.5?-30:Wd.w+10);q.push(p);move(p,X(500)-i*16,50)}await sleep(7000);q.forEach(walkOff);await move(t,Wd.w+20,150);t.remove()}],
+  ['food truck',h=>h>=10.5&&h<15,async()=>{const t=foodTruck(-130,16);await move(t,X(520),120);t.classList.add('open');bubble(t,'🌮 food truck',4000);log('🌮 a food truck parks by HQ');
+   const q=[];for(let i=0;i<4;i++){const p=pedAt(Math.random()<.5?-30:Wd.w+10);q.push(p);move(p,X(500)-i*16,50)}await sleep(7000);q.forEach(walkOff);t.classList.remove('open');await move(t,Wd.w+20,120);t.remove()}],
   ['rain',()=>1,async()=>{const r=document.createElement('div');r.className='rain';wd.appendChild(r);await sleep(30);r.classList.add('on');S.rain(1);log('🌧️ rain over Sadamverse');await sleep(14000);r.classList.remove('on');S.rain(0);await sleep(1000);r.remove();log('🌤️ rain stopped');if(hr()>7&&hr()<17)await EVB.rainbow()}],
   ['thunderstorm',()=>life>=5,async()=>{const r=document.createElement('div');r.className='rain on';wd.appendChild(r);log('⛈️ thunderstorm','#f59e0b');S.rain(1);for(let i=0;i<4;i++){await sleep(2500);wd.animate([{filter:'brightness(2.2)'},{filter:'none'}],250);S.thunder()}S.rain(0);await sleep(2000);r.remove();log('storm passed, lightning rods did their job')}],
   ['power dip',h=>life>=5&&(h<6||h>=19),async()=>{wd.classList.add('dark');log('⚡ grid power dip! generators starting…','#f59e0b');await sleep(2500);wd.classList.remove('dark');log('generators on, zero downtime ✅')}],
@@ -1331,7 +1361,7 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
   ['press conference',h=>life>=5&&h>=10&&h<15,async()=>{log('🎙️ press conference outside HQ');const g=crowd(8,600,700);const ceo=dress(actor('ped vip',PERSON,X(650),40));ceo.style.setProperty('--c','#111827');bubble(ceo,'🎙️ uptime is our promise',2600);await talk(g,['📸','🎙️','✍️'],5,1600);ceo.remove();await bye(g)}],
   ['open house',(h,d)=>life>=6&&d>=5&&h>=9&&h<14,async()=>{const C=wd.querySelector('.campus');if(!C)return;log('🏫 open house at Sadamverse Academy');const g=crowd(10,540,640);await talk(g,['🎒','❓','🤩','📝'],5,2000);await Promise.all(g.filter(p=>p.isConnected).map(p=>goIn(p,C)))}],
   ['late night coders',h=>life>=3&&(h>=22||h<2),async()=>{const bs=doors();if(!bs.length)return;log('💻 the night shift heads home');for(let i=0;i<4;i++){const p=pedAt(doorX(rnd(bs)));bubble(p,rnd(['💻','😴','☕']),2000);walkOff(p);await sleep(900)}}],
-  ['rush hour',h=>life>=4&&((h>=7&&h<9)||(h>=17&&h<19)),async()=>{log('🚇 rush hour: a packed train');await trainRun(9)}],
+  ['rush hour',h=>life>=4&&((h>=7&&h<9)||(h>=17&&h<19)),async()=>{log('🚇 rush hour: a packed platform');mrt.wait+=90;await mrtRun(8)}],
   ['traffic light out',h=>life>=4&&h>=8&&h<20,async()=>{log('🚦 traffic light out, an officer directs traffic','#f59e0b');const o=dress(actor('ped',PERSON,X(560),16));o.style.setProperty('--c','#1e3a8a');bubble(o,'👮 🫸',9000);for(let i=0;i<4;i++){carC(rnd(['#ef4444','#3b82f6','#f8fafc']),'',140,i%2?3:16);await sleep(1800)}await sleep(5000);log('🚦 the light is fixed');o.remove()}],
   ['wedding photos',(h,d)=>life>=8&&d>=5&&h>=8&&h<17,async()=>{log('💍 a wedding photo shoot in the park');const a=pedAt(-30),b=pedAt(-50),ph=pedAt(Wd.w+10);a.style.setProperty('--c','#f8fafc');b.style.setProperty('--c','#111827');await Promise.all([move(a,X(720),70),move(b,X(704),70),move(ph,X(800),70)]);
    bubble(a,'💍',2500);bubble(ph,'📸',2500);await sleep(3000);bubble(b,'❤️',2000);await sleep(2500);[a,b,ph].forEach(walkOff)}],
@@ -1382,68 +1412,244 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
  if(location.hash==='#evtest')window.__ev={st:()=>({c:crashes,b:busy,l:life}),list:()=>EVENTS.map(e=>e[0]),run:async n=>{const e=EVENTS.find(x=>x[0]===n);if(e[3])e[3]();busy=true;try{await e[2]()}finally{busy=false}},set:(l,h)=>{life=l;clock=h*60;dayTick(0)}};
  const EVB={rainbow:async()=>{const r=put('rbow eg','',300,120);log('🌈 a rainbow after the rain');await sleep(7000);done(r)}};
  setInterval(async()=>{if(evOn||busy||!vis||reduce||life<3||document.hidden)return;if(Math.random()<.4)return;const h=hr(),d=day%7,ok=EVENTS.filter(e=>e[1](h,d));if(!ok.length)return;
-  const e=rnd(ok);evOn=busy=true;try{await e[2]()}catch(err){}evOn=busy=false},25000);
+  const e=wpick(ok,h,d);evOn=busy=true;try{await e[2]()}catch(err){}evOn=busy=false},25000);
  // the city bus calls at the stop now and then: people get off and on
  setInterval(()=>{if(!vis||reduce||life<5||busy||evOn)return;const h=hr();if(h<6||h>=21||Math.random()<.5)return;const e=EVENTS.find(x=>x[0]==='city bus');evOn=true;e[2]().catch(()=>{}).finally(()=>{evOn=false})},40000);
  // ---------- low Earth orbit: once the launch pad exists the world grows a band of space above the sky.
  // Every satellite launched stays there as a dot in a train; the ISS grows a module at a time.
  var sats=0,iss=0,spc=null,padBusy=false;
- function space(on){if(!spc){spc=document.createElement('div');spc.className='space';spc.innerHTML='<div class="st2"></div><div class="moonx"></div><div class="plnt"></div><div class="hz"></div><div class="cnt"></div>';wd.insertBefore(spc,wd.querySelector('.road'))}wd.classList.toggle('sp',on);fit()}
- function renderOrbit(){if(!spc)return;spc.querySelectorAll('.orb:not(.hx)').forEach(o=>o.remove());const n=Math.min(sats,96),lanes=[22,40,58,76],sp=(Wd.w+70);
-  for(let i=0;i<n;i++){const L=i%4,k=Math.floor(i/4),T=48+L*9,o=document.createElement('i');o.className='orb';o.style.top=lanes[L]+'px';o.style.setProperty('--t',T+'s');
-   o.style.animationDelay=-((k*16/sp*T)+L*T*.27)%T+'s';spc.appendChild(o)}
-  spc.querySelector('.cnt').textContent=`🛰️ ${sats} sadamsats${iss?` · ISS ${iss} module${iss>1?'s':''}`:''}`}
- const setSats=n=>{sats=Math.max(0,n);renderOrbit()};
- const ISS=n=>{const w=22+n*18;let g='';for(let i=0;i<n;i++){const x=10+i*18;g+=`<rect x="${x}" y="1" width="8" height="9" fill="#1d4ed8"/><rect x="${x}" y="16" width="8" height="9" fill="#1d4ed8"/><rect x="${x+2}" y="10" width="13" height="6" rx="2" fill="#e2e8f0"/>`}
-  return `<svg viewBox="0 0 ${w} 26" width="${w*1.3}" height="34" aria-hidden="true"><rect x="3" y="12" width="${w-6}" height="2" fill="#94a3b8"/>${g}</svg><b>ISS</b>`};
- function drawISS(){if(!spc)return;let el=spc.querySelector('.iss');if(!iss){if(el)el.remove();renderOrbit();return}if(!el){el=document.createElement('div');el.className='iss';spc.appendChild(el)}el.innerHTML=ISS(iss);renderOrbit()}
- function resetSpace(){sats=0;iss=0;launches=0;padBusy=false;if(spc)spc.querySelectorAll('.orb,.iss,.issm').forEach(e=>e.remove());wd.querySelectorAll('.aegis,.sent').forEach(e=>e.remove());if(spc)space(false)}
- // world position of an element (x from the left, y from the ground up), for beams
+ function space(on){if(!spc){spc=document.createElement('div');spc.className='space';spc.innerHTML='<div class="st2"></div><div class="plnt"></div><div class="hz"></div><div class="cnt"></div>';wd.insertBefore(spc,wd.querySelector('.road'))}wd.classList.toggle('sp',on);fit()}
+ // ===================== egg9 ==============================================================================
+ // a realistic clock for the MRT and the crowds, two-stage rocket missions with a returning booster,
+ // an orbit capped at 100 satellites, a modular ISS, a front lot with a shield generator, a railgun Aegis, aliens.
+ const MOB=()=>Wd.k<.7,nowT=()=>day*1440+clock,wkend=()=>day%7>=5;
+ const crowded=()=>wd.querySelectorAll('.ac').length+(lotEl?lotEl.querySelectorAll('.ac').length:0)>(MOB()?36:64);
+ // how busy the city is right now: 0 closed … 3 rush hour
+ function demand(h=hr()){const we=wkend();if(h<5||h>=23.5)return 0;if(!we&&((h>=6.5&&h<9)||(h>=16.5&&h<19)))return 3;if(h>=11.5&&h<13.5)return 2;if(h>=19&&h<23.5)return we?2.4:1.2;return we?1.8:1.5}
+ // an element placed in world units (x from the left of the world, y from the ground)
+ const wdEl=(cls,x,y,html='')=>{const e=document.createElement('div');e.className=cls;e.style.left=x+'px';e.style.bottom=y+'px';if(html)e.innerHTML=html;wd.appendChild(e);return e};
+ const go=(e,kf,ms,ease='linear')=>e.animate(kf,{duration:reduce?1:ms,easing:ease,fill:'forwards'}).finished.catch(()=>{});
+ // ---------- MRT: a timetable, a queue at the gate, longer trains when the platform overflows, closed at night
+ const mrt={wait:0,vis:[],extra:0,next:0,running:false,closed:0,down:false};
+ const TRAINC=n=>{let g='';for(let i=0;i<n;i++){const x=2+i*70,f=i===0||i===n-1;g+=`<rect x="${x}" y="2" width="66" height="24" rx="${f?8:3}" fill="#f8fafc"/><g fill="#334155"><rect x="${x+10}" y="6" width="12" height="8" rx="2"/><rect x="${x+28}" y="6" width="12" height="8" rx="2"/><rect x="${x+46}" y="6" width="12" height="8" rx="2"/></g>`}
+  return `<svg viewBox="0 0 ${n*70} 30" aria-hidden="true">${g}<path d="M2 18h${n*70-4}" stroke="#0f766e" stroke-width="4"/></svg>`};
+ const carsFor=h=>{const d=demand(h);return Math.min(8,(d>=3?6:d>=2?4:3)+mrt.extra)};
+ const headway=h=>{const d=demand(h);return d>=3?16000:d>=2?24000:d>=1.4?30000:40000};
+ const mrtOpen=()=>{const h=hr();return h>=5&&h<23.5&&!mrt.down&&nowT()>=mrt.closed};
+ function stnLabel(){const s=wd.querySelector('.stn b');if(!s)return;const t=mrtOpen()?(mrt.wait?`MRT · 👥 ${mrt.wait} waiting`:'MRT · Sadamverse'):mrt.down||nowT()<mrt.closed?'MRT · ⚠ line closed':'MRT · closed 23:30–05:00';if(s.textContent!==t)s.textContent=t}
+ function queueUp(n){const stn=wd.querySelector('.stn');if(!stn)return;mrt.wait=Math.min(400,mrt.wait+n);if(crowded()||mrt.vis.length>=(MOB()?5:9)){stnLabel();return}
+  const sx=X(+stn.dataset.x),bs=doors(),h=hr(),p=bs.length&&h>=15?pedAt(doorX(rnd(bs))):pedAt(Math.random()<.5?-30:Wd.w+10),i=mrt.vis.length;mrt.vis.push(p);
+  move(p,sx+28+i*12,60).then(()=>{if(p.isConnected&&Math.random()<.3)bubble(p,rnd(['📱','⏱️','😴','🎧']),1800)});stnLabel()}
+ async function mrtRun(force){const stn=wd.querySelector('.stn');if(!stn||mrt.running)return;mrt.running=true;try{
+  const h=hr(),n=force||carsFor(h),cap=n*14,y=+stn.dataset.y,sx=X(+stn.dataset.x),W=n*70,t=actor('train',TRAINC(n),-W-20,y,`width:${W}px`);
+  await move(t,sx+150-W,MOB()?220:260);S.horn();await sleep(400);
+  const morning=!wkend()&&h>=6&&h<11,offN=Math.round((demand(h)>=3?(morning?14:5):demand(h)>=2?6:3)*n/4*(.7+Math.random()*.6));
+  for(let i=0;i<Math.min(MOB()?3:6,Math.ceil(offN/3));i++){if(crowded())break;const p=pedAt(sx+110),bs=doors();if(bs.length&&morning)goIn(p,rnd(bs));else walkOff(p);await sleep(220)}
+  const board=Math.min(mrt.wait,cap);mrt.wait-=board;const keep=mrt.wait?Math.min(mrt.vis.length,Math.ceil(mrt.vis.length*mrt.wait/(mrt.wait+board))):0;
+  mrt.vis.splice(keep).forEach(p=>{if(p.isConnected){p.classList.add('in');setTimeout(()=>p.remove(),600)}});
+  if(!busy&&!evOn)log(`🚇 ${n}-car MRT · ${offN} off, ${board} on${mrt.wait?` · ${mrt.wait} still waiting`:''}`);
+  if(mrt.wait>cap*.5&&mrt.extra<4){mrt.extra=Math.min(4,mrt.extra+2);if(!busy&&!evOn)log(`🚇 platform overloaded, control adds cars: next train runs ${carsFor(h)} cars`,'#f59e0b')}
+  else if(!mrt.wait&&mrt.extra)mrt.extra--;
+  stnLabel();await sleep(1100);await move(t,Wd.w+20,MOB()?220:260);t.remove()}finally{mrt.running=false}}
+ setInterval(()=>{if(!vis||reduce||document.hidden)return;if(lotEl)lotEl.classList.toggle('night',wd.classList.contains('night'));if(life<4)return;const h=hr();stnLabel();
+  if(!mrtOpen()){if(mrt.vis.length){mrt.vis.forEach(p=>p.isConnected&&walkOff(p));mrt.vis=[];mrt.wait=0;stnLabel()}return}
+  if(Math.random()<demand(h)/3)queueUp(1+(Math.random()*demand(h)*3|0));
+  const now=performance.now();if(mrt.running||now<mrt.next)return;mrt.next=now+headway(h);mrtRun()},1000);
+ // ---------- picking events: some are likelier at some hours (pickpockets at quiet nights, festivals at weekend nights)
+ const WEIGHT={pickpocket:h=>h>=21||h<4?4:h>=18?2:.4,'police patrol':h=>h>=21||h<4?2:1,'weekend festival':()=>5,'night market':(h,d)=>d>=4?2:1,'train collision':()=>.35,'station breakdown':()=>.5,'kantin damage':()=>.5,'alien attack':()=>.5};
+ function wpick(ok,h,d){const w=ok.map(e=>WEIGHT[e[0]]?WEIGHT[e[0]](h,d):1),s=w.reduce((a,b)=>a+b,0);let r=Math.random()*s;for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i]}return ok[ok.length-1]}
+ // ---------- a food truck that looks like one
+ const FOODT='<svg viewBox="0 0 120 64" aria-hidden="true"><rect x="2" y="12" width="84" height="40" rx="4" fill="var(--c,#f59e0b)"/><rect x="14" y="2" width="56" height="11" rx="3" fill="#111827"/><text x="42" y="10.5" font-size="8" text-anchor="middle" fill="#fde047" font-family="monospace" font-weight="800">EATS</text><rect x="12" y="22" width="48" height="17" rx="1" fill="#1f2937"/><rect x="16" y="26" width="9" height="9" rx="2" fill="#fbbf24"/><rect x="28" y="28" width="7" height="7" rx="2" fill="#ef4444"/><rect x="38" y="25" width="10" height="10" rx="2" fill="#a3e635"/><rect x="10" y="39" width="52" height="3" fill="#e5e7eb"/><g class="aw2"><path d="M8 18h56l-3 6H11z" fill="#f8fafc"/><path d="M14 18h6l-1 6h-6zM26 18h6l-1 6h-6zM38 18h6l-1 6h-6zM50 18h6l-1 6h-6z" fill="#dc2626"/></g><rect x="66" y="22" width="14" height="18" rx="1" fill="#111827"/><path d="M69 26h8M69 30h8M69 34h6" stroke="#f8fafc" stroke-width="1.2"/><path d="M86 20h18l14 14v18H86z" fill="var(--c2,#d97706)"/><path d="M90 24h12l10 10H90z" fill="#bae6fd"/><rect x="2" y="48" width="116" height="4" rx="2" fill="#374151"/><circle cx="24" cy="54" r="8" fill="#1f2937"/><circle cx="24" cy="54" r="3" fill="#9ca3af"/><circle cx="100" cy="54" r="8" fill="#1f2937"/><circle cx="100" cy="54" r="3" fill="#9ca3af"/></svg>';
+ const foodTruck=(x,y,host)=>{const t=actor('fdk',FOODT,x,y);const c=rnd([['#f59e0b','#d97706'],['#14b8a6','#0f766e'],['#ec4899','#be185d'],['#3b82f6','#1d4ed8']]);t.style.setProperty('--c',c[0]);t.style.setProperty('--c2',c[1]);if(host)host.appendChild(t);return t};
+ // ---------- the front lot: a second row of ground in front of the street (the world grows downwards, like space grows upwards)
+ var lotOn=false,lotEl=null;const LOT=150;
+ const lput=(cls,html,x,y,css='')=>{const e=document.createElement('div');e.className=cls;e.innerHTML=html;e.dataset.x=x;e.style.cssText=`left:${X(x)}px;bottom:${y}px;`+css;lotEl.appendChild(e);return e};
+ const lotPed=(x)=>{const p=pedAt(x);p.style.bottom='44px';lotEl.appendChild(p);return p};
+ function lotFit(){if(!lotEl)return;lotEl.style.width=Wd.w+'px';lotEl.style.transform=`scale(${Wd.k})`;lotEl.querySelectorAll('[data-x]').forEach(e=>e.style.left=X(+e.dataset.x)+'px')}
+ async function buildLot(){if(lotOn)return;lotEl=document.createElement('div');lotEl.className='lot';lotEl.innerHTML='<div class="lg2"></div><div class="lpath"></div>';site.appendChild(lotEl);lotOn=true;fit();
+  log('city: new land in front of the street. paving the front lot');lotEl.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:reduce?1:2600,easing:'ease-out'});await focus();
+  for(const x of [140,420,700,980])lput('lamp eg','',x,62);for(const x of [230,520,880])lput('tree',TREE,x,64,'transform:scale(.7);transform-origin:50% 100%');
+  lput('lsign eg','SADAMVERSE PLAZA',470,112);await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of the street')}
+ async function lotFestGround(){if(!lotEl||lotEl.querySelector('.fstg'))return;const f=lput('fstg eg','<u></u><i style="left:0"></i><i style="right:0"></i>',830,62);f.animate([{transform:'scaleY(0)'},{transform:'none'}],{duration:reduce?1:1200,easing:'ease-out'});await sleep(reduce?0:1200);log('city: festival stage on the plaza')}
+ async function lotDefence(){if(!lotEl)await buildLot();if(lotEl.querySelector('.shg'))return;const crew=hire(4,2);crew.forEach(w=>{w.style.bottom='44px';lotEl.appendChild(w)});
+  await Promise.all(crew.map((w,i)=>move(w,X(280+i*22),110)));crew.forEach(w=>w.classList.add('weld'));
+  const g=lput('shg eg','<i></i><u></u><b>SHIELD GEN</b>',300,62,'height:0;overflow:hidden;transition:height 1.6s');const m=lput('mcc eg','<i style="left:8px"></i><i style="left:46px"></i><i style="left:84px"></i><div class="dp"></div><b>MISSION CONTROL</b>',600,62,'height:0;overflow:hidden;transition:height 1.6s');
+  await sleep(50);g.style.height='96px';m.style.height='64px';log('crew: shield generator and mission control on the plaza');await sleep(reduce?0:1800);g.style.overflow=m.style.overflow='visible';
+  crew.forEach(w=>w.classList.remove('weld'));await Promise.all(crew.map(w=>move(w,Wd.w+30,110).then(()=>w.remove())))}
+ // ---------- shield dome over the city
+ let shp=0;const hasGen=()=>lotEl&&lotEl.querySelector('.shg');
+ function domeEl(){let d=wd.querySelector('.dome');if(!d){d=document.createElement('div');d.className='dome eg';d.dataset.x=105;d.style.left=X(105)+'px';wd.appendChild(d)}return d}
+ const domeOn=()=>{const d=wd.querySelector('.dome');return !!(d&&d.classList.contains('on')&&shp>0)};
+ function shieldUp(){if(!hasGen())return false;const d=domeEl();if(!d.classList.contains('on')){shp=6;d.classList.remove('crk');d.classList.add('on');hasGen().classList.add('on');log('🛡️ shield generator: the dome is up over the city','#22d3ee');S.chime()}return true}
+ function shieldDown(){const d=wd.querySelector('.dome');if(d)d.classList.remove('on','crk');const g=hasGen();if(g)g.classList.remove('on');shp=0}
+ const domeY=x=>{const cx=X(105)+450,t=(x-cx)/450;return 30+330*Math.sqrt(Math.max(0,1-t*t))};
+ function shieldHit(p){const e=wdEl('rip',p.x-20,p.y-20);e.animate([{transform:'scale(.2)',opacity:1},{transform:'scale(2.2)',opacity:0}],600).onfinish=()=>e.remove();if(--shp<=0){const d=wd.querySelector('.dome');d.classList.add('crk');log('⚠️ shield overloaded, the dome is down. recharging…','#ef4444');setTimeout(()=>{d.classList.remove('on','crk');const g=hasGen();if(g)g.classList.remove('on')},900)}}
+ const roof=b=>{const q=rel(b),w=rel(wd);return{x:(q.x-w.x)/Wd.k+q.w/Wd.k/2,y:(w.y+w.h-q.y)/Wd.k}};
+ // a shot at a building: the dome takes it if it is up
+ async function zap(from,b,c='#ef4444'){const r=roof(b);if(domeOn()){const e={x:r.x,y:domeY(r.x)};beam(from,e,c,700);await sleep(250);shieldHit(e);return false}beam(from,r,c,900);await sleep(450);b.classList.add('fire');S.boom();return true}
+ // ---------- orbit: satellites join one by one (no full redraw), capped at 100; old ones deorbit and burn up
+ const CAP=100,LANES=[22,40,58,76];
+ const orbCnt=()=>{if(spc)spc.querySelector('.cnt').textContent=`🛰️ ${sats}/${CAP} sadamsats${iss?` · ISS ${iss} module${iss>1?'s':''}`:''}`};
+ function addOrb(x,L){if(!spc)return;sats++;const o=document.createElement('i'),T=48+L*9;o.className='orb';o.style.top=LANES[L]+'px';o.style.setProperty('--t',T+'s');o.style.animationDelay=-(((x+40)/(Wd.w+80)+1)%1*T)+'s';spc.appendChild(o);o.animate([{filter:'brightness(4)'},{filter:'none'}],700);orbCnt()}
+ function renderOrbit(){if(!spc)return;const have=spc.querySelectorAll('.orb:not(.hx)').length,n=Math.min(sats,CAP);if(have!==n){spc.querySelectorAll('.orb:not(.hx)').forEach(o=>o.remove());const sp=Wd.w+70;
+   for(let i=0;i<n;i++){const L=i%4,k=Math.floor(i/4),T=48+L*9,o=document.createElement('i');o.className='orb';o.style.top=LANES[L]+'px';o.style.setProperty('--t',T+'s');o.style.animationDelay=-((k*16/sp*T)+L*T*.27)%T+'s';spc.appendChild(o)}}orbCnt()}
+ const setSats=n=>{sats=Math.max(0,Math.min(CAP,n));renderOrbit()};
+ const visOrbs=()=>{const w=wd.getBoundingClientRect();return[...spc.querySelectorAll('.orb:not(.hx)')].filter(o=>{const r=o.getBoundingClientRect();return r.left>w.left+20&&r.right<w.right-20})};
+ function burnUp(p){const e=wdEl('reent',p.x,p.y);go(e,[{transform:'none',opacity:1},{transform:`translate(${-60-Math.random()*90}px,${p.y-(Wd.h-185)}px) scale(1.6)`,opacity:1,offset:.8},{transform:`translate(-170px,${p.y-(Wd.h-205)}px) scale(.3)`,opacity:0}],2200,'ease-in').then(()=>e.remove())}
+ async function trimOrbit(){const over=sats-CAP;if(over<=0||!spc)return;log(`🔥 ${over} old sadamsat${over>1?'s':''} deorbited on purpose to make room · constellation capped at ${CAP}`,'#f59e0b');
+  const os=[...spc.querySelectorAll('.orb:not(.hx)')].slice(0,over);for(const o of os){const p=wp(o);o.remove();sats--;burnUp(p);await sleep(reduce?0:260)}orbCnt()}
+ // a satellite that fails: re-entry glow, it breaks up, the pieces hit a building
+ async function crashSat(p,b){const r=roof(b),e=wdEl('reent big',p.x,p.y),dx=r.x-p.x,dy=p.y-r.y;let alive=true;
+  const sm=setInterval(()=>{if(!alive)return;const q=wp(e);dust(q.x,q.y,1,.5,'#9ca3af')},140);
+  await go(e,[{transform:'none'},{transform:`translate(${dx*.25}px,${dy*.35}px) scale(1.3)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(1.8)`}],reduce?1:2800,'cubic-bezier(.5,0,.9,.6)');
+  for(let i=0;i<3;i++){const f=wdEl('reent',r.x,r.y);go(f,[{transform:'none',opacity:1},{transform:`translate(${(Math.random()-.5)*60}px,${10+Math.random()*30}px)`,opacity:0}],700).then(()=>f.remove())}
+  alive=false;clearInterval(sm);e.remove();await wreck(b,'a falling satellite')}
+ // ---------- the ISS: modules of different shapes
+ const MODS=['node','laboratory','solar arrays','habitat','cupola','second solar arrays','robot arm','command node'];
+ function ISS(n){const sol=n>=6?2:n>=3?1:0,pan=x=>`<rect x="${x}" y="0" width="22" height="7" fill="#1d4ed8" stroke="#60a5fa" stroke-width=".5"/><rect x="${x}" y="14" width="22" height="7" fill="#1d4ed8" stroke="#60a5fa" stroke-width=".5"/><path d="M${x+5.5} 0v21M${x+11} 0v21M${x+16.5} 0v21" stroke="#60a5fa" stroke-width=".4"/>`;
+  let g=`<rect x="${sol?8:46}" y="9" width="${sol?(sol>1?104:60):28}" height="3" fill="#94a3b8"/>`;if(sol>=1)g+=pan(8);if(sol>=2)g+=pan(90);
+  g+='<rect x="54" y="12" width="12" height="12" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width=".6"/>';
+  if(n>=2)g+='<rect x="66" y="14" width="22" height="9" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width=".6"/><path d="M72 14v9M82 14v9" stroke="#cbd5e1" stroke-width=".6"/>';
+  if(n>=4)g+='<rect x="30" y="13" width="24" height="10" rx="3.5" fill="#f8fafc" stroke="#94a3b8" stroke-width=".6"/><rect x="36" y="3" width="10" height="5" fill="#e5e7eb" stroke="#cbd5e1" stroke-width=".4"/>';
+  if(n>=5)g+='<path d="M56 24h8l-1.5 4h-5z" fill="#cbd5e1" stroke="#64748b" stroke-width=".5"/><path d="M57.5 25.5h5" stroke="#7dd3fc" stroke-width="1"/>';
+  if(n>=7)g+='<path d="M76 11L84 3L94 7" stroke="#e2e8f0" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="94" cy="7" r="1.6" fill="#f59e0b"/>';
+  if(n>=8)g+='<rect x="88" y="15" width="10" height="7" rx="2" fill="#fde68a" stroke="#b45309" stroke-width=".6"/>';
+  return `<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true">${g}</svg><b>ISS · ${n} module${n>1?'s':''}</b>`}
+ function drawISS(x){if(!spc)return;let el=spc.querySelector('.iss');if(!iss){if(el)el.remove();orbCnt();return}if(!el){el=document.createElement('div');el.className='iss';spc.appendChild(el);if(x!=null)el.style.animationDelay=-(((x+40)/(Wd.w+80)+1)%1*150)+'s'}el.innerHTML=ISS(iss);orbCnt()}
+ function resetSpace(){sats=0;iss=0;launches=0;padBusy=false;want.sentinel=false;if(spc)spc.querySelectorAll('.orb,.iss,.issm,.ufo,.sent').forEach(e=>e.remove());wd.querySelectorAll('.aegis,.sent,.dome,.bstr,.msn').forEach(e=>e.remove());if(spc)space(false);
+  if(lotEl){lotEl.remove();lotEl=null;lotOn=false;fit()}shp=0;mrt.wait=0;mrt.vis=[];mrt.extra=0;mrt.closed=0;mrt.down=false}
  const wp=el=>{const w=wd.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:(r.left+r.width/2-w.left)/Wd.k,y:(w.bottom-r.top-r.height/2)/Wd.k}};
- function beam(a,b,c='#22d3ee',ms=600){const H=Wd.h,sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','beam');sv.setAttribute('width',Wd.w);sv.setAttribute('height',H);
-  sv.innerHTML=`<line x1="${a.x}" y1="${H-a.y}" x2="${b.x}" y2="${H-b.y}" stroke="${c}" stroke-width="7" stroke-opacity=".35" stroke-linecap="round"/><line x1="${a.x}" y1="${H-a.y}" x2="${b.x}" y2="${H-b.y}" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+ function beam(a,b,c='#22d3ee',ms=600,wd2=7){const H=Wd.h,sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','beam');sv.setAttribute('width',Wd.w);sv.setAttribute('height',H);sv.style.overflow='visible';
+  sv.innerHTML=`<line x1="${a.x}" y1="${H-a.y}" x2="${b.x}" y2="${H-b.y}" stroke="${c}" stroke-width="${wd2}" stroke-opacity=".35" stroke-linecap="round"/><line x1="${a.x}" y1="${H-a.y}" x2="${b.x}" y2="${H-b.y}" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
   wd.appendChild(sv);sv.animate([{opacity:1},{opacity:1,offset:.7},{opacity:0}],ms).onfinish=()=>sv.remove()}
- const pop=p=>fx('boom',p.x*Wd.k+rel(wd).x,rel(wd).y+(Wd.h-p.y)*Wd.k,'💥',[{transform:'scale(.4)',opacity:1},{transform:'scale(2.2)',opacity:0}],700);
- // a small rocket every city hour, one satellite each
- async function miniLaunch(){const pad=wd.querySelector('.pad');if(!pad||padBusy||reduce||!spc)return;padBusy=true;const x=+pad.dataset.x;const r=put('rkt eg',ROCKET,x+9,52);
-  S.rumble(3);const sm=setInterval(()=>dust(X(x+22),60,2,.8,'#e5e7eb'),120);
-  const a=r.animate([{transform:'translateY(0)'},{transform:'translateY(-40px)',offset:.25},{transform:`translateY(-${Wd.h-60}px)`,opacity:.3}],{duration:4200,easing:'ease-in',fill:'forwards'});await a.finished.catch(()=>{});clearInterval(sm);r.remove();
-  setSats(sats+1);if(!busy)log(`🛰️ hourly launch · +1 sadamsat · ${sats} in orbit`);padBusy=false}
- // the government docks a new module to the ISS
- async function dockISS(){if(!spc)return;if(!iss){iss=1;drawISS()}const el=spc.querySelector('.iss');el.classList.add('dock');await sleep(50);const p=rel(el),s=rel(spc);
-  const m=document.createElement('div');m.className='issm';m.style.top=(p.y-s.y)/Wd.k+12+'px';spc.appendChild(m);log('🏛️ government: a new ISS module is on its way');
-  await m.animate([{transform:'translateX(-30px)'},{transform:`translateX(${(p.x-s.x)/Wd.k-24}px)`}],{duration:reduce?1:3200,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'}).finished.catch(()=>{});
-  m.remove();iss=Math.min(8,iss+1);drawISS();S.chime();el.animate([{filter:'brightness(3)'},{filter:'none'}],600);el.classList.remove('dock');log(`🏛️ module docked · the ISS now has ${iss} modules`)}
- // the rooftop laser that keeps the constellation safe
- async function buildAegis(){const B=wd.querySelector('.bld.main');if(!B)return null;const a=put('aegis eg','<i></i><b>AEGIS</b>',B._x+B._w/2-15,46+B._h);log('crew: building the Aegis laser on the roof 🔧');
-  await sleep(50);a.style.height='46px';const sp=setInterval(()=>{const q=rel(a);sparkAt(q.x+q.w/2,q.y+q.h*.5,3)},150);await sleep(reduce?0:2200);clearInterval(sp);S.clank();log('🛡️ Aegis online');return a}
- async function buildSentinel(){if(!spc)return null;const pad=wd.querySelector('.pad');log('ceo: Aegis can’t reach them all. launch Sentinel, our own defence satellite','#f59e0b');
-  if(pad&&!reduce){const x=+pad.dataset.x,r=put('rkt eg',ROCKET,x+9,52);S.rumble(4);await r.animate([{transform:'translateY(0)'},{transform:`translateY(-${Wd.h-60}px)`,opacity:.3}],{duration:3200,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});r.remove()}
-  const t=document.createElement('div');t.className='sent';t.innerHTML='<i></i><b>SENTINEL</b>';spc.appendChild(t);t.animate([{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],900);await sleep(reduce?0:1000);log('🛰️🛡️ Sentinel in orbit, weapons free');return t}
- // 50+ satellites: hackers take some over and fire on the city; the SOC cuts them off and Aegis shoots them down
- async function hack(){if(!spc||sats<50)return;const os=[...spc.querySelectorAll('.orb')].filter(o=>{const r=o.getBoundingClientRect(),w=wd.getBoundingClientRect();return r.left>w.left+20&&r.right<w.right-20});if(os.length<5)return;
+ const pop=p=>{const e=wdEl('ac emo',p.x-11,p.y-11,'<span>💥</span>');e.style.fontSize='22px';e.style.zIndex=7;e.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(2.2)',opacity:0}],700).onfinish=()=>e.remove()};
+ // ---------- missions: a two-stage rocket. The booster flips and lands back on the pad; the upper stage opens its fairing in orbit.
+ let launches=0,issAt=1+(Math.random()*3|0);var want={sentinel:false};
+ const plan=()=>want.sentinel?'sentinel':(launches+1>=issAt&&iss<8&&(!iss||(launches>=4&&Math.random()<.45)))?'iss':'sats';
+ const ROCKET2=pay=>`<div class="rku"><svg viewBox="0 0 26 52" aria-hidden="true"><rect x="6" y="26" width="14" height="22" fill="#e5e7eb" stroke="#94a3b8" stroke-width=".6"/><rect x="6" y="44" width="14" height="4" fill="#111827"/></svg><i class="pl ${pay}"></i><svg class="fr fr1" viewBox="0 0 13 30" aria-hidden="true"><path d="M13 0Q2 9 2 20V30H13z" fill="#f8fafc" stroke="#cbd5e1"/></svg><svg class="fr fr2" viewBox="0 0 13 30" aria-hidden="true"><path d="M0 0Q11 9 11 20V30H0z" fill="#f8fafc" stroke="#cbd5e1"/></svg></div>`+
+  `<div class="rkb"><svg viewBox="0 0 26 64" aria-hidden="true"><rect x="5" y="0" width="16" height="54" rx="2" fill="#f8fafc" stroke="#94a3b8"/><rect x="5" y="8" width="16" height="5" fill="#0f766e"/><g><rect x="1" y="2" width="4" height="4" fill="#475569"/><rect x="21" y="2" width="4" height="4" fill="#475569"/></g><path d="M8 54h10l2 6H6z" fill="#334155"/><g class="lgs"><path d="M6 48L-3 63" stroke="#334155" stroke-width="2"/><path d="M20 48L29 63" stroke="#334155" stroke-width="2"/></g></svg><i class="flm"></i></div>`;
+ const BOOSTER='<svg viewBox="0 0 26 64" aria-hidden="true"><rect x="5" y="0" width="16" height="54" rx="2" fill="#f8fafc" stroke="#94a3b8"/><rect x="5" y="8" width="16" height="5" fill="#0f766e"/><g><rect x="1" y="2" width="4" height="4" fill="#475569"/><rect x="21" y="2" width="4" height="4" fill="#475569"/></g><path d="M8 54h10l2 6H6z" fill="#334155"/><g class="lgs"><path d="M6 48L-3 63" stroke="#334155" stroke-width="2"/><path d="M20 48L29 63" stroke="#334155" stroke-width="2"/></g></svg><i class="flm"></i>';
+ async function boostBack(p,x){const b=wdEl('bstr eg',p.x-13,p.y-32,BOOSTER),dx=X(x+11)-(p.x-13),dy=(p.y-32)-52;b.classList.add('burn');setTimeout(()=>b.classList.remove('burn'),900);
+  setTimeout(()=>b.classList.add('burn'),3900);setTimeout(()=>b.classList.add('lg'),3700);
+  await go(b,[{transform:'rotate(-12deg)'},{transform:`translate(${dx*.12}px,-40px) rotate(40deg)`,offset:.2},{transform:`translate(${dx*.7}px,${dy*.45}px) rotate(12deg)`,offset:.55},{transform:`translate(${dx}px,${dy-24}px) rotate(0deg)`,offset:.85},{transform:`translate(${dx}px,${dy}px) rotate(0deg)`}],5200,'cubic-bezier(.4,0,.6,1)');
+  b.classList.remove('burn');dust(X(x+24),52,MOB()?4:7,1.2,'#e5e7eb');S.clank();log('🎯 the booster landed back on the pad');setTimeout(()=>b.isConnected&&done(b,900),6000)}
+ async function deploySats(P,N,fail){let bad=-1;if(fail)bad=N>>1;let lost=null;
+  for(let i=0;i<N;i++){const L=(sats+i)%4,ty=Wd.h-LANES[L]-3,tx=P.x+16+i*13,s=wdEl('dsat',P.x,P.y);
+   if(i===bad){lost=s;go(s,[{transform:'none'},{transform:`translate(${(tx-P.x)*.6}px,${(P.y-ty)*.3}px)`}],900,'ease-out');await sleep(150);continue}
+   go(s,[{transform:'none',opacity:.4},{transform:`translate(${tx-P.x}px,${P.y-ty}px)`,opacity:1}],1100,'ease-out').then(()=>{s.remove();addOrb(tx,L)});await sleep(reduce?0:150)}
+  await sleep(reduce?0:1200);log(`🛰️ ${N-(lost?1:0)} sadamsats released one by one into the train · ${sats}/${CAP} in orbit`);return lost}
+ async function dockModule(P){const name=MODS[Math.min(iss,7)];let el=spc.querySelector('.iss');
+  if(!el){const c=wdEl('wcap',P.x,P.y);await go(c,[{transform:'none'},{transform:`translate(40px,${P.y-(Wd.h-104)}px)`}],1800,'ease-out');const q=wp(c);c.remove();iss=1;drawISS(q.x-60);log('🛰️ the first ISS module, a node, is in orbit. the station starts here');return}
+  el.classList.add('dock');await sleep(60);const r=wp(el),port={x:r.x,y:r.y-8},c=wdEl('wcap',P.x,P.y);log(`🏛️ government: the ${name} module is on its way to the ISS`);
+  await go(c,[{transform:'none'},{transform:`translate(${port.x+40-P.x}px,${P.y-port.y}px)`}],2600,'cubic-bezier(.2,.7,.3,1)');
+  const pf=setInterval(()=>{const q=wp(c);const f=wdEl('puff',q.x+8,q.y);go(f,[{transform:'none',opacity:.9},{transform:'translate(10px,0) scale(2)',opacity:0}],500).then(()=>f.remove())},260);
+  await go(c,[{transform:`translate(${port.x+40-P.x}px,${P.y-port.y}px)`},{transform:`translate(${port.x+6-P.x}px,${P.y-port.y}px)`}],2400,'ease-out');clearInterval(pf);
+  c.remove();iss=Math.min(8,iss+1);drawISS();S.chime();el.animate([{filter:'brightness(3)'},{filter:'none'}],600);el.classList.remove('dock');log(`🏛️ soft capture: the ${name} docked · the ISS now has ${iss} modules`)}
+ async function deploySentinel(P){let t=spc.querySelector('.sent');if(t)return t;t=document.createElement('div');t.className='sent dep';t.innerHTML='<i></i><b>SENTINEL</b>';spc.appendChild(t);
+  const sx=Wd.w*.58+17,sy=Wd.h-126;await t.animate([{transform:`translate(${P.x-sx}px,${sy-P.y}px) scale(.4)`},{transform:'none'}],{duration:reduce?1:2400,easing:'cubic-bezier(.2,.7,.3,1)'}).finished.catch(()=>{});
+  log('🛰️🛡️ Sentinel in its slot, panels out, weapons free');return t}
+ async function launch(kind,pay){const pad=wd.querySelector('.pad');if(!pad||reduce||!spc)return null;const x=+pad.dataset.x;pad._x=x;pad._w=48;pad._h=120;
+  if(!kind){const r=Math.random();kind=r<.78?'ok':r<.86?'padfire':r<.93?'lost':'fall'}pay=pay||plan();if(pay!=='sats')kind=kind==='fall'?'ok':kind;
+  padBusy=true;launches++;const N=10+(Math.random()*11|0);
+  log(`🚀 mission ${launches} · ${pay==='sats'?N+' sadamsats':pay==='iss'?'ISS '+MODS[Math.min(iss,7)]+' module':'Sentinel defence satellite'} · T-3… 2… 1…`,'#f59e0b');
+  wd.querySelectorAll('.bstr').forEach(e=>e.remove());const R=put('msn eg',ROCKET2(pay),x+11,52);
+  try{await sleep(1400);
+  if(kind==='padfire'){log('⚠️ fuel leak on the pad, launch scrubbed','#ef4444');pad.classList.add('fire');blaze(pad);S.boom();await sleep(1500);
+   for(let i=0;i<5;i++){const p=pedAt(X(x)-40-i*14);bubble(p,rnd(['😱','‼','📸']),1500);move(p,-30,170).then(()=>p.remove())}
+   await douse(pad);done(R);const crew=hire(3,4);await Promise.all(crew.map((w,i)=>move(w,X(x)-20+i*18,110)));crew.forEach(w=>w.classList.add('weld'));log('crew: repairing the pad and the fuel lines');
+   await sleep(3000);crew.forEach(w=>w.classList.remove('weld'));await crewLeave(crew);if(pay==='sentinel')want.sentinel=true;log('pad repaired. next window in a few hours');return null}
+  log('🚀 lift-off!');S.rumble(5);R.classList.add('burn');const sm=setInterval(()=>{const p=wp(R.querySelector('.rkb'));dust(p.x,Math.max(52,p.y-34),MOB()?1:3,1.1,'#e5e7eb')},120);
+  if(kind==='lost'){await go(R,[{transform:'none'},{transform:'translateY(-40px)',offset:.3},{transform:'translate(-20px,-160px) rotate(-35deg)'}],2400,'ease-in');clearInterval(sm);const p=wp(R);R.remove();pop(p);S.boom();log('💥 anomaly! the rocket broke up','#ef4444');
+   const b=victim();if(b){await sleep(300);await crashSat(p,b)}if(pay==='sentinel')want.sentinel=true;log('investigation opened. next launch in a few hours');return null}
+  await go(R,[{transform:'none'},{transform:'translateY(-40px)',offset:.3},{transform:'translate(-30px,-250px) rotate(-12deg)'}],3300,'ease-in');clearInterval(sm);
+  const bp=wp(R.querySelector('.rkb'));R.querySelector('.rkb').style.visibility='hidden';R.classList.remove('burn');R.classList.add('s2');log('MECO · stage separation · the booster flips for home');boostBack(bp,x);
+  await go(R,[{transform:'translate(-30px,-250px) rotate(-12deg)'},{transform:`translate(-150px,-${Wd.h-150}px) rotate(-62deg)`}],2600,'ease-out');
+  R.classList.add('fo');log('fairing separation');await sleep(800);const P=wp(R.querySelector('.pl'));R.querySelector('.pl').style.visibility='hidden';
+  let lost=null;if(pay==='sats')lost=await deploySats(P,N,kind==='fall');else if(pay==='iss')await dockModule(P);else{want.sentinel=false;await deploySentinel(P)}
+  R.classList.remove('s2');go(R,[{opacity:1},{opacity:0,transform:`translate(-280px,-${Wd.h-140}px) rotate(-85deg)`}],2400).then(()=>R.remove());
+  await trimOrbit();
+  if(lost){await sleep(800);const b=victim();const p=wp(lost);lost.remove();if(b){log('⚠️ one satellite failed to raise its orbit and is coming down','#ef4444');await crashSat(p,b)}else burnUp(p)}
+  return pay}finally{padBusy=false;if(R.isConnected&&!R.classList.contains('fo'))R.remove()}}
+ async function dockISS(){return launch('ok','iss')}
+ // ---------- Aegis: a railgun with a tracking radar dish
+ async function buildAegis(){const B=wd.querySelector('.bld.main');if(!B)return null;const a=put('aegis eg','<div class="tur"><i class="tip"></i></div><div class="ab"></div><div class="dsh"></div><b>AEGIS</b>',B._x+B._w/2-17,46+B._h);log('crew: building the Aegis railgun on the roof 🔧');
+  await sleep(50);a.style.height='46px';const sp=setInterval(()=>{const q=rel(a);sparkAt(q.x+q.w/2,q.y+q.h*.5,3)},150);await sleep(reduce?0:2200);clearInterval(sp);S.clank();log('🛡️ Aegis railgun online, radar tracking');return a}
+ function aim(ag,p){const t=ag.querySelector('.tur'),q=wp(ag);t.style.transform=`rotate(${Math.max(-80,Math.min(80,Math.atan2(p.x-q.x,p.y-q.y)*180/Math.PI))}deg)`}
+ async function rail(ag,p){aim(ag,p);await sleep(reduce?0:320);beam(wp(ag.querySelector('.tip')),p,'#38bdf8',380,9);ag.querySelector('.tur').animate([{translate:'0 5px'},{translate:'0 0'}],220);S.pop()}
+ async function buildSentinel(){if(!spc)return null;log('ceo: Aegis can’t reach them all. launch Sentinel, our own defence satellite','#f59e0b');want.sentinel=true;if(!wd.querySelector('.pad')||reduce){want.sentinel=false;return deploySentinel({x:Wd.w*.8,y:Wd.h-150})}
+  await launch('ok','sentinel');return spc.querySelector('.sent')}
+ async function fire(guns,p){const g=rnd(guns);if(g.classList.contains('aegis'))await rail(g,p);else{beam(wp(g.querySelector('i')),p,'#a78bfa',500);S.pop()}}
+ // ---------- 50+ satellites: hackers take some over. They hit the city, then the defences; the SOC cuts them off
+ async function hack(){if(!spc||sats<50)return;const os=visOrbs();if(os.length<5)return;
   const n=Math.min(8,Math.max(5,Math.round(sats*.08))),bad=os.sort(()=>Math.random()-.5).slice(0,n);bad.forEach(o=>o.classList.add('hx'));S.siren(3);
-  log(`☠️ ${n} sadamsats stopped answering. someone hijacked the uplink`,'#ef4444');await sleep(1800);
+  log(`☠️ ${n} sadamsats stopped answering. someone hijacked the uplink`,'#ef4444');await sleep(1800);if(shieldUp())await sleep(900);
   const tg=[...wd.querySelectorAll('.bld.door-on:not(.house):not(.fire)')].sort(()=>Math.random()-.5).slice(0,2);site.querySelectorAll('.bld').forEach(b=>b.classList.add('warm'));
-  for(const b of tg){const o=rnd(bad),q=rel(b),w=rel(wd);beam(wp(o),{x:(q.x-w.x)/Wd.k+b._w/2,y:Wd.h-(q.y-w.y)/Wd.k},'#ef4444',900);await sleep(450);b.classList.add('fire');S.boom();log(`🔴 orbital laser strike on ${name(b)}`,'#ef4444');await sleep(800)}
+  for(const b of tg){if(await zap(wp(rnd(bad)),b))log(`🔴 orbital laser strike on ${name(b)}`,'#ef4444');else log('🛡️ the dome took the hit');await sleep(800)}
   const soc=crowd(4,600,660);soc.forEach(p=>bubble(p,'💻',5000));log('🧑‍💻 SOC: cutting the ground links, rotating every key');
-  await Promise.all(tg.map(b=>douse(b)));
-  let ag=wd.querySelector('.aegis'),se=spc.querySelector('.sent');if(!ag){log('ceo: build the Aegis ground laser. now.','#f59e0b');ag=await buildAegis()}else if(!se)se=await buildSentinel();
-  const guns=[ag&&ag.querySelector('i'),se&&se.querySelector('i')].filter(Boolean);if(se)log('🛡️ Aegis from the roof, Sentinel from orbit: firing');
-  if(guns.length)for(const o of bad){if(!o.isConnected)continue;const p=wp(o),g=rnd(guns);beam(wp(g),p,g.parentNode.classList.contains('sent')?'#a78bfa':'#22d3ee',550);S.pop();await sleep(380);pop(p);o.remove();sats--;renderOrbit();await sleep(260)}
-  site.querySelectorAll('.bld').forEach(b=>b.classList.remove('warm'));await bye(soc);
+  await Promise.all(tg.filter(b=>b.classList.contains('fire')).map(b=>douse(b)));
+  let ag=wd.querySelector('.aegis'),se=spc.querySelector('.sent');if(!ag){log('ceo: build the Aegis railgun. now.','#f59e0b');ag=await buildAegis()}else if(!se)se=await buildSentinel();
+  // the hijacked satellites fire back at the defences
+  if(ag){const o=bad.find(o=>o.isConnected);if(o){const p=wp(ag.querySelector('.tip'));if(domeOn()){const e={x:p.x,y:domeY(p.x)};beam(wp(o),e,'#ef4444',600);await sleep(250);shieldHit(e);log('🛡️ they aimed at Aegis, the dome held')}else{beam(wp(o),p,'#ef4444',600);await sleep(300);ag.classList.add('hurt');pop(p);log('⚠️ a hijacked satellite hit Aegis, it fires at half power','#ef4444')}await sleep(600)}}
+  if(se){const o=bad.find(o=>o.isConnected);if(o){beam(wp(o),wp(se.querySelector('i')),'#ef4444',600);se.animate([{filter:'brightness(3)'},{filter:'none'}],500);log('Sentinel takes a hit, its armour holds');await sleep(600)}}
+  const guns=[ag,se].filter(Boolean);if(ag&&se)log('🛡️ Aegis from the roof, Sentinel from orbit: firing');
+  if(guns.length)for(const o of bad){if(!o.isConnected)continue;const p=wp(o);await fire(guns,p);await sleep(120);pop(p);o.remove();sats--;orbCnt();await sleep(260)}
+  if(ag)ag.classList.remove('hurt');site.querySelectorAll('.bld').forEach(b=>b.classList.remove('warm'));await bye(soc);setTimeout(shieldDown,2500);
   log(`✅ keys rotated, hijacked satellites shot down · ${sats} sadamsats under control`)}
- // every city hour: one small launch. Every 4–6 hours: a full batch launch (which can fail)
- let lastH=-1,nextL=0;setInterval(async()=>{if(!vis||reduce||life<9||document.hidden||!spc)return;const T=day*1440+clock,H=Math.floor(T/60);
-  if(lastH<0)lastH=H;if(H!==lastH){lastH=H;miniLaunch()}
+ // ---------- aliens: a saucer hits the constellation and the ISS; the ISS becomes the command center
+ const UFO='<svg viewBox="0 0 60 26" width="60" height="26" aria-hidden="true"><ellipse cx="30" cy="9" rx="11" ry="8" fill="#a5f3fc" opacity=".85"/><ellipse cx="30" cy="16" rx="29" ry="7" fill="#64748b"/><ellipse cx="30" cy="14" rx="29" ry="4" fill="#94a3b8"/><g fill="#a3e635"><circle cx="10" cy="17" r="1.6"/><circle cx="20" cy="19" r="1.6"/><circle cx="30" cy="20" r="1.6"/><circle cx="40" cy="19" r="1.6"/><circle cx="50" cy="17" r="1.6"/></g></svg>';
+ async function alien(){if(!spc)return;const u=document.createElement('div');u.className='ufo';u.innerHTML=UFO;spc.appendChild(u);const hx=Wd.w*.42;S.siren(3);
+  log('👽 an unknown object is entering orbit','#a855f7');await go(u,[{transform:`translate(${Wd.w+40}px,10px)`},{transform:`translate(${hx}px,44px)`}],3200,'cubic-bezier(.2,.7,.3,1)');
+  const mc=lotEl&&lotEl.querySelector('.mcc');if(mc)mc.classList.add('alert');
+  const zapG=(p)=>beam(wp(u),p,'#a3e635',600,8);
+  for(const o of visOrbs().sort(()=>Math.random()-.5).slice(0,MOB()?4:6)){const p=wp(o);zapG(p);await sleep(260);pop(p);o.remove();sats--;orbCnt();await sleep(300)}
+  log('👽 it is shooting our satellites down','#ef4444');const el=spc.querySelector('.iss');
+  if(el&&iss>1){const p=wp(el);zapG(p);await sleep(300);pop(p);const m=wdEl('wcap',p.x,p.y);go(m,[{transform:'none'},{transform:'translate(70px,30px) rotate(200deg)',opacity:0}],2600).then(()=>m.remove());iss--;drawISS();log('💥 a module was torn off the ISS','#ef4444');await sleep(900)}
+  const el2=spc.querySelector('.iss');if(el2){el2.classList.add('cmd');log('🛰️ the ISS takes command: coordinating every defence from orbit','#fde047');await sleep(1200)}
+  shieldUp();let ag=wd.querySelector('.aegis');if(!ag)ag=await buildAegis();const se=spc.querySelector('.sent');
+  const tg=victim();if(tg){if(await zap(wp(u),tg,'#a3e635'))log('👽 it fired on '+name(tg),'#ef4444');else log('🛡️ the dome blocked the alien beam');await sleep(700)}
+  const guns=[ag,se].filter(Boolean);let hp=6;while(hp>0&&guns.length){const p=wp(u);await fire(guns,p);u.classList.remove('hit');void u.offsetWidth;u.classList.add('hit');hp--;await sleep(450);
+   if(hp===3){const t=rnd(guns);const q=t.classList.contains('aegis')?wp(t.querySelector('.tip')):wp(t.querySelector('i'));if(t.classList.contains('aegis')&&domeOn()){const e={x:q.x,y:domeY(q.x)};zapG(e);shieldHit(e)}else{zapG(q);t.animate([{filter:'brightness(3)'},{filter:'none'}],500)}log('👽 it fights back');await sleep(700)}}
+  log('👽 the object is damaged and retreats','#a855f7');const p=wp(u);for(let i=0;i<4;i++)dust(p.x,p.y,1,.8,'#475569');
+  await go(u,[{transform:`translate(${hx}px,44px)`},{transform:`translate(-120px,-40px) rotate(-20deg)`}],1800,'ease-in');u.remove();
+  if(tg&&tg.classList.contains('fire'))await douse(tg);if(el2)setTimeout(()=>el2.classList.remove('cmd'),3000);if(mc)mc.classList.remove('alert');setTimeout(shieldDown,2500);
+  log(`✅ ISS command: all stations, stand down · ${sats} sadamsats left, the next launches refill the orbit`)}
+ // ---------- new city events
+ EVENTS.push(
+  ['weekend festival',(h,d)=>life>=8&&(d===4||d===5||d===6)&&h>=18&&h<23,async()=>{const L=lotEl;log('🎪 weekend festival on '+(L?'the plaza':'the street'),'#f59e0b');let f=L&&L.querySelector('.fstg');if(L&&!f){await lotFestGround();f=L.querySelector('.fstg')}
+   const host=L||null,yb=L?44:30,band=[],cx=L?830:600;if(f)f.classList.add('live');
+   for(let i=0;i<3;i++){const p=pedAt(X(cx+20+i*40));p.style.bottom=(L?78:30)+'px';if(host)host.appendChild(p);band.push(p);bubble(p,['🎸','🎤','🥁'][i],20000)}
+   const t1=foodTruck(L?X(120):-130,L?44:16,host),t2=foodTruck(L?X(240):Wd.w+20,L?44:16,host);t1.classList.add('open');t2.classList.add('open','fl');if(!L){await Promise.all([move(t1,X(380),120),move(t2,X(860),120)])}
+   const g=[];for(let i=0;i<(MOB()?9:16);i++){const p=pedAt(i%2?-30:Wd.w+10);if(host){p.style.bottom=yb+'px';host.appendChild(p)}g.push(p);move(p,X((L?700:520)+Math.random()*(L?120:260)),60)}
+   for(let k=0;k<6;k++){await sleep(2400);g.forEach(p=>p.isConnected&&Math.random()<.4&&p.classList.add('jump'));bubble(rnd(g),rnd(['🎶','🙌','🍢','🧋','🎉']),1600);await sleep(600);g.forEach(p=>p.classList.remove('jump'))}
+   fireworks();await sleep(1500);fireworks();await sleep(2000);g.concat(band).forEach(p=>p.isConnected&&walkOff(p));if(f)f.classList.remove('live');
+   await Promise.all([t1,t2].map(t=>move(t,t.classList.contains('fl')?-140:Wd.w+20,120).then(()=>t.remove())));log('festival: see you next weekend')}],
+  ['train collision',h=>life>=4&&h>=6&&h<22,async()=>{const stn=wd.querySelector('.stn');for(let i=0;i<40&&mrt.running;i++)await sleep(500);if(!stn||mrt.running)return;mrt.running=true;try{const y=+stn.dataset.y,sx=X(+stn.dataset.x),W=280;
+   const a=actor('train',TRAINC(4),-W-20,y,`width:${W}px`);await move(a,sx+150-W,260);log('🚇 a train is held at the platform: signal fault','#f59e0b');await sleep(1200);
+   const b=actor('train',TRAINC(4),-W-20,y,`width:${W}px`);await move(b,sx+150-2*W-60,300);await move(b,sx+150-2*W+14,420);
+   S.boom();wd.animate([{translate:'0 0'},{translate:'4px -2px'},{translate:'-4px 2px'},{translate:'0 0'}],{duration:300,iterations:2});const cq=rel(b);sparkAt(cq.x+cq.w,cq.y+10,10);
+   a.style.rotate='-2deg';b.style.rotate='3deg';log('💥 train collision at Sadamverse station!','#ef4444');mrt.closed=nowT()+180;stnLabel();
+   for(let i=0;i<(MOB()?5:9);i++){const p=pedAt(sx+20+Math.random()*120);bubble(p,rnd(['😨','🤕','‼','🆘']),1600);move(p,i%2?-30:Wd.w+10,150+Math.random()*60).then(()=>p.remove())}
+   await carC('#f8fafc','🚑',280,3);const crew=hire(5,3);await Promise.all(crew.map((w,i)=>move(w,sx+i*22,120)));crew.forEach(w=>w.classList.add('weld'));
+   const sp=setInterval(()=>{const q=rel(b);sparkAt(q.x+q.w*Math.random(),q.y+10,2)},220);for(const m of ['crew: rescuing passengers, everyone out','crew: rerailing the cars','investigators: a signal fault, not the driver']){log(m);await sleep(1600)}
+   clearInterval(sp);crew.forEach(w=>w.classList.remove('weld'));a.style.rotate=b.style.rotate='';await Promise.all([move(a,Wd.w+20,120),sleep(800).then(()=>move(b,Wd.w+20,120))]);a.remove();b.remove();await crewLeave(crew);
+   log('🚇 the line stays closed for inspection, about three hours','#f59e0b')}finally{mrt.running=false}}],
+  ['station breakdown',()=>life>=4,async()=>{const s=wd.querySelector('.stn');if(!s)return;s._x=+s.dataset.x;s._w=150;s._h=150;s.classList.add('fire');blaze(s);mrt.down=true;stnLabel();S.boom();
+   log('⚡ electrical fire on the MRT station escalators','#ef4444');await panic(s);await douse(s);const crew=hire(3,4);await Promise.all(crew.map((w,i)=>move(w,X(s._x)+10+i*20,110)));crew.forEach(w=>w.classList.add('weld'));
+   log('crew: new wiring for the escalators');await sleep(3500);crew.forEach(w=>w.classList.remove('weld'));await crewLeave(crew);mrt.down=false;stnLabel();log('🚇 the station reopens')}],
+  ['kantin damage',()=>life>=3,async()=>{const k=wd.querySelector('.kantin');if(!k)return;k._x=+k.dataset.x;k._w=86;k._h=58;k.classList.add('fire');blaze(k);S.boom();log('🔥 a gas canister caught fire at the kantin','#ef4444');
+   await panic(k);await douse(k);const crew=hire(2,1);await Promise.all(crew.map((w,i)=>move(w,X(k._x)+i*24,110)));crew.forEach(w=>w.classList.add('weld'));log('crew: new stove, new awning');await sleep(3000);crew.forEach(w=>w.classList.remove('weld'));await crewLeave(crew);log('🍜 the kantin is cooking again')}],
+  ['alien attack',()=>life>=9&&sats>=30,alien,()=>{if(sats<40)setSats(70);if(!iss){iss=5;drawISS()}}],
+  ['satellite deorbit',()=>life>=9&&sats>=20,async()=>{const os=visOrbs().slice(0,3);if(!os.length)return;log('🔥 three retired sadamsats burn up on re-entry, on schedule');for(const o of os){const p=wp(o);o.remove();sats--;burnUp(p);await sleep(500)}orbCnt();await sleep(2200)},()=>{if(sats<20)setSats(40)}]);
+ // people walk the front lot too
+ setInterval(()=>{if(!vis||reduce||!lotEl||crowded()||Math.random()>demand()/3+.1)return;const p=lotPed(Math.random()<.5?-30:Wd.w+10);if(Math.random()<.25)bubble(p,rnd(['📱','🛍️','🍦','🐕','☕']),2000);walkOff(p)},2200);
+ // every 4–6 city hours: one mission. It carries satellites, an ISS module or Sentinel; some fail.
+ let nextL=0;setInterval(async()=>{if(!vis||reduce||life<9||document.hidden||!spc)return;const T=nowT();
   if(busy||evOn||padBusy)return;if(!nextL){nextL=T+240;return}if(T<nextL)return;nextL=T+240+Math.random()*120;evOn=busy=true;try{await launch()}catch{}evOn=busy=false},1000);
  // the cheat's event menu: an event that needs a later stage (or more satellites, or the ISS) gets there first
  async function prepFor(e){if(e[3])e[3]();const h0=hr(),d0=day%7,ok=(L,h,d)=>{const s=life;life=L;try{return !!e[1](h,d)}catch{return false}finally{life=s}};
   if(life>=3&&wd.classList.contains('day')&&ok(life,h0,d0))return;let best=null;
   for(let L=Math.max(3,life);L<=10&&!best;L++){if(ok(L,h0,d0)){best=[L,h0,d0];break}for(let d=0;d<7&&!best;d++)for(let h=0;h<24&&!best;h+=.5)if(ok(L,h,(d0+d)%7))best=[L,h,(d0+d)%7]}
   if(!best)return;const [L,h,d]=best;if(L>crashes||!wd.classList.contains('day'))await goTo(L);if(e[3])e[3]();day=day-day%7+d;clock=h*60;dayTick(0)}
- // a satellite crosses the sky after stage 9
- setInterval(()=>{if(!vis||reduce||life<9)return;const s=actor('sat','',-30,250);move(s,Wd.w+30,60).then(()=>s.remove())},45000);
  setInterval(spawn,1500);
  // ---------- stage helpers
  const focus=async()=>{ft.classList.add('big');fit();await sleep(60);const go=b=>scrollTo({top:document.documentElement.scrollHeight,behavior:b});go(reduce?'auto':'smooth');for(let i=0;i<8;i++){await sleep(250);if(innerHeight+scrollY<document.documentElement.scrollHeight-4)go(reduce||i>4?'auto':'smooth')}};
@@ -1590,7 +1796,7 @@ put('halte eg','<i></i><u></u>',300,46);log('city: a bus stop by the data hall �
   for(const h of hs){crew.slice(0,4).forEach((w,i)=>move(w,X(h._x)-10+i*12,110));await construct(h,{F:2,ms:600})}
 log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let i=0;i<8;i++){const p=pedAt(i%2?-30:Wd.w+10,' brief');st.push(p);move(p,X(585+(i%4)*12),60+i*4)}
   await sleep(reduce?0:3200);log('academy: first graduation, caps in the air 🎓');if(!reduce){const q=rel(C);for(let i=0;i<12;i++)fx('boom',q.x+q.w*(.2+Math.random()*.6),q.y+20,'🎓',[{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(-${50+Math.random()*50}px) rotate(${Math.random()*720}deg)`,opacity:0}],1400)}
-  await cheer(st.concat(crew));st.forEach(p=>{p.classList.add('in');setTimeout(()=>p.remove(),600)});life=6;crewLeave(crew)}
+  await cheer(st.concat(crew));st.forEach(p=>{p.classList.add('in');setTimeout(()=>p.remove(),600)});crewLeave(crew);await buildLot();life=6}
  // ---------- stage 7: green power. wind turbines, solar on the roofs, chargers on the street
  async function stage7(){log('board: the power bill is huge. go green ⚡');await focus();const crew=hire(8,5);
   await Promise.all(crew.map((w,i)=>sleep(i*120).then(()=>move(w,X(620+i*16),85))));if(brk)await fix(brk,crew.slice(0,4),['crew: repairing '+name(brk),'crew: surge protection']);
@@ -1602,15 +1808,15 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   await Promise.all(crew.map((w,i)=>sleep(i*120).then(()=>move(w,X(560+i*14),85))));if(brk)await fix(brk,crew.slice(0,4),['crew: repairing '+name(brk),'crew: sprinklers on every floor']);
   const mx=actor('mix',MIXER,-140,8);await move(mx,X(500),140);mx.classList.add('spin','fl','pour');log('crew: pouring the plaza');await sleep(reduce?0:1500);mx.classList.remove('pour');
   put('ftn eg','<i></i>',588,40);put('bench eg','',545,40);put('bench eg','',615,40);put('tree',TREE,520,40);put('tree',TREE,630,38);log('crew: fountain, benches, trees');
-  const fdt=actor('car',CAR,-110,16);fdt.style.setProperty('--c','#f59e0b');await move(fdt,X(250),150);bubble(fdt,'🌮 food truck',2500);
-  mx.classList.remove('spin');move(mx,Wd.w+20,140).then(()=>mx.remove());await cheer(crew,'⛲ Sadamverse park is open');await sleep(1000);move(fdt,Wd.w+20,150).then(()=>fdt.remove());life=8;crewLeave(crew)}
+  const fdt=foodTruck(-130,16);await move(fdt,X(250),120);fdt.classList.add('open');bubble(fdt,'🌮 food truck',2500);
+  mx.classList.remove('spin');move(mx,Wd.w+20,140).then(()=>mx.remove());await cheer(crew,'⛲ Sadamverse park is open');await sleep(1000);move(fdt,Wd.w+20,120).then(()=>fdt.remove());crewLeave(crew);await lotFestGround();life=8}
  // ---------- stage 9: a ground station and a satellite of our own
  async function stage9(){log('cto: one region per continent. we need space 🛰️');await focus();const crew=hire(8,2);
   await Promise.all(crew.map((w,i)=>sleep(i*120).then(()=>move(w,X(300+i*16),85))));if(brk)await fix(brk,crew.slice(0,4),['crew: repairing '+name(brk),'crew: backup generators']);
   const d=put('dish eg','<div class="ms"></div><div class="pl"></div>',330,46,'height:0;overflow:hidden;transition:height 2s');await sleep(50);d.style.height='130px';log('crew: ground station dish');await sleep(reduce?0:2200);d.style.overflow='visible';
   log('crew: launch pad and service tower 🚀');const pd=put('pad eg','<i></i>',958,46,'height:0;overflow:hidden;transition:height 2s');await sleep(50);pd.style.height='120px';await sleep(reduce?0:2200);pd.style.overflow='visible';
   log('🌌 with a launch pad, the sky opens up: low Earth orbit');space(true);await focus();await launch('ok');if(reduce)setSats(sats+14);
-  log('🛰️ sadamsat-1 in orbit · ping from anywhere');await cheer(crew);life=9;crewLeave(crew)}
+  log('🛰️ sadamsat-1 in orbit · ping from anywhere');await cheer(crew);crewLeave(crew);await lotDefence();life=9}
  // ---------- stage 10: anniversary night. drones draw the logo, fireworks. After this it can't crash.
  async function stage10(){log('ceo: ten outages, ten upgrades. let’s celebrate 🌃');await focus();const crew=hire(6,1);
   await Promise.all(crew.map((w,i)=>sleep(i*120).then(()=>move(w,X(600+i*16),85))));if(brk)await fix(brk,crew.slice(0,4),['crew: repairing '+name(brk),'crew: final hardening, every site']);
@@ -1822,7 +2028,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
  cv.addEventListener('click',async()=>{if(!yt.on||cap||!canCap())return;try{viz();const st=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true,selfBrowserSurface:'include'});
   st.getVideoTracks().forEach(t=>t.stop());if(!st.getAudioTracks().length){$('mpS').textContent='// no audio shared: tick "share tab audio" next time';return}
   cap=st;an2=mkAn();ac.createMediaStreamSource(st).connect(an2);ac.resume();st.getAudioTracks()[0].onended=()=>{cap=null;an2=null};kick()}catch{}});
- function draw(){raf=0;if(au.paused||mp.hidden)return;const dpr=devicePixelRatio||1,w=cv.width=cv.clientWidth*dpr,h=cv.height=cv.clientHeight*dpr||60;
+ function draw(){raf=0;if(au.paused||mp.hidden||document.hidden)return;const dpr=Math.min(2,devicePixelRatio||1),W0=Math.round(cv.clientWidth*dpr),H0=Math.round(cv.clientHeight*dpr);if(!W0||!H0)return;if(cv.width!==W0)cv.width=W0;if(cv.height!==H0)cv.height=H0;const w=W0,h=H0;
   const src=yt.on?an2:an,n=Math.max(24,Math.min(72,Math.round(cv.clientWidth/7))),now=performance.now();
   if(lv.length!==n){lv=Array(n).fill(0);pk=Array(n).fill(0);ph=Array(n).fill(0)}
   let tgt;
@@ -1835,7 +2041,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
    if(lv[i]>=pk[i]){pk[i]=lv[i];ph[i]=now}else if(now-ph[i]>350)pk[i]=Math.max(lv[i],pk[i]-.012);
    const bh=Math.max(2*dpr,lv[i]*h*.92);g.globalAlpha=.55+lv[i]*.45;g.fillStyle=gr;g.fillRect(i*bw+dpr,h-bh,bw-2*dpr,bh);
    if(src){g.globalAlpha=.9;g.fillStyle='#f0fdfa';g.fillRect(i*bw+dpr,h-pk[i]*h*.92-2*dpr,bw-2*dpr,1.5*dpr)}}
-  g.globalAlpha=1;cv.title=yt.on&&!an2?(canCap()?'click to read this tab’s audio (Chrome asks which tab)':'YouTube audio can’t be read here, the bars only breathe'):'';cv.style.cursor=yt.on&&!an2&&canCap()?'pointer':'';
+  g.globalAlpha=1;const tt=yt.on&&!an2?(canCap()?'click to read this tab’s audio (Chrome asks which tab)':'YouTube audio can’t be read here, the bars only breathe'):'';if(cv.title!==tt){cv.title=tt;cv.style.cursor=yt.on&&!an2&&canCap()?'pointer':''}
   raf=requestAnimationFrame(draw)}
  const kick=()=>{if(!raf)raf=requestAnimationFrame(draw)};
  // controls
