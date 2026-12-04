@@ -88,6 +88,29 @@ h1 .w{display:inline-block;opacity:0;transform:translateY(.4em);animation:rise .
 .ft.up .rack .fan{animation:spin .6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .rack.ping{animation:shake .35s}.rack.ping .u i{animation-duration:.12s!important}@keyframes shake{25%{transform:translateX(-2px) rotate(-1deg)}75%{transform:translateX(2px) rotate(1deg)}}
 @media (max-width:860px){.ft-in{grid-template-columns:auto 1fr;gap:18px 20px}.ft-meta{grid-column:1/-1;text-align:left}.rack{width:112px}}
+/* easter egg: ping it too much and it overheats, blows up, and a technician walks in to fix it */
+.ft{position:relative;overflow:hidden}
+.rack.warm .u i{background:#f59e0b!important;box-shadow:0 0 6px #f59e0b}.rack.warm{animation:shake .25s infinite}
+.rack.hot .u i{background:#ef4444!important;box-shadow:0 0 8px #ef4444}.rack.hot{animation:shake .12s infinite;border-color:#7f1d1d}
+.rack.dead{animation:none;transform:rotate(-4deg) translateY(3px);filter:grayscale(1) brightness(.55)}.rack.dead .u i{animation:none!important;background:#1f2524!important;box-shadow:none!important}.rack.dead .fan{animation:none!important}
+.rack.dead .u:nth-child(2){transform:translateX(16px) rotate(9deg)}.rack.dead .u:nth-child(4){transform:translateX(-10px) rotate(-6deg)}.rack .u{transition:transform .3s}
+.rack.boot .u i{animation:led .18s steps(1) infinite!important}
+.puff{position:absolute;width:14px;height:14px;border-radius:50%;background:#6b7280;opacity:.6;pointer-events:none;z-index:3}
+.boom{position:absolute;pointer-events:none;z-index:4;font:800 26px var(--sans);color:#f97316;text-shadow:0 0 18px #f97316}
+.ft.flash::after{content:"";position:absolute;inset:0;background:#fff7ed;animation:fl .5s forwards;pointer-events:none;z-index:5}@keyframes fl{from{opacity:.85}to{opacity:0}}
+.ft.quake .ft-in{animation:shake .12s 5}
+.tech{position:absolute;left:0;bottom:22px;width:64px;height:92px;z-index:6;pointer-events:none;will-change:transform}
+.tech .bd{width:100%;height:100%;transform-origin:50% 100%}.tech.flip .bd{transform:scaleX(-1)}
+.tech svg{width:100%;height:100%;overflow:visible}
+.tech .lg{transform-box:fill-box;transform-origin:50% 0}.tech.walk .l1{animation:stp .36s infinite alternate}.tech.walk .l2{animation:stp .36s infinite alternate-reverse}@keyframes stp{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+.tech.walk .bd{animation:bob .18s infinite alternate}@keyframes bob{to{translate:0 -2px}}
+.tech .ar{transform-box:fill-box;transform-origin:15% 10%}.tech.fix .ar{animation:wr .22s infinite alternate}@keyframes wr{from{transform:rotate(-35deg)}to{transform:rotate(25deg)}}
+.tech.fix .bd{transform:scaleX(-1) translateY(10px) scaleY(.9)}
+.tech.jump .bd{animation:jmp .4s}@keyframes jmp{40%{translate:0 -16px}}
+.tech .tb{opacity:0}.tech.tool .tb{opacity:1}
+.bub{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);padding:3px 8px;border-radius:9px;background:var(--panel,#fff);color:var(--tx);border:1px solid var(--line);font:700 13px var(--mono);white-space:nowrap;animation:pop .25s}@keyframes pop{from{transform:translateX(-50%) scale(.4);opacity:0}}
+.spark{position:absolute;width:4px;height:4px;border-radius:50%;background:#fde047;box-shadow:0 0 6px #facc15;pointer-events:none;z-index:7}
+@media (max-width:860px){.tech{width:50px;height:72px;bottom:18px}}
 form{transform-origin:50% 40%;transition:transform .55s cubic-bezier(.6,0,.3,1),opacity .45s .15s}form.fold{transform:perspective(900px) rotateX(75deg) scale(.25,.6);opacity:0;pointer-events:none}
 .plane{position:fixed;z-index:90;width:56px;height:56px;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
 .cvx{position:fixed;inset:0;z-index:100;display:grid;place-items:center;perspective:1400px}.cvx[hidden]{display:none}
@@ -751,7 +774,40 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
  const tick=()=>{const s=Math.floor((Date.now()-t0)/1000);up.textContent=`uptime ${Math.floor(s/60)}m ${s%60}s on this tab`};tick();setInterval(tick,1000);
  new IntersectionObserver(([e])=>{if(!e.isIntersecting||on)return;on=true;ft.classList.add('up');L2.classList.remove('mu');L2.innerHTML='<span style="color:#22c55e">●</span> active (running), you made it to the bottom';L3.textContent='tap the rack to ping it'},{threshold:.5}).observe(ft);
  const quips=['pong · 12ms · it’s alive','pong · 9ms · cache hit','pong · 31ms · coffee refilled','pong · 7ms · no bugs found (today)','pong · 18ms · thanks for visiting'];let q=0;
- rk.onclick=()=>{if(!on){on=true;ft.classList.add('up')}rk.classList.remove('ping');void rk.offsetWidth;rk.classList.add('ping');L3.textContent='$ ping sadamverse → '+quips[q++%quips.length]}})();// ---- detail view: media viewer, overview / README tabs, info sidebar
+ // ping it too often and it heats up: amber at 4, red at 6, boom at 8 (heat cools by one every 4 s)
+ const warmQ=['pong · 240ms · fans getting loud','pong · 410ms · that’s a lot of pings','pong · 690ms · please, I have a family'],hotQ=['pong · 1200ms · CPU 98%','pong · 2900ms · smells like toast'];
+ let heat=0,busy=false;setInterval(()=>{if(!busy&&heat>0){heat--;paint()}},4000);
+ const paint=()=>{rk.classList.toggle('warm',heat>=4&&heat<6);rk.classList.toggle('hot',heat>=6)};
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const fx=(cls,x,y,html,anim,dur)=>{const e=document.createElement('div');e.className=cls;e.style.left=x+'px';e.style.top=y+'px';if(html)e.innerHTML=html;ft.appendChild(e);e.animate(anim,{duration:dur,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove()};
+ const spot=()=>{const f=ft.getBoundingClientRect(),r=rk.getBoundingClientRect();return{x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height,W:f.width,b:f.bottom-r.bottom}};
+ const smoke=n=>{const s=spot();for(let i=0;i<n;i++)fx('puff',s.x+s.w*(.2+Math.random()*.6),s.y,'',[{transform:'translate(0,0) scale(.6)',opacity:.7},{transform:`translate(${(Math.random()-.5)*40}px,-${50+Math.random()*40}px) scale(2.4)`,opacity:0}],1200+Math.random()*600)};
+ const say=(el,t,ms)=>{const b=document.createElement('span');b.className='bub';b.textContent=t;el.appendChild(b);setTimeout(()=>b.remove(),ms)};
+ const TECH='<div class="bd"><svg viewBox="0 0 64 92" aria-hidden="true"><g class="tb"><rect x="2" y="58" width="18" height="13" rx="2" fill="#dc2626"/><rect x="7" y="54" width="8" height="5" rx="2" fill="none" stroke="#7f1d1d" stroke-width="2"/></g><g class="lg l1"><rect x="23" y="60" width="8" height="26" rx="3" fill="#1e3a5f"/><rect x="22" y="84" width="12" height="6" rx="2" fill="#111"/></g><g class="lg l2"><rect x="33" y="60" width="8" height="26" rx="3" fill="#24476f"/><rect x="32" y="84" width="12" height="6" rx="2" fill="#111"/></g><rect x="18" y="34" width="28" height="30" rx="7" fill="#0f766e"/><rect x="18" y="56" width="28" height="4" fill="#134e4a"/><rect x="27" y="40" width="10" height="7" rx="1.5" fill="#99f6e4"/><circle cx="32" cy="23" r="11" fill="#e8b98a"/><circle cx="37" cy="22" r="1.7" fill="#1f2937"/><path d="M36 28q3 1 5-1" stroke="#7c4a2d" stroke-width="1.4" fill="none"/><path d="M20 21a12 12 0 0 1 24 0z" fill="#facc15"/><rect x="18" y="19" width="30" height="3.5" rx="1.5" fill="#eab308"/><g class="ar"><rect x="40" y="37" width="6" height="20" rx="3" fill="#0f766e"/><circle cx="43" cy="58" r="3.4" fill="#e8b98a"/><path d="M43 58l9 9" stroke="#9ca3af" stroke-width="3.2" stroke-linecap="round"/><circle cx="53" cy="68" r="3.4" fill="none" stroke="#9ca3af" stroke-width="2.4"/></g></svg></div>';
+ const walkTo=async(t,x,ms)=>{t.classList.add('walk');t.style.transition=`transform ${ms}ms linear`;t.style.transform=`translateX(${x}px)`;await sleep(ms);t.classList.remove('walk')};
+ const log=(t,c)=>{L3.innerHTML=c?`<span style="color:${c}">${t}</span>`:t};
+ async function explode(){busy=true;rk.classList.remove('warm');rk.classList.add('hot');
+  for(const m of ['ERROR: stack overflow','ERROR: stack overflow ×12','ERROR: stack overflow ×4096','kernel: core temp 104°C, shutting down…']){log(m,'#ef4444');smoke(3);await sleep(reduce?250:420)}
+  const s=spot();ft.classList.add('flash','quake');rk.classList.remove('hot');rk.classList.add('dead');smoke(10);
+  if(!reduce){fx('boom',s.x+s.w*.15,s.y-10,'BOOM',[{transform:'scale(.3)',opacity:1},{transform:'scale(1.6) rotate(-8deg)',opacity:0}],900);for(let i=0;i<14;i++){const a=Math.random()*6.28,d=40+Math.random()*60;fx('spark',s.x+s.w/2,s.y+s.h/2,'',[{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],600)}}
+  L2.innerHTML='<span style="color:#ef4444">●</span> failed (Result: core-dump), oops';log('$ ping sadamverse → request timed out','#9ca3af');
+  setTimeout(()=>ft.classList.remove('flash','quake'),700);await sleep(1300);
+  if(reduce){log('a technician is on the way…');await sleep(1500)}else{
+   const t=document.createElement('div');t.className='tech flip';t.innerHTML=TECH;t.style.bottom=Math.max(8,s.b-6)+'px';ft.appendChild(t);
+   const tw=t.offsetWidth,W=s.W;t.style.transform=`translateX(${W+8}px)`;void t.offsetWidth;
+   t.style.transition='transform .5s ease-out';t.style.transform=`translateX(${W-tw*.55}px)`;await sleep(600);say(t,'?',900);await sleep(1000);
+   t.classList.add('jump');say(t,'!!',800);await sleep(800);t.classList.remove('jump','flip');
+   await walkTo(t,W+10,450);await sleep(500);
+   t.classList.add('tool','flip');log('tech: grabbing the toolbox…');
+   const tx=s.x+s.w-tw*.25;await walkTo(t,tx,Math.max(900,(W-tx)*4.2));
+   t.classList.add('fix');const sp=setInterval(()=>{const q=spot();for(let i=0;i<3;i++){const a=-Math.random()*3.1,d=14+Math.random()*22;fx('spark',q.x+q.w-6,q.y+q.h*.55,'',[{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],380)}},160);
+   for(const m of ['tech: reseating RAM…','tech: new thermal paste, extra','tech: rate limiting your pings ;)']){log(m);await sleep(900)}
+   clearInterval(sp);t.classList.remove('fix');
+   log('$ sudo systemctl restart sadamverse');rk.classList.remove('dead');rk.classList.add('boot');await sleep(1000);rk.classList.remove('boot');
+   say(t,'👍 fixed',1100);await sleep(1100);t.classList.remove('flip','tool');await walkTo(t,W+20,Math.max(900,(W-tx)*3.6));t.remove()}
+  rk.classList.remove('dead','boot');L2.innerHTML='<span style="color:#22c55e">●</span> active (running), patched and back online';log('$ ping sadamverse → pong · 8ms · good as new');heat=0;busy=false}
+ rk.onclick=()=>{if(busy)return;if(!on){on=true;ft.classList.add('up')}rk.classList.remove('ping');void rk.offsetWidth;rk.classList.add('ping');heat++;
+  if(heat>=8){explode();return}paint();L3.textContent='$ ping sadamverse → '+(heat>=6?hotQ[(heat-6)%2]:heat>=4?warmQ[heat-4]:quips[q++%quips.length])}})();// ---- detail view: media viewer, overview / README tabs, info sidebar
 const dlg=$('dlg');const KN={web:'Web',design:'Design',mobile:'Mobile',video:'Video',diagram:'Diagram',art:'Artwork',logo:'Brand'};
 let cur=null,ci=0,kf='all';
 function stageHTML(m){const v=m.kind==='video';const mob=m.kind==='mobile'||(v&&/mobile/i.test(m.cap));
