@@ -634,7 +634,7 @@ document.querySelectorAll('[data-n],.reveal,.ti').forEach(el=>io.observe(el));
 // live numbers: project count from the data file, GitHub + visit counter from stats.php (falls back to the last known values)
 {const put=(id,v)=>{const el=$(id);if(!el||!(v>0))return;el.dataset.n=v;if(el.textContent!=='0')el.textContent=(+v).toLocaleString('en')};
 if(window.PROJECTS)put('stP',PROJECTS.length);
-if(location.protocol.startsWith('http')&&!/localhost|127\.0/.test(location.hostname)){let h='';try{if(!sessionStorage.getItem('sv-hit')){sessionStorage.setItem('sv-hit','1');h='?hit=1'}}catch(e){}fetch('stats.php'+h,{cache:'no-store'}).then(r=>r.json()).then(d=>{put('stC',d.commits);put('stR',d.repos);put('stV',d.total_views||d.views)}).catch(()=>{})}}
+if(location.protocol.startsWith('http')&&!/localhost|127\.0/.test(location.hostname)){fetch('stats.php?hit=1',{cache:'no-store'}).then(r=>r.json()).then(d=>{put('stC',d.commits);put('stR',d.repos);put('stV',d.total_views||d.views)}).catch(()=>{})}}
 
 // ---- skills: grayscale logos drifting left, hover eases to a stop and shows colour + name (old site behaviour)
 const D='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/',SI='https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/',S2='https://cdn.simpleicons.org/';
@@ -660,20 +660,27 @@ const skb=$('skb'),skf=$('skf');let skEls=[],skW=0,spd=1,tsp=1,sf='all',hover=fa
 skf.innerHTML=SKC.map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${k==='all'}">${n}</button>`).join('');
 $('skl').innerHTML=SKC.slice(1).map(([k,n])=>`<span><b>${SK.filter(s=>s[2]===k).length}</b> ${n.toLowerCase()}</span>`).join('');
 const ini=n=>n.replace(/[^A-Za-z0-9 ]/g,'').split(' ').map(w=>w[0]).join('').slice(0,3).toUpperCase();
-function skBuild(){skb.innerHTML='';const list=sf==='all'?SK:SK.filter(s=>s[2]===sf);const reps=Math.max(2,Math.ceil((skb.clientWidth+GAP)/(list.length*GAP))+1);
- skEls=[];for(let r=0;r<reps;r++)list.forEach(([n,src])=>{const d=document.createElement('div');d.className='sk';
-  d.innerHTML=`<div class="tile">${src?`<img src="${src}" alt="" loading="lazy">`:`<b class="ini">${ini(n)}</b>`}</div><span>${n}</span>`;
-  const im=d.querySelector('img');if(im)im.onerror=()=>{im.replaceWith(Object.assign(document.createElement('b'),{className:'ini',textContent:ini(n)}))};
-  d.style.left=(skEls.length*GAP+24)+'px';d.title=n;skb.appendChild(d);skEls.push(d)});
- skW=skEls.length*GAP;skEls.forEach(d=>{d._x=d._l=parseFloat(d.style.left);d.style.willChange='transform'})}
-skf.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;skf.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));sf=b.dataset.k;skBuild()};
+// a stream, not a rebuild: tiles spawn at the right edge, drift left and are dropped once off the left edge.
+// switching category only swaps the queue, so the old tiles finish their trip (a bit faster) while the new ones follow in.
+const skList=()=>sf==='all'?SK:SK.filter(s=>s[2]===sf);let skQ=skList(),skI=0,skBoost=0;
+const skImg={};SK.forEach(([n,src])=>{if(src){const i=new Image();i.src=src;skImg[n]=i}});
+function skMake(x){const [n,src]=skQ[skI++%skQ.length];const d=document.createElement('div');d.className='sk';
+ d.innerHTML=`<div class="tile">${src?`<img src="${src}" alt="">`:`<b class="ini">${ini(n)}</b>`}</div><span>${n}</span>`;
+ const im=d.querySelector('img');if(im)im.onerror=()=>{im.replaceWith(Object.assign(document.createElement('b'),{className:'ini',textContent:ini(n)}))};
+ d.title=n;d._x=x;d.style.left='0';d.style.willChange='transform,opacity';skb.appendChild(d);skEls.push(d);return d}
+function skFill(){const W=skb.clientWidth;let r=skEls.length?skEls[skEls.length-1]._x:-GAP+24;while(r<W+GAP){r+=GAP;skMake(r)}}
+skf.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;skf.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));if(sf===b.dataset.k)return;sf=b.dataset.k;skQ=skList();skI=0;skEls.forEach(d=>d.classList.add('old'));skBoost=1;if(tsp===0&&!hover)tsp=+$('sksp').value};
 $('sksp').onchange=e=>{tsp=spd=+e.target.value};
 // hovering anywhere on the track eases it to a stop; leaving eases it back (frame-rate independent)
 skb.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;tsp=0}});let tapAt=null;skb.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')tapAt=[e.clientX,e.clientY]});skb.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||!tapAt)return;const m=Math.hypot(e.clientX-tapAt[0],e.clientY-tapAt[1]);tapAt=null;if(m>12)return;const tile=e.target.closest('.sk');skb.querySelectorAll('.sk.on').forEach(x=>x!==tile&&x.classList.remove('on'));if(tile&&!tile.classList.contains('on')){tile.classList.add('on');hover=true;tsp=0;skb.classList.add('held')}else skRel()});const skRel=()=>{skb.querySelectorAll('.sk.on').forEach(x=>x.classList.remove('on'));hover=false;tsp=+$('sksp').value;skb.classList.remove('held')};document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&hover&&!skb.contains(e.target))skRel()});skb.addEventListener('pointercancel',()=>tapAt=null);skb.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;hover=false;tsp=+$('sksp').value});
 let skT=performance.now();(function skLoop(now){const dt=Math.min(.05,((now||skT)-skT)/1000);skT=now||skT;
  if(!reduce){spd+=(tsp-spd)*(1-Math.exp(-dt*(tsp?2.2:5)));const dx=spd*48*dt;
-  skEls.forEach(d=>{d._x-=dx;if(d._x<-GAP)d._x+=skW;d.style.transform=`translate3d(${(d._x-d._l).toFixed(2)}px,0,0)`})}requestAnimationFrame(skLoop)})();
-skBuild();addEventListener('resize',()=>{clearTimeout(skBuild.t);skBuild.t=setTimeout(skBuild,200)});
+  const W=skb.clientWidth,FADE=56;let old=0;
+  for(let i=skEls.length-1;i>=0;i--){const d=skEls[i];d._x-=dx*(skBoost&&!hover?4:1);
+   if(d._x<-GAP){if(d.classList.contains('on'))skRel();d.remove();skEls.splice(i,1);continue}if(d.classList.contains('old'))old++;
+   const o=Math.max(0,Math.min(1,(d._x+40)/FADE,(W-d._x-24)/FADE));d.style.transform=`translate3d(${d._x.toFixed(2)}px,0,0)`;d.style.opacity=(d.classList.contains('old')?.55:1)*o}
+  if(!old)skBoost=0;skFill()}else if(!skEls.length){skFill();skEls.forEach(d=>d.style.transform=`translate3d(${d._x}px,0,0)`)}requestAnimationFrame(skLoop)})();
+skFill();
 
 // ---- resume line fills as you scroll through it
 const tl=$('tl'),tlf=$('tlFill');
