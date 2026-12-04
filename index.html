@@ -1755,7 +1755,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
  // lyrics follow the song like a streaming app: the active line fills left to right, the pane glides to keep it in view.
  // Scrolling by hand stops following (the highlight keeps going) until "back to the beat" or a tap on a line.
  let follow=true,lyRaf=0,glide=0;const lyBox=$('mpLy'),syncB=$('mpSync');
- function center(i,inst){const p=lyBox.children[i];if(!p)return;const to=p.offsetTop-lyBox.clientHeight/2+p.offsetHeight/2;cancelAnimationFrame(glide);
+ function center(i,inst){const p=lyBox.children[i];if(!p)return;const H=lyBox.clientHeight,pt=Math.round(H*.34)+'px',pb=Math.round(H*.62)+'px';if(lyBox.style.paddingTop!==pt){lyBox.style.setProperty('padding-top',pt,'important');lyBox.style.setProperty('padding-bottom',pb,'important')}const to=p.offsetTop-H*.36+p.offsetHeight/2;cancelAnimationFrame(glide);
   if(inst||reduce){lyBox.scrollTop=to;return}const from=lyBox.scrollTop,t0=performance.now(),d=480;(function g(n){const q=Math.min(1,(n-t0)/d),e=1-Math.pow(1-q,3);lyBox.scrollTop=from+(to-from)*e;if(q<1)glide=requestAnimationFrame(g)})(t0)}
  // timing shift for this song: the visitor's own (±0.1 s buttons, kept on their device) or the automatic one
  const offs=JSON.parse(localStorage.getItem('ly-off')||'{}'),autoO={},okey=()=>cur?cur.a+'|'+cur.t:'',off=()=>{const k=okey();return k in offs?offs[k]:autoO[k]||0};
@@ -1892,49 +1892,42 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
  addEventListener('pagehide',()=>urls.forEach(u=>URL.revokeObjectURL(u)))})();
 </script>
 <script>
-// music player as a movable, resizable widget (pill and window), saved per device
+// music player as a movable, resizable widget. One anchor for both: the pill sits at it, the card opens from it.
 (()=>{const mp=document.getElementById('mp'),pill=document.getElementById('mpPill');if(!mp||!pill)return;
- const K='sv-mp-lay',vw=()=>innerWidth,vh=()=>innerHeight,M=8,mob=()=>vw()<=860;let L={};try{L=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+ const K='sv-mp-lay2',vw=()=>document.documentElement.clientWidth,vh=()=>innerHeight,M=10,mob=()=>vw()<=860;let L={};try{L=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
  const save=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
  const rz=document.createElement('div');rz.className='mp-rz';rz.title='drag to resize';rz.setAttribute('aria-hidden','true');mp.appendChild(rz);
- // layout classes follow the widget size, like a phone home-screen widget
- const fitCls=()=>{const r=mp.getBoundingClientRect();if(!r.width)return;mp.classList.toggle('w-s',r.width<340);mp.classList.toggle('w-xs',r.width<270);mp.classList.toggle('h-s',mp.classList.contains('sized')&&r.height<330);mp.classList.toggle('h-xs',mp.classList.contains('sized')&&r.height<230)};
+ const fitCls=()=>{const r=mp.getBoundingClientRect();if(!r.width)return;const sz=mp.classList.contains('sized');mp.classList.toggle('w-s',r.width<340);mp.classList.toggle('w-xs',r.width<270);mp.classList.toggle('h-s',sz&&r.height<330);mp.classList.toggle('h-xs',sz&&r.height<230)};
  new ResizeObserver(fitCls).observe(mp);
- const putP=()=>{const p=L.p;if(!p){pill.style.cssText='';return}const r=pill.getBoundingClientRect(),w=r.width||200,h=r.height||44;
-  const x=p.side==='r'?vw()-w-M-4:M+4,y=cl(p.y*vh(),M,vh()-h-M);Object.assign(pill.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto'})};
- const putW=()=>{const w=L.w;if(!w){mp.style.cssText='';mp.classList.remove('sized');placeNearPill();return}
-  const W=cl(w.w,240,vw()-2*M),H=w.h?cl(w.h,150,vh()-2*M):0;mp.style.width=W+'px';mp.style.right='auto';mp.style.bottom='auto';
-  if(H){mp.style.height=H+'px';mp.classList.add('sized')}else{mp.style.height='';mp.classList.remove('sized')}
-  const h=mp.offsetHeight||H||400;mp.style.left=cl(w.x*vw(),M,vw()-W-M)+'px';mp.style.top=cl(w.y*vh(),M,vh()-h-M)+'px';fitCls()};
- // no saved window: open from the corner the pill sits in
- function placeNearPill(){if(!L.p)return;const r=mp.offsetHeight||480,W=mob()?vw()-16:Math.min(400,vw()-32);mp.style.width=W+'px';mp.style.right='auto';mp.style.bottom='auto';
-  mp.style.left=(L.p.side==='r'?vw()-W-M:M)+'px';const pr=pill.getBoundingClientRect();mp.style.top=cl(pr.bottom-r,M,vh()-r-M)+'px';mp.style.transformOrigin=(L.p.side==='r'?'100% ':'0 ')+(L.p.y>.5?'100%':'0')}
- // generic pointer drag
+ // anchor: which side, and whether it hangs from the top or stands on the bottom
+ const A=()=>L.a||{side:'l',v:'b',y:1};
+ function putP(){const a=A(),w=pill.offsetWidth||200,h=pill.offsetHeight||44;if(!L.a){pill.style.cssText='';return}
+  const x=a.side==='r'?vw()-w-M:M,y=a.v==='t'?a.y*vh():a.y*vh()-h;Object.assign(pill.style,{left:cl(x,M,vw()-w-M)+'px',top:cl(y,M,vh()-h-M)+'px',right:'auto',bottom:'auto'})}
+ function putW(){const a=A(),W=cl(L.w?L.w.w:(mob()?vw()-16:Math.min(400,vw()-32)),240,vw()-2*M);mp.style.width=W+'px';mp.style.right='auto';mp.style.bottom='auto';
+  if(L.w&&L.w.h){mp.style.height=cl(L.w.h,150,vh()-2*M)+'px';mp.classList.add('sized')}else{mp.style.height='';mp.classList.remove('sized')}
+  if(!L.a){mp.style.left=mp.style.top='';mp.style.right=mp.style.bottom='';if(mob()){mp.style.width=''}mp.style.transformOrigin='0 100%';fitCls();return}
+  const H=mp.offsetHeight||480,pr={x:a.side==='r'?vw()-M:M,y:a.y*vh()};
+  mp.style.left=cl(a.side==='r'?pr.x-W:pr.x,M,vw()-W-M)+'px';mp.style.top=cl(a.v==='t'?pr.y:pr.y-H,M,vh()-H-M)+'px';
+  mp.style.transformOrigin=(a.side==='r'?'100% ':'0 ')+(a.v==='t'?'0':'100%');fitCls()}
+ // remember an anchor from any box on screen: nearest side, nearest edge
+ const anchorFrom=r=>{const top=r.top+r.height/2<vh()/2;L.a={side:r.left+r.width/2>vw()/2?'r':'l',v:top?'t':'b',y:(top?r.top:r.bottom)/vh()};save()};
  const drag=(el,on)=>el.addEventListener('pointerdown',e=>{if(e.button>0)return;on(e)});
- drag(mp.querySelector('.mp-bar'),e=>{if(e.target.closest('button'))return;e.preventDefault();const r=mp.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;let moved=0;
-  const mv=ev=>{if(!moved){moved=1;mp.classList.add('drag');mp.style.width=r.width+'px';mp.style.right='auto';mp.style.bottom='auto'}
-   mp.style.left=cl(ev.clientX-ox,M,vw()-r.width-M)+'px';mp.style.top=cl(ev.clientY-oy,M,vh()-mp.offsetHeight-M)+'px'};
-  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);mp.classList.remove('drag');if(!moved)return;
-   const q=mp.getBoundingClientRect();L.w={x:q.left/vw(),y:q.top/vh(),w:q.width,h:mp.classList.contains('sized')?q.height:0};save()};
-  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
- drag(rz,e=>{e.preventDefault();e.stopPropagation();const r=mp.getBoundingClientRect();mp.classList.add('drag','sized');Object.assign(mp.style,{left:r.left+'px',top:r.top+'px',right:'auto',bottom:'auto',width:r.width+'px',height:r.height+'px'});
-  const mv=ev=>{mp.style.width=cl(ev.clientX-r.left,240,vw()-r.left-M)+'px';mp.style.height=cl(ev.clientY-r.top,150,vh()-r.top-M)+'px'};
-  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);mp.classList.remove('drag');const q=mp.getBoundingClientRect();L.w={x:q.left/vw(),y:q.top/vh(),w:q.width,h:q.height};save()};
-  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
- // double-click the title bar: back to the default size and place
+ const track=(mv,up)=>{const u=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',u);removeEventListener('pointercancel',u);up()};addEventListener('pointermove',mv,{passive:true});addEventListener('pointerup',u);addEventListener('pointercancel',u)};
+ drag(mp.querySelector('.mp-bar'),e=>{if(e.target.closest('button'))return;e.preventDefault();const r=mp.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;let moved=0,raf=0,lx=0,ly=0;
+  track(ev=>{lx=ev.clientX;ly=ev.clientY;if(!moved){moved=1;mp.classList.add('drag')}if(!raf)raf=requestAnimationFrame(()=>{raf=0;mp.style.left=cl(lx-ox,M,vw()-r.width-M)+'px';mp.style.top=cl(ly-oy,M,vh()-mp.offsetHeight-M)+'px'})},
+   ()=>{mp.classList.remove('drag');if(moved){const h=mp.offsetHeight,x=cl(lx-ox,M,vw()-r.width-M),y=cl(ly-oy,M,vh()-h-M);anchorFrom({left:x,top:y,width:r.width,height:h,right:x+r.width,bottom:y+h});putW();putP()}})});
+ drag(rz,e=>{e.preventDefault();e.stopPropagation();const r=mp.getBoundingClientRect();mp.classList.add('drag','sized');Object.assign(mp.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});let raf=0,lx=0,ly=0;
+  track(ev=>{lx=ev.clientX;ly=ev.clientY;if(!raf)raf=requestAnimationFrame(()=>{raf=0;mp.style.width=cl(lx-r.left,240,vw()-r.left-M)+'px';mp.style.height=cl(ly-r.top,150,vh()-r.top-M)+'px'})},
+   ()=>{mp.classList.remove('drag');const q=mp.getBoundingClientRect();L.w={w:q.width,h:q.height};anchorFrom(q);putW();putP()})});
  mp.querySelector('.mp-bar').addEventListener('dblclick',e=>{if(e.target.closest('button'))return;delete L.w;save();putW()});
- // pill: drag past a small threshold, then it snaps to the nearest side; a plain tap still opens the player
  let eat=0;pill.addEventListener('click',e=>{if(eat){e.stopImmediatePropagation();e.preventDefault();eat=0}},true);
- drag(pill,e=>{const r=pill.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top,sx=e.clientX,sy=e.clientY;let moved=0;
-  const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<7)return;if(!moved){moved=1;pill.classList.remove('snap');pill.classList.add('drag')}
-   Object.assign(pill.style,{left:cl(ev.clientX-ox,0,vw()-r.width)+'px',top:cl(ev.clientY-oy,0,vh()-r.height)+'px',right:'auto',bottom:'auto'})};
-  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(!moved)return;eat=1;setTimeout(()=>eat=0,350);
-   const q=pill.getBoundingClientRect();pill.classList.remove('drag');pill.classList.add('snap');L.p={side:q.left+q.width/2>vw()/2?'r':'l',y:q.top/vh()};save();putP();if(!L.w)placeNearPill()};
-  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
- // pill text changes width: keep it on its side
- new ResizeObserver(()=>{if(L.p&&!pill.classList.contains('drag'))putP()}).observe(pill);
- // reopen: re-clamp in case the window changed while hidden
- new MutationObserver(()=>{if(!mp.hidden){if(L.w)putW();else placeNearPill()}}).observe(mp,{attributes:true,attributeFilter:['hidden']});
+ pill.querySelectorAll('img').forEach(i=>i.draggable=false);pill.addEventListener('dragstart',e=>e.preventDefault());
+ drag(pill,e=>{e.preventDefault();const r=pill.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top,sx=e.clientX,sy=e.clientY;let moved=0,raf=0,lx=0,ly=0;
+  track(ev=>{lx=ev.clientX;ly=ev.clientY;if(!moved&&Math.hypot(lx-sx,ly-sy)<7)return;if(!moved){moved=1;pill.classList.remove('snap');pill.classList.add('drag')}
+   if(!raf)raf=requestAnimationFrame(()=>{raf=0;Object.assign(pill.style,{left:cl(lx-ox,0,vw()-r.width)+'px',top:cl(ly-oy,0,vh()-r.height)+'px',right:'auto',bottom:'auto'})})},
+   ()=>{if(!moved)return;eat=1;setTimeout(()=>eat=0,350);pill.classList.remove('drag');pill.classList.add('snap');const x=cl(lx-ox,0,vw()-r.width),y=cl(ly-oy,0,vh()-r.height);anchorFrom({left:x,top:y,width:r.width,height:r.height,bottom:y+r.height});putP()})});
+ new ResizeObserver(()=>{if(!pill.classList.contains('drag'))putP()}).observe(pill);
+ new MutationObserver(()=>{if(!mp.hidden)putW()}).observe(mp,{attributes:true,attributeFilter:['hidden']});
  let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{putP();putW()},120)});
  putP();putW()})();
 </script>
