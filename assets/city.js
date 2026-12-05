@@ -58,6 +58,17 @@ export default function({$,reduce}){
  const TRAIN='<svg viewBox="0 0 210 30" aria-hidden="true"><rect x="2" y="2" width="66" height="24" rx="8" fill="#f8fafc"/><rect x="72" y="2" width="66" height="24" rx="3" fill="#f8fafc"/><rect x="142" y="2" width="66" height="24" rx="8" fill="#f8fafc"/><path d="M2 18h206" stroke="#0f766e" stroke-width="4"/><g fill="#334155"><rect x="12" y="6" width="12" height="8" rx="2"/><rect x="30" y="6" width="12" height="8" rx="2"/><rect x="48" y="6" width="12" height="8" rx="2"/><rect x="80" y="6" width="12" height="8" rx="2"/><rect x="98" y="6" width="12" height="8" rx="2"/><rect x="116" y="6" width="12" height="8" rx="2"/><rect x="150" y="6" width="12" height="8" rx="2"/><rect x="168" y="6" width="12" height="8" rx="2"/><rect x="186" y="6" width="12" height="8" rx="2"/></g></svg>';
  const FTRUCK='<svg viewBox="0 0 124 54" aria-hidden="true"><g class="spr"><path d="M30 12Q4-14-30 6" stroke="#7dd3fc" stroke-width="4" fill="none"/><path d="M30 12Q0-22-36-4" stroke="#bae6fd" stroke-width="2" fill="none"/></g><rect x="4" y="16" width="80" height="24" rx="3" fill="#dc2626"/><path d="M8 12h70" stroke="#d1d5db" stroke-width="3"/><path d="M84 14h20l14 14v12H84z" fill="#b91c1c"/><path d="M88 18h14l10 10H88z" fill="#bae6fd"/><rect x="92" y="10" width="10" height="4" fill="#3b82f6"/><path d="M4 30h80" stroke="#fde047" stroke-width="2"/><circle cx="22" cy="44" r="8" fill="#1f2937"/><circle cx="62" cy="44" r="8" fill="#1f2937"/><circle cx="104" cy="44" r="8" fill="#1f2937"/></svg>';
  const ROCKET='<svg viewBox="0 0 18 60" aria-hidden="true"><path d="M9 0q8 10 8 30v18H1V30Q1 10 9 0z" fill="#f8fafc" stroke="#94a3b8"/><circle cx="9" cy="20" r="3" fill="#0f766e"/><path d="M1 40l-1 14 4-6zM17 40l1 14-4-6z" fill="#dc2626"/><path d="M4 50q5 14 5 10q0 4 5-10z" fill="#f97316"/></svg>';
+ // ---------- aircraft: drawn, with spinning rotors, a burner and blinking lights
+ const PLANE='<svg viewBox="0 0 120 40" width="120" height="40" aria-hidden="true"><path d="M6 22q2-6 10-6h84q14 0 18 6-4 6-18 6H16q-8 0-10-6z" fill="#f8fafc" stroke="#cbd5e1"/><path d="M8 17L2 2h10l16 15z" fill="#0f766e"/><path d="M50 23l-14 15h10l26-15z" fill="#e2e8f0" stroke="#cbd5e1"/><path d="M54 18l-10-8h8l18 8z" fill="#cbd5e1"/><rect x="46" y="27" width="14" height="5" rx="2.5" fill="#94a3b8"/><g fill="#334155"><circle cx="24" cy="20" r="1.4"/><circle cx="30" cy="20" r="1.4"/><circle cx="36" cy="20" r="1.4"/><circle cx="42" cy="20" r="1.4"/><circle cx="48" cy="20" r="1.4"/><circle cx="54" cy="20" r="1.4"/><circle cx="60" cy="20" r="1.4"/><circle cx="66" cy="20" r="1.4"/><circle cx="72" cy="20" r="1.4"/><circle cx="78" cy="20" r="1.4"/><circle cx="84" cy="20" r="1.4"/><circle cx="90" cy="20" r="1.4"/><circle cx="96" cy="20" r="1.4"/></g><path d="M104 18q8 0 11 3h-11z" fill="#1e293b"/><circle class="blk" cx="4" cy="3" r="1.8" fill="#ef4444"/><circle class="blk" cx="60" cy="37" r="1.5" fill="#22c55e"/></svg>';
+ const HELI='<svg viewBox="0 0 90 40" width="90" height="40" aria-hidden="true"><ellipse class="rot" cx="54" cy="4" rx="40" ry="2" fill="#334155"/><rect x="52" y="4" width="3" height="7" fill="#334155"/><path d="M36 15q4-5 14-5h10q14 0 18 12-2 8-14 8H44q-10 0-10-8z" fill="#dc2626"/><path d="M62 13q10 0 14 9H62z" fill="#bae6fd"/><path d="M38 20L6 18v4l32 4z" fill="#b91c1c"/><ellipse class="rot" cx="6" cy="18" rx="6" ry="6" fill="#33415566"/><path d="M42 35h32M48 30v5M68 30v5" stroke="#334155" stroke-width="2"/><text x="44" y="26" font-size="6" fill="#fff" font-weight="700">NEWS</text></svg>';
+ const BALLOON='<svg viewBox="0 0 60 90" width="60" height="90" aria-hidden="true"><path d="M30 2C12 2 2 16 2 30c0 16 16 26 22 36h12c6-10 22-20 22-36C58 16 48 2 30 2z" fill="#f59e0b"/><path d="M30 2c-8 0-12 14-12 28s8 26 9 36h6c1-10 9-22 9-36S38 2 30 2z" fill="#ef4444"/><path d="M30 2c-3 0-4 14-4 28s2 26 2 36h4c0-10 2-22 2-36S33 2 30 2z" fill="#fde047"/><path d="M24 66l-2 12M36 66l2 12" stroke="#78350f"/><path class="flm" d="M30 75q-5-7 0-14 5 7 0 14z" fill="#fb923c"/><rect x="21" y="77" width="18" height="11" rx="2" fill="#92400e"/><path d="M21 81h18" stroke="#78350f"/></svg>';
+ const DRONE='<svg viewBox="0 0 44 34" width="44" height="34" aria-hidden="true"><ellipse class="rot" cx="8" cy="4" rx="8" ry="1.5" fill="#475569"/><ellipse class="rot" cx="36" cy="4" rx="8" ry="1.5" fill="#475569"/><path d="M8 5v4M36 5v4" stroke="#334155" stroke-width="2"/><path d="M6 9h32" stroke="#334155" stroke-width="3" stroke-linecap="round"/><rect x="15" y="7" width="14" height="7" rx="3" fill="#0f766e"/><circle class="blk" cx="22" cy="12" r="1.4" fill="#22d3ee"/><g class="box"><path d="M22 14v8" stroke="#94a3b8"/><rect x="16" y="22" width="12" height="10" rx="1" fill="#b45309"/><path d="M16 26h12M22 22v10" stroke="#fde68a" stroke-width="1.2"/></g></svg>';
+ const PKG='<svg viewBox="0 0 12 10" width="12" height="10" aria-hidden="true"><rect width="12" height="10" rx="1" fill="#b45309"/><path d="M0 4h12M6 0v10" stroke="#fde68a" stroke-width="1.2"/></svg>';
+ const TANK='<svg viewBox="0 0 90 40" width="90" height="40" aria-hidden="true"><rect class="tgun" x="44" y="8" width="44" height="5" rx="2" fill="#3f4f2a"/><path d="M22 4h30l6 12H18z" fill="#4d5d32"/><rect x="6" y="16" width="76" height="12" rx="3" fill="#556b2f"/><rect x="2" y="26" width="84" height="12" rx="6" fill="#1f2937"/><g fill="#6b7280"><circle cx="12" cy="32" r="4"/><circle cx="26" cy="32" r="4"/><circle cx="40" cy="32" r="4"/><circle cx="54" cy="32" r="4"/><circle cx="68" cy="32" r="4"/><circle cx="78" cy="32" r="4"/></g><path d="M28 10h6" stroke="#a3a3a3" stroke-width="2"/></svg>';
+ const JET='<svg viewBox="0 0 80 26" width="80" height="26" aria-hidden="true"><path d="M2 14L60 10q14 0 18 4-4 4-18 4L2 16z" fill="#64748b"/><path d="M30 12L18 0h8l18 11zM30 16L18 26h8l18-10z" fill="#475569"/><path d="M4 13L0 4h6l8 9z" fill="#475569"/><path d="M58 11q8 0 12 3h-12z" fill="#7dd3fc"/><path class="afb" d="M2 13q-12 1-16 2 4 1 16 2z" fill="#f97316"/></svg>';
+ const FLATBED='<svg viewBox="0 0 130 40" width="130" height="40" aria-hidden="true"><rect x="4" y="20" width="92" height="7" fill="#475569"/><path d="M96 8h18l12 12v10H96z" fill="#f59e0b"/><path d="M100 12h12l8 8h-20z" fill="#bae6fd"/><g class="ld"><rect x="8" y="4" width="84" height="16" rx="4" fill="#f8fafc" stroke="#94a3b8"/><path d="M8 15h84" stroke="#0f766e" stroke-width="3"/><g fill="#334155"><rect x="16" y="7" width="9" height="5" rx="1"/><rect x="31" y="7" width="9" height="5" rx="1"/><rect x="46" y="7" width="9" height="5" rx="1"/><rect x="61" y="7" width="9" height="5" rx="1"/></g></g><circle cx="20" cy="32" r="7" fill="#1f2937"/><circle cx="40" cy="32" r="7" fill="#1f2937"/><circle cx="108" cy="32" r="7" fill="#1f2937"/></svg>';
+ const SCAF=(w,h)=>{let g='';for(let i=0;i<=3;i++)g+=`<path d="M${i*w/3} 0V${h}"/>`;for(let y=0;y<=h;y+=18)g+=`<path d="M0 ${y}H${w}"/>`;for(let y=0;y+18<=h;y+=18)g+=`<path d="M0 ${y}L${w/3} ${y+18}M${w*2/3} ${y}L${w} ${y+18}"/>`;return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="display:block;overflow:visible" aria-hidden="true"><g stroke="#f59e0b" stroke-width="2" fill="none">${g}</g><path d="M0 ${h}H${w}" stroke="#78350f" stroke-width="4"/></svg>`};
+ const WRK=big=>`<svg viewBox="0 0 80 24" width="${big?84:40}" height="${big?25:12}" aria-hidden="true" style="display:block;overflow:visible"><path d="M2 20q38-22 76 0z" fill="#334155"/><path d="M20 12q20-14 40 0" fill="#64748b"/><path d="M8 18l10-8 6 9" fill="#1f2937"/><circle cx="58" cy="10" r="6" fill="#f97316" opacity=".85"><animate attributeName="r" values="4;8;4" dur=".7s" repeatCount="indefinite"/></circle><circle cx="30" cy="8" r="4" fill="#fde047" opacity=".7"><animate attributeName="r" values="2;5;2" dur=".5s" repeatCount="indefinite"/></circle></svg>`;
  const CRANE='<div class="mast"></div><div class="jib"></div><div class="cw"></div><div class="cab"></div><div class="trol"><i class="cable"><i class="beam"></i></i></div>';
  // ---------- buildings
  function building(x,w,h,o={}){const n=o.cols||4,rows=o.rows||Math.max(3,Math.round(h/28));const b=put('bld'+(o.cls?' '+o.cls:''),
@@ -189,10 +200,9 @@ export default function({$,reduce}){
    if(k==='on')st.mute=!t.checked;else if(k==='scope')st.scope=t.value;else if(k)st[k]=t.checked;if(v)st['v'+v]=t.value/100;
    if(c==='time'){clock=+t.value;dayTick(0);q('[data-o=time]').textContent=$('clk').textContent}if(c==='day'){day=day-day%7+ +t.value;dayTick(0)}if(c==='speed')speed=+t.value;
    save();gains()};
-  q('[data-c=run]').onclick=async()=>{const n=q('[data-c=ev]').value,e=EVENTS.find(x=>x[0]===n);if(!e)return;
-   if(busy||evOn){q('[data-o=hint]').textContent='// queued: '+n+' runs when this scene ends';log('⏳ queued: '+n,'#94a3b8');card.hidden=true;const t0=Date.now();while((busy||evOn)&&Date.now()-t0<180000)await sleep(500);if(busy||evOn)return}
-   card.hidden=true;await prepFor(e);
-   evOn=busy=true;q('[data-o=hint]').textContent='// running: '+n;try{await e[2]()}catch{}evOn=busy=false;paintUi()};
+  q('[data-c=run]').onclick=async()=>{const n=q('[data-c=ev]').value,e=EVENTS.find(x=>x[0]===n);if(!e)return;card.hidden=true;
+   if(!canRun(n)){log('⏳ queued: '+n+', it waits for a scene that uses the same place','#94a3b8');const t0=Date.now();while(!canRun(n)&&Date.now()-t0<180000)await sleep(400);if(!canRun(n))return}
+   runEv(e,true).then(paintUi)};
   q('[data-c=go]').onclick=async()=>{if(busy||evOn){q('[data-o=hint]').textContent='// busy: wait for the current scene';return}const v=q('[data-c=stg]').value;card.hidden=true;await goTo(v==='b'?'b':+v)};
   addEventListener('pointerdown',e=>{if(!card.hidden&&!ui.contains(e.target)){card.hidden=true;q('.cbtn').setAttribute('aria-expanded','false')}});
   return{boot,rain:v=>{rain=v},
@@ -256,14 +266,19 @@ export default function({$,reduce}){
   ['cheat: ISS hack, module falls',()=>life>=9,()=>issHack('fall'),()=>{if(spc&&iss<2){iss=3;drawISS(Wd.w*.4)}}],
   ['ISS hacked (old)',()=>false,async(mode)=>{const el=spc&&spc.querySelector('.iss');if(!el)return;el.classList.add('issdk');log('🛑 intrusion on the ISS network: a module stops answering','#ef4444');
    for(let i=0;i<6;i++){el.animate([{filter:'hue-rotate(140deg) brightness(1.6)'},{filter:'none'}],300);await sleep(350)}
-   mode=mode||rnd(['save','shoot','fall','fall']);await bringISS(el);if(mode==='save'){log('🛡️ crew isolates the module, ISS safe')}else{const pi=Math.max(0,iss-1),d=PART[pi],T=issPt(el,d.x,d.y),c=craft(pi,T.u);c.style.left=T.x+'px';c.style.bottom=T.y+'px';c.style.filter='drop-shadow(0 0 5px #ef4444)';
-    iss=Math.max(1,iss-1);drawISS();S.boom();log(`🛑 the hacked ${MODS[pi]} breaks away from the station!`,'#ef4444');await go(c,[{transform:'none'},{transform:'translate(30px,10px) rotate(25deg)'}],reduce?1:1200,'ease-out');
-    const b=victim();if(b&&mode==='shoot'){for(let k=0;k<3;k++){if(await zap(wp(c),b,'#ef4444'))log('🛑 it fires on '+name(b),'#ef4444');await sleep(500)}
-     await go(c,[{transform:'translate(30px,10px) rotate(25deg)'},{transform:'translate(-200px,-40px) rotate(90deg)',opacity:0}],1500,'ease-in');c.remove();log('🛑 the rogue module drifts off and burns up')}
-    else if(b){log('☄️ it is falling on the city like a bomb!','#ef4444');S.siren(2);const r=roof(b),sm=setInterval(()=>{const q=wp(c);dust(q.x,q.y,1,1,'#f97316')},120);
-     if(domeOn()){const e={x:r.x,y:domeY(r.x)};await go(c,[{transform:'translate(30px,10px) rotate(25deg)'},{transform:`translate(${e.x-T.x}px,${T.y-e.y}px) rotate(220deg)`}],reduce?1:2200,'ease-in');clearInterval(sm);c.remove();pop(e);shieldHit(e);shieldHit(e);log('🛡️ the dome caught the falling module')}
-     else{await go(c,[{transform:'translate(30px,10px) rotate(25deg)'},{transform:`translate(${r.x-T.x}px,${T.y-r.y}px) rotate(220deg)`}],reduce?1:2400,'ease-in');clearInterval(sm);c.remove();pop(r);S.boom();await wreck(b,'a falling ISS module');if(b.classList.contains('bld')&&!b.classList.contains('main'))await collapse(b,'a falling ISS module')}}
-    else{c.remove()}log(`ISS has ${iss} module${iss>1?'s':''}, the next mission can replace the lost one`)}el.classList.remove('issdk')},()=>{if(spc&&!iss){iss=3;drawISS(Wd.w*.4)}}],
+   mode=mode||rnd(['save','shoot','fall','fall']);await bringISS(el);if(mode==='save'){log('🛡️ crew isolates the module, ISS safe')}else{const pi=Math.max(0,iss-1),d=PART[pi],T=issPt(el,d.x,d.y),c=craft(pi,T.u);c.style.left=T.x+'px';c.style.bottom=T.y+'px';c.style.filter='drop-shadow(0 0 5px #ef4444)';c._hp=5;
+    iss=Math.max(1,iss-1);drawISS();el.classList.remove('issdk');S.boom();log(`🛑 the hacked ${MODS[pi]} breaks away from the station! defences: weapons free`,'#ef4444');shieldUp();
+    await go(c,[{transform:'none'},{transform:'translate(30px,10px) rotate(25deg)'}],reduce?1:1200,'ease-out');
+    let up=true;const gd=(async()=>{while(up&&c.isConnected&&c._hp>0){guard(c,wp(c));await sleep(120)}})();
+    if(mode==='shoot'){log('🛑 it swings round and aims at the city','#ef4444');for(let k=0;k<4&&c._hp>0;k++){const t=anyTarget();if(t)zap(wp(c),t,'#ef4444').then(h=>h&&log('🛑 the rogue module hit '+name(t),'#ef4444'));await sleep(reduce?0:900)}}
+    else await sleep(reduce?0:1200);
+    up=false;await gd;
+    if(c._hp<=0){const p=wp(c);c.remove();pop(p);S.boom();for(let i=0;i<6;i++)dust(p.x,p.y,1,1.2,'#f97316');log('💥 the rogue module was shot apart in orbit','#22c55e')}
+    else{log(mode==='shoot'?'☄️ out of power, it drops out of orbit like a meteor!':'☄️ it is falling on the city like a bomb!','#ef4444');S.siren(2);const b=anyTarget();
+     if(!b)c.remove();else{const o=await threat(c,tgtPt(b),{ms:3400,hp:c._hp,spin:200,ease:'cubic-bezier(.45,0,.9,.6)',trail:[1,'#f97316']});
+      if(o.res==='shot')log('💥 the falling module was blown apart before it hit','#22c55e');else if(o.res==='dome'){shieldHit(o.p);log('🛡️ the dome caught the falling module')}
+      else{pop(o.p);S.boom();if(isDef(b)){hurt(b,5);log('💥 the module crushed '+LBL[kindOf(b)],'#ef4444')}else{await wreck(b,'a falling ISS module');if(!b.classList.contains('main'))await collapse(b,'a falling ISS module')}}}}
+    log(`ISS has ${iss} module${iss>1?'s':''}, the next mission can replace the lost one`)}el.classList.remove('issdk')},()=>{if(spc&&!iss){iss=3;drawISS(Wd.w*.4)}}],
   ['ISS retirement',()=>life>=9&&iss>=8&&issDone&&Date.now()-issDone>18e5,async()=>{const el=spc&&spc.querySelector('.iss');if(!el)return;el.classList.add('issdk');log('🛰️ the ISS is old, '+Math.round((Date.now()-issDone)/6e4)+' minutes since it was finished. controlled deorbit burn','#f59e0b');
    await el.animate([{transform:'none',opacity:1},{transform:'translate(120px,90px) rotate(18deg)',opacity:.8,filter:'drop-shadow(0 0 6px #f97316)'},{transform:'translate(260px,240px) rotate(30deg)',opacity:0,filter:'drop-shadow(0 0 14px #ef4444)'}],{duration:reduce?1:5000,easing:'ease-in',fill:'forwards'}).finished;
    iss=0;issDone=0;drawISS();log('🌊 the ISS burned up over the ocean. a new station can start with the next node module')},()=>{if(spc){iss=8;issDone=Date.now()-19e5;drawISS(Wd.w*.4)}}],
@@ -308,9 +323,13 @@ export default function({$,reduce}){
   ['ice cream',h=>h>=13&&h<17,async()=>{const p=pedAt(-30);bubble(p,'🍦 ice cream!',5000);log('🍦 ice cream cart rolls by');await move(p,Wd.w+10,40);p.remove()}],
   ['cat crossing',()=>1,async()=>{const c=emo('🐈',X(420+Math.random()*300),10,18);log('🐈 a cat crosses the road, traffic waits');await move(c,c._x+(Math.random()<.5?60:-60),30);await sleep(400);c.remove()}],
   ['birds',h=>h>=6&&h<18,async()=>{log('🐦 a flock of birds');for(let i=0;i<7;i++){const b=actor('bird',BIRD,-30-i*20,230+Math.random()*60);move(b,Wd.w+30,100).then(()=>b.remove())}await sleep(5000)}],
-  ['hot air balloon',h=>h>=6&&h<10,async()=>{log('🎈 hot air balloon drifting over');await flyBy('🎈',30,280,34)}],
-  ['airplane',()=>1,async()=>{log('✈️ a plane overhead');await flyBy('✈️',130,350,20)}],
-  ['helicopter',h=>life>=5&&h>=8&&h<18,async()=>{log('🚁 helicopter over the campus');await flyBy('🚁',90,300,24)}],
+  ['hot air balloon',h=>h>=6&&h<10,async()=>{log('🎈 a hot air balloon drifts over the city, the pilot fires the burner now and then');const d=Math.random()<.5,b=actor('air bln',BALLOON,d?-80:Wd.w+20,220+Math.random()*50);b.style.transition='bottom 3s ease-out';
+   const brn=setInterval(()=>{b.classList.add('burn');setTimeout(()=>b.classList.remove('burn'),900);b.style.bottom=Math.min(Wd.h-100,parseFloat(b.style.bottom)+8)+'px'},4200);await move(b,d?Wd.w+20:-80,24);clearInterval(brn);b.remove()}],
+  ['airplane',()=>1,async()=>{const d=Math.random()<.5,y=Math.min(Wd.h-50,270+Math.random()*50),p=actor('air pln',PLANE,d?-140:Wd.w+20,y);log(rnd(['✈️ a flight to Jakarta climbs out over the city','✈️ an airliner passes high overhead','✈️ the evening flight to Bali']));
+   const ct=setInterval(()=>{const q=wp(p);dust(q.x+(d?-58:58),q.y+2,1,.5,'#f8fafc')},150);p.style.transition='bottom 9s linear';requestAnimationFrame(()=>p.style.bottom=y+24+'px');await move(p,d?Wd.w+20:-140,150);clearInterval(ct);p.remove()}],
+  ['helicopter',h=>life>=5&&h>=8&&h<18,async()=>{const b=[...wd.querySelectorAll('.bld.door-on:not(.house)')].filter(b=>!b._ruin).sort((a,c)=>c._h-a._h)[0];if(!b)return;const r=roof(b),d=Math.random()<.5,hl=actor('air hel',HELI,d?-100:Wd.w+20,Math.min(Wd.h-60,r.y+90));
+   log('🚁 a news helicopter flies in to film the campus');S.rumble&&S.rumble(2);await move(hl,r.x-45,150);hl.style.transition='bottom 1.6s ease-in-out';hl.style.bottom=r.y+30+'px';await sleep(reduce?0:2600);log('🚁 it hovers over '+name(b)+', camera rolling');
+   await sleep(reduce?0:1800);hl.style.bottom=Math.min(Wd.h-60,r.y+110)+'px';await sleep(reduce?0:1200);await move(hl,d?Wd.w+20:-100,170);hl.remove()}],
   ['fireworks',(h,d)=>h>=20&&h<23&&d>=5,async()=>{log('🎆 weekend fireworks');fireworks();await sleep(2000);fireworks();await sleep(2500)}],
   ['meteor shower',h=>h>=22||h<4,async()=>{log('☄️ meteor shower, make a wish');for(let i=0;i<6;i++){const m=emo('☄️',X(200+Math.random()*700),340,14);m.animate([{transform:`translateX(${m._x}px)`,opacity:1},{transform:`translateX(${m._x-120}px) translateY(80px)`,opacity:0}],{duration:1200,fill:'forwards'}).onfinish=()=>m.remove();await sleep(900)}}],
   ['morning fog',h=>h>=5&&h<8,async()=>{const f=document.createElement('div');f.className='fog';wd.appendChild(f);await sleep(30);f.classList.add('on');log('🌫️ morning fog');await sleep(12000);f.classList.remove('on');await sleep(1500);f.remove()}],
@@ -321,7 +340,10 @@ export default function({$,reduce}){
   ['job fair',(h,d)=>life>=6&&h>=9&&h<15&&d<5,async()=>{log('💼 job fair at Sadamverse Academy');const g=crowd(10,560,640);await talk(g,['💼','📄','🤝','🎓'],5,2200);g.forEach(p=>p.isConnected&&(p.classList.add('in'),setTimeout(()=>p.remove(),600)))}],
   ['hackathon',h=>life>=6&&(h>=19||h<2),async()=>{log('💻 overnight hackathon at the academy');const g=crowd(8,570,640);await talk(g,['💻','☕','🐛','🚀','🍕'],6,2000);await bye(g);log('hackathon: 12 projects shipped')}],
   ['graduation',(h,d)=>life>=6&&h>=9&&h<13&&d===5,async()=>{const C=wd.querySelector('.campus');if(!C)return;log('🎓 graduation day at the academy');S.bell();const q=rel(C);for(let i=0;i<14;i++)fx('boom',q.x+q.w*Math.random(),q.y+20,'🎓',[{transform:'translateY(0)',opacity:1},{transform:`translateY(-${50+Math.random()*60}px) rotate(${Math.random()*720}deg)`,opacity:0}],1500);await sleep(2500)}],
-  ['drone delivery',()=>life>=7,async()=>{const bs=anyB();if(!bs.length)return;const b=rnd(bs);log('🛸 drone drops a package on '+name(b));const d=emo('🛸',-40,200,18);await move(d,X(b._x)+b._w/2,120);await sleep(700);await move(d,Wd.w+30,140);d.remove()}],
+  ['drone delivery',()=>life>=7,async()=>{const bs=anyB().filter(b=>!b._ruin);if(!bs.length)return;const b=rnd(bs),r=roof(b),d=Math.random()<.5,dr=actor('air drn',DRONE,d?-50:Wd.w+10,r.y+70);
+   log(rnd(['🛸 a delivery drone brings lunch to ','🛸 a drone delivers a spare server part to '])+name(b));await move(dr,r.x-22,110);dr.style.transition='bottom 1.4s ease-in-out';dr.style.bottom=r.y+4+'px';await sleep(reduce?0:1500);
+   dr.classList.add('drop');const pk=wdEl('pkg',r.x-6,r.y,PKG);pk.style.cssText+=';position:absolute;z-index:4';await sleep(reduce?0:700);dr.style.bottom=r.y+80+'px';await sleep(reduce?0:1300);log('📦 package delivered on the roof');
+   await move(dr,d?Wd.w+10:-50,140);dr.remove();await sleep(reduce?0:2500);go(pk,[{opacity:1},{opacity:0}],600).then(()=>pk.remove())}],
   ['garbage truck',h=>h>=4.5&&h<7,async()=>{log('🚛 early garbage collection');await carC('#16a34a','♻️',90,3)}],
   ['street sweeper',h=>h>=5&&h<8,async()=>{const p=pedAt(-30);p.style.setProperty('--c','#f97316');bubble(p,'🧹',8000);log('🧹 the street sweeper starts the day');await move(p,Wd.w+10,30);p.remove()}],
   ['kites',h=>h>=15&&h<18,async()=>{log('🪁 kids flying kites');await Promise.all([flyBy('🪁',25,240,20),sleep(1500).then(()=>flyBy('🪁',22,270,16))])}],
@@ -338,17 +360,20 @@ export default function({$,reduce}){
    for(let i=0;i<2;i++){walkOff(pedAt(x+30));await sleep(300)}log('🚌 the city bus stops by the data hall');await move(b,Wd.w+20,150);b.remove()}],
   ['home time',h=>life>=4&&h>=17&&h<18.5,async()=>{const bs=anyB();if(!bs.length)return;log('🏠 office hours over, everyone heads home');for(let i=0;i<10;i++){const p=pedAt(doorX(rnd(bs)));walkOff(p);await sleep(300)}}]];
  {const i=EVENTS.findIndex(e=>e[0]==='ISS hacked (old)');if(i>=0){issHackFn=EVENTS[i][2];EVENTS.splice(i,1)}}
- if(location.hash==='#evtest')window.__ev={st:()=>({c:crashes,b:busy,l:life}),list:()=>EVENTS.map(e=>e[0]),run:async n=>{const e=EVENTS.find(x=>x[0]===n);if(e[3])e[3]();busy=true;try{await e[2]()}finally{busy=false}},set:(l,h)=>{life=l;clock=h*60;dayTick(0)}};
+ if(location.hash==='#evtest')window.__ev={st:()=>({c:crashes,b:busy,l:life}),list:()=>EVENTS.map(e=>e[0]),run:async n=>{const e=EVENTS.find(x=>x[0]===n);await runEv(e,true)},set:(l,h)=>{life=l;clock=h*60;dayTick(0)}};
  const EVB={rainbow:async()=>{const r=put('rbow eg','',300,120);log('🌈 a rainbow after the rain');await sleep(7000);done(r)}};
  // events: a quick roll every 12 s; ones that ran recently are less likely, ones that never ran get a push
  const seen={},recent=[];
- setInterval(async()=>{if(evOn||busy||!vis||reduce||life<3||document.hidden)return;if(Math.random()<.2)return;const h=hr(),d=day%7,ok=EVENTS.filter(e=>!/^cheat/.test(e[0])&&e[1](h,d));if(!ok.length)return;
+ const act=new Map(),TAG=n=>/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
+ const canRun=n=>act.size<3&&![...act.values()].includes(TAG(n));
+ async function runEv(e,prep){const n=e[0];act.set(n,TAG(n));busy=evOn=true;try{if(prep)await prepFor(e);await e[2]()}catch(err){}finally{act.delete(n);busy=evOn=act.size>0}}
+ setInterval(async()=>{if(!vis||reduce||life<3||document.hidden||act.size>=3)return;if(Math.random()<(act.size?.55:.2))return;const h=hr(),d=day%7,ok=EVENTS.filter(e=>!/^cheat/.test(e[0])&&canRun(e[0])&&e[1](h,d));if(!ok.length)return;
   const W0=WEIGHT;const e=(()=>{const w=ok.map(x=>(W0[x[0]]?W0[x[0]](h,d):1)*(recent.includes(x[0])?.15:1)*(seen[x[0]]?1:2.5)),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i]}return ok[ok.length-1]})();
-  seen[e[0]]=1;recent.push(e[0]);if(recent.length>6)recent.shift();evOn=busy=true;try{await e[2]()}catch(err){}evOn=busy=false},12000);
+  seen[e[0]]=1;recent.push(e[0]);if(recent.length>6)recent.shift();runEv(e)},12000);
  // safety net: anything still burning with nobody on it gets a fire truck
  setInterval(()=>{if(document.hidden||life<3)return;wd.querySelectorAll('.bld.fire,.stn.fire,.kantin.fire').forEach(b=>{if(b._dz||!isFinite(b._x))return;b._ft=(b._ft||0)+1;if(b._ft>=2){b._ft=0;douse(b)}})},5000);
  // the city bus calls at the stop now and then: people get off and on
- setInterval(()=>{if(!vis||reduce||life<5||busy||evOn)return;const h=hr();if(h<6||h>=21||Math.random()<.5)return;const e=EVENTS.find(x=>x[0]==='city bus');evOn=true;e[2]().catch(()=>{}).finally(()=>{evOn=false})},40000);
+ setInterval(()=>{if(!vis||reduce||life<5||!canRun('city bus'))return;const h=hr();if(h<6||h>=21||Math.random()<.5)return;runEv(EVENTS.find(x=>x[0]==='city bus'))},40000);
  // ---------- low Earth orbit: once the launch pad exists the world grows a band of space above the sky.
  // Every satellite launched stays there as a dot in a train; the ISS grows a module at a time.
  var sats=0,iss=0,spc=null,padBusy=false;
@@ -419,13 +444,29 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
  const domeOn=()=>{const d=wd.querySelector('.dome');return !!(d&&d.classList.contains('on')&&shp>0)};
  function domeE(){const d=wd.querySelector('.dome');if(!d)return;let s0=d.querySelector('.sen');if(!s0){s0=document.createElement('div');s0.className='sen';s0.innerHTML='<i></i><b></b>';d.appendChild(s0)}const mx=6*Math.max(1,gens().length),f=Math.max(0,shp)/mx;s0.style.setProperty('--e',f*100+'%');d.style.setProperty('--ef',f);s0.classList.toggle('lo',f<.34);s0.querySelector('b').textContent='SHIELD '+Math.round(f*100)+'%'}
  function shieldUp(){if(!hasGen())return false;const d=domeEl();if(!d.classList.contains('on')){shp=Math.max(shp>0?shp:6*gens().length,2*gens().length);d.classList.remove('crk');d.classList.add('on');hasGen().classList.add('on');log('🛡️ shield generator: the dome is up over the city','#22d3ee');S.chime();d.animate([{transform:'scaleY(.05)',filter:'brightness(3)'},{transform:'scaleY(1.04)',filter:'brightness(1.8)',offset:.7},{transform:'none',filter:'none'}],{duration:reduce?1:1100,easing:'ease-out'})}domeE();return true}
- function shieldDown(){const d=wd.querySelector('.dome');if(d){if(d.classList.contains('on')&&!reduce)d.animate([{transform:'none',opacity:1},{transform:'scaleY(.05)',opacity:0}],{duration:900,easing:'ease-in'});d.classList.remove('on','crk')}const g=hasGen();if(g)g.classList.remove('on');shp=0}
+ function shieldDown(){if([...act.values()].includes('sky')){setTimeout(shieldDown,3000);return}const d=wd.querySelector('.dome');if(d){if(d.classList.contains('on')&&!reduce)d.animate([{transform:'none',opacity:1},{transform:'scaleY(.05)',opacity:0}],{duration:900,easing:'ease-in'});d.classList.remove('on','crk')}const g=hasGen();if(g)g.classList.remove('on');shp=0}
  const domeY=x=>{const cx=X(105)+450,t=(x-cx)/450;return 30+330*Math.sqrt(Math.max(0,1-t*t))};
  function shieldHit(p){const e=wdEl('rip',p.x-20,p.y-20);e.animate([{transform:'scale(.2)',opacity:1},{transform:'scale(2.2)',opacity:0}],600).onfinish=()=>e.remove();--shp;domeE();if(shp<=0){const d=wd.querySelector('.dome');d.classList.add('crk');if(!reduce)for(let i=0;i<14;i++){const t=i/13,x=X(105)+450+(t*2-1)*430,y=domeY(x),sh=wdEl('shd',x,y);go(sh,[{transform:`rotate(${Math.random()*180}deg)`,opacity:1},{transform:`translate(${(t-.5)*160}px,${60+Math.random()*120}px) rotate(${Math.random()*720}deg)`,opacity:0}],1400,'ease-in').then(()=>sh.remove())}
   setTimeout(()=>{if(hasGen()&&!domeOn()){log('🔋 generators recharged, the dome comes back','#22d3ee');shieldUp()}},reduce?1000:15000);const g0=rnd(gens());if(g0)setTimeout(()=>hurt(g0,2),600);log('⚠️ shield overloaded, the dome is down. recharging…','#ef4444');setTimeout(()=>{d.classList.remove('on','crk');const g=hasGen();if(g)g.classList.remove('on')},900)}}
  const roof=b=>{const q=rel(b),w=rel(wd);return{x:(q.x-w.x)/Wd.k+q.w/Wd.k/2,y:(w.y+w.h-q.y)/Wd.k}};
  // a shot at a building: the dome takes it if it is up
- async function zap(from,b,c='#ef4444'){const r=roof(b);if(domeOn()){const e={x:r.x,y:domeY(r.x)};beam(from,e,c,700);await sleep(250);shieldHit(e);return false}beam(from,r,c,900);await sleep(450);b.classList.add('fire');S.boom();return true}
+ // ---------- anything that flies at the city has HP: the defences shoot it on the way in, the dome stops it, or it lands
+ const isDef=e=>!!e&&(e.classList.contains('aegis')||e.classList.contains('shg')||e.classList.contains('sent'));
+ const tgtPt=t=>t.classList.contains('aegis')?wp(t.querySelector('.tip')):t.classList.contains('sent')?wp(t.querySelector('i')||t):t.classList.contains('shg')?wp(t):roof(t);
+ function anyTarget(o={}){const bs=[...wd.querySelectorAll('.bld.door-on:not(.house)')].filter(b=>!b._ruin),df=[...wd.querySelectorAll('.aegis'),...gens()],sn=o.orbit&&spc?[...spc.querySelectorAll('.sent')]:[];const all=[...bs,...bs,...df,...sn];return all.length?rnd(all):null}
+ function shootAt(g,p){if(g.classList.contains('aegis')){aim(g,p);beam(wp(g.querySelector('.tip')),p,'#38bdf8',300,6);g.querySelector('.tur').animate([{translate:'0 4px'},{translate:'0 0'}],200)}else beam(wp(g.querySelector('i')||g),p,'#a78bfa',360,4);S.pop()}
+ // the next defence whose gun has cooled down takes a shot; 8 in 10 connect
+ function guard(e,p){const now=performance.now();for(const g of allGuns()){if(!g.isConnected||(g._cd||0)>now)continue;g._cd=now+(g.classList.contains('aegis')?600:850)+Math.random()*250;shootAt(g,p);if(Math.random()<.8){e._hp--;e.animate([{filter:'brightness(3)'},{filter:'none'}],160)}return}}
+ const rebase=e=>{const q=wp(e);e.getAnimations().forEach(a=>a.cancel());e.style.transform='';const q2=wp(e),cs=getComputedStyle(e);e.style.left=(parseFloat(cs.left)||0)+q.x-q2.x+'px';e.style.bottom=(parseFloat(cs.bottom)||0)+q.y-q2.y+'px';return q};
+ async function threat(e,to,{ms=2000,hp=1,ease='ease-in',spin=0,trail,nodome=false}={}){const from=rebase(e),dx=to.x-from.x,dy=from.y-to.y;e._hp=hp;
+  const an=e.animate([{transform:'translate(0,0)'},{transform:`translate(${dx}px,${dy}px) rotate(${spin}deg)`}],{duration:reduce?1:Math.max(1,ms),easing:ease,fill:'forwards'});
+  const tr=trail&&!reduce?setInterval(()=>{if(e.isConnected){const q=wp(e);dust(q.x,q.y,1,trail[0],trail[1])}},140):0;let res='hit',p=to;
+  while(an.playState==='running'||an.playState==='pending'){await sleep(80);if(!e.isConnected||e._hp<=0){res='shot';break}p=wp(e);if(!nodome&&domeOn()&&p.y<domeY(p.x)&&p.y>34){res='dome';break}guard(e,p)}
+  if(e.isConnected&&res!=='hit')p=wp(e);clearInterval(tr);an.cancel();e.remove();if(res==='shot'){pop(p);S.boom()}else if(res==='dome')shieldHit(p);return{res,p}}
+ // a plasma bolt or laser pulse: slow enough to be shot down
+ async function zap(from,b,c='#ef4444',o={}){if(!b||!b.isConnected)return false;const e=wdEl('pbolt'+(o.big?' big':''),from.x,from.y);e.style.setProperty('--c',c);const r=tgtPt(b),d=Math.hypot(r.x-from.x,r.y-from.y);
+  const {res}=await threat(e,r,{ms:o.ms||260+d*1.5,hp:o.hp||1,ease:'linear',nodome:o.nodome||b.classList.contains('sent')});if(res==='shot'&&Math.random()<.35)log('🛡️ a shot was intercepted mid-air','#22d3ee');if(res!=='hit')return false;
+  pop(r);if(isDef(b)){if(!hurt(b,o.dmg||1))log(`⚠️ ${LBL[kindOf(b)]} hit · ${b._hp} hp left`,'#ef4444');return false}b.classList.add('fire');S.boom();return true}
  // ---------- orbit: satellites join one by one (no full redraw), capped at 100; old ones deorbit and burn up
  const CAP=100,LANES=[22,40,58,76];
  const orbCnt=()=>{if(spc)spc.querySelector('.cnt').textContent=`🛰️ ${sats}/${CAP} sadamsats${iss?` · ISS ${iss} module${iss>1?'s':''}`:''}`};
@@ -438,11 +479,11 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
  async function trimOrbit(){const over=sats-CAP;if(over<=0||!spc)return;log(`🔥 ${over} old sadamsat${over>1?'s':''} deorbited on purpose to make room · constellation capped at ${CAP}`,'#f59e0b');
   const os=[...spc.querySelectorAll('.orb:not(.hx)')].slice(0,over);for(const o of os){const p=wp(o);o.remove();sats--;burnUp(p);await sleep(reduce?0:260)}orbCnt()}
  // a satellite that fails: re-entry glow, it breaks up, the pieces hit a building
- async function crashSat(p,b){const r=roof(b),e=wdEl('reent big',p.x,p.y),dx=r.x-p.x,dy=p.y-r.y;let alive=true;
-  const sm=setInterval(()=>{if(!alive)return;const q=wp(e);dust(q.x,q.y,1,.5,'#9ca3af')},140);
-  await go(e,[{transform:'none'},{transform:`translate(${dx*.25}px,${dy*.35}px) scale(1.3)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(1.8)`}],reduce?1:2800,'cubic-bezier(.5,0,.9,.6)');
-  for(let i=0;i<3;i++){const f=wdEl('reent',r.x,r.y);go(f,[{transform:'none',opacity:1},{transform:`translate(${(Math.random()-.5)*60}px,${10+Math.random()*30}px)`,opacity:0}],700).then(()=>f.remove())}
-  alive=false;clearInterval(sm);e.remove();await wreck(b,'a falling satellite')}
+ async function crashSat(p,b){b=b||anyTarget();if(!b)return;const e=wdEl('reent big',p.x,p.y);if(allGuns().length)log('📡 radar: debris on a collision course, defences tracking','#f59e0b');
+  const o=await threat(e,tgtPt(b),{ms:3200,hp:2,ease:'cubic-bezier(.5,0,.9,.6)',trail:[.5,'#9ca3af']});
+  if(o.res==='shot'){log('🛡️ the falling satellite was shot apart, the pieces burn up','#22d3ee');for(let i=0;i<6;i++)dust(o.p.x,o.p.y,1,.8,'#f97316');return}
+  if(o.res==='dome'){log('🛡️ the dome caught the falling satellite','#22d3ee');return}
+  pop(o.p);if(isDef(b)){hurt(b,2);log(`💥 the falling satellite hit ${LBL[kindOf(b)]}`,'#ef4444');return}await wreck(b,'a falling satellite')}
  // ---------- the ISS: modules of different shapes
  const MODS=['node','laboratory','solar arrays','habitat','cupola','second solar arrays','robot arm','command node'];
  function ISS(n){const sol=n>=6?2:n>=3?1:0,pan=x=>`<rect x="${x}" y="0" width="22" height="7" fill="#1d4ed8" stroke="#60a5fa" stroke-width=".5"/><rect x="${x}" y="14" width="22" height="7" fill="#1d4ed8" stroke="#60a5fa" stroke-width=".5"/><path d="M${x+5.5} 0v21M${x+11} 0v21M${x+16.5} 0v21" stroke="#60a5fa" stroke-width=".4"/>`;
@@ -464,8 +505,8 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
  const pop=p=>{const e=wdEl('ac emo',p.x-11,p.y-11,'<span>💥</span>');e.style.fontSize='22px';e.style.zIndex=7;e.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(2.2)',opacity:0}],700).onfinish=()=>e.remove()};
  // ---------- missions: a two-stage rocket. The booster flips and lands back on the pad; the upper stage opens its fairing in orbit.
  let launches=0,issAt=1+(Math.random()*3|0);var want={sentinel:false};
- const plan=()=>want.sentinel||(launches>=3&&spc&&spc.querySelectorAll('.sent').length<CAPS.sent&&Math.random()<.3)?'sentinel':iss>=2&&Math.random()<.18?'crew':sats>12&&Math.random()<.12?'repair':(launches+1>=issAt&&iss<8&&(!iss||(launches>=4&&Math.random()<.45)))?'iss':'sats';
- const ROCKET2=pay=>`<div class="rku"><svg viewBox="0 0 26 52" aria-hidden="true"><rect x="6" y="26" width="14" height="22" fill="#e5e7eb" stroke="#94a3b8" stroke-width=".6"/><rect x="6" y="44" width="14" height="4" fill="#111827"/></svg><i class="pl ${pay}"></i><svg class="fr fr1" viewBox="0 0 13 30" aria-hidden="true"><path d="M13 0Q2 9 2 20V30H13z" fill="#f8fafc" stroke="#cbd5e1"/></svg><svg class="fr fr2" viewBox="0 0 13 30" aria-hidden="true"><path d="M0 0Q11 9 11 20V30H0z" fill="#f8fafc" stroke="#cbd5e1"/></svg></div>`+
+ const plan=()=>want.sentinel||(launches>=1&&spc&&spc.querySelectorAll('.sent').length<CAPS.sent&&Math.random()<.5)?'sentinel':iss>=2&&Math.random()<.18?'crew':sats>12&&Math.random()<.12?'repair':(launches+1>=issAt&&iss<8&&(!iss||(launches>=4&&Math.random()<.45)))?'iss':'sats';
+ const ROCKET2=pay=>`<div class="rku"><svg viewBox="0 0 26 52" aria-hidden="true"><rect x="6" y="26" width="14" height="22" fill="#e5e7eb" stroke="#94a3b8" stroke-width=".6"/><rect x="6" y="44" width="14" height="4" fill="#111827"/></svg><i class="pl p-${pay}"></i><svg class="fr fr1" viewBox="0 0 13 30" aria-hidden="true"><path d="M13 0Q2 9 2 20V30H13z" fill="#f8fafc" stroke="#cbd5e1"/></svg><svg class="fr fr2" viewBox="0 0 13 30" aria-hidden="true"><path d="M0 0Q11 9 11 20V30H0z" fill="#f8fafc" stroke="#cbd5e1"/></svg></div>`+
   `<div class="rkb"><svg viewBox="0 0 26 64" aria-hidden="true"><rect x="5" y="0" width="16" height="54" rx="2" fill="#f8fafc" stroke="#94a3b8"/><rect x="5" y="8" width="16" height="5" fill="#0f766e"/><g><rect x="1" y="2" width="4" height="4" fill="#475569"/><rect x="21" y="2" width="4" height="4" fill="#475569"/></g><path d="M8 54h10l2 6H6z" fill="#334155"/><g class="lgs"><path d="M6 48L-3 63" stroke="#334155" stroke-width="2"/><path d="M20 48L29 63" stroke="#334155" stroke-width="2"/></g></svg><i class="flm"></i></div>`;
  const BOOSTER='<svg viewBox="0 0 26 64" aria-hidden="true"><rect x="5" y="0" width="16" height="54" rx="2" fill="#f8fafc" stroke="#94a3b8"/><rect x="5" y="8" width="16" height="5" fill="#0f766e"/><g><rect x="1" y="2" width="4" height="4" fill="#475569"/><rect x="21" y="2" width="4" height="4" fill="#475569"/></g><path d="M8 54h10l2 6H6z" fill="#334155"/><g class="lgs"><path d="M6 48L-3 63" stroke="#334155" stroke-width="2"/><path d="M20 48L29 63" stroke="#334155" stroke-width="2"/></g></svg><i class="flm"></i>';
  async function boostBack(p,x){const b=wdEl('bstr eg',p.x-13,p.y-32,BOOSTER),dx=X(x+11)-(p.x-13),dy=(p.y-32)-52;b.classList.add('burn');setTimeout(()=>b.classList.remove('burn'),900);
@@ -589,13 +630,12 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   const n=Math.min(8,Math.max(5,Math.round(sats*.08))),bad=os.sort(()=>Math.random()-.5).slice(0,n);bad.forEach(o=>o.classList.add('hx'));S.siren(3);
   log(`☠️ ${n} sadamsats stopped answering. someone hijacked the uplink`,'#ef4444');await sleep(1800);if(shieldUp())await sleep(900);
   const tg=[...wd.querySelectorAll('.bld.door-on:not(.house):not(.fire)')].sort(()=>Math.random()-.5).slice(0,2);site.querySelectorAll('.bld').forEach(b=>b.classList.add('warm'));
-  for(const b of tg){if(await zap(wp(rnd(bad)),b))log(`🔴 orbital laser strike on ${name(b)}`,'#ef4444');else log('🛡️ the dome took the hit');await sleep(800)}
+  for(const b of tg){if(await zap(wp(rnd(bad)),b))log(`🔴 orbital laser strike on ${name(b)}`,'#ef4444');;await sleep(800)}
   const soc=crowd(4,600,660);soc.forEach(p=>bubble(p,'💻',5000));log('🧑‍💻 SOC: cutting the ground links, rotating every key');
   await Promise.all(tg.filter(b=>b.classList.contains('fire')).map(b=>douse(b)));
   await reinforce();const ag=rnd([...wd.querySelectorAll('.aegis')])||null,se=rnd([...spc.querySelectorAll('.sent')])||null;
   // the hijacked satellites fire back at the defences
-  if(ag){const o=bad.find(o=>o.isConnected);if(o){const p=wp(ag.querySelector('.tip'));if(domeOn()){const e={x:p.x,y:domeY(p.x)};beam(wp(o),e,'#ef4444',600);await sleep(250);shieldHit(e);log('🛡️ they aimed at Aegis, the dome held')}else{beam(wp(o),p,'#ef4444',600);await sleep(300);pop(p);if(!hurt(ag))log(`⚠️ a hijacked satellite hit Aegis · ${ag._hp} hp left`,'#ef4444')}await sleep(600)}}
-  if(se){const o=bad.find(o=>o.isConnected);if(o){beam(wp(o),wp(se.querySelector('i')),'#ef4444',600);await sleep(300);if(!hurt(se))log(`Sentinel takes a hit · ${se._hp} hp left`,'#ef4444');await sleep(600)}}
+  await Promise.all([ag,se].filter(Boolean).map(async t=>{const o=bad.find(o=>o.isConnected);if(o)await zap(wp(o),t,'#ef4444',{dmg:1})}));
   const gn=allGuns();if(gn.length>1)log(`🛡️ ${gn.length} defences firing`);
   if(gn.length)for(const o of bad){if(!o.isConnected)continue;const p=wp(o),g2=allGuns();if(!g2.length)break;await fire(g2,p);await sleep(120);pop(p);o.remove();sats--;orbCnt();await sleep(260)}
   healAll();site.querySelectorAll('.bld').forEach(b=>b.classList.remove('warm'));await bye(soc);setTimeout(shieldDown,2500);
@@ -606,37 +646,70 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
  var issHackFn;function issHack(m){return issHackFn?issHackFn(m):null}
  // armed aliens climb out of a wreck; the army rolls in and they fight it out on the street
  const ALIEN='<svg viewBox="0 0 14 26" width="14" height="26" aria-hidden="true"><ellipse cx="7" cy="6" rx="5" ry="6" fill="#86efac"/><ellipse cx="5" cy="6" rx="1.6" ry="2.4" fill="#0f172a"/><ellipse cx="9" cy="6" rx="1.6" ry="2.4" fill="#0f172a"/><rect x="4" y="12" width="6" height="9" rx="2" fill="#4ade80"/><rect x="9" y="14" width="6" height="2" fill="#a855f7"/><path d="M5 21v5M9 21v5" stroke="#4ade80" stroke-width="2"/></svg>';
- async function groundBattle(cx){cx=cx??Wd.w*(.35+Math.random()*.3);log('👽 armed aliens climb out of the wreck!','#ef4444');S.siren(4);
-  const al=[0,1,2,3].map(k=>{const a=actor('ped alien',ALIEN,cx+(k-1.5)*14,30);a._hp=2;return a});await Promise.all(al.map((a,k)=>move(a,cx+(k-1.5)*30,40)));
-  for(const p of [...wd.querySelectorAll('.ped:not(.alien):not(.sold)')].slice(0,14)){bubble(p,rnd(['😱','🏃','‼']),1400);move(p,(wp(p).x<cx?-40:Wd.w+40),180).then(()=>p.remove())}
-  log('🪖 the army is on its way','#22c55e');await carC('#4d7c0f','🪖',260);const so=[0,1,2,3,4].map(k=>{const p=pedAt(-30-k*18);p.classList.add('sold');p.style.filter='sepia(1) hue-rotate(40deg) saturate(2.5) brightness(.75)';return p});
-  await Promise.all(so.map((p,k)=>move(p,cx-170-k*20,150)));log('🪖 soldiers take cover and open fire','#22c55e');
-  for(let r=0;r<10&&al.some(a=>a.isConnected)&&so.some(p=>p.isConnected);r++){const a=rnd(al.filter(x=>x.isConnected)),p=rnd(so.filter(x=>x.isConnected));
-   beam(wp(p),wp(a),'#fde047',180,1.5);S.clank&&0;await sleep(220);if(--a._hp<=0){pop(wp(a));a.animate([{opacity:1},{opacity:0,transform:'translateY(10px) rotate(-90deg)'}],600).onfinish=()=>a.remove();log('🪖 an alien is down')}
-   const a2=rnd(al.filter(x=>x.isConnected));if(a2){beam(wp(a2),wp(p),'#a855f7',220,2);await sleep(200);if(Math.random()<.25){bubble(p,'🤕',1200);p.animate([{opacity:1},{opacity:.3}],400);move(p,-40,90).then(()=>p.remove());log('🚑 a soldier is wounded and pulled back')}}
-   await sleep(reduce?0:450)}
-  al.filter(a=>a.isConnected).forEach(a=>{bubble(a,'🏳️',1500);move(a,Wd.w+40,80).then(()=>a.remove())});log('✅ the city is safe. the army secures the crash site','#22c55e');await sleep(2000);so.forEach(p=>p.isConnected&&move(p,-40,100).then(()=>p.remove()))}
- async function invasion(){if(!spc)return;S.siren(4);log('👽 ALERT: an alien fleet is entering orbit','#a855f7');shieldUp();await reinforce();
-  const n=MOB()?3:5,fleet=[];for(let i=0;i<n;i++){const u=document.createElement('div');u.className='ufo';u.innerHTML=UFO;spc.appendChild(u);u._x=Wd.w*(.15+i*.7/n);fleet.push(u);go(u,[{transform:`translate(${Wd.w+60+i*40}px,${-20}px)`},{transform:`translate(${u._x}px,${30+(i%2)*26}px)`}],2400+i*250,'cubic-bezier(.2,.7,.3,1)');}
-  await sleep(2900);for(let r=0;r<3;r++){for(const u of fleet){if(!u.isConnected)continue;const tg=Math.random()<.5?rnd(visOrbs()):null;if(tg){const p=wp(tg);beam(wp(u),p,'#a3e635',400,3);pop(p);tg.remove();sats--;orbCnt()}else{const b=victim();if(b)zap(wp(u),b,'#a3e635')}}
-   const gn=allGuns();if(gn.length){const u=rnd(fleet.filter(f=>f.isConnected));if(u){await fire(gn,wp(u));u._hp=(u._hp||2)-1;if(u._hp<=0){const p=wp(u);pop(p);S.boom();u.remove();log('💥 a saucer is down')}}}await sleep(900)}
-  const M=document.createElement('div');M.className='ufo mom';M.innerHTML=UFO;spc.appendChild(M);const mx=Wd.w*.45;log('👽 the MOTHERSHIP arrives','#ef4444');S.siren(3);
+ async function fallShip(s,gx,big){const e=wdEl('ufow',s.x,s.y,UFO);if(big)e.style.scale='2.6';const sm=setInterval(()=>{const q=wp(e);dust(q.x,q.y,big?2:1,big?1.6:.8,'#44403c');if(Math.random()<.4)dust(q.x,q.y,1,.6,'#f97316')},110);
+  await go(e,[{transform:'none'},{transform:`translate(${gx-s.x}px,${s.y-36}px) rotate(${big?24:-38}deg)`}],reduce?1:big?3200:2200,'ease-in');clearInterval(sm);e.remove();
+  const g={x:gx,y:36};pop(g);S.boom();if(big)S.boom();for(let i=0;i<(big?12:6);i++){const f=wdEl('reent',g.x,g.y);go(f,[{transform:'none',opacity:1},{transform:`translate(${(Math.random()-.5)*(big?240:120)}px,${-20-Math.random()*(big?100:50)}px)`,opacity:0}],1100).then(()=>f.remove())}
+  wd.animate([{translate:'0 0'},{translate:'8px -4px'},{translate:'-8px 4px'},{translate:'0 0'}],{duration:260,iterations:big?4:2});
+  const hb=[...wd.querySelectorAll('.bld.door-on:not(.house)')].find(b=>!b._ruin&&Math.abs(roof(b).x-gx)<(big?70:30));if(hb){if(big&&!hb.classList.contains('main'))collapse(hb,'the falling mothership');else{hb.classList.add('fire');blaze(hb)}}
+  const w=wdEl('ufowr',gx-(big?42:20),28,WRK(big));w.style.cssText+=';position:absolute;z-index:5';return w}
+ async function groundBattle(pts){if(!pts||!pts.length){const x=Wd.w*(.3+Math.random()*.4);log('👽 a saucer is shot down over the city!','#ef4444');const w=await fallShip({x:x+180,y:Wd.h-40},x,false);pts=[{x,n:MOB()?3:5,w}]}
+  S.siren(4);log('👽 armed aliens climb out of the wreck'+(pts.length>1?'s':'')+'!','#ef4444');let dead=0,lost=0,hurtS=0;const CAPD=MOB()?4:6,burnt=new Set(),capA=MOB()?5:8;
+  const al=[];for(const p of pts)for(let k=0;k<p.n&&al.length<capA;k++){const a=actor('ped alien',ALIEN,Math.max(10,p.x+(k-p.n/2)*12),30);a._hp=3;a.style.opacity=0;sleep(k*180).then(()=>{a.style.opacity=''});al.push(a)}
+  const alive=()=>al.filter(a=>a.isConnected&&a._hp>0),civ=()=>[...wd.querySelectorAll('.ped:not(.alien):not(.sold):not(.dead)')];
+  const kill=(p,who)=>{if(!p.isConnected||p.classList.contains('dead'))return;if(who!=='sold'){if(dead>=CAPD||Math.random()<.5){bubble(p,'😱',1200);move(p,Math.random()<.5?-40:Wd.w+40,190).then(()=>p.remove());return}dead++}p.classList.add('dead');p.getAnimations().forEach(a=>a.cancel());p.style.transform=`translateX(${p._x}px)`;bubble(p,'💀',1400);go(p,[{rotate:'0deg'},{rotate:who==='sold'?'90deg':'-90deg',translate:'0 6px'}],400,'ease-in').then(()=>sleep(reduce?0:6000)).then(()=>go(p,[{opacity:1},{opacity:0}],800)).then(()=>p.remove())};
+  const hitA=(a,n)=>{if(!a.isConnected||a._dn)return;a._hp-=n;a.animate([{filter:'brightness(3)'},{filter:'none'}],150);if(a._hp<=0){a._dn=1;pop(wp(a));go(a,[{opacity:1},{opacity:0,transform:`translateX(${a._x}px) translateY(8px) rotate(-90deg)`}],600).then(()=>a.remove())}};
+  const blast=(p,r,n)=>{pop(p);S.boom();dust(p.x,p.y,4,1,'#57534e');for(const a of alive())if(Math.abs(a._x+7-p.x)<r)hitA(a,n)};
+  for(const p of civ().slice(0,18)){const cx0=pts[0].x;bubble(p,rnd(['😱','🏃','‼']),1400);move(p,wp(p).x<cx0?-40:Wd.w+40,170).then(()=>p.remove())}
+  // the aliens roam the city and shoot at people, buildings and defences
+  let war=false;const ashoot=a=>{const r=Math.random(),cs=civ().filter(p=>Math.abs(p._x-a._x)<260);if(r<.3&&cs.length){const p=rnd(cs);beam(wp(a),wp(p),'#a855f7',220,2);kill(p)}else if(r<.6){const b=anyTarget();if(b)zap(wp(a),b,'#a855f7',{nodome:true,ms:600}).then(h=>{if(h&&!burnt.has(b)){burnt.add(b);log(`👽 aliens set ${name(b)} on fire`,'#ef4444')}})}else if(r<.8){}else{const t=rnd([...wd.querySelectorAll('.aegis'),...gens()]);if(t)zap(wp(a),t,'#a855f7',{nodome:true,ms:600})}};
+  const roam=(async()=>{await sleep(reduce?0:900);while(!war&&alive().length){for(const a of alive()){move(a,Math.max(20,Math.min(Wd.w-20,a._x+(Math.random()-.5)*240)),45);if(Math.random()<.7)ashoot(a)}await sleep(reduce?0:1500)}})();
+  await sleep(reduce?0:2500);log('👽 the aliens walk into the city, shooting at anything that moves','#ef4444');await sleep(reduce?0:4000);
+  log('🪖 the army is here: infantry, tanks and two fighter jets','#22c55e');S.siren(3);war=true;await roam;
+  const cx=(alive().reduce((s,a)=>s+a._x,0)/Math.max(1,alive().length))||Wd.w/2,dir=cx>Wd.w/2?-1:1,ent=dir<0?-170:Wd.w+70,at=d=>Math.max(15,Math.min(Wd.w-110,cx+dir*d));
+  const tanks=Array.from({length:MOB()?1:2},(_,i)=>{const t=actor('tank',TANK,ent+dir*i*110,24);t._hp=6;return t});
+  const so=Array.from({length:MOB()?4:6},(_,k)=>{const p=pedAt(ent+dir*(40+k*18),' sold');p.style.filter='sepia(1) hue-rotate(40deg) saturate(2.5) brightness(.75)';return p});
+  await Promise.all([...tanks.map((t,i)=>move(t,at(250+i*100),110)),...so.map((p,k)=>move(p,at(170+k*16),140))]);log('🪖 soldiers take cover, the tanks open fire','#22c55e');
+  const muz=t=>{const q=wp(t);return{x:q.x-dir*46,y:q.y+8}};
+  const tankFire=t=>{const a=rnd(alive());if(!a||!t.isConnected||t._hp<=0)return;const m=muz(t),to={x:a._x+7,y:42},sh=wdEl('shl',m.x,m.y);t.animate([{translate:`${dir*4}px 0`},{translate:'0 0'}],250);dust(m.x,m.y,2,.8,'#d6d3d1');S.boom();
+   go(sh,[{transform:'none'},{transform:`translate(${to.x-m.x}px,${m.y-to.y}px)`}],reduce?1:350,'linear').then(()=>{sh.remove();blast(to,40,2)})};
+  const jetRun=async k=>{await sleep(reduce?0:k*1000);const a=rnd(alive());if(!a)return;const y=Math.min(Wd.h-60,Wd.h*.55+k*26),sp=560,tx=a._x,st=dir<0?-140:Wd.w+60,j=actor('jet',JET,st,y);S.rumble&&S.rumble(2);
+   const end=dir<0?Wd.w+160:-160;move(j,end,sp).then(()=>j.remove());const fx0=tx-dir*170;await sleep(reduce?0:Math.abs(fx0-st)/sp*1000);if(!j.isConnected)return;
+   for(let i=0;i<2;i++){const m=wdEl('msl',fx0+dir*i*10,y+8),to={x:tx+(i-.5)*30,y:40};go(m,[{transform:'none'},{transform:`translate(${to.x-fx0}px,${y+8-to.y}px)`}],reduce?1:500,'ease-in').then(()=>{m.remove();blast(to,50,3)})}log('✈️ a jet fires two missiles on its strafing run','#22c55e')};
+  for(let r=0;r<26&&alive().length;r++){
+   if(r===2)jetRun(0);if(r===7)jetRun(1);if(r%2===0)tanks.forEach((t,i)=>setTimeout(()=>tankFire(t),i*300));
+   for(const s of so){if(!s.isConnected||s.classList.contains('dead'))continue;const a=rnd(alive());if(!a)break;beam(wp(s),wp(a),'#fde047',140,1.5);if(Math.random()<.55)hitA(a,1)}
+   for(const a of alive()){if(Math.random()<.5)continue;const r2=Math.random(),ss=so.filter(s=>s.isConnected&&!s.classList.contains('dead')),tk=tanks.filter(t=>t.isConnected&&t._hp>0);
+    if(r2<.55&&ss.length){const s=rnd(ss);beam(wp(a),wp(s),'#a855f7',200,2);const z=Math.random();if(z<.12){kill(s,'sold');lost++;log('🪖 a soldier was killed','#ef4444')}else if(z<.3){hurtS++;bubble(s,'🤕',1200);s.classList.add('dead');move(s,ent,90).then(()=>s.remove())}}
+    else if(r2<.8&&tk.length){const t=rnd(tk);beam(wp(a),wp(t),'#a855f7',220,3);t._hp--;t.animate([{filter:'brightness(2)'},{filter:'none'}],200);if(t._hp<=0){pop(wp(t));S.boom();t.style.filter='grayscale(1) brightness(.5)';t._sm=setInterval(()=>{const q=wp(t);dust(q.x,q.y+10,1,1,'#292524')},200);log('💥 a tank is knocked out','#ef4444')}}
+    else{const cs=civ();if(cs.length&&Math.random()<.4){const p=rnd(cs);beam(wp(a),wp(p),'#a855f7',200,2);kill(p)}else ashoot(a)}}
+   await sleep(reduce?0:700)}
+  const left=alive();left.forEach(a=>{bubble(a,'🏳️',1800);a._hp=99;move(a,dir<0?Wd.w+40:-40,70).then(()=>a.remove())});if(left.length)log(`👽 ${left.length} alien${left.length>1?'s':''} surrender and are taken away`,'#a855f7');
+  log(`✅ the city is safe · ${dead} civilian${dead===1?'':'s'} and ${lost} soldier${lost===1?'':'s'} lost, ${hurtS} wounded`,dead+lost?'#f59e0b':'#22c55e');
+  await carC('#f8fafc','🚑',260);await sleep(reduce?0:1500);
+  // recovery: the crane loads the wrecks, the army pulls out
+  const mc=actor('mcr',MCR,Wd.w+20,8);for(const p of pts){if(!p.w||!p.w.isConnected)continue;await move(mc,Math.min(Wd.w-130,p.x+30),160);mc.classList.remove('fl');mc.classList.add('up');log('🏗️ a crane lifts the alien wreck onto a truck');await sleep(reduce?0:1500);done(p.w,900);mc.classList.remove('up');await sleep(reduce?0:600)}
+  move(mc,Wd.w+30,160).then(()=>mc.remove());tanks.forEach(t=>{clearInterval(t._sm);move(t,ent,110).then(()=>t.remove())});so.forEach(p=>p.isConnected&&!p.classList.contains('dead')&&move(p,ent,100).then(()=>p.remove()));await sleep(reduce?0:2500)}
+ async function invasion(){if(!spc)return;S.siren(4);log('👽 ALERT: an alien fleet is entering orbit','#a855f7');shieldUp();reinforce();
+  const n=MOB()?3:5,fleet=[],falls=[];let M=null,on=true;for(let i=0;i<n;i++){const u=document.createElement('div');u.className='ufo';u.innerHTML=UFO;spc.appendChild(u);u._x=Wd.w*(.15+i*.7/n);u._hp=3;fleet.push(u);go(u,[{transform:`translate(${Wd.w+60+i*40}px,${-20}px)`},{transform:`translate(${u._x}px,${30+(i%2)*26}px)`}],2400+i*250,'cubic-bezier(.2,.7,.3,1)')}
+  const crash=u=>{u._down=1;const s=wp(u),big=u===M;u.getAnimations().forEach(a=>a.cancel());u.remove();log(big?'💥 the mothership is hit hard and falling!':'💥 a saucer is hit and going down!','#ef4444');const gx=Math.max(60,Math.min(Wd.w-60,s.x+(Math.random()-.5)*200));return fallShip(s,gx,big).then(w=>({x:gx,n:big?(MOB()?4:6):2,w}))};
+  await sleep(2900);
+  // every defence fires at whatever is up there, the whole time
+  const gl=(async()=>{while(on){const us=[...fleet,M].filter(u=>u&&u.isConnected&&!u._down);const u=rnd(us);if(u){guard(u,wp(u));if(u._hp<=0)falls.push(crash(u))}await sleep(140)}})();
+  for(let r=0;r<3;r++){for(const u of fleet){if(!u.isConnected||u._down)continue;if(Math.random()<.35&&visOrbs().length){const o=rnd(visOrbs()),p=wp(o);beam(wp(u),p,'#a3e635',400,3);pop(p);o.remove();sats--;orbCnt()}else{const t=anyTarget({orbit:true});if(t)zap(wp(u),t,'#a3e635')}await sleep(reduce?0:250)}await sleep(reduce?0:1100)}
+  M=document.createElement('div');M.className='ufo mom';M.innerHTML=UFO;M._hp=16;spc.appendChild(M);const mx=Wd.w*.45;log('👽 the MOTHERSHIP arrives','#ef4444');S.siren(3);
   await go(M,[{transform:`translate(${Wd.w*.45}px,-140px) scale(3)`},{transform:`translate(${mx}px,40px) scale(3)`}],reduce?1:3000,'ease-out');
-  let hp=14;const shoot=async k=>{for(let i=0;i<k&&hp>0;i++){const gn=allGuns();if(!gn.length)return;await fire(gn,wp(M));hp--;M.animate([{filter:'brightness(2.5)'},{filter:'none'}],200);await sleep(350)}};
-  await shoot(4);
-  log('⚡ the mothership is charging a massive beam…','#ef4444');const glow=M.animate([{filter:'drop-shadow(0 0 2px #a3e635)'},{filter:'drop-shadow(0 0 26px #a3e635) brightness(1.8)'}],{duration:reduce?1:3500,fill:'forwards'});await shoot(3);await sleep(reduce?0:1200);glow.cancel();
-  if(hp>0){S.boom();const P=wp(M),b=victim();const tx=b?roof(b).x:Wd.w*.5;
-   if(domeOn()){const e={x:tx,y:domeY(tx)};beam(P,e,'#bef264',1400,18);await sleep(400);while(shp>0)shieldHit(e);log('💥 the charge beam emptied the shield and blew the dome!','#ef4444');const g=rnd(gens());if(g){await sleep(700);hurt(g,3);log('⚡ the overload fried a shield generator','#ef4444')}}
-   else if(b){beam(P,roof(b),'#bef264',1400,18);await sleep(500);await wreck(b,'the mothership beam');if(!b.classList.contains('main'))await collapse(b,'the mothership beam')}
-   wd.animate([{translate:'0 0'},{translate:'6px -3px'},{translate:'-6px 3px'},{translate:'0 0'}],{duration:300,iterations:3})}
-  else log('🛡️ the defences broke the mothership before it could fire!','#22c55e');
-  if(Math.random()<.65)await shoot(hp);const p=wp(M);for(let i=0;i<5;i++)dust(p.x,p.y,1,1.2,'#475569');if(hp<=0){fleet.forEach(u=>u.isConnected&&go(u,[{opacity:1},{opacity:0,transform:'translate(-200px,-120px)'}],1500).then(()=>u.remove()));log('💥 the mothership is hit hard and falling!','#ef4444');const cx=Wd.w*(.3+Math.random()*.4),q0=wp(M),sm=setInterval(()=>{const q=wp(M);dust(q.x,q.y,2,1.6,'#44403c')},110);
-   M.getAnimations().forEach(a=>{a.commitStyles&&a.commitStyles();a.cancel()});const cur=M.style.transform;await go(M,[{transform:cur},{transform:`translate(${cx}px,${Wd.h-40}px) scale(2.4) rotate(28deg)`}],reduce?1:3200,'ease-in');clearInterval(sm);
-   const g={x:cx+30,y:40};pop(g);S.boom();S.boom();for(let i=0;i<10;i++){const f=wdEl('reent',g.x,g.y);go(f,[{transform:'none',opacity:1},{transform:`translate(${(Math.random()-.5)*220}px,${-20-Math.random()*90}px)`,opacity:0}],1100).then(()=>f.remove())}
-   wd.animate([{translate:'0 0'},{translate:'8px -4px'},{translate:'-8px 4px'},{translate:'0 0'}],{duration:260,iterations:4});M.remove();const wr=wdEl('eg',g.x-40,30,'<svg viewBox="0 0 80 24" width="80" height="24" aria-hidden="true"><path d="M2 20q38-22 76 0z" fill="#334155"/><path d="M20 12q20-14 40 0" fill="#64748b"/><circle cx="58" cy="10" r="6" fill="#f97316" opacity=".8"><animate attributeName="r" values="4;8;4" dur=".7s" repeatCount="indefinite"/></circle></svg>');wr.style.cssText+=';position:absolute;z-index:5';
-   log('🔥 the mothership crashed into the city!','#ef4444');await sleep(1500);await groundBattle(g.x);wr.animate([{opacity:1},{opacity:0}],1500).onfinish=()=>wr.remove()}
-  else log('👽 the fleet withdraws','#a855f7');
-  for(const u of [M,...fleet])if(u.isConnected)go(u,[{opacity:1},{opacity:0,transform:`translate(-200px,-120px)`}],1800,'ease-in').then(()=>u.remove());await sleep(1900);healAll();setTimeout(shieldDown,3000)}
+  if(!M._down){log('⚡ the mothership is charging a massive shot…','#ef4444');const glow=M.animate([{filter:'drop-shadow(0 0 2px #a3e635)'},{filter:'drop-shadow(0 0 26px #a3e635) brightness(1.8)'}],{duration:reduce?1:3500,fill:'forwards'});await sleep(reduce?0:3600);glow.cancel();
+   if(!M._down&&M.isConnected){const b=anyTarget()||victim(),P=wp(M);if(b){const e=wdEl('pbolt big',P.x,P.y);e.style.setProperty('--c','#bef264');S.boom();log('⚡ it fires the charge shot!','#ef4444');
+    const o=await threat(e,tgtPt(b),{ms:1900,hp:4,ease:'ease-in'});
+    if(o.res==='shot')log('🛡️ the defences broke up the charge shot in mid-air!','#22c55e');
+    else if(o.res==='dome'){while(shp>0)shieldHit(o.p);log('💥 the charge shot emptied the shield and blew the dome!','#ef4444');const g=rnd(gens());if(g){await sleep(700);hurt(g,3)}}
+    else{pop(o.p);wd.animate([{translate:'0 0'},{translate:'6px -3px'},{translate:'-6px 3px'},{translate:'0 0'}],{duration:300,iterations:3});if(isDef(b))hurt(b,6);else{await wreck(b,'the mothership charge shot');if(!b.classList.contains('main'))await collapse(b,'the mothership charge shot')}}}}}
+  for(let k=0;k<24&&M.isConnected&&!M._down;k++){if(k%4===0){const t=anyTarget({orbit:true});if(t)zap(wp(M),t,'#bef264',{hp:2})}await sleep(reduce?0:300)}
+  on=false;await gl;const pts=await Promise.all(falls);
+  for(const u of [M,...fleet])if(u&&u.isConnected&&!u._down)go(u,[{opacity:1},{opacity:0,transform:'translate(-200px,-120px)'}],1800,'ease-in').then(()=>u.remove());
+  if(!pts.length)log('👽 the fleet withdraws','#a855f7');await sleep(1500);
+  if(pts.length){log(`🔥 ${pts.length} alien ship${pts.length>1?'s':''} crashed into the city`,'#ef4444');await sleep(1200);await groundBattle(pts)}
+  healAll();setTimeout(shieldDown,3000)}
  async function alien(){if(!spc)return;const u=document.createElement('div');u.className='ufo';u.innerHTML=UFO;spc.appendChild(u);const hx=Wd.w*.42;S.siren(3);
   log('👽 an unknown object is entering orbit','#a855f7');await go(u,[{transform:`translate(${Wd.w+40}px,10px)`},{transform:`translate(${hx}px,44px)`}],3200,'cubic-bezier(.2,.7,.3,1)');
   const mc=lotEl&&lotEl.querySelector('.mcc');if(mc)mc.classList.add('alert');
@@ -650,9 +723,9 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
    bubble(ped,'😱',1600);await go(ped,[{transform:'none'},{transform:'translateY(-120px) scale(.5)',opacity:0}],1800,'ease-in');ped.remove();bu.remove();log('👽 a citizen was abducted!','#ef4444');
    await go(u,[{transform:`translate(${q.x-30}px,${Math.max(20,Wd.h-q.y-170)}px)`},{transform:`translate(${hx}px,44px)`}],1500,'ease-in-out')}}
   shieldUp();await reinforce();
-  const tg=victim();if(tg){if(await zap(wp(u),tg,'#a3e635'))log('👽 it fired on '+name(tg),'#ef4444');else log('🛡️ the dome blocked the alien beam');await sleep(700)}
+  const tg=victim();if(tg){if(await zap(wp(u),tg,'#a3e635'))log('👽 it fired on '+name(tg),'#ef4444');;await sleep(700)}
   let hp=9;while(hp>0&&(allGuns().length||visOrbs().length)){const p=wp(u);const os=visOrbs().slice(0,3);os.forEach(o=>beam(wp(o),p,'#38bdf8',350,2));if(os.length&&hp===9)log('🛰️ the sadamsats open fire on the object','#38bdf8');if(allGuns().length)await fire(allGuns(),p);else await sleep(500);u.classList.remove('hit');void u.offsetWidth;u.classList.add('hit');hp--;await sleep(450);
-   if(hp%3===0&&allGuns().length+gens().length){const t=rnd([...allGuns(),...gens()]);if(t&&t.classList.contains('shg')){const q=wp(t);if(domeOn()){const e={x:q.x,y:domeY(q.x)};zapG(e);shieldHit(e)}else{zapG(q);hurt(t,2)}log('👽 it targets the shield generator');await sleep(700);continue}const q=t.classList.contains('aegis')?wp(t.querySelector('.tip')):wp(t.querySelector('i'));if(t.classList.contains('aegis')&&domeOn()){const e={x:q.x,y:domeY(q.x)};zapG(e);shieldHit(e)}else{zapG(q);hurt(t,2)}log('👽 it fights back');await sleep(700)}}
+   if(hp%3===0){const t=anyTarget({orbit:true});if(t){zap(wp(u),t,'#a3e635',{dmg:2});log('👽 it fights back')}}}
   log('👽 the object is damaged and retreats','#a855f7');const p=wp(u);for(let i=0;i<4;i++)dust(p.x,p.y,1,.8,'#475569');
   await go(u,[{transform:`translate(${hx}px,44px)`},{transform:`translate(-120px,-40px) rotate(-20deg)`}],1800,'ease-in');u.remove();
   if(tg&&tg.classList.contains('fire'))await douse(tg);if(el2)setTimeout(()=>el2.classList.remove('cmd'),3000);if(mc)mc.classList.remove('alert');setTimeout(shieldDown,2500);healAll();
@@ -667,16 +740,43 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
    for(let k=0;k<6;k++){await sleep(2400);g.forEach(p=>p.isConnected&&Math.random()<.4&&p.classList.add('jump'));bubble(rnd(g),rnd(['🎶','🙌','🍢','🧋','🎉']),1600);await sleep(600);g.forEach(p=>p.classList.remove('jump'))}
    fireworks();await sleep(1500);fireworks();await sleep(2000);g.concat(band).forEach(p=>p.isConnected&&walkOff(p));if(f)f.classList.remove('live');
    await Promise.all([t1,t2].map(t=>move(t,t.classList.contains('fl')?-140:Wd.w+20,120).then(()=>t.remove())));log('festival: see you next weekend')}],
-  ['rail damage',h=>life>=4,async()=>{const stn=wd.querySelector('.stn');for(let i=0;i<40&&mrt.running;i++)await sleep(500);if(!stn||mrt.running)return;mrt.running=true;try{const y=+stn.dataset.y,sx=X(+stn.dataset.x),gx=Math.max(MOB()?40:70,sx-110),W=280,cause=rnd(['a meteor fragment','an alien beam','a track fault']);
-   const gap=wdEl('rgap',gx,y-8,'<svg viewBox="0 0 56 40" width="56" height="40" aria-hidden="true" style="overflow:visible"><path d="M0 14h18l4 6-6 3 4 5" stroke="#f97316" stroke-width="2.5" fill="none"/><path d="M56 14H38l-3 7 6 2-5 6" stroke="#f97316" stroke-width="2.5" fill="none"/><path d="M18 10l20 0-4 8 3 4-9 2 2 6" stroke="#111827" stroke-width="5" fill="none" stroke-linejoin="bevel"/><circle cx="20" cy="17" r="5" fill="#fb923c" opacity=".7"><animate attributeName="opacity" values=".2;.9;.2" dur=".5s" repeatCount="indefinite"/></circle><circle cx="37" cy="17" r="4" fill="#fde047" opacity=".6"><animate attributeName="opacity" values=".9;.2;.9" dur=".6s" repeatCount="indefinite"/></circle><text x="28" y="-4" text-anchor="middle" font-size="12">⚠️</text></svg>');gap.style.cssText+=';position:absolute;z-index:9;pointer-events:none';
-   for(let k=0;k<5;k++){const d=wdEl('reent',gx+18+Math.random()*20,y);go(d,[{transform:'none',opacity:1},{transform:`translate(${(Math.random()-.5)*40}px,${y-10}px) rotate(${Math.random()*400}deg)`,opacity:.8}],reduce?1:1400+Math.random()*600,'ease-in').then(()=>d.remove())}S.boom();const gq=rel(gap);sparkAt(gq.x+22,gq.y,10);for(let i=0;i<4;i++)dust(gx+22,y,1,1,'#78716c');
-   log(`💥 the MRT rail is broken by ${cause}!`,'#ef4444');
-   if(Math.random()<.55&&!mrt.closed){const a=actor('train',TRAINC(3),-W-20,y,`width:${W}px`);log('🚇 a train is already on its way and cannot stop in time…','#ef4444');await move(a,gx-W+30,380);
-    S.boom();a.animate([{transform:'none'},{transform:'translate(30px,30px) rotate(14deg)',offset:.4},{transform:`translate(60px,${y-10}px) rotate(32deg)`}],{duration:reduce?1:1600,easing:'ease-in',fill:'forwards'});await sleep(1600);
-    wd.animate([{translate:'0 0'},{translate:'5px -3px'},{translate:'-5px 3px'},{translate:'0 0'}],{duration:300,iterations:3});const q=rel(a);sparkAt(q.x+q.w*.8,q.y+q.h,14);log('💥 derailment! the train falls off the viaduct','#ef4444');
-    for(let i=0;i<(MOB()?4:7);i++){const p=pedAt(gx-40+Math.random()*120);bubble(p,rnd(['😱','🆘','🤕']),1600);move(p,i%2?-30:Wd.w+10,160).then(()=>p.remove())}await carC('#f8fafc','🚑',gx-60,3);await sleep(1500);a.animate([{opacity:1},{opacity:0}],800).onfinish=()=>a.remove()}
-   mrt.closed=nowT()+240;mrt.down=true;stnLabel();log('🚧 the MRT line is closed. rail repair crew on the way');const crew=hire(5,3);await Promise.all(crew.map((w,i)=>move(w,gx-30+i*18,120)));crew.forEach(w=>w.classList.add('weld'));
-   for(let k=0;k<6;k++){sparkAt(gq.x+22,gq.y,4);S.clank&&S.clank();await sleep(reduce?0:700)}gap.remove();crew.forEach(w=>w.classList.remove('weld'));await crewLeave(crew);mrt.down=false;mrt.closed=0;stnLabel();log('✅ rail repaired, MRT service resumes','#22c55e')}finally{mrt.running=false}}],
+  ['rail damage',h=>life>=4,async()=>{const stn=wd.querySelector('.stn'),trk=wd.querySelector('.trk');for(let i=0;i<40&&mrt.running;i++)await sleep(500);if(!stn||!trk||mrt.running)return;mrt.running=true;let seg=null,scf=null,mc=null,crew=[];
+   try{const y=+stn.dataset.y,ty=parseFloat(trk.style.bottom)||y-9,sx=X(+stn.dataset.x),gw=MOB()?70:90,gx=Math.max(MOB()?30:50,sx-gw-70),cause=rnd(['a meteor fragment','an alien beam','a cracked pier','a failed bearing']),A=gx/Wd.w*100,B=(gx+gw)/Wd.w*100,shake=n=>wd.animate([{translate:'0 0'},{translate:'6px -3px'},{translate:'-6px 3px'},{translate:'0 0'}],{duration:280,iterations:n});
+    // 1. the warning: cracks, sparks, grit falling
+    const gap=wdEl('rgap',gx+gw/2-28,ty-6,'<svg viewBox="0 0 56 40" width="56" height="40" aria-hidden="true" style="overflow:visible"><path d="M8 10l10 6-6 5 7 6M48 10l-9 6 6 5-8 7" stroke="#111827" stroke-width="2.5" fill="none"/><circle cx="28" cy="14" r="5" fill="#fb923c" opacity=".7"><animate attributeName="opacity" values=".2;.9;.2" dur=".5s" repeatCount="indefinite"/></circle><text x="28" y="-4" text-anchor="middle" font-size="12">⚠️</text></svg>');gap.style.cssText+=';position:absolute;z-index:9;pointer-events:none';
+    log(`⚠️ ${cause}: cracks are spreading through the MRT viaduct`,'#f59e0b');for(let k=0;k<6;k++){const q=rel(gap);sparkAt(q.x+28,q.y+16,3);dust(gx+gw/2,ty,1,.6,'#a8a29e');await sleep(reduce?0:350)}
+    // 2. the span gives way
+    trk.style.clipPath=`polygon(0 -60px,${A}% -60px,${A}% 4000px,${B}% 4000px,${B}% -60px,100% -60px,100% 4000px,0 4000px)`;gap.remove();S.boom();shake(3);
+    seg=wdEl('tseg',gx,ty);seg.style.width=gw+'px';const pier=wdEl('tseg pr',gx+gw/2-5,30);pier.style.cssText+=`;width:10px;height:${Math.max(10,ty-30)}px`;
+    go(pier,[{transform:'none'},{transform:`translate(${gw*.3}px,${(ty-30)*.3}px) rotate(70deg)`}],reduce?1:1300,'ease-in');await go(seg,[{transform:'none'},{transform:`translate(10px,${ty-44}px) rotate(18deg)`}],reduce?1:1100,'cubic-bezier(.5,0,1,.5)');
+    S.boom();for(let i=0;i<8;i++)dust(gx+Math.random()*gw,36,1,1.4,'#78716c');log(`💥 a span of the MRT viaduct collapsed!`,'#ef4444');
+    // 3. a train is already on its way
+    let cars=[];if(Math.random()<.6&&!mrt.closed){const cw=92;cars=[0,1,2].map(i=>actor('train',TRAINC(1),-cw*(i+1)-20,y,`width:${cw}px`));log('🚇 a train is already on its way and cannot stop in time…','#ef4444');S.siren(2);
+     const stop=gx-cw+26;await Promise.all(cars.map((c,i)=>move(c,stop-i*(cw+2),380)));S.boom();
+     go(cars[0],[{transform:`translateX(${stop}px)`},{transform:`translateX(${stop+40}px) translateY(${ty-40}px) rotate(68deg)`}],reduce?1:1300,'cubic-bezier(.5,0,1,.6)');await sleep(reduce?0:350);
+     go(cars[1],[{transform:`translateX(${stop-cw-2}px)`},{transform:`translateX(${stop-cw+38}px) translateY(${(ty-30)*.55}px) rotate(38deg)`}],reduce?1:1200,'ease-in');go(cars[2],[{transform:`translateX(${stop-2*cw-4}px)`},{transform:`translateX(${stop-2*cw+14}px) rotate(7deg)`}],reduce?1:900,'ease-out');
+     await sleep(reduce?0:1300);S.boom();shake(4);for(let i=0;i<10;i++)dust(gx+gw/2+(Math.random()-.5)*80,34,1,1.6,'#57534e');const q=wp(cars[0]);sparkAt(rel(cars[0]).x+20,rel(cars[0]).y+20,14);
+     log('💥 derailment! the lead car fell off the viaduct, the second hangs over the gap','#ef4444');
+     for(let i=0;i<(MOB()?4:7);i++){const p=pedAt(gx-60+Math.random()*160);bubble(p,rnd(['😱','🆘','🤕','📞']),1600);move(p,i%2?-30:Wd.w+10,160).then(()=>p.remove())}
+     carC('#f8fafc','🚑',300);await carC('#dc2626','🚒',260);log('🚑 rescuers get every passenger out. the line is closed')}
+    mrt.closed=nowT()+300;mrt.down=true;stnLabel();
+    // 4. heavy equipment: a mobile crane lifts the cars onto a low loader
+    log('🏗️ heavy recovery: a mobile crane and a low loader are on the way','#f59e0b');crew=hire(5,3);mc=actor('mcr',MCR,Wd.w+20,8);await Promise.all([move(mc,Math.min(Wd.w-130,gx+gw+10),150),...crew.map((w,i)=>move(w,gx-40+i*20,120))]);mc.classList.remove('fl');mc.classList.add('up');dust(mc._x+20,30,4,.6);await sleep(reduce?0:1000);
+    for(const c of cars.slice(0,2)){const lb=actor('flb',FLATBED,-150,10);await move(lb,Math.max(10,gx-150),160);const q=wp(c);log('🏗️ the crane hooks the car and lifts it clear');
+     await go(c,[{transform:getComputedStyle(c).transform},{transform:`translateX(${q.x-46}px) translateY(-40px) rotate(0deg)`}],reduce?1:1800,'ease-in-out');await go(c,[{transform:`translateX(${q.x-46}px) translateY(-40px)`},{transform:`translateX(${lb._x+12}px) translateY(${y-30}px)`}],reduce?1:1600,'ease-in-out');
+     c.remove();lb.classList.add('load');S.clank&&S.clank();await sleep(reduce?0:500);await move(lb,-160,140);lb.remove()}
+    if(cars[2]){await go(cars[2],[{transform:getComputedStyle(cars[2]).transform},{transform:`translateX(${cars[2]._x}px)`}],reduce?1:700);cars[2].animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'});await move(cars[2],-120,120);cars[2].remove()}
+    await go(seg,[{opacity:1},{opacity:0}],600);seg.remove();seg=null;pier.remove();log('🏗️ wreckage cleared. now the viaduct');
+    // 5. scaffolding up to the deck, then a new pier and a new span lowered in by the crane
+    const sh=Math.max(20,ty-30);scf=wdEl('scf',gx-10,30,SCAF(gw+20,sh));scf.style.cssText+=';position:absolute;z-index:2';log('🔧 crew: shoring scaffold under the gap');
+    await go(scf,[{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0 0 0 0)'}],reduce?1:3200,'steps(8,end)');crew.forEach(w=>w.classList.add('weld'));
+    const np=wdEl('tseg pr',gx+gw/2-5,30);np.style.cssText+=`;width:10px;height:${sh}px`;await go(np,[{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0 0 0 0)'}],reduce?1:2400,'ease-out');log('🔧 crew: a new pier is cast');
+    const ns=wdEl('tseg',gx,ty+60);ns.style.width=gw+'px';log('🏗️ the crane lowers the new span into place');await go(ns,[{transform:'translateY(-30px)',opacity:0},{transform:'translateY(0)',opacity:1,offset:.3},{transform:'translateY(60px)'}],reduce?1:2600,'ease-in-out');
+    for(let k=0;k<6;k++){const q=rel(ns);sparkAt(q.x+(k%2?q.w:0),q.y+6,4);S.clank&&S.clank();await sleep(reduce?0:500)}
+    trk.style.clipPath='';ns.remove();np.remove();crew.forEach(w=>w.classList.remove('weld'));log('🔧 welded, bolted and load tested');
+    await go(scf,[{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(100% 0 0 0)'}],reduce?1:2200,'steps(8,end)');scf.remove();scf=null;mc.classList.remove('up');await crewLeave(crew);crew=[];await move(mc,Wd.w+30,150);mc.remove();mc=null;
+    mrt.down=false;mrt.closed=0;stnLabel();log('✅ the viaduct is rebuilt, MRT service resumes','#22c55e')}
+   finally{const t=wd.querySelector('.trk');if(t)t.style.clipPath='';wd.querySelectorAll('.tseg,.rgap,.scf').forEach(e=>e.remove());if(mc)mc.remove();crew.forEach(w=>w.remove());mrt.running=false}}],
   ['someone faints',h=>life>=3&&h>=7&&h<23,async()=>{const x=X(150+Math.random()*700),p=pedAt(x);await sleep(800);p.style.transition='transform .6s';p.style.transform+=' rotate(-90deg)';bubble(p,'😵',2500);log('🆘 someone collapsed on the sidewalk','#ef4444');
    const hl=[0,1,2].map(k=>{const q=pedAt(x+(k?1:-1)*(60+k*30));move(q,x+(k-1)*14,120);return q});await sleep(1200);hl.forEach(q=>bubble(q,rnd(['📞','😟','🆘']),1600));log('📞 bystanders call 119 for an ambulance');
    await sleep(1500);await carC('#f8fafc','🚑',300);log('🚑 paramedics stabilise the patient and take them to hospital','#22c55e');p.style.opacity='0';await sleep(600);p.remove();hl.forEach(q=>move(q,Wd.w+20,90).then(()=>q.remove()))}],
@@ -722,14 +822,14 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
  async function reinforce(){const a=wd.querySelectorAll('.aegis').length,se=spc?spc.querySelectorAll('.sent').length:0,g=gens().length;
   if(!a){log('ceo: build the Aegis railgun. now.','#f59e0b');return buildAegis()}if(!se&&spc)return buildSentinel();
   const opts=[];if(a<CAPS.aegis)opts.push(()=>{log(`board: approved Aegis #${a+1}`,'#f59e0b');return buildAegis()});if(spc&&se<CAPS.sent)opts.push(()=>{log(`board: approved Sentinel #${se+1}`,'#f59e0b');return buildSentinel()});if(lotEl&&g<CAPS.shg)opts.push(()=>buildGen());
-  if(opts.length&&Math.random()<.6)return rnd(opts)()}
+  if(spc&&se<CAPS.sent)opts.push(opts[1]||opts[0]);if(opts.length&&Math.random()<.85)return rnd(opts)()}
  // ---------- buildings, the kantin and the MRT station can be destroyed, then rebuilt
- async function collapse(b,cause){if(!b||b._ruin)return;b._ruin=1;document.querySelectorAll('.aegis').forEach(a=>{if(a._B===b){log('💥 the Aegis on the roof goes down with it','#ef4444');hurt(a,9)}});b.classList.add('fire','ruin');S.boom();const isB=b.classList.contains('bld');if(isB){b.classList.remove('door-on');floors(b,.22)}
+ async function collapse(b,cause){if(!b||b._ruin)return;b._ruin=1;document.querySelectorAll('.aegis').forEach(a=>{if(a._B===b){log('💥 the Aegis on the roof goes down with it','#ef4444');hurt(a,9)}});{const R=b.getBoundingClientRect();b._att=[...wd.children,...b.children].filter(e=>{if(e===b||e.classList.contains('aegis')||e.classList.contains('ac')||e.classList.contains('bld'))return false;if(b.contains(e))return e.classList.contains('pv')||e.classList.contains('dish');const r=e.getBoundingClientRect();return r.width>0&&Math.abs(r.bottom-R.top)<8*Wd.k&&r.left+r.width/2>R.left&&r.left+r.width/2<R.right});b._att.forEach(e=>{const q=wp(e);e.classList.add('rfall');for(let i=0;i<3;i++){const f=wdEl('reent',q.x+(i-1)*8,q.y);go(f,[{transform:'none',opacity:1},{transform:`translate(${(Math.random()-.5)*50}px,${q.y-34}px) rotate(${Math.random()*500}deg)`,opacity:.6}],reduce?1:1200,'ease-in').then(()=>f.remove())}})}b.classList.add('fire','ruin');S.boom();const isB=b.classList.contains('bld');if(isB){b.classList.remove('door-on');floors(b,.22)}
   if(b.classList.contains('stn')){mrt.down=true;stnLabel()}log(`🏚️ ${name(b)} collapsed (${cause}). the city will rebuild it soon`,'#ef4444');setTimeout(()=>{if(b._ruin&&!b._rb)rebuild(b).finally(()=>{b._rb=0})},reduce?3000:25000);await panic(b);await douse(b);b.classList.add('fire');setTimeout(()=>b.classList.remove('fire'),100)}
  async function rebuild(b){if(!b||!b._ruin||b._rb)return;b._rb=1;const isB=b.classList.contains('bld');log(`🏗️ reconstruction: rebuilding ${name(b)}`,'#f59e0b');const crew=hire(6,2),x0=X(b._x);
   await Promise.all(crew.map((w,i)=>move(w,x0+6+i*16,110)));crew.forEach(w=>w.classList.add('weld'));b.classList.remove('ruin','broke');
   if(isB){b.classList.add('bu');for(let f=1;f<=5;f++){floors(b,.22+.78*f/5);S.clank();const q=rel(b);sparkAt(q.x+Math.random()*q.w,q.y+q.h*(1-f/5),4);await sleep(reduce?0:1000)}b.classList.remove('bu');b.classList.add('door-on')}
-  else{await sleep(reduce?0:3000)}crew.forEach(w=>w.classList.remove('weld'));b._ruin=0;if(b.classList.contains('stn')){mrt.down=false;stnLabel()}await crewLeave(crew);log(`✅ ${name(b)} is rebuilt and open again`)}
+  else{await sleep(reduce?0:3000)}crew.forEach(w=>w.classList.remove('weld'));b._ruin=0;(b._att||[]).forEach(e=>e.classList.remove('rfall'));b._att=null;if(b.classList.contains('stn')){mrt.down=false;stnLabel()}await crewLeave(crew);log(`✅ ${name(b)} is rebuilt and open again`)}
  const ruins=()=>[...wd.querySelectorAll('.bld,.stn,.kantin')].filter(b=>b._ruin);
  // ---------- meteors: small, medium, large, and storms of all three
  const MET={s:{cls:'met s',shots:1,split:0,hp:1,lbl:'a small meteor'},m:{cls:'met',shots:3,split:3,hp:3,lbl:'a meteor'},l:{cls:'met l',shots:6,split:5,hp:6,lbl:'a huge meteor'}};
@@ -738,25 +838,18 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   // without the dome a piece can land on a defence
   const def=[...wd.querySelectorAll('.aegis'),...gens()].find(g=>Math.random()<(sz==='s'?.05:.18));if(def){const q=wp(def);await fly(from,q,1300);e.remove();pop(q);hurt(def,sz==='l'?3:1);return null}
   await fly(from,t,1300);e.remove();pop(t);return b}
- async function meteor(sz='m',quiet){const M=MET[sz],tg=victim();if(!tg)return;const sx=Wd.w*(.55+Math.random()*.4),sy=Wd.h+40,r=roof(tg);
-  if(!quiet){log(`☄️ observatory: ${M.lbl} is heading for Sadamverse!`,'#ef4444');S.siren(2);shieldUp()}
-  const m=wdEl(M.cls,sx,sy),mid={x:sx+(r.x-sx)*.5,y:sy+(r.y-sy)*.5},sm=setInterval(()=>{const q=wp(m);dust(q.x,q.y,1,sz==='l'?1.4:.7,'#78716c')},150);
-  const D=reduce?1:(quiet?3200:5200),fa=m.animate([{transform:'translate(0,0)'},{transform:`translate(${r.x-sx}px,${sy-r.y}px)`}],{duration:D,easing:'cubic-bezier(.45,0,.9,.6)',fill:'forwards'});
-  const gn=allGuns();if(gn.length)await sleep(D*.3);else await sleep(D*.5);
-  if(gn.length){if(!quiet)log(`🛡️ ${gn.length} defence${gn.length>1?'s':''} open fire on ${M.lbl}`,'#22d3ee');const shots=quiet?Math.min(M.shots,2):M.shots;for(let i=0;i<shots&&fa.playState==='running';i++){fire(gn,wp(m));await sleep(quiet?220:320)}}
-  {const q=wp(m);mid.x=q.x;mid.y=q.y;fa.cancel();m.style.left=(q.x-(m.offsetWidth/2||0))+'px';m.style.bottom=(q.y-(m.offsetHeight/2||0))+'px'}clearInterval(sm);
-  let pieces=[{x:mid.x,y:mid.y,e:m}];
-  if(gn.length){if(!quiet)log(`🛡️ ${gn.length} defence${gn.length>1?'s':''} open fire on ${M.lbl}`,'#22d3ee');const shots=quiet?Math.min(M.shots,2):M.shots;
-   pop(mid);S.boom();m.remove();if(!M.split||(quiet&&sz==='s')){if(!quiet)log('💥 vaporised. nothing reaches the ground');return}
-   if(!quiet)log(`💥 hit! ${M.lbl} breaks into ${M.split} pieces`);pieces=Array.from({length:M.split},(_,i)=>({x:mid.x+(i-(M.split-1)/2)*45,y:mid.y,e:wdEl('met s',mid.x+(i-(M.split-1)/2)*45,mid.y)}))}
-  else if(sz==='s'&&Math.random()<.6){m.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).onfinish=()=>m.remove();if(!quiet)log('☄️ it burned up in the atmosphere. just a bright streak');return}
-  const bs=[tg,...[...wd.querySelectorAll('.bld.door-on:not(.house),.kantin,.stn')].filter(b=>b!==tg&&!b._ruin).sort(()=>Math.random()-.5)];
-  const hit=(await Promise.all(pieces.map((p,i)=>rockHit(p.e,p,bs[i%bs.length],pieces.length>1?'s':sz)))).filter(Boolean);
-  if(!hit.length){if(!quiet)log('🛡️ the dome caught every piece');return}
+ async function meteor(sz='m',quiet){const M=MET[sz],tg=anyTarget();if(!tg)return;if(!quiet){log(`☄️ observatory: ${M.lbl} is heading for Sadamverse!`,'#ef4444');S.siren(2);shieldUp()}
+  const sx=Wd.w*(.55+Math.random()*.4),sy=Wd.h+40,m=wdEl(M.cls,sx,sy);if(!quiet&&allGuns().length)setTimeout(()=>log(`🛡️ ${allGuns().length} defence${allGuns().length>1?'s':''} tracking ${M.lbl}`,'#22d3ee'),1200);
+  const o=await threat(m,tgtPt(tg),{ms:quiet?3800:5800,hp:M.hp,ease:'cubic-bezier(.45,0,.9,.6)',trail:[sz==='l'?1.4:.7,'#78716c']});let land=[];
+  if(o.res==='shot'){if(!M.split){if(!quiet)log('💥 vaporised. nothing reaches the ground');return}if(!quiet)log(`💥 hit! ${M.lbl} breaks into ${M.split} pieces, the defences keep firing`);
+   const fr=await Promise.all(Array.from({length:M.split},(_,i)=>{const t=anyTarget()||tg,e=wdEl('met s',o.p.x+(i-(M.split-1)/2)*26,o.p.y+(Math.random()-.5)*16);return sleep(i*90).then(()=>threat(e,tgtPt(t),{ms:1800+Math.random()*900,hp:1,trail:[.5,'#78716c']})).then(x=>x.res==='hit'?(pop(x.p),[t,'s']):null)}));land=fr.filter(Boolean)}
+  else if(o.res==='dome'){if(sz==='l')shieldHit(o.p);if(!quiet)log('🛡️ the dome stopped it');return}
+  else{pop(o.p);land=[[tg,sz]]}
+  if(!land.length){if(!quiet)log('🛡️ every fragment was shot down or stopped by the dome','#22d3ee');return}
   S.boom();wd.animate([{translate:'0 0'},{translate:'5px -3px'},{translate:'-5px 3px'},{translate:'0 0'}],{duration:280,iterations:sz==='l'?4:2});
-  if(lotEl&&sz!=='s'){const c=lput('crt eg','',380+Math.random()*300,48);if(sz==='l')c.style.scale='2';setTimeout(()=>c.isConnected&&done(c,1200),60000)}
-  for(const b of [...new Set(hit)]){if(sz==='l')await collapse(b,'a meteor impact');else if(sz==='s'||pieces.length>1){b.classList.add('fire');log(`🔥 a fragment hit ${name(b)}`,'#ef4444')}else await wreck(b,'a meteor')}
-  if(!quiet)await Promise.all([...new Set(hit)].filter(b=>b.classList.contains('fire')&&!b._ruin).map(b=>douse(b)))}
+  if(lotEl&&sz!=='s'&&o.res==='hit'){const c=lput('crt eg','',380+Math.random()*300,48);if(sz==='l')c.style.scale='2';setTimeout(()=>c.isConnected&&done(c,1200),60000)}
+  for(const [b,z] of land){if(!b.isConnected)continue;if(isDef(b)){hurt(b,z==='l'?4:z==='m'?2:1);continue}if(z==='l')await collapse(b,'a meteor impact');else if(z==='s'){b.classList.add('fire');log(`🔥 a fragment hit ${name(b)}`,'#ef4444')}else await wreck(b,'a meteor')}
+  if(!quiet)await Promise.all([...new Set(land.map(x=>x[0]))].filter(b=>b.isConnected&&b.classList.contains('fire')&&!b._ruin).map(b=>douse(b)))}
  async function meteorStorm(){const n=MOB()?8:13;log(`☄️☄️ meteor storm! ${n} rocks incoming, small to huge`,'#ef4444');S.siren(4);shieldUp();await sleep(1200);
   const all=[];for(let i=0;i<n;i++){const r=Math.random(),sz=r<.55?'s':r<.9?'m':'l';all.push(meteor(sz,true));await sleep(reduce?0:700+Math.random()*700)}
   await Promise.all(all);const burning=[...wd.querySelectorAll('.bld.fire,.kantin.fire,.stn.fire')].filter(b=>!b._ruin);for(const b of burning.slice(0,3))await douse(b);burning.slice(3).forEach(b=>b.classList.remove('fire'));
