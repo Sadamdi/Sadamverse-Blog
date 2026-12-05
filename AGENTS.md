@@ -73,10 +73,28 @@ The server rack in the footer grows into a small city: 10 stages, from one rack 
 
 Gotchas we hit:
 
+- **One namespace for CSS.** The page, the player and the city share class names and `@keyframes` names. A second `@keyframes bob` once replaced the walking animation, and two `pop`s changed the speech bubbles. Every keyframe name must be unique; check with:
+
+  ```bash
+  grep -o "@keyframes [a-zA-Z0-9_-]*" index.html | sort | uniq -d
+  ```
+
+  The output must be empty.
+
 - **Class names collide.** `.dock` is the side nav. Giving the ISS `.dock` hid it on desktop and pinned it to the right edge on mobile. The ISS uses `.issdk`, and `.fdk` is the food truck, not `.ftk` (the fire truck). Check the class names before you reuse one.
 - **Hoisted `var`.** A `var x = null` placed later in the file resets a value assigned earlier. Declare it without the initialiser.
 - **Animation durations.** `go()` and `move()` clamp their durations, because `animate()` throws on a negative or NaN duration (it happened with a missing `_x`).
 - **Leftover upper stages.** A new launch removes every old `.msn` and `.bstr`.
+
+## Where things are documented
+
+- `docs/structure.md`: files and every section of the page.
+- `docs/content.md`: projects, screenshots, the stats terminal and the timeline.
+- `docs/player.md`: the music player, songs and lyrics.
+- `docs/deploy.md`: InfinityFree, both domains, which files go where.
+- This file: rules, the footer city, gotchas.
+
+Keep these up to date in the same commit as the change, so another agent can pick the work up.
 
 ## Skills
 
