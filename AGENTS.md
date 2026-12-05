@@ -48,6 +48,9 @@ The server rack in the footer grows into a small city: 10 stages, from one rack 
   - An event that ran in the last 6 rolls gets ×0.15; one that has never run gets ×2.5.
   - Names starting with `cheat:` only appear in the ⚙ menu.
   - The ⚙ "run" button queues an event if a scene is still busy.
+- **Running together:** `runEv(e)` claims a tag from `TAG(name)`: `pad`, `mrt`, `sky`, `crowd`, or a tag of its own. Up to 3 events run at once, and never two with the same tag (`canRun`). The ⚙ queue waits only for a clashing tag.
+- **Interception:** everything that flies at the city goes through `threat(el, to, {hp, ms, nodome})`: shots (`zap`), meteors and their fragments, falling satellites, rogue ISS modules, the mothership's charge shot. `guard()` fires the next cooled-down gun each tick. The dome stops a threat when it crosses `domeY`. `anyTarget({orbit})` can pick buildings, Aegis, shield generators and (in orbit) Sentinels.
+- **War:** `invasion()` downs saucers and the mothership through `fallShip()`, then `groundBattle(points)`: aliens roam, then the army arrives (infantry, `TANK`, `JET` strafing runs). Civilian deaths are capped, and a crane clears the wrecks afterwards.
 - **Space:**
   - Missions: `launch(kind, pay)`, where `pay` is `sats`, `iss`, `crew`, `repair` or `sentinel`.
   - The ISS has 8 modules (`MODS`, ports in `PART`).
@@ -61,7 +64,7 @@ The server rack in the footer grows into a small city: 10 stages, from one rack 
   - The dome energy (`shp`) refills slowly.
 - **Damage:**
   - `wreck`, `collapse` and `rebuild`: a ruin is rebuilt about 25 s later, and roof guns go down with their building.
-  - `rail damage` closes the MRT until the rail is repaired.
+  - `rail damage` clips a gap into `.trk`; the span and a train can fall, then a crane, a low loader, scaffolding and a new span repair it.
   - A 5 s safety net sends a fire truck to anything left burning.
 - **Testing:** `#evtest` exposes `window.__ev`:
   - `list()`, `run(name)`, `set(stage, hour)` and `st()`.
