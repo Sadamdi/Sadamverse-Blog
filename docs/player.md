@@ -24,7 +24,29 @@ Other sources, shown by the label under the title:
 - `itunes`: a 30 s preview.
 - `local`: a song the visitor dropped in. It stays in their own IndexedDB and never leaves the device.
 
-The YouTube box (`#mpYtBox`) can be made small, but it must stay visible. YouTube's terms don't allow a hidden player.
+The YouTube player (`#mpYtBox`, `.mp-ytf`) is the official embed (`youtube-nocookie.com`). It is docked into the
+cover slot of `.mp-now`: it replaces the 72×72 album thumbnail (48×48 at `w-s`) while a YouTube track plays, and
+is pushed off-screen (`left:-9999px`, `.off`) when that slot is not on screen.
+
+Rules that keep it working:
+
+- **Never put the iframe inside a `display:none` ancestor.** Hiding it stops playback dead: the player goes to
+  state 3 then back to -1 and the time stays at 0. `.mp-ytf` must not be added to any `display:none` list
+  (`mini`, `h-xs`, `w-xs`), and it must stay on `<body>` — not inside `#mp`, which gets `hidden` when the card closes.
+  To make it invisible, move it off-screen; to bring it back, measure `#mpC` and copy its rect.
+  `placeYt()` does exactly that and runs on resize, on `#mp` class/hidden changes (MutationObserver) and when the
+  slot resizes (ResizeObserver).
+- **Autoplay is muted.** The iframe is created muted by the browser, so the first `play()` unmutes it inside that
+  same user gesture (`ytArm()`); later tracks stay unmuted. Calling `playVideo()` from a timer instead of a click
+  leaves it silent.
+- `YT.Player` **replaces** the target `<div id="mpYt">` with an iframe. `#mpYt` is the iframe afterwards, so
+  look for `document.getElementById('mpYt').tagName === 'IFRAME'`, not a child `<iframe>`.
+- Play, pause, seek, volume and the progress line all go through the `au` façade, which forwards to `yt.p`. That is
+  why the page's own controls work while the embed is a 72px square.
+
+**Policy note.** YouTube's developer policies forbid modifying or blocking any part of a YouTube player
+(§III.I.6), separating or isolating its audio (§III.I.7) and playing content from a background player
+(§III.I.9). A shrunken visible embed keeps the player and its controls intact; a fully hidden one does not.
 
 ## Lyrics
 
