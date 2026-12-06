@@ -1300,6 +1300,9 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
   if(!shown){b.classList.add('off');return}
   b.classList.remove('off');b.style.left=r.left+'px';b.style.top=r.top+'px';b.style.width=r.width+'px';b.style.height=r.height+'px'};
  addEventListener('resize',placeYt,{passive:true});
+ window.placeYt=placeYt; // the drag/resize script below is a separate closure and calls it too
+ // the snap glide animates left/top for ~0.5s: follow it frame by frame so the embed doesn't lag behind the card
+ let ytRaf=0;mp.addEventListener('transitionrun',()=>{if(ytRaf)return;const t0=performance.now(),f=()=>{placeYt();ytRaf=performance.now()-t0<700?requestAnimationFrame(f):0};f()});
  // any layout class change (mini / w-s / w-xs / h-s / h-xs) or the card opening has to re-place the player,
  // because several code paths set those classes and the iframe must never be left inside a display:none box.
  new MutationObserver(()=>placeYt()).observe(mp,{attributes:true,attributeFilter:['class','hidden','style']});
