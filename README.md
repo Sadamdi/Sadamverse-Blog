@@ -4,6 +4,8 @@ Personal portfolio of Sulthan Adam Rahmadi, backend engineer.
 
 Live: [example.com](https://example.com) · [example.org](https://example.org)
 
+[![Sadamdi GitHub Wrapped 2026](img/github-wrapped-2026.png)](https://git-wrapped.com/2026/Sadamdi)
+
 ## What is on the page
 
 - **Hero:** a three.js desk that assembles as you scroll; the monitor shows a backend coming up layer by layer.
