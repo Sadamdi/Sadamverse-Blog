@@ -72,7 +72,7 @@ jobs:
           set xfer:clobber true
           set ftp:use-site-chmod false
           open --env-password -u "$FTP_USERNAME" "$FTP_SERVER"
-          mirror -R --no-perms --verbose $skip $1 dist/ $DIR/
+          mirror -R --no-perms --verbose $1 $skip dist/ $DIR/
           LFTP
               lftp -f "$RUNNER_TEMP/deploy.lftp" && return 0
               echo "stage failed (try $try), waiting before the next try"
@@ -81,6 +81,6 @@ jobs:
             return 1
           }
           code="--exclude-glob *.html --exclude-glob *.js --exclude-glob *.css --exclude-glob *.php --exclude-glob *.txt --exclude-glob *.xml --exclude-glob .htaccess"
-          pass "--ignore-time $code"
+          pass "--only-missing $code"
           pass "--transfer-all $text"
           pass "--transfer-all --include-glob *.html"
