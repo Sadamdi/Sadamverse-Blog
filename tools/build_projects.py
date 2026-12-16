@@ -1,7 +1,7 @@
 ﻿"""Fetch every public, non-fork repo of the owner with its README and write assets/projects.js.
 Usage: python tools/build_projects.py   (needs the GitHub CLI `gh`, logged in)"""
 import json,subprocess,re,os,base64
-HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','assets','projects.js')
+HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','public','assets','projects.js')
 USER='Sadamdi'
 def gh(*a,inp=None):
     r=subprocess.run(['gh',*a],input=inp,capture_output=True)
