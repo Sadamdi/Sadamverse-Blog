@@ -5,7 +5,7 @@ kind: web (16:10 crop from the top), mobile (phone screen), video, logo, art, di
 usage: python tools/build_media.py"""
 import os, io, json, shutil, subprocess, sys
 from PIL import Image
-HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'..'); OUT=os.path.join(ROOT,'assets','shots')
+HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'..'); OUT=os.path.join(ROOT,'public','assets','shots')
 A=next(p for p in __import__('pathlib').Path(__file__).resolve().parents if (p/'.git').exists()).parent.as_posix()+'/'
 KOP=A+'koperasi/docs/local/qa-evidence/ec-full-e2e-2026-10-06/screenshots/'
 KEV=A+'Kelilink/documents/06-testing/evidence-2026-09-14/'
@@ -83,5 +83,5 @@ for key,items in M.items():
             name=f'{i:02d}.webp'; im.save(os.path.join(d,name),quality=80)
         lst.append({'src':f'assets/shots/{slug(key)}/{name}','kind':kind,'cap':cap}); print(key,name,kind)
     media[key]=lst
-open(os.path.join(ROOT,'assets','media.js'),'w',encoding='utf-8').write('window.MEDIA='+json.dumps(media,ensure_ascii=False)+';')
+open(os.path.join(ROOT,'public','assets','media.js'),'w',encoding='utf-8').write('window.MEDIA='+json.dumps(media,ensure_ascii=False)+';')
 print('done',sum(len(v) for v in media.values()))

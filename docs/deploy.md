@@ -1,5 +1,20 @@
 # Deploy
 
+The site is built with Astro: `npm ci`, then `npm run build`. Everything to upload is in `dist/`.
+
+## Automatic (test site)
+
+The **Deploy** workflow in GitHub Actions (`.github/workflows/deploy.yml`) builds the site and uploads `dist/` to
+example.org over FTP. Start it by hand from the Actions tab. It sends only the files that changed and
+never touches `visits.json` or `stats-cache.json`.
+
+It needs three repository secrets, added once under Settings > Secrets and variables > Actions:
+`FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD` (from the hosting control panel, FTP details).
+
+The live site (example.com) stays on manual upload until the rework is approved.
+
+## Manual
+
 The site is hosted on hosting (account `if0_x`), under two domains with separate document roots:
 
 | Domain | Folder in File Manager |
@@ -11,9 +26,10 @@ The site is hosted on hosting (account `if0_x`), under two domains with separate
 
 1. Open the hosting dashboard, then **File Manager** (it opens filemanager.ai).
 2. Go to the domain folder.
-3. **Upload Files** and pick the changed files:
-   - usually `index.html`;
-   - `assets/city.js` (into `htdocs/assets`) whenever the city changes, after bumping `city.js?v=N` in `index.html`;
+3. Run `npm run build`, then **Upload Files** from `dist/` and pick the changed files:
+   - usually `index.html` and the new files in `_astro/` (their names change on every build);
+   - `js/` when the player or the playground curtain changes;
+   - `assets/city.js` (into `htdocs/assets`) whenever the city changes, after bumping `city.js?v=N` in `src/scripts/main.js`;
    - `music/tracks.js`, mp3s, covers and lyrics into the same folders under `htdocs/music`;
    - `playground.html` or `stats.php` when they change;
    - `assets/projects.js` and `assets/media.js` after running the generators;
@@ -24,4 +40,5 @@ The site is hosted on hosting (account `if0_x`), under two domains with separate
 
 Notes:
 - For many files, zip them and use **Upload & Unzip**. Root-level files sometimes get skipped by the extractor; upload those individually.
-- Do not upload `tools/`, `docs/` or `.git`.
+- Upload only what is in `dist/`. Never upload `src/`, `node_modules/`, `tools/`, `docs/` or `.git`.
+- Old files in `_astro/` can be deleted once the new build is up.

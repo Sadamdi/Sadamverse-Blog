@@ -1,10 +1,10 @@
 # Music player
 
-The floating player (`#mp`) and its collapsed pill (`#mpPill`) live in `index.html`. Its code is the script block that starts with `// ---- music player`.
+The floating player (`#mp`) and its collapsed pill (`#mpPill`) live in `src/components/MusicPlayer.astro`. Its code is `public/js/player.js` (songs, search, lyrics) and `public/js/mp-window.js` (dragging and resizing the window).
 
 ## Songs
 
-`music/tracks.js` sets `window.TRACKS`. Each entry has:
+`public/music/tracks.js` sets `window.TRACKS`. Each entry has:
 
 | Key | Meaning |
 |---|---|

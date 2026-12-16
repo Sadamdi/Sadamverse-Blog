@@ -1,0 +1,5 @@
+(()=>{const d=document.getElementById('dock');if(!d)return;const as=[...d.querySelectorAll('.dk-p a')];as.forEach((a,k)=>a.style.setProperty('--k',k));
+let t=0;const open=()=>{d.classList.remove('c');clearTimeout(t);t=setTimeout(()=>d.classList.add('c'),2600)};
+document.getElementById('dkB').onclick=open;addEventListener('scroll',open,{passive:true});as.forEach(a=>a.addEventListener('click',open));open();
+const secs=as.map(a=>document.getElementById(a.dataset.s)).filter(Boolean);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)as.forEach(a=>a.classList.toggle('on',a.dataset.s===e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});secs.forEach(s=>io.observe(s))})();
