@@ -22,6 +22,10 @@ Other sources, shown by the label under the title:
 - `yt`: YouTube, played with the official embed (`youtube-nocookie.com`).
 - `audius`: a full track streamed from Audius.
 - `itunes`: a 30 s preview.
+
+YouTube search goes through public Piped instances (`PIPED` in `player.js`). They are asked all at once and the first
+answer with songs wins, with a 7 s limit in total. A host that errors is skipped for 30 minutes
+(`localStorage['mp-piped-dead']`). If none answers, the results show Audius and iTunes only.
 - `local`: a song the visitor dropped in. It stays in their own IndexedDB and never leaves the device.
 
 The YouTube player (`#mpYtBox`, `.mp-ytf`) is the official embed (`youtube-nocookie.com`). It is docked into the
