@@ -1,3 +1,6 @@
 tools/_cap/
 tools/_s_*.png
 tools/__pycache__/
+node_modules/
+dist/
+.astro/
