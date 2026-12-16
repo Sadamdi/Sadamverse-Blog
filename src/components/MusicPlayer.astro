@@ -1,0 +1,15 @@
+<button class="mp-pill" id="mpPill" type="button" aria-label="Open music player"><img id="mpPc" alt="" src="data:,"><span class="mp-eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="mpPt"><b>$ play</b> music</span></button>
+<section class="mp" id="mp" aria-label="Music player" hidden>
+<div class="mp-bar"><i></i><i></i><i></i><span>~/music · mpv --shuffle</span><button class="mp-x" id="mpX" type="button" aria-label="Close player">✕</button></div>
+<div class="mp-now"><img id="mpC" alt="" src="data:,"><div style="min-width:0"><div class="mp-t" id="mpT">—</div><div class="mp-a" id="mpA">—</div><div class="mp-src" id="mpS"></div></div></div>
+<canvas class="mp-viz" id="mpV" height="60" aria-hidden="true"></canvas>
+<div class="mp-prog"><span id="mpCur">0:00</span><input type="range" id="mpSeek" min="0" max="1000" value="0" aria-label="Seek"><span id="mpDur">0:00</span></div>
+<div class="mp-ctl"><button type="button" id="mpSh" aria-pressed="true" title="Shuffle" aria-label="Shuffle">⇄</button><button type="button" id="mpPr" title="Previous" aria-label="Previous">|◀</button><button type="button" class="pp" id="mpPP" aria-label="Play">▶ play</button><button type="button" id="mpNx" title="Next" aria-label="Next">▶|</button><button type="button" id="mpLp" aria-pressed="false" title="Repeat one" aria-label="Repeat one">↻1</button><input class="vol" type="range" id="mpVol" min="0" max="100" value="80" aria-label="Volume"></div>
+<div class="mp-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-t="ly">cat lyrics.lrc</button><button type="button" role="tab" aria-selected="false" data-t="ls">ls ./music</button><button type="button" role="tab" aria-selected="false" data-t="sr">find ♪</button></div>
+<div class="mp-pane mp-ly" id="mpLy" role="tabpanel"></div><button class="mp-sync" id="mpSync" type="button" hidden>⤓ back to the beat</button><div class="mp-off" title="Lyrics early or late? Shift them (saved on this device)"><button type="button" id="mpOffM" aria-label="Lyrics earlier">−</button><span id="mpOffV">0.0s</span><button type="button" id="mpOffP" aria-label="Lyrics later">+</button></div>
+<div class="mp-pane" id="mpLs" role="tabpanel" hidden><ul class="mp-ls" id="mpList"></ul><div class="mp-drop" id="mpDrop" role="button" tabindex="0"><b>+ drop your own .mp3 here</b> or tap to pick<br>stays on your device, nothing is uploaded</div><input type="file" id="mpFile" accept="audio/*" multiple hidden></div>
+<div class="mp-pane" id="mpSr" role="tabpanel" hidden><form class="mp-q" id="mpQ"><span>$ find</span><input id="mpQi" type="search" placeholder="song or artist…" autocomplete="off" enterkeyhint="search" aria-label="Search songs"></form><ul class="mp-ls mp-res" id="mpRes"><li class="c">// full tracks from YouTube (official player) and Audius · 30 s previews from iTunes</li></ul></div>
+</section>
+<div class="mp-dz" id="mpDz"><div>drop to add to ~/music<small>saved in this browser only, never uploaded</small></div></div>
+<div class="mp-ytf" id="mpYtBox" hidden><div id="mpYt"></div></div>
+<audio id="mpAu" preload="none" crossorigin="anonymous"></audio>

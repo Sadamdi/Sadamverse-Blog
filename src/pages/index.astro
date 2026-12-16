@@ -1,0 +1,41 @@
+---
+// The portfolio page. Every section is its own component under src/components, in page order.
+import Base from '../layouts/Base.astro';
+import Curtain from '../components/Curtain.astro';
+import Nav from '../components/Nav.astro';
+import CvViewer from '../components/CvViewer.astro';
+import Hero from '../components/Hero.astro';
+import Stats from '../components/Stats.astro';
+import Skills from '../components/Skills.astro';
+import Work from '../components/Work.astro';
+import Projects from '../components/Projects.astro';
+import Resume from '../components/Resume.astro';
+import Contact from '../components/Contact.astro';
+import PlaygroundTeaser from '../components/PlaygroundTeaser.astro';
+import Footer from '../components/Footer.astro';
+import MusicPlayer from '../components/MusicPlayer.astro';
+
+// Files in public/ keep their names, so this build stamp busts the browser cache on every deploy.
+const v = Date.now().toString(36);
+---
+<Base>
+<Curtain />
+<Nav />
+<CvViewer />
+<Hero />
+<Stats />
+<Skills />
+<Work />
+<Projects />
+<Resume />
+<Contact />
+<PlaygroundTeaser />
+<Footer />
+<script>import '../scripts/dock.js';</script>
+<MusicPlayer />
+<script is:inline src="music/tracks.js?v=4"></script><script is:inline src="assets/media.js"></script><script is:inline src="assets/projects.js"></script>
+<script>import '../scripts/main.js';</script>
+<script is:inline src={`js/player.js?v=${v}`}></script>
+<script is:inline src={`js/mp-window.js?v=${v}`}></script>
+<script is:inline src={`js/transition.js?v=${v}`}></script>
+</Base>

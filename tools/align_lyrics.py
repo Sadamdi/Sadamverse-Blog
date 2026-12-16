@@ -14,7 +14,7 @@ Run:  <env>/python tools/align_lyrics.py [name ...]
 import json, re, subprocess, sys, os, tempfile, urllib.request, urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-M = os.path.join(ROOT, 'music')
+M = os.path.join(ROOT, 'public', 'music')
 OUT = os.path.join(M, 'lyrics')
 ID = ('Barasuara', 'Idgitaf', 'Peterpan', 'Sheila on 7', 'Tulus')  # sung in Indonesian
 

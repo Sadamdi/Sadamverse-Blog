@@ -1,0 +1,55 @@
+# Builds the site and uploads dist/ to both InfinityFree domains over FTPS, on every push to main
+# (or by hand from the Actions tab). Only changed files are sent.
+#
+# Never uploaded, so the copy on the server stays as it is:
+#   visits.json, stats-cache.json   written by stats.php
+#   music/tracks.js                 the live track list is curated on the server; upload it by hand
+#
+# Needs three repository secrets (Settings > Secrets and variables > Actions):
+#   FTP_SERVER    the FTP host shown in the InfinityFree control panel
+#   FTP_USERNAME  the FTP user (the account name)
+#   FTP_PASSWORD  the FTP password
+# Optional repository variable FTP_PROTOCOL: defaults to ftps. Set it only if the host refuses TLS.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'tools/**']
+  workflow_dispatch:
+
+concurrency: deploy
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        domain: [sadamverse.kesug.com, sadamverse.wuaze.com]
+    name: ${{ matrix.domain }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./dist/
+          server-dir: /${{ matrix.domain }}/htdocs/
+          exclude: |
+            visits.json
+            stats-cache.json
+            music/tracks.js
