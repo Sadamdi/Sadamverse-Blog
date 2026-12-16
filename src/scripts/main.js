@@ -211,11 +211,17 @@ function open_(i){const p=cur=P[i];kf='all';
   <div><dt>Languages</dt><dd class="tags">${p.langs.map(l=>`<span>${esc(l)}</span>`).join('')}</dd></div>
   ${p.topics?.length?`<div><dt>Topics</dt><dd class="tags">${p.topics.map(l=>`<span>${esc(l)}</span>`).join('')}</dd></div>`:''}
   ${p.updated?`<div><dt>Last update</dt><dd>${p.updated}</dd></div>`:''}${p.media.length?`<div><dt>Media</dt><dd>${cnt_(p)||p.media.length+' items'}</dd></div>`:''}</dl>`;
- dlg.showModal();dlg.scrollTop=0}
+ dlg.showModal();dlg.scrollTop=0;if(!location.hash.startsWith('#project/'))backHash=location.hash;setHash('#project/'+pslug(p.name))}
 grid.addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('.card');if(c)open_(c.dataset.i)});
 grid.addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest('.card');if(c)open_(c.dataset.i)}});
 $('dx').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 window.__open=open_;
+// deep links: #project/<name> opens that project's details, so one project can be shared on its own
+const pslug=n=>n.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');let backHash='';
+const setHash=h=>history.replaceState(history.state,'',location.pathname+location.search+h);
+dlg.addEventListener('close',()=>{if(location.hash.startsWith('#project/'))setHash(backHash)});
+function openFromHash(){const m=location.hash.match(/^#project\/([\w-]+)$/);if(!m)return;const i=P.findIndex(p=>pslug(p.name)===m[1]);if(i>=0&&!dlg.open){backHash='#more';open_(i)}}
+addEventListener('hashchange',openFromHash);openFromHash();
 $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target),b=e.target.querySelector('button');
  b.textContent='Sending…';b.disabled=true;const fm=e.target;if(!reduce){fm.classList.add('fold');setTimeout(()=>fly(fm),420)};d.append('_subject','Portfolio: message from '+d.get('name'));
  const st=$('rst'),code=$('code');
