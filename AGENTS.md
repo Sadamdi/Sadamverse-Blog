@@ -34,6 +34,9 @@ Project data is in `public/assets/projects.js` (`window.PROJECTS`) and `public/a
   - Dark mode via `[data-theme=dark]`.
 - **Fonts:** Inter Variable for text and JetBrains Mono Variable for code-like labels (`GET /projects` kickers, the terminal), self-hosted from npm via `--sans` and `--mono` in site.css. Use those variables, including in canvas text, never a hard-coded family.
 - **Icons:** logos live in `src/assets/icons/`. To add one, add it to the list in `scripts/vendor-icons.mjs`, run `node scripts/vendor-icons.mjs` and reference the file name in main.js with `I('name.svg')`. Don't load logos from a CDN.
+- **Section kickers:** numbered in page order (`<span class="kn">01</span>GET /skills`). Renumber them all when a section is added or moved.
+- **Links into a project:** `#project/<name>` opens that project's details (name lowercased, anything that isn't a letter or digit becomes `-`, e.g. `#project/kelilink`). Renaming a project breaks its old link.
+- **Contact form:** the hidden `_gotcha` field is Formspree's spam trap. Keep it hidden and empty.
 - **Copy:** short, concrete and first person. No hype words, no filler captions under images.
 
 ## Workflow
