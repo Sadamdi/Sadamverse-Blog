@@ -6,8 +6,9 @@ The site is built with Astro: `npm ci`, then `npm run build`. Everything to uplo
 
 The **Deploy** workflow in GitHub Actions (`.github/workflows/deploy.yml`) runs on every push to `main` (and by hand
 from the Actions tab). It builds the site and uploads `dist/` over FTPS to example.org, then
-example.com. It uses lftp, which retries dropped connections (hosting resets them often). Media is
-skipped when its size is unchanged, code and HTML are always sent, HTML last. Nothing is deleted on the server.
+example.com. It uses lftp, which retries dropped connections (hosting resets them often). Code and HTML are always sent, HTML
+last. Media is sent only if it is not on the server yet: to replace an image or mp3 under the same name, upload it by hand.
+Nothing is deleted on the server.
 
 It never uploads `visits.json`, `stats-cache.json` or `music/tracks.js`. The live track list is curated on the
 server, so a change to it has to be uploaded by hand (see below).
