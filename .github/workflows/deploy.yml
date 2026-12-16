@@ -45,7 +45,7 @@ jobs:
       # and lftp retries and skips what is already there. HTML goes last, so a page never points at
       # files that have not arrived yet. Nothing is deleted on the server.
       - name: Upload over FTP
-        timeout-minutes: 45
+        timeout-minutes: 90
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -56,22 +56,31 @@ jobs:
           command -v lftp >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq lftp; }
           skip="--exclude-glob visits.json --exclude-glob stats-cache.json --exclude music/tracks.js"
           text="--include-glob *.js --include-glob *.css --include-glob *.php --include-glob *.txt --include-glob *.xml --include-glob .htaccess"
-          cat > "$RUNNER_TEMP/deploy.lftp" <<LFTP
-          set cmd:fail-exit true
-          set net:max-retries 15
+          # One stage per lftp run. After a reset the host keeps the file locked for a while (553), so a
+          # failed stage waits and runs again; files that already arrived whole are skipped.
+          pass() {
+            for try in 1 2 3 4 5 6 7 8; do
+              cat > "$RUNNER_TEMP/deploy.lftp" <<LFTP
+          set net:max-retries 5
           set net:timeout 30
-          set net:reconnect-interval-base 5
-          set net:connection-limit 2
+          set net:reconnect-interval-base 10
+          set net:connection-limit 1
           set ftp:ssl-allow $TLS
           set ftp:ssl-force $TLS
           set ftp:ssl-protect-data $TLS
           set ssl:verify-certificate no
           set xfer:clobber true
-          set xfer:use-temp-file true
           set ftp:use-site-chmod false
           open --env-password -u "$FTP_USERNAME" "$FTP_SERVER"
-          mirror -R --no-perms --verbose --ignore-time $skip --exclude-glob *.html --exclude-glob *.js --exclude-glob *.css --exclude-glob *.php --exclude-glob *.txt --exclude-glob *.xml --exclude-glob .htaccess dist/ $DIR/
-          mirror -R --no-perms --verbose --transfer-all $skip $text dist/ $DIR/
-          mirror -R --no-perms --verbose --transfer-all --include-glob *.html dist/ $DIR/
+          mirror -R --no-perms --verbose $skip $1 dist/ $DIR/
           LFTP
-          lftp -f "$RUNNER_TEMP/deploy.lftp"
+              lftp -f "$RUNNER_TEMP/deploy.lftp" && return 0
+              echo "stage failed (try $try), waiting before the next try"
+              sleep 75
+            done
+            return 1
+          }
+          code="--exclude-glob *.html --exclude-glob *.js --exclude-glob *.css --exclude-glob *.php --exclude-glob *.txt --exclude-glob *.xml --exclude-glob .htaccess"
+          pass "--ignore-time $code"
+          pass "--transfer-all $text"
+          pass "--transfer-all --include-glob *.html"
