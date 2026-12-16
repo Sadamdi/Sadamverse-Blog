@@ -9,7 +9,8 @@ A static, single-page portfolio built with Astro (static output, no server code 
 
 - Markup: one component per section in `src/components/`, put together in `src/pages/index.astro`.
 - CSS: `src/styles/site.css`. JS: `src/scripts/` (bundled) and `public/js/` (classic scripts, copied as is).
-- `public/` holds everything served under its own name: `playground.html`, `stats.php`, `music/`, `assets/`.
+- `public/` holds everything served under its own name: `stats.php`, `music/`, `assets/`. The playground is `src/pages/playground.astro`, built to `playground.html` (`build.format: 'file'`), and shares the three.js chunk with the hero.
+- `public/assets/hero-desk.webp` is the hero desk picture shown when WebGL can't start (`.hero.no3d`). It is rendered from the scene; if the desk changes, render it again under a new file name, because the deploy skips media that is already on the server.
 
 Project data is in `public/assets/projects.js` (`window.PROJECTS`) and `public/assets/media.js` (`window.MEDIA`). Both are generated; never edit them by hand, see `docs/content.md`.
 

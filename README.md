@@ -8,7 +8,7 @@ Live: [sadamverse.wuaze.com](https://sadamverse.wuaze.com) · [sadamverse.kesug.
 
 ## What is on the page
 
-- **Hero:** a three.js desk that assembles as you scroll; the monitor shows a backend coming up layer by layer.
+- **Hero:** a three.js desk that assembles as you scroll; the monitor shows a backend coming up layer by layer, then live traffic and the GitHub numbers. Click the monitor to fly into the 3D room.
 - **Stats:** a terminal that types `curl … | jq` and prints the real numbers.
 - **Selected work** and **Everything I've built:** every project with screenshots, demo clips and README, plus a 3D carousel you can drag.
 - **Resume:** an education / experience / awards timeline with a scroll-driven 3D marker.

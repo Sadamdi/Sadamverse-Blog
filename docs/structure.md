@@ -8,13 +8,14 @@ src/
   styles/site.css         all page CSS (page, player and footer city share it)
   scripts/main.js         main module: skills, projects, stats, contact, city loader; loads hero-scene.js
   scripts/hero-scene.js   the three.js desk in the hero, its own chunk so three.js doesn't hold up the page
+  pages/playground.astro  the 3D room, built to playground.html; thumb stick on touch, footsteps follow city-snd
   assets/icons/           skill and social logos, written by scripts/vendor-icons.mjs (no CDN at runtime)
   scripts/dock.js         the floating section nav on mobile
 public/                   copied to dist/ as is, under the same names
   js/player.js            music player (classic script, uses window.TRACKS)
   js/mp-window.js         player window: drag, resize, minimise
   js/transition.js        curtain to and from the playground
-  playground.html         the 3D room (three.js), linked from #playground
+  (playground.html is built from src/pages/playground.astro)
   stats.php               live numbers for the stats terminal (GitHub views, repos, commits; cached 1 h)
   .htaccess               DirectoryIndex + MIME types for webm/mp4/webp
   robots.txt, sitemap.xml
@@ -38,7 +39,7 @@ Each row lives in `src/components/` (for example `#skills` is `Skills.astro`); t
 | id / class | What it is |
 |---|---|
 | `.dock` | Floating icon nav, mobile only. It collapses to a bubble after 2.6 s idle. |
-| `#top` | Hero. three.js desk scene that builds on scroll; lite mode on touch or narrow screens. |
+| `#top` | Hero. three.js desk scene that builds on scroll along a smoothed camera curve; lite mode on touch or narrow screens. With a mouse, the monitor flies into the 3D room, the PC tower scrolls to `#more` and the mug lets off steam. Keys light up as the role line types (`herotype` event). Without WebGL the hero shows `assets/hero-desk.webp`. |
 | `.tsec .term` | Stats terminal: typed command, then the rows; counters use `data-n`. |
 | `#skills` | Filterable logo carousel. |
 | `#work` | Selected work: four featured projects with live visuals. |
