@@ -1,0 +1,87 @@
+// Phase 1 check: the Astro build must look and behave like the old single index.html.
+// It loads both, takes screenshots of every section, and compares what the page scripts render.
+import { test, expect, type Page } from '@playwright/test';
+
+const NEW = 'http://localhost:4321/';
+const OLD = process.env.OLD_DIR ? 'http://localhost:8130/' : '';
+const SECTIONS = ['top', 'skills', 'work', 'more', 'resume', 'contact', 'playground'];
+
+// Things the scripts build after load. If a script broke in the move, its count drops to 0.
+const COUNTS: Record<string, string> = {
+  skillFilters: '#skf > *',
+  skillLogos: '#skb *',
+  projectCards: '#grid > *',
+  timeline: '#tl .ti',
+  heroSteps: '#steps > *',
+  playlist: '#mpList > *',
+};
+
+async function open(page: Page, url: string) {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    // stats.php does not run on a static server, and third-party APIs may be slow; those are not port bugs.
+    if (m.type() === 'error' && !/Failed to load resource|net::|stats\.php|ERR_/.test(m.text())) errors.push(m.text());
+  });
+  await page.goto(url, { waitUntil: 'load' });
+  await page.waitForTimeout(1500);
+  return errors;
+}
+
+async function scrollThrough(page: Page) {
+  const h = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < h; y += 600) {
+    await page.evaluate((y) => window.scrollTo(0, y), y);
+    await page.waitForTimeout(120);
+  }
+  await page.waitForTimeout(1500);
+}
+
+async function counts(page: Page) {
+  const out: Record<string, number> = {};
+  for (const [k, sel] of Object.entries(COUNTS)) out[k] = await page.locator(sel).count();
+  return out;
+}
+
+async function shots(page: Page, tag: string, testInfo: any) {
+  for (const id of SECTIONS) {
+    const ok = await page.evaluate((id) => {
+      const el = document.getElementById(id);
+      if (!el) return false;
+      el.scrollIntoView({ block: 'start' });
+      return true;
+    }, id);
+    if (!ok) continue;
+    await page.waitForTimeout(700);
+    await testInfo.attach(`${tag}-${id}`, { body: await page.screenshot(), contentType: 'image/png' });
+  }
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(1500);
+  await testInfo.attach(`${tag}-footer`, { body: await page.screenshot(), contentType: 'image/png' });
+}
+
+test('new build loads with no script errors and no sideways scroll', async ({ page }, testInfo) => {
+  const errors = await open(page, NEW);
+  await scrollThrough(page);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  await shots(page, 'new', testInfo);
+  expect(errors, errors.join('\n')).toEqual([]);
+  expect(overflow).toBe(0);
+});
+
+test('new build renders the same content as the live version', async ({ browser }, testInfo) => {
+  test.skip(!OLD, 'OLD_DIR not set');
+  const ctx = await browser.newContext(testInfo.project.use);
+  const a = await ctx.newPage();
+  await open(a, OLD);
+  await scrollThrough(a);
+  const before = await counts(a);
+  await shots(a, 'old', testInfo);
+  const b = await ctx.newPage();
+  await open(b, NEW);
+  await scrollThrough(b);
+  const after = await counts(b);
+  await testInfo.attach('counts', { body: JSON.stringify({ before, after }, null, 2), contentType: 'application/json' });
+  expect(after).toEqual(before);
+  await ctx.close();
+});
