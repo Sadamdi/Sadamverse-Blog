@@ -1,3 +1,9 @@
+---
+// The 3D room. Moved from public/playground.html so three.js comes from the same bundle as the hero
+// (no unpkg, no second download) and the fonts match the main page. build.format 'file' keeps the URL playground.html.
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,9 +20,8 @@
 <meta property="og:image" content="https://sadamverse.wuaze.com/assets/og.jpg">
 <meta name="theme-color" content="#0f766e">
 <link rel="icon" href="assets/foto.png">
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
-<style>
-:root{--bg:#f3efe6;--tx:#1c1b19;--mu:#6b6860;--ac:#0f766e;--panel:#fffdf8;--line:#d8d4c8;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;--sans:Inter,"Segoe UI",system-ui,sans-serif}
+<style is:inline>
+:root{--bg:#f3efe6;--tx:#1c1b19;--mu:#6b6860;--ac:#0f766e;--panel:#fffdf8;--line:#d8d4c8;--mono:"JetBrains Mono Variable",ui-monospace,"SFMono-Regular",Consolas,monospace;--sans:"Inter Variable",Inter,"Segoe UI",system-ui,sans-serif}
 body.night{--bg:#0d1117;--tx:#ecebe6;--mu:#9aa3ad;--ac:#2dd4bf;--panel:#151b22;--line:#2b333d}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:var(--sans);transition:background .6s}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
@@ -57,25 +62,30 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 .help dl{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;margin:0 0 18px;font-size:14px;align-items:center}.help dt{font:600 12px var(--mono)}.help dd{margin:0}
 .help button{width:100%;padding:12px;border-radius:12px;border:0;background:var(--ac);color:#fff;font:700 15px var(--sans);cursor:pointer}
 .ld{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#0b0d0d;font:600 14px/1.8 var(--mono);color:#d6dcda;clip-path:circle(150% at 50% 50%);transition:clip-path .7s cubic-bezier(.7,0,.25,1)}.ld.done{clip-path:circle(0 at 50% 50%);pointer-events:none}.ld p{margin:0}.ld .mu{color:#7d8a87}
-.ld i{display:block;width:180px;height:3px;margin:12px 0 0;background:#26302e;overflow:hidden;border-radius:3px}.ld i:after{content:"";display:block;width:40%;height:100%;background:var(--ac);animation:ld 1s ease-in-out infinite alternate}@keyframes ld{to{transform:translateX(150%)}}
+.ld i{display:block;width:180px;height:3px;margin:12px 0 0;background:#26302e;overflow:hidden;border-radius:3px}.ld i:after{content:"";display:block;width:40%;height:100%;background:var(--ac);animation:ld 1s ease-in-out infinite alternate}@keyframes ld{to{transform:translateX(150%)}}.ld i.pr:after{width:var(--p,0%);animation:none;transition:width .25s}
+.joy{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:calc(150px + env(safe-area-inset-bottom));z-index:4;width:112px;height:112px;border-radius:50%;background:color-mix(in srgb,var(--panel) 70%,transparent);border:1px solid var(--line);touch-action:none;display:none}
+.joy b{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--ac);opacity:.85;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}
+@media (pointer:coarse){.joy{display:block}}
+body.cardon .joy{opacity:.35}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
-<div class="ld" id="ld"><div><p id="ldA">$ cd ./playground</p><p class="mu" id="ldB">building the room…</p><i></i></div></div>
+<div class="ld" id="ld"><div><p id="ldA">$ cd ./playground</p><p class="mu" id="ldB">building the room…</p><i id="ldI"></i></div></div>
 <header class="top"><a class="back" href="./#playground">← Portfolio</a><span class="ttl">sadamverse <b>/playground</b></span>
-<div class="r"><button class="ib" id="nightBtn" aria-pressed="false" title="Toggle night">🌙</button><button class="ib" id="helpBtn" title="Controls">?</button></div></header>
+<div class="r"><button class="ib" id="nightBtn" aria-pressed="false" title="Toggle night">🌙</button><button class="ib" id="sndBtn" aria-pressed="true" title="Footstep sound (same setting as the city)">🔊</button><button class="ib" id="helpBtn" title="Controls">?</button></div></header>
 <canvas id="c" tabindex="0" aria-label="3D room. Use the buttons at the bottom to visit each corner."></canvas>
 <div id="labels"></div>
 <button class="prompt" id="prompt" type="button"><kbd>E</kbd><span id="promptTxt"></span></button>
+<div class="joy" id="joy" aria-hidden="true"><b id="joyK"></b></div>
 <nav class="dock" id="dock" aria-label="Visit a corner of the room"></nav>
 <aside class="card" id="card" role="dialog" aria-modal="false" aria-labelledby="cardT"><button class="x" id="cardX" aria-label="Close">✕</button><div class="k" id="cardK"></div><h2 id="cardT"></h2><div id="cardB"></div></aside>
 <div class="help" id="help" hidden><div><h2>Welcome to my room 👋</h2><p>This is the 3D version of my portfolio. Walk around and check out each corner.</p>
-<dl><dt>WASD / ←↑↓→</dt><dd>walk</dd><dt>Click / tap</dt><dd>walk to a spot or an object</dd><dt>E / Enter</dt><dd>look at what's in front of you</dd><dt>Drag · scroll</dt><dd>turn the camera · zoom</dd><dt>🌙</dt><dd>lights out (or take a nap on the bed)</dd></dl>
+<dl><dt>WASD / ←↑↓→</dt><dd>walk</dd><dt>Click / tap</dt><dd>walk to a spot or an object</dd><dt>E / Enter</dt><dd>look at what's in front of you</dd><dt>Stick</dt><dd>walk with your thumb (phones)</dd><dt>Drag · scroll</dt><dd>turn the camera · zoom</dd><dt>🌙</dt><dd>lights out (or take a nap on the bed)</dd><dt>🔊</dt><dd>footsteps on or off, same switch as the city</dd></dl>
 <button id="helpOk" type="button">Let's go</button></div></div>
 <main class="sr"><h1>Sulthan Adam Rahmadi: 3D room playground</h1><p>An interactive room with a workstation, a homemade private cloud, an award shelf, a robotics corner, a bookshelf and a door back to the portfolio.</p></main>
 
-<script type="module">
+<script>
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const $=id=>document.getElementById(id);
@@ -154,7 +164,7 @@ B(.08,2.2,1.1,M('#8a5a36',.6),0,1.1,0,door);B(.1,2.3,.08,M('#f2efe8'),0,1.15,.59
 mesh(new THREE.SphereGeometry(.05,12,8),M('#d4af37',.3,{metalness:.8}),.08,1.05,-.38,door);
 B(.03,.36,.58,M('#0f766e',.6),.05,1.65,0,door);
 // "EXIT" sign above the door
-const exitT=tex(256,96,(g,w,h)=>{g.fillStyle='#0f766e';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='700 44px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('cd ..',w/2,h/2+2)});
+const exitT=tex(256,96,(g,w,h)=>{g.fillStyle='#0f766e';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='700 44px "JetBrains Mono Variable",monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('cd ..',w/2,h/2+2)});
 const exitS=mesh(new THREE.PlaneGeometry(.7,.26),new THREE.MeshBasicMaterial({map:exitT}),-5.98,2.62,3.8,room,false);exitS.rotation.y=Math.PI/2;
 door.traverse(o=>o.userData.st='door');pick.push(door);
 
@@ -196,14 +206,16 @@ const pcL=new THREE.PointLight(0xa855f7,0,2.5,2);pcL.position.set(.5,.6,0);pc.ad
 [desk,pc,chair].forEach(g=>g.traverse(o=>o.userData.st='desk'));pick.push(desk,pc);
 
 // posters of real projects above the desk + a GDGOC pennant
-const loader=new THREE.TextureLoader();
+const LM=new THREE.LoadingManager();let loaded=false;
+LM.onProgress=(u,n,t)=>{const i=$('ldI');i.classList.add('pr');i.style.setProperty('--p',Math.round(n/t*100)+'%');$('ldB').textContent=`hanging posters… ${n}/${t}`};
+const loader=new THREE.TextureLoader(LM);
 function poster(src,w,h,x,y,z,ry=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;room.add(g);B(w+.08,h+.08,.04,M('#1d1d1d',.5),0,0,0,g);
  const pm=new THREE.MeshStandardMaterial({color:0xdddddd,roughness:.8});mesh(new THREE.PlaneGeometry(w,h),pm,0,0,.022,g,false);
  loader.load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;const ia=t.image.width/t.image.height,fa=w/h;if(ia>fa){t.repeat.set(fa/ia,1);t.offset.set((1-fa/ia)/2,0)}else{t.repeat.set(1,ia/fa);t.offset.set(0,1-ia/fa)}pm.map=t;pm.color.set(0xffffff);pm.needsUpdate=true});return g}
 poster('assets/sekitarkampus.webp',1.0,.62,-4.2,2.45,-4.98);poster('assets/himatif.jpg',1.0,.62,-2.6,2.55,-4.98);poster('assets/deepnotes.webp',1.0,.62,-1.0,2.45,-4.98);
 loader.load('assets/foto.png',t=>{t.colorSpace=THREE.SRGBColorSpace;mesh(new THREE.PlaneGeometry(.3,.38),new THREE.MeshBasicMaterial({map:t}),0,0,.017,photo,false)});
 const penT=tex(512,160,(g,w,h)=>{g.fillStyle='#ffffff';g.beginPath();g.moveTo(0,0);g.lineTo(w,h/2);g.lineTo(0,h);g.fill();['#4285f4','#ea4335','#fbbc05','#34a853'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,i*40,26,40)});
- g.fillStyle='#1c1b19';g.font='700 40px sans-serif';g.textBaseline='middle';g.fillText('GDGOC UIN Malang',44,h/2-14);g.font='500 26px monospace';g.fillText('Lead · 2026/27',44,h/2+24)});
+ g.fillStyle='#1c1b19';g.font='700 40px "Inter Variable",sans-serif';g.textBaseline='middle';g.fillText('GDGOC UIN Malang',44,h/2-14);g.font='500 26px "JetBrains Mono Variable",monospace';g.fillText('Lead · 2026/27',44,h/2+24)});
 const pen=mesh(new THREE.PlaneGeometry(1.7,.53),new THREE.MeshStandardMaterial({map:penT,transparent:true,side:THREE.DoubleSide,roughness:.9}),-5.98,2.45,0.0,room,false);pen.rotation.y=Math.PI/2;
 
 // ---------- homemade private cloud: a shelf of set-top boxes with blinking LEDs and a router
@@ -241,7 +253,7 @@ const cab=new THREE.Group();cab.position.set(-5.68,0,1.6);room.add(cab);
 RB(.6,1.0,1.5,.02,M('#efe9dd',.7),0,.5,0,cab);
 const cupG=new THREE.LatheGeometry([[0,0],[.09,0],[.09,.02],[.03,.04],[.025,.14],[.1,.2],[.12,.34],[.0,.34]].map(([x,y])=>new THREE.Vector2(x,y)),24);
 [['#d4af37',-.45,1.2],['#d4af37',0,1.35],['#c0c0c8',.45,1.15]].forEach(([c,z,s])=>{const t=mesh(cupG,M(c,.25,{metalness:.9}),0,1.0,z,cab);t.scale.setScalar(s)});
-const badgeT=tex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.beginPath();g.arc(64,64,62,0,7);g.fill();['#4285f4','#ea4335','#fbbc05','#34a853'].forEach((c,i)=>{g.strokeStyle=c;g.lineWidth=10;g.beginPath();g.arc(64,64,50,i*Math.PI/2,(i+1)*Math.PI/2);g.stroke()});g.fillStyle='#1c1b19';g.font='700 34px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('GSA',64,66)});
+const badgeT=tex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.beginPath();g.arc(64,64,62,0,7);g.fill();['#4285f4','#ea4335','#fbbc05','#34a853'].forEach((c,i)=>{g.strokeStyle=c;g.lineWidth=10;g.beginPath();g.arc(64,64,50,i*Math.PI/2,(i+1)*Math.PI/2);g.stroke()});g.fillStyle='#1c1b19';g.font='700 34px "Inter Variable",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('GSA',64,66)});
 const badge=mesh(new THREE.CircleGeometry(.16,24),new THREE.MeshStandardMaterial({map:badgeT,roughness:.5}),-5.98,1.75,1.6,room,false);badge.rotation.y=Math.PI/2;
 cab.traverse(o=>o.userData.st='awards');pick.push(cab);
 
@@ -318,12 +330,33 @@ cv.addEventListener('pointerup',e=>{const d=down;down=null;if(!d||d.moved>8)retu
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.0008,.6,1.35)},{passive:false});
 $('prompt').onclick=()=>near&&open(near);
 
+// ---------- thumb stick on touch screens
+const joy=$('joy'),joyK=$('joyK'),jv={x:0,y:0};let jid=null;
+function joyAt(e){const r=joy.getBoundingClientRect(),R2=r.width/2;let x=(e.clientX-r.left-R2)/R2,y=(e.clientY-r.top-R2)/R2;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
+ jv.x=Math.abs(x)<.15?0:x;jv.y=Math.abs(y)<.15?0:y;joyK.style.transform=`translate(${x*R2*.6}px,${y*R2*.6}px)`}
+joy.addEventListener('pointerdown',e=>{jid=e.pointerId;try{joy.setPointerCapture(jid)}catch{}joyAt(e);unlock()});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)joyAt(e)});
+const joyEnd=e=>{if(e.pointerId!==jid)return;jid=null;jv.x=jv.y=0;joyK.style.transform=''};
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+
+// ---------- footsteps, sharing the city's sound setting (localStorage 'city-snd')
+const snd=()=>{try{return Object.assign({mute:false,sfx:true},JSON.parse(localStorage.getItem('city-snd')||'{}'))}catch{return{mute:false,sfx:true}}};
+let AC=null,stepBuf=null;
+function unlock(){if(AC||!window.AudioContext)return;AC=new AudioContext();const n=AC.sampleRate*.09|0;stepBuf=AC.createBuffer(1,n,AC.sampleRate);const d=stepBuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}
+addEventListener('pointerdown',unlock,{once:true});addEventListener('keydown',unlock,{once:true});
+function step(){const st=snd();if(!AC||st.mute||st.sfx===false)return;if(AC.state==='suspended')AC.resume();
+ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=stepBuf;s.playbackRate.value=.8+Math.random()*.3;f.type='lowpass';f.frequency.value=night?600:900;
+ g.gain.value=.22*(st.vsfx??.6);s.connect(f).connect(g).connect(AC.destination);s.start()}
+const paintSnd=()=>{const on=!snd().mute;$('sndBtn').setAttribute('aria-pressed',on);$('sndBtn').textContent=on?'🔊':'🔇'};paintSnd();
+$('sndBtn').onclick=()=>{const st=snd();st.mute=!st.mute;localStorage.setItem('city-snd',JSON.stringify(st));paintSnd();unlock()};
+addEventListener('storage',e=>{if(e.key==='city-snd')paintSnd()});
+
 // ---------- the info card
 const card=$('card');let openKey=null;
-function open(s){openKey=s.key;$('cardK').textContent=s.k;$('cardT').textContent=s.t;$('cardB').innerHTML=s.h;card.classList.add('on');
+function open(s){openKey=s.key;$('cardK').textContent=s.k;$('cardT').textContent=s.t;$('cardB').innerHTML=s.h;card.classList.add('on');document.body.classList.add('cardon');
  const n=card.querySelector('[data-nap]');if(n)n.onclick=()=>setNight(!night);
  if(s.key==='robot')wave=1.6;if(s.key==='bed'&&!night)setNight(true)}
-function close(){card.classList.remove('on');openKey=null}
+function close(){card.classList.remove('on');document.body.classList.remove('cardon');openKey=null}
 $('cardX').onclick=close;
 
 // ---------- day / night
@@ -343,7 +376,7 @@ $('helpOk').onclick=()=>{help.hidden=true;localStorage.setItem('pg-help','1');cv
 // ---------- the monitor: a terminal that keeps working
 const LINES=['adam@room:~$ go run ./cmd/api','  ✓ postgres  :5432  healthy','  ✓ redis     :6379  ready','  → listening on :8080','GET  /api/v1/coops      200  11ms','POST /api/v1/orders     201  42ms','GET  /api/v1/vendors?r=3km 200 9ms','adam@room:~$ git push origin main','  → main -> main','adam@room:~$ docker compose up -d','  ✓ 5 services up'];
 let li=0,lt=0;function drawScreen(t){if(t-lt<.45)return;lt=t;li++;sx.fillStyle='#0b0f14';sx.fillRect(0,0,512,288);sx.fillStyle='#151b23';sx.fillRect(0,0,512,22);
- ['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{sx.fillStyle=c;sx.beginPath();sx.arc(14+i*14,11,4,0,7);sx.fill()});sx.font='13px Consolas,monospace';
+ ['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{sx.fillStyle=c;sx.beginPath();sx.arc(14+i*14,11,4,0,7);sx.fill()});sx.font='13px "JetBrains Mono Variable",monospace';
  for(let k=0;k<11;k++){const l=LINES[(li+k)%LINES.length];sx.fillStyle=l.startsWith('adam')?'#8b949e':l.includes('✓')||l.includes('→')?'#3fb950':l.includes(' 201')?'#d2a8ff':'#58a6ff';sx.fillText(l,10,44+k*22)}
  if(li%2){sx.fillStyle='#2dd4bf';sx.fillRect(10,44+10*22+6,8,13)}scrT.needsUpdate=true}
 
@@ -357,14 +390,16 @@ function frame(){if(!running)return;requestAnimationFrame(frame);const dt=Math.m
  // input → direction (camera relative)
  const off=OFF.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP,camYaw).multiplyScalar(zoom);
  fw.set(-off.x,0,-off.z).normalize();rt.set(-fw.z,0,fw.x);
- const ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+ const ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jv.x,iz=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-jv.y;
+ const pace=Math.min(1,Math.hypot(ix,iz));
  dir.set(0,0,0);if(ix||iz){target=null;pending=null;dir.addScaledVector(fw,iz).addScaledVector(rt,ix)}
  else if(target){dir.subVectors(target,P);dir.y=0;if(dir.length()<.12){dir.set(0,0,0);target=null;if(pending){const s=pending;pending=null;yaw=Math.atan2(s.tag[0]-P.x,s.tag[2]-P.z);open(s)}}}
  const moving=dir.lengthSq()>0;
- if(moving){dir.normalize();const before=P.clone();P.addScaledVector(dir,3.1*dt);collide(P);
+ if(moving){dir.normalize();const before=P.clone();const v=3.1*((ix||iz)?Math.max(.45,pace):1);P.addScaledVector(dir,v*dt);collide(P);
   if(target&&P.distanceTo(before)<.2*3.1*dt){target=null;if(pending){const s=pending;pending=null;open(s)}}
   const want=Math.atan2(dir.x,dir.z);let d=want-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*12)}
- spd+=((moving?1:0)-spd)*Math.min(1,dt*10);ph+=dt*10*spd;
+ spd+=((moving?1:0)-spd)*Math.min(1,dt*10);const ph0=ph;ph+=dt*10*spd;
+ if(moving&&Math.floor(ph0/Math.PI)!==Math.floor(ph/Math.PI))step();
  A.g.position.copy(P);A.g.rotation.y=yaw;
  const sw=reduce?0:Math.sin(ph)*.7*spd;A.legL.rotation.x=sw;A.legR.rotation.x=-sw;A.armL.rotation.x=-sw*.8;A.armR.rotation.x=sw*.8;
  A.body.position.y=.5+(reduce?0:Math.abs(Math.sin(ph))*.04*spd+Math.sin(t*2)*.008*(1-spd));
@@ -387,7 +422,8 @@ function frame(){if(!running)return;requestAnimationFrame(frame);const dt=Math.m
  R.render(S,cam)}
 document.addEventListener('visibilitychange',()=>{running=!document.hidden;if(running){clock.getDelta();frame()}});
 R.shadowMap.needsUpdate=true;frame();
-requestAnimationFrame(()=>requestAnimationFrame(()=>$('ld').classList.add('done')));
+const reveal=()=>{if(loaded)return;loaded=true;requestAnimationFrame(()=>requestAnimationFrame(()=>$('ld').classList.add('done')))};
+LM.onLoad=reveal;LM.onError=()=>{};setTimeout(reveal,4000);
 // leaving for the portfolio: close the curtain first, the home page opens it again
 addEventListener('pageshow',e=>{if(e.persisted)$('ld').classList.add('done')});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="./"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button||matchMedia('(prefers-reduced-motion:reduce)').matches)return;e.preventDefault();
