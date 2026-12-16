@@ -67,9 +67,11 @@ jobs:
           set ftp:ssl-protect-data $TLS
           set ssl:verify-certificate no
           set xfer:clobber true
+          set xfer:use-temp-file true
+          set ftp:use-site-chmod false
           open --env-password -u "$FTP_USERNAME" "$FTP_SERVER"
-          mirror -R --verbose --ignore-time $skip --exclude-glob *.html --exclude-glob *.js --exclude-glob *.css --exclude-glob *.php --exclude-glob *.txt --exclude-glob *.xml --exclude-glob .htaccess dist/ $DIR/
-          mirror -R --verbose --transfer-all $skip $text dist/ $DIR/
-          mirror -R --verbose --transfer-all --include-glob *.html dist/ $DIR/
+          mirror -R --no-perms --verbose --ignore-time $skip --exclude-glob *.html --exclude-glob *.js --exclude-glob *.css --exclude-glob *.php --exclude-glob *.txt --exclude-glob *.xml --exclude-glob .htaccess dist/ $DIR/
+          mirror -R --no-perms --verbose --transfer-all $skip $text dist/ $DIR/
+          mirror -R --no-perms --verbose --transfer-all --include-glob *.html dist/ $DIR/
           LFTP
           lftp -f "$RUNNER_TEMP/deploy.lftp"
