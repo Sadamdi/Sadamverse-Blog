@@ -2,16 +2,18 @@
 
 The site is built with Astro: `npm ci`, then `npm run build`. Everything to upload is in `dist/`.
 
-## Automatic (test site)
+## Automatic
 
-The **Deploy** workflow in GitHub Actions (`.github/workflows/deploy.yml`) builds the site and uploads `dist/` to
-example.org over FTP. Start it by hand from the Actions tab. It sends only the files that changed and
-never touches `visits.json` or `stats-cache.json`.
+The **Deploy** workflow in GitHub Actions (`.github/workflows/deploy.yml`) runs on every push to `main` (and by hand
+from the Actions tab). It builds the site and uploads `dist/` over FTPS to example.org, then
+example.com. Only changed files are sent.
+
+It never uploads `visits.json`, `stats-cache.json` or `music/tracks.js`. The live track list is curated on the
+server, so a change to it has to be uploaded by hand (see below).
 
 It needs three repository secrets, added once under Settings > Secrets and variables > Actions:
 `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD` (from the hosting control panel, FTP details).
-
-The live site (example.com) stays on manual upload until the rework is approved.
+If the host refuses TLS, the repository variable `FTP_PROTOCOL` overrides the protocol.
 
 ## Manual
 
