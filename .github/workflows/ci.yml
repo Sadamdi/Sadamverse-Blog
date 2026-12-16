@@ -24,11 +24,13 @@ jobs:
       - run: npm ci
       - run: npm run check:css
       - run: npm run build
+      - name: Build the live version too, now that main is an Astro site
+        run: |
+          cd "$RUNNER_TEMP/old"
+          if [ -f package.json ]; then npm ci && npm run build && echo "OLD_DIR=$RUNNER_TEMP/old/dist" >> "$GITHUB_ENV"; else echo "OLD_DIR=$RUNNER_TEMP/old" >> "$GITHUB_ENV"; fi
       - run: npx playwright install --with-deps chromium
       - name: Compare with the live version
         run: npx playwright test
-        env:
-          OLD_DIR: ${{ runner.temp }}/old
       - uses: actions/upload-artifact@v4
         if: always()
         with:
