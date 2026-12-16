@@ -6,7 +6,8 @@ The site is built with Astro: `npm ci`, then `npm run build`. Everything to uplo
 
 The **Deploy** workflow in GitHub Actions (`.github/workflows/deploy.yml`) runs on every push to `main` (and by hand
 from the Actions tab). It builds the site and uploads `dist/` over FTPS to sadamverse.kesug.com, then
-sadamverse.wuaze.com. Only changed files are sent.
+sadamverse.wuaze.com. It uses lftp, which retries dropped connections (InfinityFree resets them often). Media is
+skipped when its size is unchanged, code and HTML are always sent, HTML last. Nothing is deleted on the server.
 
 It never uploads `visits.json`, `stats-cache.json` or `music/tracks.js`. The live track list is curated on the
 server, so a change to it has to be uploaded by hand (see below).
