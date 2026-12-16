@@ -175,9 +175,14 @@
   s.onerror=()=>end([]);setTimeout(()=>end([]),10000);s.src='https://itunes.apple.com/search?entity=song&limit=8&callback='+cb+'&term='+encodeURIComponent(q);document.head.appendChild(s)});
  const auq=q=>fetch(AU+'/v1/tracks/search?app_name=sadamverse&query='+encodeURIComponent(q)).then(r=>r.json()).then(j=>(j.data||[]).filter(x=>x.is_streamable!==false&&(!x.access||x.access.stream)).slice(0,8).map(x=>({id:'au:'+x.id,aid:x.id,src:'audius',a:x.user&&x.user.name||'unknown',t:x.title,c:x.artwork&&(x.artwork['480x480']||x.artwork['150x150'])||'',d:x.duration}))).catch(()=>[]);
  const PIPED=['https://api.piped.private.coffee','https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://api.piped.yt'];
- const ytq=async q=>{for(const h of PIPED){try{const r=await fetch(h+'/search?filter=music_songs&q='+encodeURIComponent(q),{signal:AbortSignal.timeout(6000)});if(!r.ok)continue;const j=await r.json();
-   const v=(j.items||[]).filter(x=>x.type==='stream'&&x.url).slice(0,8).map(x=>{const id=(x.url.match(/v=([\w-]{11})/)||[])[1];return id&&{id:'yt:'+id,vid:id,src:'yt',a:(x.uploaderName||'').replace(/ - Topic$/,''),t:x.title,c:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,d:x.duration}}).filter(Boolean);
-   if(v.length)return v}catch{}}return[]};
+ // public Piped hosts come and go: ask them all at once, take the first useful answer, and skip a host that failed in the last 30 min
+ const PD='mp-piped-dead',dead=()=>{try{const o=JSON.parse(localStorage.getItem(PD)||'{}'),t=Date.now();for(const k in o)if(t-o[k]>18e5)delete o[k];return o}catch{return{}}},
+  bury=h=>{try{const o=dead();o[h]=Date.now();localStorage.setItem(PD,JSON.stringify(o))}catch{}};
+ const ytOne=async(h,q,sig)=>{const r=await fetch(h+'/search?filter=music_songs&q='+encodeURIComponent(q),{signal:sig});if(!r.ok)throw 0;const j=await r.json();
+   const v=(j.items||[]).filter(x=>x.type==='stream'&&typeof x.url==='string').slice(0,8).map(x=>{const id=(x.url.match(/v=([\w-]{11})/)||[])[1];return id&&{id:'yt:'+id,vid:id,src:'yt',a:String(x.uploaderName||'').replace(/ - Topic$/,''),t:String(x.title||''),c:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,d:+x.duration||0}}).filter(Boolean);
+   if(!v.length)throw 0;return v};
+ const ytq=async q=>{const d=dead();let hs=PIPED.filter(h=>!d[h]);if(!hs.length)hs=PIPED;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),7000);
+   try{return await Promise.any(hs.map(h=>ytOne(h,q,ac.signal).catch(e=>{if(!ac.signal.aborted)bury(h);throw e})))}catch{return[]}finally{clearTimeout(tm);ac.abort()}};
  const inLib=id=>lib.find(t=>t.id===id);
  function shR(){$('mpRes').innerHTML=found.length?found.map((t,i)=>`<li data-r="${i}"><img src="${esc(t.c)}" alt="" loading="lazy"><span class="tt"><b>${esc(t.t)}</b> <span>· ${esc(t.a)}</span><br><span class="tg ${t.src==='itunes'?'prv':'full'}">${t.src==='yt'?'full · youtube':t.src==='audius'?'full · audius':'30s preview · itunes'}</span> <span>${fmt(t.d)}</span></span><button type="button" class="ad${inLib(t.id)?' ok':''}" data-ad="${i}" aria-label="Add to playlist">${inLib(t.id)?'✓':'+'}</button></li>`).join(''):'<li class="c">// nothing found. try another spelling</li>'}
  $('mpQ').onsubmit=async e=>{e.preventDefault();const q=$('mpQi').value.trim();if(!q)return;const n=++qn;$('mpRes').innerHTML='<li class="c">// searching…</li>';

@@ -11,7 +11,8 @@ last. Media is sent only if it is not on the server yet: to replace an image or 
 Nothing is deleted on the server.
 
 It never uploads `visits.json`, `stats-cache.json` or `music/tracks.js`. The live track list is curated on the
-server, so a change to it has to be uploaded by hand (see below).
+server, so a change to it has to be uploaded by hand (see below). `public/.htaccess` stops anyone from opening
+`visits.json` and `stats-cache.json` in a browser; only `stats.php` reads them.
 
 It needs three repository secrets, added once under Settings > Secrets and variables > Actions:
 `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD` (from the InfinityFree control panel, FTP details).
