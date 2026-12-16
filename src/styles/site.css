@@ -662,3 +662,7 @@ dialog{width:min(1180px,96vw);max-height:94vh}
 .dock{margin-right:env(safe-area-inset-right,0px)}
 @supports (height:100svh){.hero{height:100svh}.ft.up:not(.big) .ccard{max-height:calc(100dvh - 150px)}}
 @media (prefers-reduced-motion:reduce){.skip{transition:none}}
+nav ul a[aria-current]{color:var(--tx);text-decoration:underline;text-decoration-color:var(--ac);text-decoration-thickness:2px;text-underline-offset:6px}
+#f [aria-invalid=true]{border-color:#dc2626;box-shadow:0 0 0 3px color-mix(in srgb,#dc2626 18%,transparent)}
+/* finger-sized targets on touch screens (44 px), without changing the desktop look */
+@media (pointer:coarse){.chip,#sksp,.tmore{min-height:44px}.contact .links a,#grid .card a{display:inline-flex;align-items:center;min-height:44px}}

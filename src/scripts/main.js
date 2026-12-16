@@ -17,6 +17,9 @@ const roles=['Backend Engineer','System Architect','AI Agent Builder','Technolog
 import('./hero-scene.js').then(m=>m.default({$,reduce}));
 const cl=v=>Math.min(1,Math.max(0,v));
 
+// ---- nav: the link of the section in view is marked, like the dock on phones
+{const links=[...document.querySelectorAll('nav ul a[href^="#"]')],io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+ links.forEach(a=>{const t=document.querySelector(a.getAttribute('href'));if(t)io2.observe(t)})}
 // ---- misc
 const EM=['sultanadamr','gmail.com'].join('@');document.querySelectorAll('.em').forEach(e=>e.textContent=EM);
 document.querySelectorAll('.em-link').forEach(a=>a.href='mailto:'+EM);
@@ -29,7 +32,9 @@ document.querySelectorAll('[data-n],.reveal,.ti').forEach(el=>io.observe(el));
 // live numbers: project count from the data file, GitHub + visit counter from stats.php (falls back to the last known values)
 {const put=(id,v)=>{const el=$(id);if(!el||!(v>0))return;el.dataset.n=v;if(el.textContent!=='0')el.textContent=(+v).toLocaleString('en')};
 if(window.PROJECTS)put('stP',PROJECTS.length);
-if(location.protocol.startsWith('http')&&!/localhost|127\.0/.test(location.hostname)){const live=(q,n)=>fetch('stats.php'+q,{cache:'no-store'}).then(r=>r.json()).then(d=>{put('stC',d.commits);put('stR',d.repos);put('stV',d.total_views||d.views)}).catch(()=>{if(n)setTimeout(()=>live('',n-1),1500)});live('?hit=1',2)}}
+// last numbers stats.php gave this browser, so a slow or failed request never shows older ones
+try{const o=JSON.parse(localStorage.getItem('stats')||'null');if(o){put('stC',o.c);put('stR',o.r);put('stV',o.v)}}catch{}
+if(location.protocol.startsWith('http')&&!/localhost|127\.0/.test(location.hostname)){const live=(q,n)=>fetch('stats.php'+q,{cache:'no-store'}).then(r=>r.json()).then(d=>{put('stC',d.commits);put('stR',d.repos);put('stV',d.total_views||d.views);try{localStorage.setItem('stats',JSON.stringify({c:d.commits,r:d.repos,v:d.total_views||d.views}))}catch{}}).catch(()=>{if(n)setTimeout(()=>live('',n-1),1500)});live('?hit=1',2)}}
 
 // ---- skills: grayscale logos drifting left, hover eases to a stop and shows colour + name (old site behaviour)
 // logos are copied into src/assets/icons by scripts/vendor-icons.mjs and bundled, so nothing loads from a CDN
@@ -191,6 +196,7 @@ function thumbs(){const L=vis();$('vt').innerHTML=L.map((m,k)=>`<button class="$
  $('vt').querySelectorAll('button').forEach((b,k)=>b.onclick=()=>show(k));show(0)}
 $('vp').onclick=()=>show(ci-1);$('vn').onclick=()=>show(ci+1);
 dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(ci-1);if(e.key==='ArrowRight')show(ci+1)});
+{let sx=null;$('vs').addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')sx=[e.clientX,e.clientY]});$('vs').addEventListener('pointerup',e=>{if(!sx)return;const dx=e.clientX-sx[0],dy=e.clientY-sx[1];sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)show(ci+(dx<0?1:-1))});$('vs').addEventListener('pointercancel',()=>sx=null)}
 function overview(p){return `${p.private&&p.facts?.length?`<div class="facts">${p.facts.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`:''}
  <p style="font-size:18px">${esc(p.desc)}</p>${p.fe||p.be?`<div class="dfb"><div><b>Frontend</b>${esc(p.fe||'—')}</div><div><b>Backend</b>${esc(p.be||'—')}</div></div>`:''}
  ${p.private?`<p style="color:var(--mu)">The code is private, so this page shows an overview and real screens only.</p>`:''}`}
@@ -211,17 +217,22 @@ function open_(i){const p=cur=P[i];kf='all';
   <div><dt>Languages</dt><dd class="tags">${p.langs.map(l=>`<span>${esc(l)}</span>`).join('')}</dd></div>
   ${p.topics?.length?`<div><dt>Topics</dt><dd class="tags">${p.topics.map(l=>`<span>${esc(l)}</span>`).join('')}</dd></div>`:''}
   ${p.updated?`<div><dt>Last update</dt><dd>${p.updated}</dd></div>`:''}${p.media.length?`<div><dt>Media</dt><dd>${cnt_(p)||p.media.length+' items'}</dd></div>`:''}</dl>`;
- dlg.showModal();dlg.scrollTop=0;if(!location.hash.startsWith('#project/'))backHash=location.hash;setHash('#project/'+pslug(p.name))}
+ dlg.showModal();dlg.scrollTop=0;if(!location.hash.startsWith('#p/'))backHash=location.hash;setHash('#p/'+pslug(p.name))}
 grid.addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('.card');if(c)open_(c.dataset.i)});
 grid.addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest('.card');if(c)open_(c.dataset.i)}});
 $('dx').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 window.__open=open_;
-// deep links: #project/<name> opens that project's details, so one project can be shared on its own
+// deep links: #p/<name> opens that project's details, so one project can be shared on its own
 const pslug=n=>n.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');let backHash='';
 const setHash=h=>history.replaceState(history.state,'',location.pathname+location.search+h);
-dlg.addEventListener('close',()=>{if(location.hash.startsWith('#project/'))setHash(backHash)});
-function openFromHash(){const m=location.hash.match(/^#project\/([\w-]+)$/);if(!m)return;const i=P.findIndex(p=>pslug(p.name)===m[1]);if(i>=0&&!dlg.open){backHash='#more';open_(i)}}
+dlg.addEventListener('close',()=>{if(location.hash.startsWith('#p/'))setHash(backHash)});
+function openFromHash(){const m=location.hash.match(/^#p\/([\w-]+)$/);if(!m)return;const i=P.findIndex(p=>pslug(p.name)===m[1]);if(i>=0&&!dlg.open){backHash='#more';open_(i)}}
 addEventListener('hashchange',openFromHash);openFromHash();
+// contact: check each field when it is left and answer in the response panel, like an API would
+{const st=$('rst'),code=$('code'),why={name:'name is empty',email:'email looks wrong',message:'message is empty'};
+ $('f').querySelectorAll('input[required],textarea[required]').forEach(el=>{
+  el.addEventListener('blur',()=>{if(!el.value&&el.name!=='email')return;const bad=!el.checkValidity();el.setAttribute('aria-invalid',bad);if(bad){code.textContent='422 Unprocessable';st.textContent=why[el.name];$('resp').classList.add('on')}});
+  el.addEventListener('input',()=>{if(el.getAttribute('aria-invalid')==='true'&&el.checkValidity()){el.setAttribute('aria-invalid','false');code.textContent='202 Accepted';st.textContent='waiting for your request'}})})}
 $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target),b=e.target.querySelector('button');
  b.textContent='Sending…';b.disabled=true;const fm=e.target;if(!reduce){fm.classList.add('fold');setTimeout(()=>fly(fm),420)};d.append('_subject','Portfolio: message from '+d.get('name'));
  const st=$('rst'),code=$('code');
