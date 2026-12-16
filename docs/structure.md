@@ -6,7 +6,9 @@ src/
   layouts/Base.astro      <head> (meta, JSON-LD, canonical) and the page shell
   components/*.astro      one file per section, in page order (table below)
   styles/site.css         all page CSS (page, player and footer city share it)
-  scripts/main.js         main module: hero scene, skills, projects, stats, contact, city loader
+  scripts/main.js         main module: skills, projects, stats, contact, city loader; loads hero-scene.js
+  scripts/hero-scene.js   the three.js desk in the hero, its own chunk so three.js doesn't hold up the page
+  assets/icons/           skill and social logos, written by scripts/vendor-icons.mjs (no CDN at runtime)
   scripts/dock.js         the floating section nav on mobile
 public/                   copied to dist/ as is, under the same names
   js/player.js            music player (classic script, uses window.TRACKS)

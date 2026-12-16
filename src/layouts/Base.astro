@@ -1,6 +1,11 @@
 ---
 // Page shell: everything that sat in <head> of the old index.html, moved as is.
+// fonts are self-hosted from npm (OFL), so nothing loads from Google Fonts
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
 import '../styles/site.css';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import monoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 ---
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -37,6 +42,8 @@ import '../styles/site.css';
  "sameAs":["https://github.com/Sadamdi","https://www.linkedin.com/in/sulthan-adam-rahmadi/","https://www.instagram.com/_sulthan_adam_/","https://sadamverse.kesug.com/"]},
 {"@type":"WebSite","@id":"https://sadamverse.wuaze.com/#site","name":"Sadamverse","alternateName":"Sulthan Adam Rahmadi portfolio","url":"https://sadamverse.wuaze.com/","inLanguage":"en","about":{"@id":"https://sadamverse.wuaze.com/#person"}},
 {"@type":"ProfilePage","url":"https://sadamverse.wuaze.com/","mainEntity":{"@id":"https://sadamverse.wuaze.com/#person"},"name":"Sulthan Adam Rahmadi · Backend Engineer"}]}</script>
+<link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin>
+<link rel="preload" as="font" type="font/woff2" href={monoLatin} crossorigin>
 <link rel="canonical" href="https://sadamverse.wuaze.com/">
 
 
