@@ -1,0 +1,44 @@
+# Uploads dist/ to hosting over FTP. Only changed files are sent; files this workflow uploaded
+# earlier and that no longer exist are removed. visits.json and stats-cache.json (written by stats.php) are never touched.
+#
+# Runs only when started by hand from the Actions tab. For now the only target is the test site
+# example.org; the live site stays on manual upload until the rework is approved.
+#
+# Needs three repository secrets (Settings > Secrets and variables > Actions):
+#   FTP_SERVER    the FTP host shown in the hosting control panel
+#   FTP_USERNAME  the FTP user (the account name)
+#   FTP_PASSWORD  the FTP password
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to upload
+        type: choice
+        options:
+          - staging (example.org)
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: /example.org/htdocs/
+          exclude: |
+            visits.json
+            stats-cache.json
