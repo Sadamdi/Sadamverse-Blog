@@ -227,6 +227,8 @@ dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(ci-1);if(e.key===
 function overview(p){return `${p.private&&p.facts?.length?`<div class="facts">${p.facts.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`:''}
  <p style="font-size:18px">${esc(p.desc)}</p>${p.fe||p.be?`<div class="dfb"><div><b>Frontend</b>${esc(p.fe||'—')}</div><div><b>Backend</b>${esc(p.be||'—')}</div></div>`:''}
  ${p.private?`<p style="color:var(--mu)">The code is private, so this page shows an overview and real screens only.</p>`:''}`}
+// the READMEs live in their own file (most of the project data's weight); it loads the first time a dialog with one opens
+let rmP=null;const readmes=()=>rmP||(rmP=new Promise(r=>{const t=document.createElement('script');t.src='assets/readmes.js?v='+(window.RMV||'');t.onload=t.onerror=()=>{if(!window.READMES)rmP=null;r()};document.head.appendChild(t)}));
 function open_(i){const p=cur=P[i];kf='all';
  $('dk').textContent=p.private?'private repository · overview only':`github.com/Sadamdi/${p.repo}`;$('dt').textContent=p.name;$('dd').textContent=p.role||p.desc;
  $('dl').innerHTML=(p.demo?`<a class="btn p s" href="${p.demo}" target="_blank" rel="noopener">Live demo ↗</a>`:'')+(p.url?`<a class="btn s" href="${p.url}" target="_blank" rel="noopener">View repository ↗</a>`:'');
@@ -235,8 +237,11 @@ function open_(i){const p=cur=P[i];kf='all';
  $('vk').innerHTML=kinds.length>1?['all',...kinds].map(k=>`<button class="chip" data-k="${k}" aria-pressed="${k==='all'}">${k==='all'?'All':KN[k]} ${k==='all'?p.media.length:p.media.filter(m=>(m.kind==='design'?'web':m.kind)===k).length}</button>`).join(''):'';
  $('vk').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('vk').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));kf=b.dataset.k;thumbs()});
  if(p.media.length)thumbs();
- const hasRm=!p.private&&p.readme;$('tRm').hidden=!hasRm;
- const tab=w=>{$('tOv').setAttribute('aria-pressed',w==='ov');$('tRm').setAttribute('aria-pressed',w==='rm');$('dm').innerHTML=w==='rm'?p.readme:overview(p)};
+ const hasRm=!p.private&&p.readme;$('tRm').hidden=!hasRm;if(hasRm)readmes();
+ const tab=w=>{$('tOv').setAttribute('aria-pressed',w==='ov');$('tRm').setAttribute('aria-pressed',w==='rm');
+  if(w!=='rm'){$('dm').innerHTML=overview(p);return}
+  const put=()=>{if(cur===p&&$('tRm').getAttribute('aria-pressed')==='true')$('dm').innerHTML=(window.READMES||{})[p.repo]||(typeof p.readme==='string'&&p.readme)||'<p style="color:var(--mu)">The README could not be loaded. <a href="'+p.url+'" target="_blank" rel="noopener">Read it on GitHub ↗</a></p>'};
+  if(window.READMES||typeof p.readme==='string')put();else{$('dm').innerHTML='<p class="rm-wait">$ cat README.md…</p>';readmes().then(put)}};
  $('tOv').onclick=()=>tab('ov');$('tRm').onclick=()=>tab('rm');tab('ov');
  $('di').innerHTML=`<dl>${p.role?`<div><dt>Role</dt><dd>${esc(p.role)}</dd></div>`:''}
   <div><dt>Category</dt><dd>${esc(p.cat.split(' ').join(' · '))}</dd></div>
@@ -283,3 +288,6 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
   .finally(()=>{setTimeout(()=>e.target.classList.remove('fold'),reduce?0:1500);$('resp').classList.add('on');b.disabled=false;b.textContent='Send request →'})});
 // voxel section art: build once when it comes into view, float only while visible
 {const vxs=document.querySelectorAll('.vx');if(vxs.length){const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.classList.add('in');v.classList.toggle('on',e.isIntersecting)}),{threshold:.3});vxs.forEach(v=>vio.observe(v))}}
+// section titles decode like terminal output, and the optional 8-bit click sounds
+import('./decode.js').then(m=>m.default({reduce})).catch(()=>{});
+import('./sfx.js').then(m=>m.default()).catch(()=>{});

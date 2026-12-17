@@ -37,8 +37,8 @@ const cache = {}; const shape = k => cache[k] || (cache[k] = SHAPES[k]());
 export default function voxelFx({ reduce }) {
  if (reduce) return null;
  const coarse = matchMedia('(pointer:coarse)').matches, mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
- // slow phones skip the scroll layer (the CSS tilt-ins stay); the intro and the burst still run there
- const bgOK = !coarse && !(navigator.connection && navigator.connection.saveData) && !(coarse && (mem <= 3 || cores <= 4));
+ // data saver and very small devices skip the scroll layer (the CSS voxel art stays); the intro and the burst still run there
+ const bgOK = !(navigator.connection && navigator.connection.saveData) && !(coarse && (mem <= 2 || cores <= 2));
  const canvas = document.createElement('canvas'); canvas.className = 'm3-vx'; canvas.setAttribute('aria-hidden', 'true'); document.body.prepend(canvas);
  let renderer;
  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2, alpha: true, powerPreference: 'low-power' }) } catch { canvas.remove(); return null }
@@ -75,12 +75,16 @@ export default function voxelFx({ reduce }) {
  const size = () => { vw = innerWidth; vh = innerHeight; renderer.setSize(vw, vh, false); cam.aspect = vw / vh; cam.updateProjectionMatrix(); visH = 2 * 60 * Math.tan(THREE.MathUtils.degToRad(17.5)); visW = visH * cam.aspect; place(); kick() };
  const narrow = () => vw <= 860;
  let key = null, prog = 0, lean = 0;
- // the shape stands in the free margin beside the content on wide screens, else as a small figure in the bottom-right corner (beside the player pill on phones)
+ // the shape stands in the free margin beside the content on wide screens. Without a margin (phones, narrow windows)
+ // the same figure peeks in at the bottom-right corner when a new section arrives, then fades out (see pick)
+ const wide = () => (vw - Math.min(1200, vw - 48)) / 2 >= 150;
  function place() {
   if (mode === 'top') return;
-  const gut = (vw - Math.min(1200, vw - 48)) / 2, wide = gut >= 150, px = Math.min(210, gut * .72);
-  group.visible = wide;
-  const cx = vw - gut / 2, cy = Math.max(84 + px * .75, vh * .6 - (key === 'rocket' ? prog * vh * .8 : 0)), k = visH / vh;
+  const gut = (vw - Math.min(1200, vw - 48)) / 2, k = visH / vh;
+  let px, cx, cy;
+  if (wide()) { px = Math.min(210, gut * .72); cx = vw - gut / 2; cy = Math.max(84 + px * .75, vh * .6 - (key === 'rocket' ? prog * vh * .8 : 0)) }
+  else { px = narrow() ? 70 : 96; cx = vw - px * .72 - 12; cy = vh - px * .8 - (narrow() ? 20 : 28) }
+  group.visible = true;
   group.scale.setScalar(px * k / 14); group.position.set((cx - vw / 2) * k, (vh / 2 - cy) * k, 0) }
  const setMode = m => { mode = m; group.visible = true; canvas.classList.toggle('top', m === 'top'); if (m === 'bg') { group.rotation.set(.35, 0, 0); place() } };
 
@@ -106,8 +110,12 @@ export default function voxelFx({ reduce }) {
  // ---- scroll layer: the section across the middle of the screen picks the shape; the hero and the footer city have their own scenes
  const SEC = { skills: 'stack', work: 'desk', more: 'crates', resume: 'doc', contact: 'rocket', playground: 'rocket' };
  let active = null, intro = !!document.getElementById('m3i');
- const pick = id => { active = id; if (intro || mode !== 'bg' || !bgOK) return; const k = SEC[id] || null; canvas.classList.toggle('on', !!k);
-  if (k && k !== key) { key = k; morph(k) } else if (!k) kick(700) };
+ let peekT = 0;
+ const pick = id => { active = id; if (intro || mode !== 'bg' || !bgOK) return; const k = SEC[id] || null;
+  if (wide()) { clearTimeout(peekT); canvas.classList.toggle('on', !!k); if (k && k !== key) { key = k; morph(k) } else if (!k) kick(700); return }
+  // no margin: show the new shape for a moment, then let it fade and the loop stop
+  if (!k || k === key) { if (!k) { key = null; canvas.classList.remove('on'); kick(700) } return }
+  key = k; morph(k); canvas.classList.add('on'); clearTimeout(peekT); peekT = setTimeout(() => { if (mode === 'bg') { canvas.classList.remove('on'); kick(700) } }, 2600) };
  if (bgOK) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) pick(e.target.id || 'ft') }), { rootMargin: '-50% 0px -50% 0px' });
   ['top', ...Object.keys(SEC)].forEach(id => { const el = document.getElementById(id); if (el) io.observe(el) });
