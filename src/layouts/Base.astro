@@ -9,6 +9,7 @@ import '../styles/player.css';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import monoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import pixLatin from '@fontsource/departure-mono/files/departure-mono-latin-400-normal.woff2?url';
+import { GOOGLE_SITE_VERIFICATION } from '../seo';
 ---
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -27,14 +28,16 @@ import pixLatin from '@fontsource/departure-mono/files/departure-mono-latin-400-
 <meta property="og:title" content="Sulthan Adam Rahmadi (Sadamdi) · Backend Engineer">
 <meta property="og:description" content="Backend engineer in Malang: Go, TypeScript, Node.js, PostgreSQL. Lead GDGOC UIN Malang 2026/2027. Projects, resume and CV.">
 <meta property="og:url" content="__SITE_URL__/">
-<meta property="og:image" content="__SITE_URL__/assets/og.jpg">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="__SITE_URL__/assets/og-sadamverse.jpg">
+<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SADAM spelled in teal voxel cubes above the name Sulthan Adam Rahmadi, Backend Engineer">
 <meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="id_ID">
 <meta property="profile:first_name" content="Sulthan Adam"><meta property="profile:last_name" content="Rahmadi"><meta property="profile:username" content="Sadamdi">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sulthan Adam Rahmadi (Sadamdi) · Backend Engineer">
 <meta name="twitter:description" content="Backend engineer in Malang: Go, TypeScript, Node.js. Lead GDGOC UIN Malang 2026/2027.">
-<meta name="twitter:image" content="__SITE_URL__/assets/og.jpg">
+<meta name="twitter:image" content="__SITE_URL__/assets/og-sadamverse.jpg">
+<meta name="twitter:image:alt" content="SADAM spelled in teal voxel cubes above the name Sulthan Adam Rahmadi, Backend Engineer">
 <link rel="apple-touch-icon" href="assets/foto.png">
 <script is:inline type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"Person","@id":"__SITE_URL__/#person","name":"Sulthan Adam Rahmadi","alternateName":["Sadamdi","Sulthan Adam","Adam Rahmadi"],"jobTitle":"Backend Engineer","url":"__SITE_URL__/","image":"__SITE_URL__/assets/foto.png",
@@ -50,6 +53,7 @@ import pixLatin from '@fontsource/departure-mono/files/departure-mono-latin-400-
 <link rel="preload" as="font" type="font/woff2" href={monoLatin} crossorigin>
 <link rel="preload" as="font" type="font/woff2" href={pixLatin} crossorigin>
 <link rel="canonical" href="__SITE_URL__/">
+{GOOGLE_SITE_VERIFICATION.filter(Boolean).map(t => <meta name="google-site-verification" content={t}>)}
 
 
 <link rel="icon" href="assets/foto.png">
