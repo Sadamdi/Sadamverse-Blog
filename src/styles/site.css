@@ -170,6 +170,7 @@ footer{padding:40px 0;font:13px var(--mono);color:var(--mu);display:flex;justify
 :root[data-theme=dark] .btn.p{color:#0e0f0e}
 .tog{width:52px;height:28px;border-radius:14px;border:1px solid var(--line);background:var(--panel);position:relative;cursor:pointer}
 .tog:after{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--tx);transition:transform .25s}
+.sfx{width:32px;height:28px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--mu);cursor:pointer;display:grid;place-items:center;padding:0}.sfx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}.sfx svg path:first-child{fill:currentColor}.sfx .w{display:none}.sfx[aria-pressed=true]{color:var(--ac);border-color:var(--ac)}.sfx[aria-pressed=true] .w{display:inline}.sfx[aria-pressed=true] .x{display:none}.sfx:hover{color:var(--tx)}
 :root[data-theme=dark] .tog:after{transform:translateX(24px)}
 nav .r{display:flex;gap:12px;align-items:center}
 .marq{background:var(--ink);color:#e6edf3;overflow:hidden;white-space:nowrap;font:500 16px var(--mono);padding:20px 0}
@@ -216,6 +217,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.8,.2,1)}@keyframes pop{from{opac
 .md pre{background:var(--ink);color:#e6edf3;padding:16px;border-radius:10px;overflow:auto;font:13px/1.6 var(--mono)}.md code{font-family:var(--mono);font-size:.9em}
 .md :not(pre)>code{background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-radius:5px}
 .md table{border-collapse:collapse;display:block;overflow:auto;margin:16px 0}.md td,.md th{border:1px solid var(--line);padding:6px 12px}
+.md .rm-wait{font:14px/1.6 var(--mono);color:var(--mu)}.md .rm-wait::after{content:"_";animation:blink 1s steps(1) infinite}
 .md blockquote{margin:0;padding-left:16px;border-left:3px solid var(--ac);color:var(--mu)}.md a{color:var(--ac)}
 .facts{display:flex;gap:40px;margin:8px 0 20px}.facts b{display:block;font-size:34px;letter-spacing:-.02em}.facts span{font:12px var(--mono);color:var(--mu)}
 .card .shot img[src$=".svg"]{object-fit:contain;background:#101826}

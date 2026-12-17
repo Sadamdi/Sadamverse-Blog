@@ -84,5 +84,11 @@ for r in repos:
 out.sort(key=lambda p:(ORDER.index(p['repo']) if p['repo'] in ORDER else 99,p['updated']),reverse=False)
 out.sort(key=lambda p:(ORDER.index(p['repo']) if p['repo'] in ORDER else 99))
 out=PRIVATE[:2]+out[:3]+[PRIVATE[2]]+out[3:]
-open(OUT,'w',encoding='utf-8').write('window.PROJECTS='+json.dumps(out,ensure_ascii=False)+';')
+# the READMEs are most of the weight and only show in the project dialog, so they go in their own file, loaded on open
+rm={}
+for p in out:
+    if p.get('readme'): rm[p['repo']]=p['readme']; p['readme']=1
+    elif 'readme' in p: p['readme']=0
+open(OUT,'w',encoding='utf-8').write('window.PROJECTS='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';')
+open(os.path.join(os.path.dirname(OUT),'readmes.js'),'w',encoding='utf-8').write('window.READMES='+json.dumps(rm,ensure_ascii=False,separators=(',',':'))+';')
 print(len(out),'projects ->',OUT)
