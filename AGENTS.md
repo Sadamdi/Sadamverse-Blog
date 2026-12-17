@@ -5,7 +5,7 @@ Guide for AI coding agents (Claude Code, Cursor, Copilot, Codex, Gemini and othe
 ## Project
 
 A static, single-page portfolio built with Astro (static output, no server code besides `stats.php`).
-`npm run build` writes plain files to `dist/`, which is what goes to hosting.
+`npm run build` writes plain files to `dist/`, which is what goes to the web host.
 
 - Markup: one component per section in `src/components/`, put together in `src/pages/index.astro`.
 - CSS: `src/styles/site.css`. JS: `src/scripts/` (bundled) and `public/js/` (classic scripts, copied as is).
@@ -18,7 +18,7 @@ Project data is in `public/assets/projects.js` (`window.PROJECTS`) and `public/a
 
 - **No AI attribution anywhere:** no `Co-Authored-By` for an AI, no `noreply@anthropic.com`, no "Generated with ...". This applies to commits, PRs, releases and files. Check `git log -1 --format=%B` before every push.
 - **Never invent facts.** Numbers, roles, dates and awards come from the owner only. The stats terminal, timeline and project metrics must stay true.
-- **Keep it light.** Astro builds the site to static files; no client-side framework (React, Vue and the like) and no server runtime, because hosting serves only static files and PHP. Add a library only when the plan in the rework doc names it. A new 3D effect uses CSS 3D, or three.js from npm. It must:
+- **Keep it light.** Astro builds the site to static files; no client-side framework (React, Vue and the like) and no server runtime, because the host serves only static files and PHP. Add a library only when the plan in the rework doc names it. A new 3D effect uses CSS 3D, or three.js from npm. It must:
   - pause when offscreen (IntersectionObserver);
   - respect `prefers-reduced-motion`.
 - **Mobile is its own layout.** The breakpoint is `max-width:860px`. Verify at 412 px and 1440 px (`npx playwright test` does both) with:
@@ -112,7 +112,7 @@ Gotchas we hit:
 - `docs/structure.md`: files and every section of the page.
 - `docs/content.md`: projects, screenshots, the stats terminal and the timeline.
 - `docs/player.md`: the music player, songs and lyrics.
-- `docs/deploy.md`: hosting, both domains, which files go where.
+- `docs/deploy.md`: auto deploy and the secrets it needs. Never write the host name or domains into the repo.
 - This file: rules, the footer city, gotchas.
 
 Keep these up to date in the same commit as the change, so another agent can pick the work up.
@@ -122,4 +122,4 @@ Keep these up to date in the same commit as the change, so another agent can pic
 The skills used to build this site live in `SKILLS\` (see its `README.md`), each linked into `~/.claude/skills`:
 
 - `anti-slop`, `impeccable`, `taste-skill`, `humanizer`;
-- `adam-workflows`: `hosting-deploy`, `playwright-viewport-check`, `lyric-forced-alignment`, `no-ai-attribution-commit`, `anchored-html-patch`.
+- `adam-workflows`: `playwright-viewport-check`, `lyric-forced-alignment`, `no-ai-attribution-commit`, `anchored-html-patch`.

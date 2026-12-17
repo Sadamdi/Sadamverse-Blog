@@ -1,14 +1,15 @@
-# Builds the site and uploads dist/ to both hosting domains over FTPS, on every push to main
+# Builds the site and uploads dist/ to both domains over FTPS, on every push to main
 # (or by hand from the Actions tab). Only changed files are sent.
 #
 # Never uploaded, so the copy on the server stays as it is:
 #   visits.json, stats-cache.json   written by stats.php
 #   music/tracks.js                 the live track list is curated on the server; upload it by hand
 #
-# Needs three repository secrets (Settings > Secrets and variables > Actions):
-#   FTP_SERVER    the FTP host shown in the hosting control panel
+# Needs these repository secrets (Settings > Secrets and variables > Actions):
+#   FTP_SERVER    the FTP host
 #   FTP_USERNAME  the FTP user (the account name)
 #   FTP_PASSWORD  the FTP password
+#   SITE_DOMAIN_MAIN, SITE_DOMAIN_ALT  the two domains, without https://; also the folder names on the server
 # Optional repository variable FTP_PROTOCOL: defaults to ftps. Set it only if the host refuses TLS.
 name: Deploy
 
@@ -31,8 +32,8 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        domain: [example.org, example.com]
-    name: ${{ matrix.domain }}
+        target: [ALT, MAIN]
+    name: deploy ${{ matrix.target }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,7 +42,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      # lftp instead of a one-shot action: hosting often resets the data connection mid-transfer,
+      # the source keeps placeholders, the real addresses live in secrets
+      - name: Fill in the site addresses
+        env:
+          MAIN: ${{ secrets.SITE_DOMAIN_MAIN }}
+          ALT: ${{ secrets.SITE_DOMAIN_ALT }}
+        run: |
+          test -n "$MAIN" && test -n "$ALT"
+          find dist -type f \( -name '*.html' -o -name '*.xml' -o -name '*.txt' \) -exec sed -i "s|__SITE_URL__|https://$MAIN|g; s|__SITE_ALT_URL__|https://$ALT|g" {} +
+      # lftp instead of a one-shot action: the host often resets the data connection mid-transfer,
       # and lftp retries and skips what is already there. HTML goes last, so a page never points at
       # files that have not arrived yet. Nothing is deleted on the server.
       - name: Upload over FTP
@@ -51,7 +60,7 @@ jobs:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           TLS: ${{ (vars.FTP_PROTOCOL || 'ftps') == 'ftps' }}
-          DIR: /${{ matrix.domain }}/htdocs
+          DIR: /${{ secrets[format('SITE_DOMAIN_{0}', matrix.target)] }}/htdocs
         run: |
           command -v lftp >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq lftp; }
           skip="--exclude-glob visits.json --exclude-glob stats-cache.json --exclude music/tracks.js"

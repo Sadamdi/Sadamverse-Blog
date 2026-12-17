@@ -5,44 +5,18 @@ The site is built with Astro: `npm ci`, then `npm run build`. Everything to uplo
 ## Automatic
 
 The **Deploy** workflow in GitHub Actions (`.github/workflows/deploy.yml`) runs on every push to `main` (and by hand
-from the Actions tab). It builds the site and uploads `dist/` over FTPS to example.org, then
-example.com. It uses lftp, which retries dropped connections (hosting resets them often). Code and HTML are always sent, HTML
-last. Media is sent only if it is not on the server yet: to replace an image or mp3 under the same name, upload it by hand.
-Nothing is deleted on the server.
+from the Actions tab). It builds the site and uploads `dist/` over FTPS to both domains. Code and HTML are always sent,
+HTML last. Media is sent only if it is not on the server yet: to replace an image, PDF or mp3 under the same name, upload
+it by hand. Nothing is deleted on the server.
 
-It never uploads `visits.json`, `stats-cache.json` or `music/tracks.js`. The live track list is curated on the
-server, so a change to it has to be uploaded by hand (see below). `public/.htaccess` stops anyone from opening
-`visits.json` and `stats-cache.json` in a browser; only `stats.php` reads them.
+It never uploads `visits.json`, `stats-cache.json` or `music/tracks.js`. The live track list is curated on the server.
 
-It needs three repository secrets, added once under Settings > Secrets and variables > Actions:
-`FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD` (from the hosting control panel, FTP details).
-If the host refuses TLS, the repository variable `FTP_PROTOCOL` overrides the protocol.
+Hosting details are not in the repository. They are repository secrets (Settings > Secrets and variables > Actions):
+`FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `SITE_DOMAIN_MAIN` and `SITE_DOMAIN_ALT`. The source uses the placeholders
+`__SITE_URL__` and `__SITE_ALT_URL__`, which the workflow fills in after the build. If the host refuses TLS, the
+repository variable `FTP_PROTOCOL` overrides the protocol.
 
 ## Manual
 
-The site is hosted on hosting (account `if0_x`), under two domains with separate document roots:
-
-| Domain | Folder in File Manager |
-|---|---|
-| example.com | `/example.com/htdocs` |
-| example.org | `/example.org/htdocs` |
-
-## Steps
-
-1. Open the hosting dashboard, then **File Manager** (it opens filemanager.ai).
-2. Go to the domain folder.
-3. Run `npm run build`, then **Upload Files** from `dist/` and pick the changed files:
-   - usually `index.html` and the new files in `_astro/` (their names change on every build);
-   - `js/` when the player or the playground curtain changes;
-   - `music/tracks.js`, mp3s, covers and lyrics into the same folders under `htdocs/music`;
-   - `playground.html` or `stats.php` when they change;
-   - `assets/projects.js` and `assets/media.js` after running the generators;
-   - new files under `assets/shots/`.
-4. Press **Upload Files** in the dialog. Existing files are overwritten.
-5. Repeat for the other domain.
-6. Open both domains with a cache-busting query (`?v=<anything>`) and check the change. A quick check from the browser console on each domain is `fetch('/?t='+Date.now()).then(r=>r.text())`, then looking for the new `_astro/` file names from your build.
-
-Notes:
-- For many files, zip them and use **Upload & Unzip**. Root-level files sometimes get skipped by the extractor; upload those individually.
-- Upload only what is in `dist/`. Never upload `src/`, `node_modules/`, `tools/`, `docs/` or `.git`.
-- Old files in `_astro/` can be deleted once the new build is up.
+Build, replace the two placeholders in `dist/`, and upload the contents of `dist/` to each domain's web root with the
+host's file manager. Never upload `src/`, `node_modules/`, `tools/`, `docs/` or `.git`.
