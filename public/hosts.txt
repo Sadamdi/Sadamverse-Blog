@@ -1,0 +1,2 @@
+__SITE_URL__
+__SITE_ALT_URL__
