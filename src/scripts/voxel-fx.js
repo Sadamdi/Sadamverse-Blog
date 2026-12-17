@@ -1,0 +1,154 @@
+// Voxel layer: one three.js canvas of small cubes, shared by three moments.
+//  - intro: on the first visit of a session the cubes fly in and spell SADAM, then the camera pushes through them (#m3i)
+//  - scroll: behind the sections the cubes regroup into each section's shape (stack, desk, crates, doc, rocket)
+//  - leaving for the playground: the cubes burst out from where you clicked; the playground builds a cube from them while it loads
+// It draws only while cubes move or the page scrolls, stops in hidden tabs, and main.js never loads it under reduced motion.
+import * as THREE from 'three';
+
+const N = 420;
+// 5x7 letters, each lit pixel becomes 2x2 cubes
+const G = {
+ S: ['.###.', '#...#', '#....', '.###.', '....#', '#...#', '.###.'],
+ A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+ D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+ M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
+};
+// a point is [x, y, z, colour] in cube units; colour 0 keeps the cube's own teal, 1 is flame, 2 is glass
+const build = fn => { const a = []; const add = (x, y, z, c = 0) => a.push([x, y, z, c]); fn(add, (x0, y0, z0, w, h, d, shell, c) => { for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) for (let z = 0; z < d; z++) { if (shell && x > 0 && x < w - 1 && y > 0 && y < h - 1 && z > 0 && z < d - 1) continue; add(x0 + x, y0 + y, z0 + z, c) } });
+ const mn = [0, 1, 2].map(k => Math.min(...a.map(p => p[k]))), mx = [0, 1, 2].map(k => Math.max(...a.map(p => p[k])));
+ return a.map(p => [p[0] - (mn[0] + mx[0]) / 2, p[1] - (mn[1] + mx[1]) / 2, p[2] - (mn[2] + mx[2]) / 2, p[3]]) };
+const SHAPES = {
+ text: () => build(add => { let ox = 0; for (const ch of 'SADAM') { G[ch].forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) add((ox + x) * 2 + i, (6 - y) * 2 + j, 0) })); ox += 6 } }),
+ // skills: a tech stack, three layers on posts
+ stack: () => build((add, box) => { for (let k = 0; k < 3; k++) box(0, k * 3, 0, 8, 1, 8); for (let k = 0; k < 2; k++) for (const [x, z] of [[0, 0], [7, 0], [0, 7], [7, 7]]) box(x, k * 3 + 1, z, 1, 2, 1); for (let k = 0; k < 3; k++) box(1 + k * 2, 7, 1, 1, 1, 1, false, 2) }),
+ // work: a desk with a monitor and keyboard
+ desk: () => build((add, box) => { box(0, 5, 0, 12, 1, 6); for (const [x, z] of [[0, 0], [11, 0], [0, 5], [11, 5]]) box(x, 0, z, 1, 5, 1); box(5, 6, 4, 2, 2, 1); box(2, 8, 4, 8, 5, 1); box(3, 9, 3, 6, 3, 1, false, 2); box(3, 6, 0, 5, 1, 2) }),
+ // projects: crates of shipped work
+ crates: () => build((add, box) => { box(0, 0, 0, 4, 4, 4, true); box(5, 0, 0, 4, 4, 4, true); box(2, 0, 5, 4, 4, 4, true); box(2, 4, 1, 4, 4, 4, true) }),
+ // resume: a page with lines and a folded corner
+ doc: () => build((add, box) => { for (let x = 0; x < 9; x++) for (let y = 0; y < 11; y++) { if (x + (10 - y) > 15) continue; add(x, y, 0); if (y % 2 === 0 && y > 0 && y < 9 && x > 0 && x < (y > 6 ? 5 : 8)) add(x, y, 1, 2) } box(7, 9, 1, 1, 1, 1); box(6, 10, 1, 1, 1, 1); box(8, 8, 1, 1, 1, 1) }),
+ // contact and playground: a rocket that takes off toward the city in the footer
+ rocket: () => build((add, box) => { for (let y = 0; y < 10; y++) for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) { const r = x * x + z * z; if (r <= 5 && r >= 2) add(x, y, z, y === 6 && z === 2 && x === 0 ? 2 : 0) } for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) add(x, 10, z); add(0, 11, 0); add(1, 11, 0); add(-1, 11, 0); add(0, 11, 1); add(0, 11, -1); add(0, 12, 0); for (const [x, z] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) box(x, 0, z, 1, 3, 1); for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) add(x, -1, z, 1); add(0, -2, 0, 1); add(1, -2, 0, 1); add(0, -2, 1, 1); add(0, -3, 0, 1) }),
+ // playground loading screen: a cube that the room is built from
+ cube: () => build((add, box) => box(0, 0, 0, 7, 7, 7, true)),
+};
+const cache = {}; const shape = k => cache[k] || (cache[k] = SHAPES[k]());
+
+export default function voxelFx({ reduce }) {
+ if (reduce) return null;
+ const coarse = matchMedia('(pointer:coarse)').matches, mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
+ // slow phones skip the scroll layer (the CSS tilt-ins stay); the intro and the burst still run there
+ const bgOK = !(navigator.connection && navigator.connection.saveData) && !(coarse && (mem <= 3 || cores <= 4));
+ const canvas = document.createElement('canvas'); canvas.className = 'm3-vx'; canvas.setAttribute('aria-hidden', 'true'); document.body.prepend(canvas);
+ let renderer;
+ try { renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2, alpha: true, powerPreference: 'low-power' }) } catch { canvas.remove(); return null }
+ renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.25 : 1.5));
+ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .1, 300); cam.position.set(0, 0, 60);
+ scene.add(new THREE.HemisphereLight(0xffffff, 0x1f3b37, 1.6)); const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(5, 9, 12); scene.add(sun);
+ const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.86, .86, .86), new THREE.MeshLambertMaterial({ color: 0xffffff }), N);
+ mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false;
+ const group = new THREE.Group(); group.add(mesh); scene.add(group);
+ // every cube keeps its own teal shade, so a shape always reads as one family; flame and glass override it per shape
+ const own = [], col = new THREE.Color(), PAL = [0x2dd4bf, 0x2dd4bf, 0x14b8a6, 0x0f766e, 0x5eead4, 0x8b5cf6];
+ for (let i = 0; i < N; i++) { own.push(new THREE.Color(PAL[(i * 7 + (i >> 3)) % PAL.length])); mesh.setColorAt(i, own[i]) }
+ const OVR = [null, new THREE.Color(0xf59e0b), new THREE.Color(0xe7fdf8)];
+ const P = new Float32Array(N * 3), T = new Float32Array(N * 3), S = new Float32Array(N), ST = new Float32Array(N), K = new Float32Array(N), D = new Float64Array(N), AX = [];
+ const rnd = (a, b) => a + Math.random() * (b - a);
+ for (let i = 0; i < N; i++) { const u = rnd(0, 6.283), v = Math.acos(rnd(-1, 1)), r = rnd(30, 70); P[i * 3] = r * Math.sin(v) * Math.cos(u); P[i * 3 + 1] = r * Math.cos(v); P[i * 3 + 2] = r * Math.sin(v) * Math.sin(u) - 20; AX.push(new THREE.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize()); K[i] = rnd(3, 5.5) }
+ const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), sc = new THREE.Vector3();
+ // send the cubes to a shape; cubes the shape doesn't need shrink away where they are
+ let order = [...Array(N).keys()];
+ function morph(key, { delay = 0, wave = 0, rate = 1, burst = null } = {}) {
+  const pts = key ? shape(key) : [], now = performance.now() / 1000;
+  for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]] }
+  const xs = pts.length ? [Math.min(...pts.map(p => p[0])), Math.max(...pts.map(p => p[0]))] : [0, 1];
+  order.forEach((i, n) => { const p = pts[n]; K[i] = rnd(3, 5.5) * rate;
+   if (p) { T[i * 3] = p[0]; T[i * 3 + 1] = p[1]; T[i * 3 + 2] = p[2]; ST[i] = 1; D[i] = now + delay + (wave ? (p[0] - xs[0]) / (xs[1] - xs[0] || 1) * wave : rnd(0, .25)); mesh.setColorAt(i, p[3] ? OVR[p[3]] : own[i]) }
+   else if (burst) { T[i * 3] = burst.x + rnd(-40, 40); T[i * 3 + 1] = burst.y + rnd(-30, 30); T[i * 3 + 2] = rnd(20, 58); ST[i] = rnd(.4, 1.6); D[i] = now + rnd(0, .08); mesh.setColorAt(i, own[i]) }
+   else { ST[i] = 0; D[i] = now + rnd(0, .3) } });
+  mesh.instanceColor.needsUpdate = true; kick() }
+ // put every cube at a point at once (for the burst, which starts from the click)
+ function jump(x, y, z, s = 1) { for (let i = 0; i < N; i++) { P[i * 3] = x + rnd(-1.5, 1.5); P[i * 3 + 1] = y + rnd(-1.5, 1.5); P[i * 3 + 2] = z + rnd(-1.5, 1.5); S[i] = s } }
+
+ // ---- layout: 'top' sits above the page for the intro and the burst, 'bg' sits behind the sections
+ let mode = 'bg', vw = 1, vh = 1, visH = 1, visW = 1;
+ const size = () => { vw = innerWidth; vh = innerHeight; renderer.setSize(vw, vh, false); cam.aspect = vw / vh; cam.updateProjectionMatrix(); visH = 2 * 60 * Math.tan(THREE.MathUtils.degToRad(17.5)); visW = visH * cam.aspect; place(); kick() };
+ const narrow = () => vw <= 860;
+ let key = null, prog = 0, lean = 0;
+ // the shape stands in the free margin beside the content on wide screens, else as a small figure in the bottom-right corner (beside the player pill on phones)
+ function place() {
+  if (mode === 'top') return;
+  const gut = (vw - Math.min(1200, vw - 48)) / 2, wide = gut >= 150, px = wide ? Math.min(230, gut * .8) : narrow() ? 62 : 104;
+  const cx = wide ? vw - gut / 2 : vw - px * .62 - (narrow() ? 4 : 14), cy = (wide ? vh * .6 : vh - px * .72 - (narrow() ? 8 : 18)) - (key === 'rocket' ? prog * vh * .8 : 0), k = visH / vh;
+  group.scale.setScalar(px * k / 14); group.position.set((cx - vw / 2) * k, (vh / 2 - cy) * k, 0) }
+ const setMode = m => { mode = m; canvas.classList.toggle('top', m === 'top'); if (m === 'bg') { group.rotation.set(.35, 0, 0); place() } };
+
+ // ---- frame loop: runs only while something moves
+ let running = false, last = 0, moving = true, until = 0, onFrame = null;
+ const kick = (ms = 0) => { until = Math.max(until, performance.now() + ms); if (!running && !document.hidden) { running = true; last = performance.now(); requestAnimationFrame(frame) } };
+ function frame(nowMs) {
+  const dt = Math.min(.05, (nowMs - last) / 1000), now = nowMs / 1000; last = nowMs; moving = false;
+  for (let i = 0; i < N; i++) {
+   const o = i * 3;
+   if (now >= D[i]) { const a = 1 - Math.exp(-dt * K[i]); for (let k = 0; k < 3; k++) P[o + k] += (T[o + k] - P[o + k]) * a; S[i] += (ST[i] - S[i]) * a }
+   const dx = T[o] - P[o], dy = T[o + 1] - P[o + 1], dz = T[o + 2] - P[o + 2], dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+   if (dist > .01 || Math.abs(ST[i] - S[i]) > .004) moving = true;
+   q.setFromAxisAngle(AX[i], Math.min(dist, 40) * .12); v3.set(P[o], P[o + 1], P[o + 2]); sc.setScalar(Math.max(S[i], 0)); m4.compose(v3, q, sc); mesh.setMatrixAt(i, m4) }
+  mesh.instanceMatrix.needsUpdate = true;
+  if (onFrame) onFrame(now, dt);
+  if (mode === 'bg') { lean += (0 - lean) * (1 - Math.exp(-dt * 4)); group.rotation.y = scrollY * .0022 + (key === 'rocket' ? prog * 2 : 0); group.rotation.x = .35 + lean; place() }
+  renderer.render(scene, cam);
+  if (moving || onFrame || nowMs < until) requestAnimationFrame(frame); else running = false }
+ addEventListener('resize', size); size();
+ document.addEventListener('visibilitychange', () => { if (!document.hidden) kick() });
+
+ // ---- scroll layer: the section across the middle of the screen picks the shape; the hero and the footer city have their own scenes
+ const SEC = { skills: 'stack', work: 'desk', more: 'crates', resume: 'doc', contact: 'rocket', playground: 'rocket' };
+ let active = null, intro = !!document.getElementById('m3i');
+ const pick = id => { active = id; if (intro || mode !== 'bg' || !bgOK) return; const k = SEC[id] || null; canvas.classList.toggle('on', !!k);
+  if (k && k !== key) { key = k; morph(k) } else if (!k) kick(700) };
+ if (bgOK) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) pick(e.target.id || 'ft') }), { rootMargin: '-50% 0px -50% 0px' });
+  ['top', ...Object.keys(SEC)].forEach(id => { const el = document.getElementById(id); if (el) io.observe(el) });
+  const ft = document.querySelector('.ft'); if (ft) io.observe(ft);
+  let ly = scrollY; addEventListener('scroll', () => { if (mode !== 'bg' || !canvas.classList.contains('on')) return; const dy = scrollY - ly; ly = scrollY; lean = Math.max(-.25, Math.min(.25, lean + dy * .0015));
+   if (key === 'rocket') { const pg = document.getElementById('playground'), r = pg && pg.getBoundingClientRect(); prog = active === 'playground' && r ? Math.min(1, Math.max(0, (vh * .5 - r.top) / r.height)) : 0 }
+   kick(250) }, { passive: true }) }
+
+ // ---- intro: SADAM in cubes, then the camera flies through the letters into the page
+ function runIntro() {
+  const ov = document.getElementById('m3i'); if (!ov) return;
+  setMode('top'); canvas.classList.add('on'); group.position.set(0, 0, 0); group.rotation.set(0, 0, 0);
+  const s = Math.min(visW * .8 / 58, visH * .3 / 14); group.scale.setScalar(s);
+  ov.classList.add('m3go'); morph('text', { delay: .05, wave: .55 });
+  const t0 = performance.now() / 1000; let push = null, done = false;
+  const finish = () => { if (done) return; done = true; onFrame = null; ov.remove(); document.documentElement.classList.remove('m3i-on'); cam.position.z = 60; for (let i = 0; i < N; i++)S[i] = ST[i] = 0;
+   intro = false; canvas.classList.remove('on'); setMode('bg'); dispatchEvent(new Event('m3-intro')); if (active) pick(active); kick() };
+  const go = (fast) => { if (push) return; push = { t: performance.now() / 1000, d: fast ? .45 : .8 }; ov.classList.add('out') };
+  onFrame = now => { const t = now - t0; if (!push && t > 1.55) go(false);
+   if (push) { const p = Math.min(1, (now - push.t) / push.d), e = p * p * p; cam.position.z = 60 - e * 66; if (p >= 1) finish() }
+   else { group.rotation.y = Math.sin(t * 1.3) * .08; group.rotation.x = Math.sin(t * .9) * .05 } };
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => go(true), { once: true, passive: true }));
+  kick() }
+ if (intro) { if (document.fonts && document.fonts.ready) Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 400))]).then(runIntro); else runIntro() }
+
+ // ---- leaving for the playground (nav link, teaser or the monitor dive): the cubes burst out of the click
+ addEventListener('sv-leave', e => {
+  const { x, y } = e.detail || { x: vw / 2, y: vh / 2 }; setMode('top'); canvas.classList.add('on');
+  group.position.set(0, 0, 0); group.rotation.set(0, 0, 0); group.scale.setScalar(1); onFrame = null;
+  const wx = (x / vw - .5) * visW, wy = (.5 - y / vh) * visH; jump(wx, wy, 0, .2); morph(null, { burst: { x: wx, y: wy }, rate: .55 }) });
+ addEventListener('pageshow', e => { if (e.persisted && mode === 'top') { canvas.classList.remove('on'); for (let i = 0; i < N; i++)S[i] = ST[i] = 0; setMode('bg'); key = null; kick(100) } });
+ return { morph, setMode, kick, group, frame: f => { onFrame = f; kick() } };
+}
+
+// ---- the playground's loading screen: cubes gather into a spinning cube, then blow apart as the room appears
+export function arrive({ reduce, screen }) {
+ if (reduce || !screen) return;
+ const fx = voxelFx({ reduce }); if (!fx) return;
+ const cv = document.querySelector('.m3-vx'); cv.classList.add('top', 'on', 'pg');
+ fx.setMode('top'); fx.group.scale.setScalar(1.3); fx.morph('cube', { rate: .9 });
+ fx.frame((now, dt) => { fx.group.rotation.y += dt * .9; fx.group.rotation.x = .5 + Math.sin(now) * .1 });
+ const off = () => { fx.frame(null); fx.morph(null, { burst: { x: 0, y: 0 }, rate: .7 }); cv.classList.remove('on'); setTimeout(() => cv.remove(), 1200) };
+ new MutationObserver((_, o) => { if (screen.classList.contains('done')) { o.disconnect(); off() } }).observe(screen, { attributes: true, attributeFilter: ['class'] });
+ if (screen.classList.contains('done')) off();
+}
