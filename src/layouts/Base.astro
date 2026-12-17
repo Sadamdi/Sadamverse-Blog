@@ -53,7 +53,7 @@ import { GOOGLE_SITE_VERIFICATION } from '../seo';
 <link rel="preload" as="font" type="font/woff2" href={monoLatin} crossorigin>
 <link rel="preload" as="font" type="font/woff2" href={pixLatin} crossorigin>
 <link rel="canonical" href="__SITE_URL__/">
-{GOOGLE_SITE_VERIFICATION.filter(Boolean).map(t => <meta name="google-site-verification" content={t}>)}
+{GOOGLE_SITE_VERIFICATION.map((t, i) => t && <meta name="google-site-verification" content={t} data-site={String(i)}>)}
 
 
 <link rel="icon" href="assets/foto.png">
