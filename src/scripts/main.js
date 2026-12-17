@@ -240,3 +240,5 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
   .then(({ok,j})=>{if(!ok)throw new Error(j.errors?.map(x=>x.message).join(', ')||'failed');code.textContent='201 Created';st.textContent='delivered, I will reply soon';e.target.reset()})
   .catch(err=>{code.textContent='502 Bad Gateway';st.textContent='not sent: '+err.message+', email me directly'})
   .finally(()=>{setTimeout(()=>e.target.classList.remove('fold'),reduce?0:1500);$('resp').classList.add('on');b.disabled=false;b.textContent='Send request →'})});
+// voxel section art: build once when it comes into view, float only while visible
+{const vxs=document.querySelectorAll('.vx');if(vxs.length){const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.classList.add('in');v.classList.toggle('on',e.isIntersecting)}),{threshold:.3});vxs.forEach(v=>vio.observe(v))}}
