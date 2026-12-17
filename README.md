@@ -14,7 +14,7 @@ Live: [sadamverse.wuaze.com](https://sadamverse.wuaze.com) · [sadamverse.kesug.
 - **Resume:** an education / experience / awards timeline with a scroll-driven 3D marker.
 - **Contact** form and a floating icon dock on mobile.
 - **Music player:** bundled songs with synced lyrics, plus search across YouTube (official player), Audius and iTunes previews; visitors can drop in their own files.
-- **Footer city:** tap the server rack and it grows into a small city game with coins, a shop, 20 achievements, random events and a saved game.
+- **Footer city:** tap the server rack and it grows into a small city game with coins, a shop, 20 achievements, random events, zoom and pan (pinch, ctrl + scroll or the ＋/－ buttons) and a saved game.
 - **Playground:** a 3D room you can walk around, with a thumb stick on phones.
 
 ## Stack
