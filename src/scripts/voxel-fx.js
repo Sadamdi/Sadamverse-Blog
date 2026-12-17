@@ -38,7 +38,7 @@ export default function voxelFx({ reduce }) {
  if (reduce) return null;
  const coarse = matchMedia('(pointer:coarse)').matches, mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
  // slow phones skip the scroll layer (the CSS tilt-ins stay); the intro and the burst still run there
- const bgOK = !(navigator.connection && navigator.connection.saveData) && !(coarse && (mem <= 3 || cores <= 4));
+ const bgOK = !coarse && !(navigator.connection && navigator.connection.saveData) && !(coarse && (mem <= 3 || cores <= 4));
  const canvas = document.createElement('canvas'); canvas.className = 'm3-vx'; canvas.setAttribute('aria-hidden', 'true'); document.body.prepend(canvas);
  let renderer;
  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2, alpha: true, powerPreference: 'low-power' }) } catch { canvas.remove(); return null }
@@ -78,10 +78,11 @@ export default function voxelFx({ reduce }) {
  // the shape stands in the free margin beside the content on wide screens, else as a small figure in the bottom-right corner (beside the player pill on phones)
  function place() {
   if (mode === 'top') return;
-  const gut = (vw - Math.min(1200, vw - 48)) / 2, wide = gut >= 150, px = wide ? Math.min(230, gut * .8) : narrow() ? 62 : 104;
-  const cx = wide ? vw - gut / 2 : vw - px * .62 - (narrow() ? 4 : 14), cy = (wide ? vh * .6 : vh - px * .72 - (narrow() ? 8 : 18)) - (key === 'rocket' ? prog * vh * .8 : 0), k = visH / vh;
+  const gut = (vw - Math.min(1200, vw - 48)) / 2, wide = gut >= 150, px = Math.min(210, gut * .72);
+  group.visible = wide;
+  const cx = vw - gut / 2, cy = Math.max(84 + px * .75, vh * .6 - (key === 'rocket' ? prog * vh * .8 : 0)), k = visH / vh;
   group.scale.setScalar(px * k / 14); group.position.set((cx - vw / 2) * k, (vh / 2 - cy) * k, 0) }
- const setMode = m => { mode = m; canvas.classList.toggle('top', m === 'top'); if (m === 'bg') { group.rotation.set(.35, 0, 0); place() } };
+ const setMode = m => { mode = m; group.visible = true; canvas.classList.toggle('top', m === 'top'); if (m === 'bg') { group.rotation.set(.35, 0, 0); place() } };
 
  // ---- frame loop: runs only while something moves
  let running = false, last = 0, moving = true, until = 0, onFrame = null;
@@ -132,13 +133,21 @@ export default function voxelFx({ reduce }) {
   kick() }
  if (intro) { if (document.fonts && document.fonts.ready) Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 400))]).then(runIntro); else runIntro() }
 
+ let leaveT = 0;
  // ---- leaving for the playground (nav link, teaser or the monitor dive): the cubes burst out of the click
  addEventListener('sv-leave', e => {
   const { x, y } = e.detail || { x: vw / 2, y: vh / 2 }; setMode('top'); canvas.classList.add('on');
   group.position.set(0, 0, 0); group.rotation.set(0, 0, 0); group.scale.setScalar(1); onFrame = null;
-  const wx = (x / vw - .5) * visW, wy = (.5 - y / vh) * visH; jump(wx, wy, 0, .2); morph(null, { burst: { x: wx, y: wy }, rate: .55 }) });
- addEventListener('pageshow', e => { if (e.persisted && mode === 'top') { canvas.classList.remove('on'); for (let i = 0; i < N; i++)S[i] = ST[i] = 0; setMode('bg'); key = null; kick(100) } });
+  const wx = (x / vw - .5) * visW, wy = (.5 - y / vh) * visH; jump(wx, wy, 0, .2); morph(null, { burst: { x: wx, y: wy }, rate: .55 }); clearTimeout(leaveT); leaveT = setTimeout(() => canvas.classList.remove('on'), 400) });
+ addEventListener('pageshow', e => { if (e.persisted && mode === 'top') { clearTimeout(leaveT); canvas.classList.remove('on'); for (let i = 0; i < N; i++)S[i] = ST[i] = 0; setMode('bg'); key = null; kick(100) } });
  return { morph, setMode, kick, group, frame: f => { onFrame = f; kick() } };
+}
+
+// ---- the way back to the portfolio: the same burst as the way in
+export function leave({ reduce, x, y }) {
+ if (reduce || !voxelFx({ reduce })) return;
+ const cv = document.querySelector('.m3-vx'); cv.classList.add('pg');
+ dispatchEvent(new CustomEvent('sv-leave', { detail: { x, y } }));
 }
 
 // ---- the playground's loading screen: cubes gather into a spinning cube, then blow apart as the room appears

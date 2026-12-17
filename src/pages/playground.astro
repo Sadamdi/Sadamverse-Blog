@@ -16,12 +16,12 @@ const v = Date.now().toString(36);
 <title>3D Room Playground · Sulthan Adam Rahmadi (Sadamdi)</title>
 <meta name="description" content="Walk around Sulthan Adam Rahmadi's room in 3D: the workstation, a homemade private cloud, award shelf, robotics corner and bookshelf. An interactive three.js version of the Sadamverse portfolio.">
 <meta name="robots" content="index,follow">
-<link rel="canonical" href="https://example.com/playground.html">
+<link rel="canonical" href="__SITE_URL__/playground.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="3D Room Playground · Sulthan Adam Rahmadi">
 <meta property="og:description" content="An explorable 3D room version of the Sadamverse portfolio.">
-<meta property="og:url" content="https://example.com/playground.html">
-<meta property="og:image" content="https://example.com/assets/og.jpg">
+<meta property="og:url" content="__SITE_URL__/playground.html">
+<meta property="og:image" content="__SITE_URL__/assets/og.jpg">
 <meta name="theme-color" content="#0f766e">
 <link rel="icon" href="assets/foto.png">
 <style is:inline>
@@ -103,7 +103,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { pacer } from '../scripts/gl-pace.js';
-import { arrive } from '../scripts/voxel-fx.js';
+import { arrive, leave } from '../scripts/voxel-fx.js';
 const $=id=>document.getElementById(id);
 const touch=matchMedia('(pointer:coarse)').matches, lite=touch||innerWidth<760;
 let wave=0,running=true,lastShadow=0;
@@ -474,7 +474,7 @@ LM.onLoad=reveal;LM.onError=()=>{};setTimeout(reveal,4000);
 // leaving for the portfolio: close the curtain first, the home page opens it again
 addEventListener('pageshow',e=>{if(e.persisted)$('ld').classList.add('done')});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="./"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button||matchMedia('(prefers-reduced-motion:reduce)').matches)return;e.preventDefault();
- $('ldA').textContent='$ cd ~/sadamverse';$('ldB').textContent='back to the portfolio…';sessionStorage.setItem('pt','1');$('ld').classList.remove('done');setTimeout(()=>location.href=a.href,700)});
+ $('ldA').textContent='$ cd ~/sadamverse';$('ldB').textContent='back to the portfolio…';sessionStorage.setItem('pt','1');$('ld').classList.remove('done');leave({reduce,x:e.clientX,y:e.clientY});setTimeout(()=>location.href=a.href,720)});
 </script>
 <MusicPlayer />
 <script is:inline src="music/tracks.js?v=4"></script>
