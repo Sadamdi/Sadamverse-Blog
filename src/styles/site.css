@@ -153,7 +153,7 @@ footer{padding:40px 0;font:13px var(--mono);color:var(--mu);display:flex;justify
 @media (max-width:860px){
 .dock{display:block;position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:60}
 .dk-p{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:22px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.18)}
-.dk-p a{position:relative;width:40px;height:40px;display:grid;place-items:center;border-radius:14px;color:var(--tx);transition:background .25s,color .25s,transform .45s cubic-bezier(.16,.84,.24,1),opacity .3s}
+.dk-p a,.dk-s{position:relative;width:40px;height:40px;display:grid;place-items:center;border-radius:14px;color:var(--tx);transition:background .25s,color .25s,transform .45s cubic-bezier(.16,.84,.24,1),opacity .3s}
 .dk-p a.on{background:var(--ac,#0f766e);color:#fff}
 .dk-p a i{position:absolute;right:50px;font:11px var(--mono);font-style:normal;background:var(--ink);color:#fff;padding:3px 8px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
 .dk-p a.on i{opacity:1}
@@ -161,8 +161,11 @@ footer{padding:40px 0;font:13px var(--mono);color:var(--mu);display:flex;justify
 .dk-b{position:absolute;right:0;top:50%;width:46px;height:46px;margin-top:-23px;border:0;border-radius:50%;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;display:grid;place-items:center;box-shadow:0 6px 22px rgba(20,184,166,.45);opacity:0;transform:scale(.4);pointer-events:none;transition:opacity .35s,transform .45s cubic-bezier(.34,1.56,.64,1)}
 .dock.c .dk-b{opacity:1;transform:none;pointer-events:auto}
 .dock.c .dk-p{pointer-events:none;background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.dock.c .dk-p a{opacity:0;transform:translateY(calc((var(--k) - 2.5) * -44px)) scale(.3)}
-.dk-p a{transition-delay:calc(var(--k) * 45ms)}
+.dock.c .dk-p>*{opacity:0;transform:translateY(calc((var(--k) - var(--c,3)) * -44px)) scale(.3)}
+.dk-p>*{transition-delay:calc(var(--k) * 45ms)}
+.dk-s{border:0;border-top:1px solid var(--line);border-radius:0 0 14px 14px;background:none;padding:0;cursor:pointer;color:var(--mu)}.dk-s[aria-pressed=true]{color:var(--ac)}
+.dock .dk-s svg{width:18px;height:18px;stroke-width:1.4}
+nav .r .sfx{display:none}
 }
 /* scroll motion: driven by the scroll position in CSS, so it runs off the main thread. Browsers without
    scroll timelines keep the IntersectionObserver reveals in main.js; reduced motion keeps everything still.
@@ -173,13 +176,13 @@ footer{padding:40px 0;font:13px var(--mono);color:var(--mu);display:flex;justify
 @keyframes svRise{from{opacity:0;transform:perspective(1400px) rotateX(16deg) translateY(56px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes svCardIn{from{opacity:0;transform:perspective(1000px) rotateY(var(--ry,-18deg)) rotateX(12deg) translateY(46px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes svDepth{0%{rotate:x 9deg;scale:.95}42%,58%{rotate:x 0deg;scale:1}100%{rotate:x -7deg;scale:.96}}
-@keyframes svShow{from{translate:0 3%;scale:1.07}to{translate:0 -3%;scale:1.13}}
+@keyframes svShow{from{translate:0 10px}to{translate:0 -10px}}
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
 .sbar{animation-name:svProg;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:scroll(root)}
 .reveal{opacity:1;transform:none;animation-name:svRise;animation-timing-function:linear;animation-fill-mode:backwards;animation-timeline:view();animation-range:entry 5% cover 32%}
 #grid{perspective:1400px}
 #grid .card{animation-name:svCardIn,svDepth;animation-timing-function:linear;animation-fill-mode:backwards,both;animation-timeline:view(),view();animation-range:entry var(--r0,0%) entry var(--r1,70%),cover 0% cover 100%}
-@media (min-width:861px){.work .vis{view-timeline-name:--wvis}.work .vis>*{animation-name:svShow;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--wvis;animation-range:cover 0% cover 100%}}
+@media (min-width:861px){.work .vis{view-timeline-name:--wvis}.work .vis :is(.bf,.ph){animation-name:svShow;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--wvis;animation-range:cover 0% cover 100%}}
 }}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}h1 .w,.reveal{opacity:1;transform:none}}
 
@@ -187,7 +190,7 @@ footer{padding:40px 0;font:13px var(--mono);color:var(--mu);display:flex;justify
 :root[data-theme=dark] .btn.p{color:#0e0f0e}
 .tog{width:52px;height:28px;border-radius:14px;border:1px solid var(--line);background:var(--panel);position:relative;cursor:pointer}
 .tog:after{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--tx);transition:transform .25s}
-.sfx{width:32px;height:28px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--mu);cursor:pointer;display:grid;place-items:center;padding:0}.sfx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}.sfx svg path:first-child{fill:currentColor}.sfx .w{display:none}.sfx[aria-pressed=true]{color:var(--ac);border-color:var(--ac)}.sfx[aria-pressed=true] .w{display:inline}.sfx[aria-pressed=true] .x{display:none}.sfx:hover{color:var(--tx)}
+.sfx{width:32px;height:28px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--mu);cursor:pointer;display:grid;place-items:center;padding:0}.sfx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}.sfx svg path:first-child,.dk-s svg path:first-child{fill:currentColor}.sfx .w,.dk-s .w{display:none}.sfx[aria-pressed=true]{color:var(--ac);border-color:var(--ac)}.sfx[aria-pressed=true] .w,.dk-s[aria-pressed=true] .w{display:inline}.sfx[aria-pressed=true] .x,.dk-s[aria-pressed=true] .x{display:none}.sfx:hover{color:var(--tx)}
 :root[data-theme=dark] .tog:after{transform:translateX(24px)}
 nav .r{display:flex;gap:12px;align-items:center}
 .marq{background:var(--ink);color:#e6edf3;overflow:hidden;white-space:nowrap;font:500 16px var(--mono);padding:20px 0}
