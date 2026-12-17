@@ -35,7 +35,7 @@ const v = Date.now().toString(36);
 <Footer />
 <script>import '../scripts/dock.js';</script>
 <MusicPlayer />
-<script is:inline src="music/tracks.js?v=4"></script><script is:inline src="assets/media.js"></script><script is:inline src="assets/projects.js"></script>
+<script is:inline src="music/tracks.js?v=4"></script><script is:inline src={`assets/media.js?v=${v}`}></script><script is:inline src={`assets/projects.js?v=${v}`}></script><script is:inline set:html={`window.RMV=${JSON.stringify(v)}`}></script>
 <script>import '../scripts/main.js';</script>
 <script is:inline src={`js/player.js?v=${v}`}></script>
 <script is:inline src={`js/mp-window.js?v=${v}`}></script>
