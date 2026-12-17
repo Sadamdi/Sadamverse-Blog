@@ -42,7 +42,7 @@ export default function cityGame({ reduce }) {
   hud.className = 'chud';
   hud.innerHTML = `<div class="chud-bar">
 <span class="chip" data-o="stage"></span><span class="chip" data-o="coins" title="coins"><span></span></span><span class="chip" data-o="pop" title="people on the street"></span><span class="chip" data-o="sats" title="satellites" hidden></span><span class="chip" data-o="time" title="city time"></span>
-<button type="button" data-a="shop" aria-expanded="false" title="Shop">🛒</button><button type="button" data-a="ach" aria-expanded="false" title="Achievements"></button><button type="button" data-a="fs" title="Fullscreen">⛶</button>
+<button type="button" data-a="shop" aria-expanded="false" title="Shop">🛒</button><button type="button" data-a="ach" aria-expanded="false" title="Achievements"></button><button type="button" data-a="zout" title="Zoom out" aria-label="Zoom out" disabled>－</button><button type="button" data-a="zin" title="Zoom in (or pinch, or ctrl + scroll); drag to look around" aria-label="Zoom in">＋</button><button type="button" data-a="fs" title="Fullscreen">⛶</button>
 </div>
 <div class="chud-cont" hidden><span></span><button type="button" data-a="cont"></button><button type="button" data-a="new">start over</button></div>
 <div class="chud-pop" data-p="shop" hidden><h5>shop</h5>${SHOP.map(([k, i, t, c, n]) => `<button type="button" data-s="${k}"><span>${i} ${t}<small>${n}</small></span><b>🪙 ${c}</b></button>`).join('')}<label class="chud-ev" hidden>event <select></select><button type="button" data-a="evgo">run ▶</button></label></div>
@@ -132,6 +132,12 @@ export default function cityGame({ reduce }) {
   q('[data-a=evgo]').onclick = async () => { const n = q('.chud-ev select').value; if (!n || !pay('event')) return; q('.chud-ev').hidden = true; toggle(null); C.log(`🎪 you booked: ${n}`, '#22d3ee'); if (!(await C.run(n))) refund('event') };
 
   // ---------- fullscreen
+  // ---------- zoom: the city does the work (pinch, ctrl + wheel and drag live in city/index.js); these buttons step it
+  const zin = q('[data-a=zin]'), zout = q('[data-a=zout]');
+  const zpaint = () => { const z = C.zoom(); zout.disabled = z <= 1; zin.disabled = z >= C.zmax() - .01; zout.title = z > 1 ? `Zoom out (${Math.round(z * 100)}%)` : 'Zoom out' };
+  zin.onclick = () => { C.zoom(C.zoom() * 1.25); zpaint() };
+  zout.onclick = () => { C.zoom(C.zoom() / 1.25); zpaint() };
+  ft.addEventListener('city', ({ detail: d }) => { if (d.type === 'zoom') zpaint() });
   const fsb = q('[data-a=fs]');
   if (!document.fullscreenEnabled) fsb.hidden = true;
   fsb.onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else ft.requestFullscreen().then(() => unlock('fs')).catch(() => {}) };
