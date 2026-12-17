@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { pacer } from './gl-pace.js';
 export default function heroScene({$,reduce}){
 // ---- three.js: a dev desk that assembles on scroll; the monitor shows the backend architecture coming up stage by stage, then live traffic
 const canvas=$('scene');
@@ -142,10 +143,15 @@ function act(h){if(h.act==='pc'){document.getElementById('more')?.scrollIntoView
  if(reduce){go();return}dive={t0:clock.getElapsedTime(),from:cam.position.clone(),to:c.clone().addScaledVector(n,1.1),look:c,fired:false,go};tipEl.classList.remove('on');kick()}
 const clock=new THREE.Clock();const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const cl=v=>Math.min(1,Math.max(0,v));
 const pin=document.querySelector('.pin');const hsl=new THREE.Color();
-let sceneVis=true,running=false,fc=0,lastT=0,sa=-1;const lk0=new THREE.Vector3();const kick=()=>{if(!running&&!reduce){running=true;requestAnimationFrame(frame)}};
+let sceneVis=true,running=false,fc=0,lastT=0,sa=-1,lastA0=-1,lastIn=0;const pace=pacer(renderer,{idleFps:touch?24:30});
+// anything the visitor does counts as activity; after 2.5 s of none the desk only idles (fans, steam) at a lower rate
+['scroll','pointermove','pointerdown','wheel','resize'].forEach(ev=>addEventListener(ev,()=>{lastIn=performance.now()},{passive:true}));
+const idle=()=>performance.now()-lastIn>2500&&!dive&&!hot&&!drag&&hotK<.001&&hop<=0&&puff<=0&&Math.abs(sa-lastA0)<1e-4;
+const lk0=new THREE.Vector3();const kick=()=>{if(!running&&!reduce){running=true;requestAnimationFrame(frame)}};
 new IntersectionObserver(([e])=>{sceneVis=e.isIntersecting;if(sceneVis)kick()}).observe(canvas);
-function frame(){running=false;const t=clock.getElapsedTime(),dt=Math.min(.05,t-lastT);lastT=t;fc++;
- const pr=cl((scrollY-pin.offsetTop)/(pin.offsetHeight-innerHeight)),a0=window.__A??(reduce?1:pr);
+function frame(){running=false;if(!reduce&&sceneVis&&!document.hidden&&!pace.draw(performance.now(),idle())){running=true;requestAnimationFrame(frame);return}
+ const t=clock.getElapsedTime(),dt=Math.min(.05,t-lastT);lastT=t;fc++;
+ const pr=cl((scrollY-pin.offsetTop)/(pin.offsetHeight-innerHeight)),a0=window.__A??(reduce?1:pr);lastA0=a0;
  sa=(sa<0||window.__A!=null||reduce)?a0:sa+(a0-sa)*(1-Math.exp(-dt*7));const a=Math.abs(sa-a0)<1e-4?a0:sa;const st=k=>cl((a*K-k)*1.25);
  nodes.forEach(n=>{const lk=cl((a*K-n.stage)*1.25-n.j*.1),e=ease(lk),f=1-e,g=n.g;
   g.visible=lk>0||(a>.01&&a*K>n.stage-.35);
