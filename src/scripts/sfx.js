@@ -1,6 +1,6 @@
 // 8-bit interface sounds, made with WebAudio (no files). The CV envelope also gets paper sounds, made from
 // filtered noise the same way, so there are still no audio files. On by default; the speaker button in the nav turns
-// them off, and the choice is remembered. Clicks inside the music player and the footer
+// them off (the dock holds it on phones), and the choice is remembered. Clicks inside the music player and the footer
 // city are left alone, since those have their own sound.
 const KEY = 'sv-sfx';
 let ac = null, on = localStorage.getItem(KEY) !== '0', last = 0;
@@ -41,12 +41,13 @@ export const sfx = {
  fold: () => fold(),
 };
 export default function initSfx() {
- const b = document.getElementById('sfx'); if (!b) return;
- const show = () => { b.setAttribute('aria-pressed', on); b.title = on ? 'Sound effects: on' : 'Sound effects: off' };
+ // the speaker button sits in the top nav on wide screens and in the floating dock on phones; both stay in step
+ const bs = ['sfx', 'sfxM'].map(id => document.getElementById(id)).filter(Boolean); if (!bs.length) return;
+ const show = () => bs.forEach(b => { b.setAttribute('aria-pressed', on); b.title = on ? 'Sound effects: on' : 'Sound effects: off' });
  show();
- b.addEventListener('click', () => { on = !on; localStorage.setItem(KEY, on ? '1' : '0'); show(); if (on) sfx.toggle() });
+ bs.forEach(b => b.addEventListener('click', () => { on = !on; localStorage.setItem(KEY, on ? '1' : '0'); show(); if (on) sfx.toggle() }));
  document.addEventListener('click', e => {
-  if (!on || e.target.closest('#sfx,.mp,.mp-pill,.ft')) return;
+  if (!on || e.target.closest('#sfx,#sfxM,.mp,.mp-pill,.ft')) return;
   if (!e.target.closest('a,button,.card,.chip,summary,[role=button]')) return;
   const now = performance.now(); if (now - last < 60) return; last = now; sfx.click();
  }, true);
