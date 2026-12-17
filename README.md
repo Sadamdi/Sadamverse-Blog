@@ -8,7 +8,7 @@ Live: [sadamverse.wuaze.com](https://sadamverse.wuaze.com) · [sadamverse.kesug.
 
 ## What is on the page
 
-- **Hero:** a three.js desk that assembles as you scroll; the monitor shows a backend coming up layer by layer, then live traffic and the GitHub numbers. Click the monitor to fly into the 3D room.
+- **Hero:** a three.js desk that assembles as you scroll; the monitor shows a backend coming up layer by layer, then live traffic and the GitHub numbers. Click the monitor to fly into the 3D room. Desk toys from Kenney's Space Kit join at the end, and the rocket launches when clicked.
 - **Stats:** a terminal that types `curl … | jq` and prints the real numbers.
 - **Selected work** and **Everything I've built:** every project with screenshots, demo clips and README, plus a 3D carousel you can drag.
 - **Resume:** an education / experience / awards timeline with a scroll-driven 3D marker.
@@ -40,6 +40,11 @@ Then open http://localhost:4321. `npm run build` writes the site to `dist/`.
 - [AGENTS.md](AGENTS.md): rules for AI coding agents working in this repo
 
 The old HTML/CSS blog that used to live here is kept in git under the `old-blog-final` tag.
+
+## Credits
+
+- 3D desk toys (astronaut, rocket, satellite dish, rover): [Space Kit](https://kenney.nl/assets/space-kit) by Kenney, CC0. Merged and compressed into `public/assets/models/space-kit-v1.glb`.
+- Fonts: Departure Mono, Inter and JetBrains Mono, all SIL Open Font License, served from the site itself.
 
 ## License
 

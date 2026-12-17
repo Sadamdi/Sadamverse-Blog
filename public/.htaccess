@@ -2,6 +2,7 @@ DirectoryIndex index.html home.html
 AddType video/webm .webm
 AddType video/mp4 .mp4
 AddType image/webp .webp
+AddType model/gltf-binary .glb
 
 # Pages always revalidate so an update shows up on the next visit (the host default caches them for 30 days).
 # Images, fonts and scripts keep the long cache.

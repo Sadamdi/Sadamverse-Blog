@@ -120,6 +120,28 @@ const CAM0=cam.position.clone(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
 // a gentle camera move along a curve instead of a straight zoom; ends where the old one ended
 const camPath=new THREE.CatmullRomCurve3([CAM0.clone().multiplyScalar(1.12).add(V(-2.4,1.8,-.8)),CAM0.clone().multiplyScalar(1.07).add(V(-.9,.9,.3)),CAM0.clone().multiplyScalar(1.01).add(V(.5,.3,.3)),CAM0.clone().multiplyScalar(.96)],false,'centripetal');
 const HOT=[{g:mon,stage:0,tip:'open the 3D room →',act:'room'},{g:pc,stage:1,tip:'all projects ↓',act:'pc'},{g:mug,stage:5,tip:'coffee break ☕',act:'mug'}];
+// ---- desk toys from Kenney's Space Kit (CC0): an astronaut, a rocket on the desk, a dish on the PC and a rover on the floor.
+// One small .glb, fetched after the page has loaded; if it fails the desk simply stays as it is.
+let toyTick=null;
+const loadToys=()=>import('three/addons/loaders/GLTFLoader.js').then(({GLTFLoader})=>new GLTFLoader().loadAsync(new URL('assets/models/space-kit-v1.glb',document.baseURI).href)).then(gl=>{
+ const mats=new Map(),part=n=>{const g=gl.scenes.find(x=>x.name===n).clone(true);g.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(!mats.has(m))mats.set(m,new THREE.MeshStandardMaterial({color:m.color,roughness:.55,metalness:.15}));o.material=mats.get(m);o.castShadow=!lite});return g};
+ const fit=(g,h)=>{const b=new THREE.Box3().setFromObject(g),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());g.position.set(-c.x,-b.min.y,-c.z);const inner=new THREE.Group();inner.add(g);inner.scale.setScalar(h/sz.y);const outer=new THREE.Group();outer.add(inner);return [outer,inner]};
+ const stack=new THREE.Group();let y=0;['rocket_baseA','rocket_fuelA','rocket_topA'].forEach(n=>{const g=part(n);const b=new THREE.Box3().setFromObject(g);g.position.y=y-b.min.y;y+=b.max.y-b.min.y;stack.add(g)});stack.add(part('rocket_finsA'));
+ const [astroO,astroI]=fit(part('astronautA'),.62),[rocketO,rocketI]=fit(stack,1.0),[dishO,dishI]=fit(part('satelliteDish'),.5),[roverO,roverI]=fit(part('rover'),.32);
+ const flame=M(new THREE.ConeGeometry(.1,.42,14,1,true),glow(0xffa53a,0),0,-.2,0);flame.rotation.x=Math.PI;rocketI.add(flame);flame.scale.setScalar(1/rocketI.scale.x);
+ node(astroO,5,2.35,1.1,2,false,-.5);node(rocketO,5,-2.05,1.3,3,false,.4);const dn=node(dishO,5,2.95,-.35,4);dn.home.y+=2.06;const rn=node(roverO,5,0,1.9,5,false,Math.PI/2);rn.home.y-=2.3;
+ HOT.push({g:rocketO,stage:5,tip:'launch the rocket 🚀',act:'rocket'});
+ let launch=-1;const RH=rocketI.scale.x;
+ toyTick=(t,dt,live,a)=>{
+  if(a>=0){launch=a;return}
+  dishI.rotation.y=reduce?.6:t*.35;astroI.position.y=reduce?0:Math.sin(t*1.7)*.025*live;astroI.rotation.y=reduce?0:Math.sin(t*.6)*.25;
+  roverI.position.x=reduce?0:Math.sin(t*.25)*2.6;roverI.rotation.y=reduce?0:(Math.cos(t*.25)>0?0:Math.PI);
+  let ry=0,fl=live*(.25+.1*Math.sin(t*23));
+  if(launch>=0){const k=(t-launch)/2.6;if(k>=1)launch=-1;else{ry=k<.45?Math.pow(k/.45,2)*5:5*(1-ease(cl((k-.45)/.55)));fl=k<.45?1:k<.9?.6:.3;renderer.shadowMap.needsUpdate=true}}
+  rocketI.position.y=ry;flame.material.opacity=fl;flame.scale.set(1/RH,(1+(launch>=0?.8:0)+.15*Math.sin(t*31))/RH,1/RH)};
+ renderer.shadowMap.needsUpdate=true;if(reduce)frame();else kick()}).catch(()=>{});
+const idleRun=f=>('requestIdleCallback' in window)?requestIdleCallback(f,{timeout:2500}):setTimeout(f,900);
+if(document.readyState==='complete')idleRun(loadToys);else addEventListener('load',()=>idleRun(loadToys),{once:true});
 const tipEl=document.createElement('div');tipEl.className='htip';tipEl.setAttribute('aria-hidden','true');document.body.appendChild(tipEl);
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(9,9);let hot=null,hotG=null,hotK=0,dive=null,pdx=0,pdy=0,pcx=0,pcy=0;
 addEventListener('pageshow',e=>{if(e.persisted){dive=null;kick()}});
@@ -135,7 +157,8 @@ const stepsEl=$('steps');STAGES.forEach(([n],k)=>{const d=document.createElement
 let lastS=-1;function updSteps(a){$('prog').style.width=(a*100).toFixed(1)+'%';const n=Math.min(N,Math.floor(a*K+.02));if(n===lastS)return;lastS=n;
  [...stepsEl.children].forEach((d,k)=>{d.classList.toggle('on',k<n);d.querySelector('.st').textContent=k<n?'built ✓':'waiting'});
  $('stepTxt').textContent=n>=N?'all services up · requests flowing':n?`building ${STAGES[Math.min(n,N-1)][0].toLowerCase()}…`:'scroll to lay the foundation'}
-function act(h){if(h.act==='pc'){document.getElementById('more')?.scrollIntoView({behavior:reduce?'auto':'smooth'});return}
+function act(h){if(h.act==='rocket'){toyTick?.(0,0,1,clock.getElapsedTime());kick();return}
+ if(h.act==='pc'){document.getElementById('more')?.scrollIntoView({behavior:reduce?'auto':'smooth'});return}
  if(h.act==='mug'){puff=1;hop=1;kick();return}
  // the monitor: fly into the screen, then hand over to the same curtain the nav link uses
  const c=new THREE.Vector3(),n=new THREE.Vector3();scr.getWorldPosition(c);scr.getWorldDirection(n);const go=()=>{const v=c.clone().project(cam),r=canvas.getBoundingClientRect();const a=document.createElement('a');a.href='playground.html';a.hidden=true;document.body.appendChild(a);
@@ -173,6 +196,7 @@ function frame(){running=false;if(!reduce&&sceneVis&&!document.hidden&&!pace.dra
  spk.forEach((r,j)=>{hsl.setHSL((t*.08+j*.5)%1,.85,.6);r.material.color.copy(hsl);r.material.opacity=rgb*(.6+.4*Math.sin(t*3+j))});
  ugT.offset.x=(ugT.offset.x+dt*.08)%1;const kbOn=st(3);ug.material.opacity=.55*kbOn;keyGlow.material.opacity=.35*kbOn;padEdge.material.opacity=.8*st(4);mLed.material.opacity=st(4);
  const lampOn=st(5);bulb.material.opacity=lampOn;pool.material.opacity=lampOn*.09;lampL.intensity=lampOn*(lite?14:18);
+ toyTick?.(t,dt,live,-1);
  cam.position.copy(camPath.getPoint(ease(a)));
  yaw+=(tyaw-yaw)*.08;rig.rotation.y=-.42+yaw+(reduce?0:mx*.3+Math.sin(t*.22)*.12);rig.rotation.x=reduce?0:my*.08;
  lk0.set(rig.position.x-(rig.userData.lx??2.6),rig.position.y+.1,0);
