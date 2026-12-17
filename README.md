@@ -13,6 +13,9 @@ Live: [sadamverse.wuaze.com](https://sadamverse.wuaze.com) · [sadamverse.kesug.
 - **Selected work** and **Everything I've built:** every project with screenshots, demo clips and README, plus a 3D carousel you can drag.
 - **Resume:** an education / experience / awards timeline with a scroll-driven 3D marker.
 - **Contact** form and a floating icon dock on mobile.
+- **Music player:** bundled songs with synced lyrics, plus search across YouTube (official player), Audius and iTunes previews; visitors can drop in their own files.
+- **Footer city:** tap the server rack and it grows into a small city game with coins, a shop, 20 achievements, random events and a saved game.
+- **Playground:** a 3D room you can walk around, with a thumb stick on phones.
 
 ## Stack
 
@@ -33,6 +36,7 @@ Then open http://localhost:4321. `npm run build` writes the site to `dist/`.
 - [docs/structure.md](docs/structure.md): files and sections
 - [docs/content.md](docs/content.md): updating projects, screenshots and stats
 - [docs/deploy.md](docs/deploy.md): deploying to InfinityFree
+- [docs/player.md](docs/player.md): the music player
 - [AGENTS.md](AGENTS.md): rules for AI coding agents working in this repo
 
 The old HTML/CSS blog that used to live here is kept in git under the `old-blog-final` tag.
