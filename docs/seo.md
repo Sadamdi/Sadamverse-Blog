@@ -6,7 +6,7 @@
   `src/pages/playground.astro`.
 - Structured data (schema.org `Person`, `WebSite`, `ProfilePage`) in `Base.astro`.
 - `public/robots.txt` allows everything and points to `public/sitemap.xml`. Update `lastmod` there when a page changes.
-- Share image: `public/assets/og-sadamverse.jpg` (1200 × 630). A new share image needs a new file name, because the
+- Share image: `public/assets/og-sadamverse-2.jpg` (1200 × 630). A new share image needs a new file name, because the
   deploy only uploads media the server doesn't have yet.
 
 ## Two domains, each its own
