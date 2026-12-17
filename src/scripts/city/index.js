@@ -52,8 +52,10 @@ export default function({$,reduce}){
  const put=(cls,html,x,y,css='')=>{const e=document.createElement('div');e.className=cls;e.innerHTML=html;e.dataset.x=x;e.style.cssText=`left:${X(x)}px;bottom:${y}px;`+css;wd.appendChild(e);return e};
  // moving things keep their x in world units and glide with transforms
  const actor=(cls,html,x,y,css='')=>{const e=document.createElement('div');e.className='ac '+cls;e.innerHTML=html;e.style.cssText=`bottom:${y}px;`+css;e._x=x;e.style.transform=`translateX(${x}px)`;wd.appendChild(e);return e};
- async function move(e,x,speed=70){if(!isFinite(e._x))e._x=x;const d=Math.abs(x-e._x);if(!(d>=1))return;speed=Math.abs(speed)||70;e.classList.toggle('fl',x<e._x);e.classList.add('walk');
-  const a=e.animate([{transform:`translateX(${e._x}px)`},{transform:`translateX(${x}px)`}],{duration:reduce?1:d/speed*1000,easing:'linear',fill:'forwards'});e._x=x;
+ // vehicles speed up and slow down at the ends of a drive; people walk at an even pace
+ async function move(e,x,speed=70){if(!isFinite(e._x))e._x=x;const d=Math.abs(x-e._x);if(!(d>=1))return;speed=Math.abs(speed)||70;if(d>400&&e.classList.contains('wk'))speed*=1.3;e.classList.toggle('fl',x<e._x);e.classList.add('walk');
+  const veh=!e.matches('.wk,.ped,.tech,.bird,.walkr'),ease=veh?(d>160?'cubic-bezier(.4,0,.6,1)':'ease-in-out'):'linear';
+  const a=e.animate([{transform:`translateX(${e._x}px)`},{transform:`translateX(${x}px)`}],{duration:reduce?1:d/speed*1000*(veh?1.08:1),easing:ease,fill:'forwards'});e._x=x;
   try{await a.finished}catch{}e.style.transform=`translateX(${x}px)`;a.cancel();e.classList.remove('walk')}
  const dust=(x,y,n=4,big=1,col)=>{if(reduce)return;for(let i=0;i<n;i++){if(pN>=PMAX())return;pN++;const d=document.createElement('i');d.className='dust';if(col)d.style.setProperty('--dc',col);d.style.left=x+'px';d.style.bottom=y+'px';wd.appendChild(d);
   d.animate([{transform:'scale(.5)',opacity:.75},{transform:`translate(${(Math.random()-.5)*50*big}px,${-20-Math.random()*40*big}px) scale(${2+big})`,opacity:0}],{duration:900+Math.random()*700,easing:'ease-out'}).onfinish=()=>{pN--;d.remove()}}};
@@ -184,7 +186,7 @@ export default function({$,reduce}){
    if(c==='time'){clock=+t.value;dayTick(0);q('[data-o=time]').textContent=$('clk').textContent}if(c==='day'){day=day-day%7+ +t.value;dayTick(0)}if(c==='speed')speed=+t.value;
    save();gains()};
   q('[data-c=run]').onclick=async()=>{const n=q('[data-c=ev]').value,e=EVENTS.find(x=>x[0]===n);if(!e)return;card.hidden=true;
-   if(!canRun(n)){log('⏳ queued: '+n+', it waits for a scene that uses the same place','#94a3b8');const t0=Date.now();while(!canRun(n)&&Date.now()-t0<180000)await sleep(400);if(!canRun(n))return}
+   if(!canRun(n)){log('⏳ queued: '+n+', it waits for a scene that uses the same place','#94a3b8');if(!await waitTurn(n,180000))return}
    runEv(e,true).then(paintUi)};
   q('[data-c=go]').onclick=async()=>{if(busy||evOn){q('[data-o=hint]').textContent='// busy: wait for the current scene';return}const v=q('[data-c=stg]').value;card.hidden=true;await goTo(v==='b'?'b':+v)};
   addEventListener('pointerdown',e=>{if(!card.hidden&&!ui.contains(e.target)){card.hidden=true;q('.cbtn').setAttribute('aria-expanded','false')}});
@@ -242,8 +244,9 @@ export default function({$,reduce}){
   ['crewed mission',()=>life>=9&&launches>=3,()=>launch('ok','crew'),()=>{if(launches<3)launches=3}],
   ['satellite repair',()=>life>=9&&sats>0,()=>launch('ok','repair')],
   ['spaceport shuttle',()=>life>=11&&!!spport(),async()=>{const sp=spport();padBusy=true;emit('launch',{kind:'shuttle'});try{log('🧑‍🚀 spaceport shuttle · 6 passengers walk out to the pad','#38bdf8');const pad=wd.querySelector('.pad'),x=pad?X(+pad.dataset.x):Wd.w*.8;
-   const g=[0,1,2,3,4,5].map(k=>pedAt(x-150-k*14));await Promise.all(g.map((p,k)=>move(p,x-10+k*3,90)));g.forEach(p=>p.remove());await shuttle(sp,'up');log('🪐 docked at the spaceport · passengers on board the ring');await sleep(4000);
-   log('🛬 return flight · the shuttle lands back on the pad');await shuttle(sp,'down')}finally{padBusy=false}}],
+   if(!spTold){spTold=1;log('ℹ️ the spaceport is a passenger hub: shuttles dock here and people change to the Mars line. The ISS is the research lab','#7dd3fc')}
+   const g=[0,1,2,3,4,5].map(k=>pedAt(x-150-k*14));await Promise.all(g.map((p,k)=>move(p,x-10+k*3,90)));g.forEach(p=>p.remove());const sh=await dockFlight(sp);log('🪐 passengers walk into the ring · next stop Mars');await sleep(3500);
+   log('🛬 undocking · the shuttle flies back to the pad');await undockFlight(sp,sh)}finally{padBusy=false}}],
   ['Mars shuttle',()=>life>=11&&!!spport(),async()=>{const sp=spport();log('🔴 Mars shuttle leaves the spaceport · region mars-1 gets a fresh rack','#ef4444');await marsHop(sp);log('📡 mars-1 says hi · pong in 24 minutes')}],
   ['cheat: finish the ISS',()=>life>=9,async()=>{if(!spc)return;iss=8;issDone=Date.now();drawISS(Wd.w*.4);log('🧪 cheat: the ISS is complete (8/8)','#a855f7')}],
   ['ISS hacked',()=>life>=9&&iss>=1,()=>issHack(),()=>{if(spc&&!iss){iss=3;drawISS(Wd.w*.4)}}],
@@ -283,7 +286,7 @@ export default function({$,reduce}){
   ['tourist group',h=>life>=6&&h>=9&&h<16,async()=>{log('🚩 a tour group visits the academy');const g=crowd(9,520,640);bubble(g[0],'🚩 this way!',2000);await talk(g,['📸','😮','🤳','🏛️'],5,2000);await bye(g)}],
   ['flash mob',h=>life>=8&&h>=16&&h<20,async()=>{log('💃 flash mob in the plaza');const g=crowd(10,600,780);await sleep(3500);for(let k=0;k<4;k++){g.forEach(p=>p.isConnected&&p.classList.add('jump'));bubble(rnd(g),rnd(['💃','🕺','🎶']),900);await sleep(700);g.forEach(p=>p.classList.remove('jump'));await sleep(500)}await bye(g)}],
   ['server delivery',h=>life>=3&&h>=8&&h<17,async()=>{const B=wd.querySelector('.bld.main');if(!B)return;const t=actor('car',CAR,-110,16);t.style.setProperty('--c','#64748b');bubble(t,'🖥️ new racks',3000);await move(t,X(B._x)-90,150);log('📦 new servers arrive at '+name(B));
-   const crew=hire(3,0);await Promise.all(crew.map((w,i)=>move(w,X(B._x)-60+i*16,120)));for(let k=0;k<2;k++)for(const w of crew){w.classList.add('c-box');await move(w,doorX(B),90);w.classList.remove('c-box');await move(w,X(B._x)-60,90)}
+   const crew=hire(3,0);await Promise.all(crew.map((w,i)=>move(w,X(B._x)-60+i*16,120)));await Promise.all(crew.map(async(w,i)=>{await sleep(reduce?0:i*450);for(let k=0;k<2;k++){w.classList.add('c-box');await move(w,doorX(B),90);w.classList.remove('c-box');await move(w,X(B._x)-60+i*16,90)}}))
    log('ops: racks installed, capacity up');await crewLeave(crew);await move(t,Wd.w+20,150);t.remove()}],
   ['stray dog',()=>1,async()=>{const d=emo('🐕',-30,10,18);log('🐕 a stray dog trots down the street');const p=pedAt(-80);bubble(p,'🦴 here, boy!',2500);await Promise.all([move(d,Wd.w+20,110),move(p,Wd.w+10,90)]);d.remove();p.remove()}],
   ['bakso cart',h=>h>=15&&h<22,async()=>{const c=emo('🍜',-30,14,22);bubble(c,'🔔 bakso!',4000);log('🍜 the bakso cart rings its bell');await move(c,X(560),60);const q=[];for(let i=0;i<3;i++){const p=pedAt(Math.random()<.5?-30:Wd.w+10);q.push(p);move(p,X(540)+i*14,60)}await sleep(5000);q.forEach(walkOff);await move(c,Wd.w+20,60);c.remove()}],
@@ -309,7 +312,7 @@ export default function({$,reduce}){
   ['cat crossing',()=>1,async()=>{const c=emo('🐈',X(420+Math.random()*300),10,18);log('🐈 a cat crosses the road, traffic waits');await move(c,c._x+(Math.random()<.5?60:-60),30);await sleep(400);c.remove()}],
   ['birds',h=>h>=6&&h<18,async()=>{log('🐦 a flock of birds');for(let i=0;i<7;i++){const b=actor('bird',BIRD,-30-i*20,230+Math.random()*60);move(b,Wd.w+30,100).then(()=>b.remove())}await sleep(5000)}],
   ['hot air balloon',h=>h>=6&&h<10,async()=>{log('🎈 a hot air balloon drifts over the city, the pilot fires the burner now and then');const d=Math.random()<.5,b=actor('air bln',BALLOON,d?-80:Wd.w+20,220+Math.random()*50);b.style.transition='bottom 3s ease-out';
-   const brn=setInterval(()=>{b.classList.add('burn');setTimeout(()=>b.classList.remove('burn'),900);b.style.bottom=Math.min(Wd.h-100,parseFloat(b.style.bottom)+8)+'px'},4200);await move(b,d?Wd.w+20:-80,24);clearInterval(brn);b.remove()}],
+   const brn=setInterval(()=>{b.classList.add('burn');setTimeout(()=>b.classList.remove('burn'),900);b.style.bottom=Math.min(Wd.h-100,parseFloat(b.style.bottom)+8)+'px'},3000);await move(b,d?Wd.w+20:-80,36);clearInterval(brn);b.remove()}],
   ['airplane',()=>1,async()=>{const d=Math.random()<.5,y=Math.min(Wd.h-50,270+Math.random()*50),p=actor('air pln',PLANE,d?-140:Wd.w+20,y);log(rnd(['✈️ a flight to Jakarta climbs out over the city','✈️ an airliner passes high overhead','✈️ the evening flight to Bali']));
    const ct=setInterval(()=>{const q=wp(p);dust(q.x+(d?-58:58),q.y+2,1,.5,'#f8fafc')},150);p.style.transition='bottom 9s linear';requestAnimationFrame(()=>p.style.bottom=y+24+'px');await move(p,d?Wd.w+20:-140,150);clearInterval(ct);p.remove()}],
   ['helicopter',h=>life>=5&&h>=8&&h<18,async()=>{const b=[...wd.querySelectorAll('.bld.door-on:not(.house)')].filter(b=>!b._ruin).sort((a,c)=>c._h-a._h)[0];if(!b)return;const r=roof(b),d=Math.random()<.5,hl=actor('air hel',HELI,d?-100:Wd.w+20,Math.min(Wd.h-60,r.y+90));
@@ -330,8 +333,8 @@ export default function({$,reduce}){
    dr.classList.add('drop');const pk=wdEl('pkg',r.x-6,r.y,PKG);pk.style.cssText+=';position:absolute;z-index:4';await sleep(reduce?0:700);dr.style.bottom=r.y+80+'px';await sleep(reduce?0:1300);log('📦 package delivered on the roof');
    await move(dr,d?Wd.w+10:-50,140);dr.remove();await sleep(reduce?0:2500);go(pk,[{opacity:1},{opacity:0}],600).then(()=>pk.remove())}],
   ['garbage truck',h=>h>=4.5&&h<7,async()=>{log('🚛 early garbage collection');await carC('#16a34a','♻️',90,3)}],
-  ['street sweeper',h=>h>=5&&h<8,async()=>{const p=pedAt(-30);p.style.setProperty('--c','#f97316');bubble(p,'🧹',8000);log('🧹 the street sweeper starts the day');await move(p,Wd.w+10,30);p.remove()}],
-  ['kites',h=>h>=15&&h<18,async()=>{log('🪁 kids flying kites');await Promise.all([flyBy('🪁',25,240,20),sleep(1500).then(()=>flyBy('🪁',22,270,16))])}],
+  ['street sweeper',h=>h>=5&&h<8,async()=>{const p=pedAt(-30);p.style.setProperty('--c','#f97316');bubble(p,'🧹',8000);log('🧹 the street sweeper starts the day');await move(p,Wd.w+10,48);p.remove()}],
+  ['kites',h=>h>=15&&h<18,async()=>{log('🪁 kids flying kites');await Promise.all([flyBy('🪁',25,240,34),sleep(1500).then(()=>flyBy('🪁',22,270,28))])}],
   ['fender bender',h=>h>=8&&h<20,async()=>{const a=actor('car',CAR,-110,16),b=actor('car',CAR,-240,16);a.style.setProperty('--c','#3b82f6');b.style.setProperty('--c','#ef4444');const x=X(500);
    await Promise.all([move(a,x,170),move(b,x-80,190)]);bubble(b,'💥',1500);log('💥 small fender bender, nobody hurt','#f59e0b');await sleep(2500);const tw=actor('car',CAR,Wd.w+20,3);tw.style.setProperty('--c','#facc15');bubble(tw,'🛻 tow',3000);await move(tw,x+60,180);
    await sleep(1200);await Promise.all([move(a,Wd.w+20,150),move(b,Wd.w+20,120),move(tw,-130,150)]);[a,b,tw].forEach(e=>e.remove())}],
@@ -351,6 +354,8 @@ export default function({$,reduce}){
  const seen={},recent=[];
  const act=new Map(),TAG=n=>/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls|shuttle/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
  const canRun=n=>act.size<3&&![...act.values()].includes(TAG(n));
+ // an event that has to wait its turn shows up as "queued" in the HUD until it starts
+ let qN=0;async function waitTurn(n,ms){if(canRun(n))return true;qN++;emit('queue',{q:qN});const t0=Date.now();try{while(!canRun(n)&&Date.now()-t0<ms)await sleep(400)}finally{qN--;emit('queue',{q:qN})}return canRun(n)}
  async function runEv(e,prep){const n=e[0];act.set(n,TAG(n));busy=evOn=true;try{if(prep)await prepFor(e);await e[2]()}catch(err){}finally{act.delete(n);busy=evOn=act.size>0;emit('event',{name:n})}}
  setInterval(async()=>{if(!vis||reduce||life<3||document.hidden||act.size>=3)return;if(Math.random()<(act.size?.55:.2))return;const h=hr(),d=day%7,ok=EVENTS.filter(e=>!/^cheat/.test(e[0])&&canRun(e[0])&&e[1](h,d));if(!ok.length)return;
   const W0=WEIGHT;const e=(()=>{const w=ok.map(x=>(W0[x[0]]?W0[x[0]](h,d):1)*(recent.includes(x[0])?.15:1)*(seen[x[0]]?1:2.5)),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i]}return ok[ok.length-1]})();
@@ -560,14 +565,14 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   try{log('🏗 assembly: crane stacks the booster, the upper stage, then the '+(pay==='sats'?'satellite fairing':pay==='iss'?'ISS module':'Sentinel'),'#94a3b8');
    const crew=hire(3,4);await Promise.all(crew.map((w,i)=>move(w,X(x)-26+i*16,110)));crew.forEach(w=>w.classList.add('weld'));
    const tw=put('eg',`<svg viewBox="0 0 30 150" width="30" height="150" aria-hidden="true"><path d="M4 150V4h22M4 20h22M4 50h22M4 80h22M4 110h22M4 140h22M26 4v146M4 20l22 30M4 80l22 30" stroke="#f59e0b" stroke-width="2" fill="none"/></svg>`,x-14,52);
-   R.animate([{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(66% 0 0 0)',offset:.33},{clipPath:'inset(33% 0 0 0)',offset:.66},{clipPath:'inset(0 0 0 0)'}],{duration:6000,easing:'steps(12,end)',fill:'backwards'});
-   await sleep(6000);crew.forEach(w=>{w.classList.remove('weld');move(w,X(x)-120,90).then(()=>w.remove())});log('✅ rocket stacked, fuelling. tower rolls back');
-   if(pay==='crew'){log('🧑‍🚀 the crew walks out in their suits and climbs the tower','#38bdf8');const cr=[0,1,2].map(k=>{const p=pedAt(X(x)-160-k*16);p.style.filter='grayscale(1) brightness(1.6)';return p});await Promise.all(cr.map((p,k)=>move(p,X(x)-16+k*4,120)));for(const p of cr){await go(p,[{transform:'none'},{transform:'translateY(-80px)',opacity:0}],reduce?1:900,'ease-in');p.remove()}log('🧑‍🚀 crew strapped in, hatch closed')}
+   R.animate([{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(66% 0 0 0)',offset:.33},{clipPath:'inset(33% 0 0 0)',offset:.66},{clipPath:'inset(0 0 0 0)'}],{duration:4200,easing:'steps(12,end)',fill:'backwards'});
+   await sleep(reduce?0:4200);crew.forEach(w=>{w.classList.remove('weld');move(w,X(x)-120,90).then(()=>w.remove())});log('✅ rocket stacked, fuelling. tower rolls back');
+   if(pay==='crew'){log('🧑‍🚀 the crew walks out in their suits and climbs the tower','#38bdf8');const cr=[0,1,2].map(k=>{const p=pedAt(X(x)-160-k*16);p.style.filter='grayscale(1) brightness(1.6)';return p});await Promise.all(cr.map((p,k)=>move(p,X(x)-16+k*4,120)));await Promise.all(cr.map((p,k)=>sleep(reduce?0:k*300).then(()=>go(p,[{transform:'none'},{transform:'translateY(-80px)',opacity:0}],reduce?1:900,'ease-in')).then(()=>p.remove())));log('🧑‍🚀 crew strapped in, hatch closed')}
    tw.animate([{opacity:1},{opacity:0,transform:'translateX(-30px)'}],{duration:1400,fill:'forwards'});setTimeout(()=>tw.remove(),1500);await sleep(1400);
   if(kind==='padfire'){log('⚠️ fuel leak on the pad, launch scrubbed','#ef4444');pad.classList.add('fire');blaze(pad);S.boom();await sleep(1500);
    for(let i=0;i<5;i++){const p=pedAt(X(x)-40-i*14);bubble(p,rnd(['😱','‼','📸']),1500);move(p,-30,170).then(()=>p.remove())}
    await douse(pad);done(R);const crew=hire(3,4);await Promise.all(crew.map((w,i)=>move(w,X(x)-20+i*18,110)));crew.forEach(w=>w.classList.add('weld'));log('crew: repairing the pad and the fuel lines');
-   await sleep(3000);crew.forEach(w=>w.classList.remove('weld'));await crewLeave(crew);if(pay==='sentinel')want.sentinel=true;log('pad repaired. next window in a few hours');return null}
+   await sleep(reduce?0:2200);crew.forEach(w=>w.classList.remove('weld'));await crewLeave(crew);if(pay==='sentinel')want.sentinel=true;log('pad repaired. next window in a few hours');return null}
   log('🚀 lift-off!');S.rumble(5);R.classList.add('burn');const sm=setInterval(()=>{const p=wp(R.querySelector('.rkb'));dust(p.x,Math.max(52,p.y-34),MOB()?1:3,1.1,'#e5e7eb')},120);
   if(kind==='lost'){await go(R,[{transform:'none'},{transform:'translateY(-40px)',offset:.3},{transform:'translate(-20px,-160px) rotate(-35deg)'}],2400,'ease-in');clearInterval(sm);const p=wp(R);R.remove();pop(p);S.boom();log('💥 anomaly! the rocket broke up','#ef4444');
    const b=victim();if(b){await sleep(300);await crashSat(p,b)}if(pay==='sentinel')want.sentinel=true;log('investigation opened. next launch in a few hours');return null}
@@ -881,7 +886,7 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   log('$ sudo systemctl restart sadamverse');rk.classList.remove('dead');rk.classList.add('boot');await sleep(1000);rk.classList.remove('boot');
   bubble(t,'👍 fixed',1100);await sleep(1100);t.classList.remove('flip','tool');await walkTo(t,W+20,Math.max(900,(W-tx)*3.6));t.remove()}
  const online=m=>{rk.classList.remove('dead','boot','warm','hot');site.querySelectorAll('.bld').forEach(b=>b.classList.remove('warm','hot','broke'));L2.innerHTML='<span style="color:#22c55e">●</span> '+m;heat=0;busy=false};
- const crewLeave=async crew=>{await Promise.all(crew.map((w,i)=>sleep(i*110).then(()=>move(w,Wd.w+30+i*8,90)).then(()=>w.remove())))};
+ const crewLeave=async crew=>{await Promise.all(crew.map((w,i)=>sleep(i*110).then(()=>move(w,Wd.w+30+i*8,125)).then(()=>w.remove())))};
  const cheer=async(crew,t)=>{S.cheer();crew.forEach((w,i)=>setTimeout(()=>{w.classList.add('jump');bubble(w,rnd(['🎉','🥳','👏','🙌']),900)},i*80));await sleep(1200);crew.forEach(w=>w.classList.remove('jump'));if(t)log(t)};
  // ---------- stage 2: one server building (5 crew)
  // paving: the paver lays hot asphalt one stretch at a time and the roller follows; stretches scale with the screen
@@ -1036,10 +1041,25 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   g.forEach(p=>walkOff(p));life=10;crewLeave(crew)}
  // ---------- stage 11: the street is full, so the next region goes up. Four shuttle flights from the pad build a spaceport in orbit,
  // then the first passengers fly on to Mars. After this it can't crash.
- const spport=()=>spc&&spc.querySelector('.spport');
+ const spport=()=>spc&&spc.querySelector('.spport');let spTold=0;
  function spBuild(){if(!spc)space(true);let sp=spport();if(!sp){sp=document.createElement('div');sp.className='spport';sp.innerHTML=SPPORT;spc.appendChild(sp)}sp.classList.toggle('lo',MOB());return sp}
  // where the spaceport's docking port is, in world units (left, bottom)
  function spDock(sp){const w=rel(wd),r=rel(sp);return{x:(r.x-w.x+r.w/2)/Wd.k,y:(w.y+w.h-(r.y+r.h*.55))/Wd.k}}
+ // the docking port under the hub, in world units (left, bottom)
+ function spPort(sp){const w=rel(wd),r=rel(sp);return{x:(r.x-w.x+r.w/2)/Wd.k,y:(w.y+w.h-(r.y+r.h*72/84))/Wd.k}}
+ // a passenger flight that docks the way real ones do: climb, stop at a hold point under the port, creep in,
+ // soft capture (the ring catches), hard capture (hooks close, airtight), then the hatch opens. Returns the docked shuttle.
+ async function dockFlight(sp){const pad=wd.querySelector('.pad');if(!pad||!sp||reduce)return null;const px=X(+pad.dataset.x)+16,py=60,d=spPort(sp),tx=d.x-px-8,ty=d.y-py-22.4,s=tx<0?-1:1;
+  const P=y=>`translate(${tx}px,${-y}px) scale(.6)`,e=wdEl('shtl',px,py,SHUTTLE);e._P=P;e._ty=ty;e._tx=tx;
+  e.classList.add('burn');S.rumble(2);await go(e,[{transform:'none'},{transform:'translate(0,-110px)',offset:.32},{transform:`translate(${tx*.62}px,${-(ty-70)}px) rotate(${s*32}deg) scale(.72)`,offset:.72},{transform:P(ty-36)}],3600,'ease-in-out');
+  e.classList.remove('burn');log('⏸️ hold point · 30 m under the port, crew checks the approach');await go(e,[{transform:P(ty-36)},{transform:P(ty-38)},{transform:P(ty-36)}],1100,'ease-in-out');
+  log('🎯 final approach · lined up with the docking port');e.classList.add('burn');setTimeout(()=>e.classList.remove('burn'),260);await go(e,[{transform:P(ty-36)},{transform:P(ty-7)}],2000,'cubic-bezier(.2,.7,.3,1)');
+  await sleep(400);await go(e,[{transform:P(ty-7)},{transform:P(ty)}],700,'ease-in');sp.classList.add('cap');S.clank();log('🔒 soft capture · the docking ring catches the shuttle');
+  await sleep(900);sp.classList.add('hard');S.chime();log('🔩 hard capture · hooks closed, the seal holds air · hatch open');return e}
+ async function undockFlight(sp,e){const pad=wd.querySelector('.pad');if(!sp||reduce){if(e)e.remove();return}if(sp)sp.classList.remove('hard');log('🚪 hatch closed · hooks open');await sleep(700);
+  if(!e||!e.isConnected||!pad){sp.classList.remove('cap');if(e)e.remove();return}const P=e._P,ty=e._ty,tx=e._tx,s=tx<0?-1:1;sp.classList.remove('cap');
+  await go(e,[{transform:P(ty)},{transform:P(ty-36)}],1600,'ease-out');setTimeout(()=>e.isConnected&&e.classList.add('burn'),2200);
+  await go(e,[{transform:P(ty-36)},{transform:`translate(${tx*.62}px,${-(ty-70)}px) rotate(${s*32}deg) scale(.72)`,offset:.28},{transform:'translate(0,-110px)',offset:.68},{transform:'none'}],3600,'ease-in-out');e.remove()}
  // one shuttle flight between the pad and the spaceport; 'up' docks there, 'down' lands back on the pad
  async function shuttle(sp,dir='up'){const pad=wd.querySelector('.pad');if(!pad||!sp)return;const px=X(+pad.dataset.x)+16,py=60,d=spDock(sp),dx=d.x-px,dy=d.y-py-14,s=dx<0?-1:1;
   if(reduce)return;const e=wdEl('shtl',px,py,SHUTTLE);
@@ -1050,13 +1070,13 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   e.remove()}
  // a shuttle leaves the spaceport for the small planet on the right of the sky
  async function marsHop(sp){if(!sp||reduce||!spc)return;const pl=spc.querySelector('.plnt'),e=document.createElement('div');e.className='shtl mars burn';e.innerHTML=SHUTTLE;
-  const x0=sp.offsetLeft+52,y0=sp.offsetTop+10;e.style.left=x0+'px';e.style.top=y0+'px';spc.appendChild(e);const x1=pl.offsetLeft+2,y1=pl.offsetTop-6;
+  const sr=spc.getBoundingClientRect(),br=sp.getBoundingClientRect(),x0=(br.left-sr.left+br.width/2)/Wd.k-8,y0=(br.top-sr.top+br.height*.45)/Wd.k-14;e.style.left=x0+'px';e.style.top=y0+'px';spc.appendChild(e);const x1=pl.offsetLeft+2,y1=pl.offsetTop-6;
   await go(e,[{transform:'rotate(90deg)'},{transform:`translate(${(x1-x0)/2}px,${(y1-y0)/2-18}px) rotate(80deg) scale(.6)`},{transform:`translate(${x1-x0}px,${y1-y0}px) rotate(70deg) scale(.15)`,opacity:.2}],6000,'ease-in-out');e.remove()}
  async function stage11(){log('ceo: eleven outages. the street is full, so the next region goes up 🪐');await focus();const crew=hire(6,3);
   await Promise.all(crew.map((w,i)=>sleep(i*120).then(()=>move(w,X(820+i*16),85))));if(brk)await fix(brk,crew.slice(0,4),['crew: repairing '+name(brk),'crew: refitting the pad for shuttles']);
   space(true);await focus();const sp=spBuild();sp.querySelectorAll('g[data-p]').forEach(g=>g.classList.remove('on'));sp.classList.remove('open');
-  for(const [k,m] of [['core','spaceport core module'],['ring','habitat ring'],['wing','solar wings'],['dock','docking arms and beacon']]){log(`🚀 shuttle flight · ${m}`,'#f59e0b');await shuttle(sp,'up');sp.querySelector(`[data-p=${k}]`).classList.add('on');log(`🛰️ ${m} attached`);await sleep(reduce?0:500)}
-  sp.classList.add('open');log('🪐 Sadamverse Spaceport is open · first passengers on board');await marsHop(sp);
+  for(const [k,m] of [['core','spaceport core module'],['ring','habitat ring'],['wing','solar mirror'],['dock','docking arms and beacon']]){log(`🚀 shuttle flight · ${m}`,'#f59e0b');await shuttle(sp,'up');sp.querySelector(`[data-p=${k}]`).classList.add('on');log(`🛰️ ${m} attached`);await sleep(reduce?0:500)}
+  sp.classList.add('open');log('🪐 Sadamverse Spaceport is open · a passenger hub in orbit, the ISS stays the research lab');await marsHop(sp);
   log('🔴 shuttle away to region mars-1 · ping time 12 minutes, one way');await cheer(crew);crewLeave(crew);life=11}
  // ---------- bankruptcy: only after ~10× the pings, and it cools 10× slower
  async function bankrupt(){busy=true;const bs=[...wd.querySelectorAll('.bld')];bs.forEach(b=>b.classList.add('hot'));
@@ -1095,7 +1115,7 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  ft._city={STG,stage:()=>crashes,life:()=>life,sats:()=>sats,time:()=>$('clk')?.textContent||'',busy:()=>busy||evOn,people:()=>wd.querySelectorAll('.ac.ped').length,god:()=>god,
   goTo:n=>goTo(n),log,fit,zoom:z=>z==null?Wd.z:zoomTo(z),zmax,pan:dx=>panBy(dx),
   events:()=>EVENTS.filter(e=>!/^cheat|\(old\)/.test(e[0])&&when(e)).map(e=>e[0]),
-  run:async n=>{const e=EVENTS.find(x=>x[0]===n);if(!e||!when(e))return false;const t0=Date.now();while(!canRun(n)&&Date.now()-t0<120000)await sleep(400);if(!canRun(n))return false;await runEv(e);return true},
+  run:async n=>{const e=EVENTS.find(x=>x[0]===n);if(!e||!when(e))return false;if(!await waitTurn(n,120000))return false;await runEv(e);return true},
   canShield:()=>!!hasGen(),shield:()=>shieldUp(),
   damage:()=>ruins().length+wd.querySelectorAll('.bld.fire,.kantin.fire,.stn.fire').length,
   repair:async()=>{const f=[...wd.querySelectorAll('.bld.fire,.kantin.fire,.stn.fire')].filter(b=>!b._ruin);await Promise.all([...f.map(douse),...ruins().map(rebuild)]);healAll()}};

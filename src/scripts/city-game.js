@@ -43,7 +43,7 @@ export default function cityGame({ reduce }) {
   const hud = document.createElement('div');
   hud.className = 'chud';
   hud.innerHTML = `<div class="chud-bar">
-<span class="chip" data-o="stage"></span><span class="chip" data-o="coins" title="coins"><span></span></span><span class="chip" data-o="pop" title="people on the street"></span><span class="chip" data-o="sats" title="satellites" hidden></span><span class="chip" data-o="time" title="city time"></span>
+<span class="chip" data-o="stage"></span><span class="chip" data-o="coins" title="coins"><span></span></span><span class="chip" data-o="pop" title="people on the street"></span><span class="chip" data-o="sats" title="satellites" hidden></span><span class="chip cq" data-o="q" title="events waiting their turn" hidden></span><span class="chip" data-o="time" title="city time"></span>
 <button type="button" data-a="shop" aria-expanded="false" title="Shop">🛒</button><button type="button" data-a="ach" aria-expanded="false" title="Achievements"></button><button type="button" data-a="zout" title="Zoom out" aria-label="Zoom out" disabled>－</button><button type="button" data-a="zin" title="Zoom in (or pinch, or ctrl + scroll); drag to look around" aria-label="Zoom in">＋</button><button type="button" data-a="fs" title="Fullscreen">⛶</button>
 </div>
 <div class="chud-cont" hidden><span></span><button type="button" data-a="cont"></button><button type="button" data-a="new">start over</button></div>
@@ -73,6 +73,7 @@ export default function cityGame({ reduce }) {
     else if (d.type === 'shot') { if (d.me) { sv.shots++; coins(3); unlock('shot1'); if (sv.shots >= 25) unlock('shot25') } else coins(1) }
     else if (d.type === 'blocked') { coins(REW.blocked); unlock('dome') }
     else if (d.type === 'launch') { coins(REW.launch); unlock('launch') }
+    else if (d.type === 'queue') { const c = o('q'); c.hidden = !d.q; c.textContent = `⏳ ${d.q} queued` }
     else if (d.type === 'bankrupt') { sv.stage = 0; unlock('broke'); save(); paint() }
   });
 
