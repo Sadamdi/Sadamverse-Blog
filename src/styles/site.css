@@ -690,6 +690,7 @@ nav ul a[aria-current]{color:var(--tx);text-decoration:underline;text-decoration
 .chud-bar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;align-items:center;max-width:min(760px,calc(100vw - 420px))}
 .chud .chip,.chud-bar button{position:relative;display:inline-flex;align-items:center;height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--tx);font:inherit;white-space:nowrap}
 .chud-bar button{cursor:pointer}.chud-bar button[aria-expanded=true]{border-color:var(--ac);color:var(--ac)}
+.chud-bar button:disabled{opacity:.4;cursor:default}.ft.big{touch-action:pan-y}.ft.big.zmd{transition:none}
 .cplus{position:absolute;right:6px;top:-6px;font-style:normal;color:#f59e0b;pointer-events:none}
 .chud-cont{position:absolute;right:0;bottom:40px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:#0b0d0d;border:1px solid #26302e;color:#d6dcda;white-space:nowrap}
 .chud-cont button{height:30px;padding:0 12px;border-radius:8px;border:1px solid #2dd4bf;background:#0f766e;color:#fff;font:inherit;cursor:pointer}.chud-cont button+button{background:none;border-color:#475569;color:#d6dcda}
