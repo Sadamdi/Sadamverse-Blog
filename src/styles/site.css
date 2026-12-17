@@ -652,3 +652,17 @@ nav ul a[aria-current]{color:var(--tx);text-decoration:underline;text-decoration
  .chud .chip,.chud-bar button{height:34px;min-height:0;padding:0 9px;font-size:11px;flex:none}.chud .sn{display:none}.chud-pop,.chud-cont{left:0;right:auto;bottom:auto;top:36px}}
 .chud [hidden]{display:none!important}
 
+/* voxel section art: cubes drop in layer by layer, lit cubes pulse, a slow float while on screen */
+.vxh{position:relative;height:0;pointer-events:none}
+.vx{position:absolute;right:0;top:-6px;height:120px;width:auto;max-width:170px;overflow:visible;filter:drop-shadow(0 14px 18px rgb(15 118 110 / .18))}
+.vx g{opacity:0;transform:translateY(-26px)}
+.vx.in g{animation:vxDrop .55s cubic-bezier(.25,1.5,.45,1) calc(var(--i) * 45ms) both}
+.vx.in.on{animation:vxBob 6s ease-in-out 1.6s infinite}
+.vx.in.on g.lt{animation:vxDrop .55s cubic-bezier(.25,1.5,.45,1) calc(var(--i) * 45ms) both,vxLit 2.4s ease-in-out calc(1.4s + var(--i) * 90ms) infinite}
+@keyframes vxDrop{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
+@keyframes vxBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes vxLit{0%,100%{filter:none}50%{filter:brightness(1.35)}}
+@media (min-width:861px){#more .vx{height:96px}}
+@media (max-width:860px){.vx{height:84px;max-width:110px;top:-2px}}
+@media (max-width:480px){.vx{height:62px;max-width:78px}}
+@media (prefers-reduced-motion:reduce){.vx g{opacity:1;transform:none}}
