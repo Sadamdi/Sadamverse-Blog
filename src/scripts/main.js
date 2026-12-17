@@ -180,7 +180,7 @@ function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.
  p.style.left=x0+'px';p.style.top=y0+'px';document.body.appendChild(p);const dx=innerWidth-x0+80,dy=-y0-120;
  p.animate([{transform:'translate(0,0) rotate(-10deg) scale(.4)',opacity:0},{transform:'translate(0,0) rotate(-6deg) scale(1)',opacity:1,offset:.12},{transform:`translate(${dx*.25}px,${40}px) rotate(8deg) scale(1)`,offset:.4},{transform:`translate(${dx*.6}px,${dy*.35}px) rotate(-18deg) scale(.9)`,offset:.7},{transform:`translate(${dx}px,${dy}px) rotate(-28deg) scale(.6)`,opacity:.9}],{duration:1500,easing:'cubic-bezier(.45,0,.35,1)'}).onfinish=()=>p.remove()}
 // ---- footer city: its code is fetched only when you get near the bottom (or open #evtest)
-(()=>{const ft=document.querySelector('.ft');if(!ft)return;let go=false;const load=()=>{if(go)return;go=true;import(/* @vite-ignore */ new URL('assets/city.js?v=19',document.baseURI).href).then(m=>m.default({$,reduce})).catch(e=>{go=false;console.warn('city',e)})};
+(()=>{const ft=document.querySelector('.ft');if(!ft)return;let go=false;const load=()=>{if(go)return;go=true;import(/* @vite-ignore */ new URL('assets/city.js?v=20',document.baseURI).href).then(m=>{m.default({$,reduce});return import('./city-game.js')}).then(g=>g.default({reduce})).catch(e=>{go=false;console.warn('city',e)})};
  if(location.hash==='#evtest')load();else new IntersectionObserver(([e],o)=>{if(e.isIntersecting){o.disconnect();load()}},{rootMargin:'900px 0px'}).observe(ft)})();
 const dlg=$('dlg');const KN={web:'Web',design:'Design',mobile:'Mobile',video:'Video',diagram:'Diagram',art:'Artwork',logo:'Brand'};
 let cur=null,ci=0,kf='all';

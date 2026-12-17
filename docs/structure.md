@@ -7,6 +7,7 @@ src/
   components/*.astro      one file per section, in page order (table below)
   styles/site.css         all page CSS (page, player and footer city share it)
   scripts/main.js         main module: skills, projects, stats, contact, city loader; loads hero-scene.js
+  scripts/city-game.js    game layer over the footer city: HUD, coins, shop, achievements, save (city-save)
   scripts/hero-scene.js   the three.js desk in the hero, its own chunk so three.js doesn't hold up the page
   pages/playground.astro  the 3D room, built to playground.html; thumb stick on touch, footsteps follow city-snd
   assets/icons/           skill and social logos, written by scripts/vendor-icons.mjs (no CDN at runtime)
@@ -50,7 +51,7 @@ Each row lives in `src/components/` (for example `#skills` is `Skills.astro`); t
 | `#playground` | A card with a small room preview; the full room is `playground.html`. |
 | `#dk` | Theme toggle and display settings; `data-theme` on `<html>`, saved as `theme`. |
 | `#mp`, `#mpPill` | Music player window and its pill. See `docs/player.md`. |
-| `.ft` | Footer: the server rack `#rack` (tap to ping it) and the city `#site` that grows from it. The city code is `assets/city.js`. |
+| `.ft` | Footer: the server rack `#rack` (tap to ping it) and the city `#site` that grows from it. The city code is `assets/city.js`; the HUD, shop and save are `src/scripts/city-game.js`. |
 
 ## JS conventions
 
