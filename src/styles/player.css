@@ -78,3 +78,7 @@
 .mp-off button{width:32px;height:32px}.mp-off{height:38px}
 }
 @supports (bottom:env(safe-area-inset-bottom)){@media (max-width:860px){.mp-pill{bottom:calc(12px + env(safe-area-inset-bottom))}}}
+
+/* the player turns like a cube: the pill tips away at the top while the panel swings up from its bottom edge */
+.mp{transform-origin:50% 100%}.mp[hidden]{transform:perspective(1100px) rotateX(-88deg) scale(.92)}
+.mp-pill{transform-origin:50% 0}.mp-pill.m3-off{transform:perspective(700px) rotateX(88deg)}

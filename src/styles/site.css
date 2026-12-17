@@ -88,7 +88,7 @@ form{transform-origin:50% 40%;transition:transform .55s cubic-bezier(.6,0,.3,1),
 .cv-view{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:64px 16px 20px;opacity:0;pointer-events:none;transition:opacity .5s}
 .cvx.read .cv-view{opacity:1;pointer-events:auto}.cvx.read .env,.cvx.read .cv-hint{opacity:0;pointer-events:none;transition:opacity .4s}
 .cv-pages{flex:1;overflow:auto;width:min(760px,100%);display:grid;gap:14px;border-radius:10px;-webkit-overflow-scrolling:touch}.cv-pages img{width:100%;border-radius:6px;box-shadow:0 10px 30px -12px rgba(0,0,0,.6);background:#fff}
-.cvx.read .cv-pages img{animation:pg .6s cubic-bezier(.2,1.2,.4,1) both}.cvx.read .cv-pages img+img{animation-delay:.12s}@keyframes pg{from{transform:translateY(40px) rotateX(18deg);opacity:0}}
+/* the CV comes out folded in three and opens like paper, page two a beat later */.cvx.read .cv-pages img{animation:m3Unfold 1s cubic-bezier(.2,.9,.25,1) both;transform-origin:50% 0;backface-visibility:hidden}.cvx.read .cv-pages img+img{animation-delay:.2s}@keyframes m3Unfold{0%{transform:perspective(1600px) translateY(60px) rotateX(-96deg) scaleY(.34);opacity:0}40%{transform:perspective(1600px) translateY(16px) rotateX(-38deg) scaleY(.7);opacity:1}72%{transform:perspective(1600px) rotateX(7deg) scaleY(1.01)}100%{transform:none}}
 .cv-acts .btn:not(.p){background:#fff;color:#141413;border-color:#fff}.cv-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .cv-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font-size:16px;cursor:pointer;z-index:6}
 .tsec{border-block:1px solid var(--line);background:var(--panel)}.wrp{display:block;max-width:760px;margin:0 auto 34px;border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:transform .25s,border-color .25s}.wrp:hover{transform:translateY(-3px);border-color:var(--ac)}.wrp img{display:block;width:100%;height:auto}@media (prefers-reduced-motion:reduce){.wrp{transition:none}.wrp:hover{transform:none}}.term{margin:34px 0;border:1px solid var(--line);border-radius:12px;background:#0f1514;color:#d7e3e0;font:14px/1.7 var(--mono);overflow:hidden}
@@ -666,3 +666,15 @@ nav ul a[aria-current]{color:var(--tx);text-decoration:underline;text-decoration
 @media (max-width:860px){.vx{height:84px;max-width:110px;top:-2px}}
 @media (max-width:480px){.vx{height:62px;max-width:78px}}
 @media (prefers-reduced-motion:reduce){.vx g{opacity:1;transform:none}}
+
+/* ---- 3D motion (voxel-fx.js): intro overlay, the cube layer behind the sections, and the opening animations */
+.m3-vx{position:fixed;inset:0;width:100%;height:100%;z-index:57;pointer-events:none;opacity:0;transition:opacity .6s}
+.m3-vx.on{opacity:1}.m3-vx.top{z-index:401;transition:opacity .3s}
+html.m3i-on{overflow:hidden}
+.m3i{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:#0b0d0d;color:#d6dcda;font:600 15px/1.8 var(--mono);text-align:center;transition:opacity .55s;cursor:pointer}
+.m3i.out{opacity:0;pointer-events:none}.m3i p{margin:0}
+.m3i>div{transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .4s}.m3i.m3go>div{transform:translateY(min(-24vh,-140px))}.m3i.out>div{opacity:0}
+.m3i-t span{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;width:0;border-right:2px solid #2dd4bf;animation:m3Type .7s steps(17) .1s forwards,m3Caret .7s step-end infinite}
+.m3i-s{color:#7d8a87;font-size:12px;opacity:0;animation:m3Fade .4s .9s forwards}
+@keyframes m3Type{to{width:17ch}}@keyframes m3Caret{50%{border-color:transparent}}@keyframes m3Fade{to{opacity:1}}
+@media print{.m3-vx,.m3i{display:none}}
