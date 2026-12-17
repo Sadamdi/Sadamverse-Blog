@@ -705,3 +705,14 @@ nav ul a[aria-current]{color:var(--tx);text-decoration:underline;text-decoration
 @media (max-width:860px){.chud{left:8px;right:8px;bottom:auto;top:calc(100% - var(--sh,380px) - 84px + 4px)}.chud-bar{max-width:none;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-right:64px}.chud-bar::-webkit-scrollbar{display:none}
  .chud .chip,.chud-bar button{height:34px;min-height:0;padding:0 9px;font-size:11px;flex:none}.chud .sn{display:none}.chud-pop,.chud-cont{left:0;right:auto;bottom:auto;top:36px}}
 .chud [hidden]{display:none!important}
+/* player on touch screens: bigger targets, no zoom when the search box gets focus (iOS zooms below 16px), clear of the home bar */
+@media (pointer:coarse){
+.mp-q input{font-size:16px}
+.mp-ctl button{height:40px;min-width:40px}
+.mp-x{min-width:44px;min-height:36px;font-size:17px}
+.mp-tabs button{padding:11px 9px}
+.mp-ls li{padding:9px 6px}
+.mp-res .ad{width:38px;height:38px}
+.mp-off button{width:32px;height:32px}.mp-off{height:38px}
+}
+@supports (bottom:env(safe-area-inset-bottom)){@media (max-width:860px){.mp-pill{bottom:calc(12px + env(safe-area-inset-bottom))}}}
