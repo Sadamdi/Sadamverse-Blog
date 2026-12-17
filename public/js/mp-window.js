@@ -1,6 +1,6 @@
 // music player as a movable, resizable widget. One anchor for both: the pill sits at it, the card opens from it.
 (()=>{const mp=document.getElementById('mp'),pill=document.getElementById('mpPill');if(!mp||!pill)return;
- const K='sv-mp-lay2',vw=()=>document.documentElement.clientWidth,vh=()=>innerHeight,M=10,mob=()=>vw()<=860;let L={};try{L=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+ const K=document.body.dataset.mpLay||'sv-mp-lay2',vw=()=>document.documentElement.clientWidth,vh=()=>innerHeight,M=10,mob=()=>vw()<=860;let L={};try{L=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
  const save=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
  const rz=document.createElement('div');rz.className='mp-rz';rz.title='drag to resize';rz.setAttribute('aria-hidden','true');mp.appendChild(rz);
  const fitCls=()=>{placeYt();if(mp.classList.contains('mini'))return;const r=mp.getBoundingClientRect();if(!r.width)return;const sz=mp.classList.contains('sized');mp.classList.toggle('w-s',r.width<340);mp.classList.toggle('w-xs',r.width<270);if(!mp.classList.contains('h-s'))mp._h0=r.height;const H=mp._h0||r.height;mp.classList.toggle('h-s',sz&&H<250);mp.classList.toggle('h-xs',sz&&H<190)};
