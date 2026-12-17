@@ -30,7 +30,7 @@ Do these steps once for each domain, as two separate properties.
 1. Open https://search.google.com/search-console and add a **URL prefix** property for the domain, with `https://`.
    (A Domain property needs DNS access, which the free subdomains don't give.)
 2. Pick the **HTML tag** method. Copy only the value inside `content="..."` into `src/seo.ts`: the main domain's in
-   the first slot, the second domain's in the second. Both tags go on both domains, which is fine. Open a PR and merge
+   the first slot, the second domain's in the second. `site.php` serves each domain with only its own tag. Open a PR and merge
    it, wait for the Deploy workflow, then press **Verify**.
    (The **HTML file** method also works: put the downloaded `google....html` file in `public/` the same way.)
 3. In **Sitemaps**, submit `sitemap.xml`. Each domain serves a sitemap with its own address.
