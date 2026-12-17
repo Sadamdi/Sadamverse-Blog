@@ -178,17 +178,19 @@ $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();apply()};apply();
   if(id!==run)return;if(reduce||!img.offsetWidth||!letter.animate){box.classList.add('read');return}
   const B=box.getBoundingClientRect(),L=letter.getBoundingClientRect(),R=img.getBoundingClientRect(),P=pages.getBoundingClientRect();
   const f=document.createElement('div');f.className='cv-fold';f.style.cssText=`left:${R.left-B.left}px;top:${R.top-B.top}px;width:${R.width}px;height:${R.height}px`;
-  const w=document.createElement('div');f.appendChild(w);
-  const panel=(k,origin,t)=>{const e=document.createElement('i');e.style.cssText=`top:${k*33.3}%;transform-origin:${origin};transform:${t}`;e.innerHTML='<b></b><b></b>';e.firstChild.style.backgroundImage=`url("${img.currentSrc||img.src}")`;e.firstChild.style.backgroundPosition=`0 ${k*50}%`;w.appendChild(e);return e};
-  panel(1,'50% 50%','none');
-  const lo=panel(2,'50% 0','translateZ(1px) rotateX(180deg)'),hi=panel(0,'50% 100%','translateZ(2px) rotateX(-180deg)');
+  // flat panels only: a fold is a panel scaled to nothing at its crease and back out on the other side (3D faces fail to paint on phones)
+  const panel=(k,origin,sy,blank)=>{const e=document.createElement('i');e.style.cssText=`top:${k*33.3}%;transform-origin:${origin};transform:scaleY(${sy})`;if(blank)e.className='blank';else{e.style.backgroundImage=`url("${img.currentSrc||img.src}")`;e.style.backgroundPosition=`0 ${k*50}%`}f.appendChild(e);return e};
+  panel(1,'50% 50%',1);
+  const lo=panel(2,'50% 0',0),hi=panel(0,'50% 100%',0),cover=panel(1,'50% 0',1,true);
   const cx=R.left+R.width/2,cy=R.top+R.height/2,sm=Math.min(1,innerHeight*.84/R.height);
   const at=(x,y,k)=>`translate(${x-cx}px,${y-cy}px) scale(${k})`,from=at(L.left+L.width/2,L.top+L.height/2,L.width/R.width),mid=at(innerWidth/2,innerHeight/2,sm);
   f.style.transform=from;box.appendChild(f);letter.style.visibility='hidden';box.classList.add('unf');
   const go=(el,kf,d,e='cubic-bezier(.45,0,.2,1)')=>{const a=el.animate(kf,{duration:d,easing:e,fill:'forwards'});return a.finished.then(()=>{try{a.commitStyles()}catch{}a.cancel()},()=>{})};
   await go(f,[{transform:from},{transform:mid}],600);if(id!==run)return;
-  await go(hi,[{transform:'translateZ(2px) rotateX(-180deg)'},{transform:'translateZ(0px) rotateX(0deg)'}],620);if(id!==run)return;
-  await go(lo,[{transform:'translateZ(1px) rotateX(180deg)'},{transform:'translateZ(0px) rotateX(0deg)'}],620);if(id!==run)return;
+  const up=[{transform:'scaleY(0)',filter:'brightness(.78)'},{transform:'scaleY(1)',filter:'brightness(1)'}];
+  await go(cover,[{transform:'scaleY(1)',filter:'brightness(1)'},{transform:'scaleY(0)',filter:'brightness(.78)'}],300,'cubic-bezier(.5,0,1,1)');if(id!==run)return;
+  cover.remove();await go(hi,up,340,'cubic-bezier(0,0,.2,1)');if(id!==run)return;
+  await go(lo,up,600);if(id!==run)return;
   const cut=Math.max(0,R.bottom-P.bottom);
   await go(f,[{transform:mid,clipPath:'inset(0 0 0px 0)'},{transform:'translate(0px,0px) scale(1)',clipPath:`inset(0 0 ${cut}px 0)`}],450);if(id!==run)return;
   box.classList.add('read');setTimeout(()=>f.remove(),600)}
