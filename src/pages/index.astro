@@ -1,6 +1,7 @@
 ---
 // The portfolio page. Every section is its own component under src/components, in page order.
 import Base from '../layouts/Base.astro';
+import Intro from '../components/Intro.astro';
 import Curtain from '../components/Curtain.astro';
 import Nav from '../components/Nav.astro';
 import CvViewer from '../components/CvViewer.astro';
@@ -19,6 +20,7 @@ import MusicPlayer from '../components/MusicPlayer.astro';
 const v = Date.now().toString(36);
 ---
 <Base>
+<Intro />
 <Curtain />
 <Nav />
 <CvViewer />

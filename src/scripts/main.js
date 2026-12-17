@@ -16,6 +16,10 @@ const roles=['Backend Engineer','System Architect','AI Agent Builder','Technolog
 // ---- three.js desk scene (hero-scene.js) loads on its own; window.__ready is set once its first frame is drawn
 import('./hero-scene.js').then(m=>m.default({$,reduce})).catch(()=>{document.querySelector('.hero').classList.add('no3d');window.__ready=true});
 const cl=v=>Math.min(1,Math.max(0,v));
+let flipSrc=null,flipPend=null,flipAt=0,flipAn=null;// project panel flip (see flipIn)
+// ---- voxel layer (voxel-fx.js, shares the three.js chunk): the intro on the first visit, cube shapes behind the sections, the burst on the way to the playground
+{const ov=$('m3i'),drop=()=>{if(!ov||!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>{ov.remove();document.documentElement.classList.remove('m3i-on')},550)};
+ if(reduce)drop();else import('./voxel-fx.js').then(m=>{if(!m.default({reduce}))drop()}).catch(drop)}
 
 // ---- nav: the link of the section in view is marked, like the dock on phones
 {const links=[...document.querySelectorAll('nav ul a[href^="#"]')],io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
@@ -217,11 +221,25 @@ function open_(i){const p=cur=P[i];kf='all';
   <div><dt>Languages</dt><dd class="tags">${p.langs.map(l=>`<span>${esc(l)}</span>`).join('')}</dd></div>
   ${p.topics?.length?`<div><dt>Topics</dt><dd class="tags">${p.topics.map(l=>`<span>${esc(l)}</span>`).join('')}</dd></div>`:''}
   ${p.updated?`<div><dt>Last update</dt><dd>${p.updated}</dd></div>`:''}${p.media.length?`<div><dt>Media</dt><dd>${cnt_(p)||p.media.length+' items'}</dd></div>`:''}</dl>`;
- dlg.showModal();dlg.scrollTop=0;if(!location.hash.startsWith('#p/'))backHash=location.hash;setHash('#p/'+pslug(p.name))}
+ dlg.showModal();dlg.scrollTop=0;flipIn();if(!location.hash.startsWith('#p/'))backHash=location.hash;setHash('#p/'+pslug(p.name))}
 grid.addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('.card');if(c)open_(c.dataset.i)});
 grid.addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest('.card');if(c)open_(c.dataset.i)}});
 $('dx').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 window.__open=open_;
+// ---- project details open out of what you picked (a card, the ring or the timeline): the panel turns over from that spot and grows, and folds back into it on close
+document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('#grid .card,#ring .pc,#tl .tc');if(c){flipPend=c;flipAt=performance.now()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){const c=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#grid .card,#tl .tc');if(c){flipPend=c;flipAt=performance.now()}}},true);
+const flipRel=(a,b)=>`translate(${(a.left+a.width/2-b.left-b.width/2).toFixed(1)}px,${(a.top+a.height/2-b.top-b.height/2).toFixed(1)}px) scale(${Math.max(.08,a.width/b.width).toFixed(3)},${Math.max(.08,a.height/b.height).toFixed(3)})`;
+const flipOk=el=>el&&el.isConnected&&el.getBoundingClientRect().width>0;
+function flipIn(){if(flipAn){flipAn.onfinish=null;flipAn.cancel();flipAn=null}flipSrc=performance.now()-flipAt<1500?flipPend:null;flipPend=null;if(reduce||!flipOk(flipSrc))return;
+ const a=flipSrc.getBoundingClientRect(),b=dlg.getBoundingClientRect();
+ dlg.animate([{transform:`perspective(1800px) ${flipRel(a,b)} rotateY(-80deg)`,opacity:.25},{transform:'perspective(1800px) rotateY(8deg)',opacity:1,offset:.75},{transform:'none',opacity:1}],{duration:620,easing:'cubic-bezier(.22,.8,.3,1)'});
+ flipSrc.animate([{transform:'perspective(900px) rotateY(0)'},{transform:'perspective(900px) rotateY(80deg)',opacity:0,offset:.5},{transform:'perspective(900px) rotateY(0)',opacity:0,offset:.99},{opacity:1}],{duration:700})}
+{const close0=dlg.close.bind(dlg);
+ dlg.close=function(v){if(reduce||!dlg.open||flipAn)return flipAn?undefined:close0(v);const to=flipOk(flipSrc)?flipSrc:null,b=dlg.getBoundingClientRect();
+  flipAn=dlg.animate([{transform:'none',opacity:1},{transform:to?`perspective(1800px) ${flipRel(to.getBoundingClientRect(),b)} rotateY(80deg)`:'perspective(1800px) translateY(30px) rotateX(-24deg) scale(.94)',opacity:0}],{duration:to?440:260,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'});
+  flipAn.onfinish=()=>{const an=flipAn;flipAn=null;close0(v);an.cancel()}};
+ dlg.addEventListener('cancel',e=>{if(reduce)return;e.preventDefault();dlg.close()})}
 // deep links: #p/<name> opens that project's details, so one project can be shared on its own
 const pslug=n=>n.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');let backHash='';
 const setHash=h=>history.replaceState(history.state,'',location.pathname+location.search+h);
