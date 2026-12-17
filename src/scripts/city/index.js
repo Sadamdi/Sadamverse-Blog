@@ -1042,6 +1042,10 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  // ---------- stage 11: the street is full, so the next region goes up. Four shuttle flights from the pad build a spaceport in orbit,
  // then the first passengers fly on to Mars. After this it can't crash.
  const spport=()=>spc&&spc.querySelector('.spport');let spTold=0;
+ // same vehicle as every other mission: it lifts off on a booster, which drops away and flies itself back to the pad
+ const STK=36;
+ function stack(e,pad,ms){e.classList.add('stk','burn');const x=+pad.dataset.x,sm=setInterval(()=>{if(!e.isConnected||!e.classList.contains('stk')){clearInterval(sm);return}const p=wp(e);dust(p.x,Math.max(52,p.y-70),MOB()?1:2,1,'#e5e7eb')},140);
+  setTimeout(()=>{const s=e.querySelector('.stg');clearInterval(sm);if(!e.isConnected||!s)return;const p=wp(s);e.classList.remove('stk');wd.querySelectorAll('.bstr').forEach(b=>b.remove());log('MECO · stage separation · the booster flips for home');boostBack(p,x)},ms)}
  function spBuild(){if(!spc)space(true);let sp=spport();if(!sp){sp=document.createElement('div');sp.className='spport';sp.innerHTML=SPPORT;spc.appendChild(sp)}sp.classList.toggle('lo',MOB());return sp}
  // where the spaceport's docking port is, in world units (left, bottom)
  function spDock(sp){const w=rel(wd),r=rel(sp);return{x:(r.x-w.x+r.w/2)/Wd.k,y:(w.y+w.h-(r.y+r.h*.55))/Wd.k}}
@@ -1049,9 +1053,9 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  function spPort(sp){const w=rel(wd),r=rel(sp);return{x:(r.x-w.x+r.w/2)/Wd.k,y:(w.y+w.h-(r.y+r.h*72/84))/Wd.k}}
  // a passenger flight that docks the way real ones do: climb, stop at a hold point under the port, creep in,
  // soft capture (the ring catches), hard capture (hooks close, airtight), then the hatch opens. Returns the docked shuttle.
- async function dockFlight(sp){const pad=wd.querySelector('.pad');if(!pad||!sp||reduce)return null;const px=X(+pad.dataset.x)+16,py=60,d=spPort(sp),tx=d.x-px-8,ty=d.y-py-22.4,s=tx<0?-1:1;
+ async function dockFlight(sp){const pad=wd.querySelector('.pad');if(!pad||!sp||reduce)return null;const px=X(+pad.dataset.x)+16,py=60+STK,d=spPort(sp),tx=d.x-px-8,ty=d.y-py-22.4,s=tx<0?-1:1;
   const P=y=>`translate(${tx}px,${-y}px) scale(.6)`,e=wdEl('shtl',px,py,SHUTTLE);e._P=P;e._ty=ty;e._tx=tx;
-  e.classList.add('burn');S.rumble(2);await go(e,[{transform:'none'},{transform:'translate(0,-110px)',offset:.32},{transform:`translate(${tx*.62}px,${-(ty-70)}px) rotate(${s*32}deg) scale(.72)`,offset:.72},{transform:P(ty-36)}],3600,'ease-in-out');
+  stack(e,pad,1500);S.rumble(3);await go(e,[{transform:'none'},{transform:'translate(0,-110px)',offset:.32},{transform:`translate(${tx*.62}px,${-(ty-70)}px) rotate(${s*32}deg) scale(.72)`,offset:.72},{transform:P(ty-36)}],3600,'ease-in-out');
   e.classList.remove('burn');log('⏸️ hold point · 30 m under the port, crew checks the approach');await go(e,[{transform:P(ty-36)},{transform:P(ty-38)},{transform:P(ty-36)}],1100,'ease-in-out');
   log('🎯 final approach · lined up with the docking port');e.classList.add('burn');setTimeout(()=>e.classList.remove('burn'),260);await go(e,[{transform:P(ty-36)},{transform:P(ty-7)}],2000,'cubic-bezier(.2,.7,.3,1)');
   await sleep(400);await go(e,[{transform:P(ty-7)},{transform:P(ty)}],700,'ease-in');sp.classList.add('cap');S.clank();log('🔒 soft capture · the docking ring catches the shuttle');
@@ -1059,12 +1063,12 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  async function undockFlight(sp,e){const pad=wd.querySelector('.pad');if(!sp||reduce){if(e)e.remove();return}if(sp)sp.classList.remove('hard');log('🚪 hatch closed · hooks open');await sleep(700);
   if(!e||!e.isConnected||!pad){sp.classList.remove('cap');if(e)e.remove();return}const P=e._P,ty=e._ty,tx=e._tx,s=tx<0?-1:1;sp.classList.remove('cap');
   await go(e,[{transform:P(ty)},{transform:P(ty-36)}],1600,'ease-out');setTimeout(()=>e.isConnected&&e.classList.add('burn'),2200);
-  await go(e,[{transform:P(ty-36)},{transform:`translate(${tx*.62}px,${-(ty-70)}px) rotate(${s*32}deg) scale(.72)`,offset:.28},{transform:'translate(0,-110px)',offset:.68},{transform:'none'}],3600,'ease-in-out');e.remove()}
+  await go(e,[{transform:P(ty-36)},{transform:`translate(${tx*.62}px,${-(ty-70)}px) rotate(${s*32}deg) scale(.72)`,offset:.28},{transform:'translate(0,-110px)',offset:.68},{transform:`translate(0,${STK}px)`}],3600,'ease-in-out');e.remove()}
  // one shuttle flight between the pad and the spaceport; 'up' docks there, 'down' lands back on the pad
- async function shuttle(sp,dir='up'){const pad=wd.querySelector('.pad');if(!pad||!sp)return;const px=X(+pad.dataset.x)+16,py=60,d=spDock(sp),dx=d.x-px,dy=d.y-py-14,s=dx<0?-1:1;
+ async function shuttle(sp,dir='up'){const pad=wd.querySelector('.pad');if(!pad||!sp)return;const px=X(+pad.dataset.x)+16,py=60+STK,d=spDock(sp),dx=d.x-px,dy=d.y-py-14,s=dx<0?-1:1;
   if(reduce)return;const e=wdEl('shtl',px,py,SHUTTLE);
   const kf=[{transform:'none'},{transform:'translate(0,-130px)',offset:.35},{transform:`translate(${dx*.55}px,${-dy*.82}px) rotate(${s*55}deg)`,offset:.7},{transform:`translate(${dx}px,${-dy}px) rotate(${s*90}deg) scale(.6)`}];
-  if(dir==='up'){e.classList.add('burn');S.rumble(2);await go(e,kf,3400,'ease-in-out');S.chime();await go(e,[{opacity:1},{opacity:0}],400)}
+  if(dir==='up'){stack(e,pad,1450);S.rumble(3);await go(e,kf,3400,'ease-in-out');S.chime();await go(e,[{opacity:1},{opacity:0}],400)}
   else{const k=kf.map(f=>f.transform).reverse();e.style.transform=k[0];await go(e,[{transform:k[0],opacity:0},{transform:k[0],opacity:1}],400);
    setTimeout(()=>e.isConnected&&e.classList.add('burn'),2300);await go(e,[{transform:k[0]},{transform:k[1],offset:.3},{transform:k[2],offset:.65},{transform:k[3]}],3400,'ease-in-out')}
   e.remove()}
@@ -1075,7 +1079,7 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  async function stage11(){log('ceo: eleven outages. the street is full, so the next region goes up 🪐');await focus();const crew=hire(6,3);
   await Promise.all(crew.map((w,i)=>sleep(i*120).then(()=>move(w,X(820+i*16),85))));if(brk)await fix(brk,crew.slice(0,4),['crew: repairing '+name(brk),'crew: refitting the pad for shuttles']);
   space(true);await focus();const sp=spBuild();sp.querySelectorAll('g[data-p]').forEach(g=>g.classList.remove('on'));sp.classList.remove('open');
-  for(const [k,m] of [['core','spaceport core module'],['ring','habitat ring'],['wing','solar mirror'],['dock','docking arms and beacon']]){log(`🚀 shuttle flight · ${m}`,'#f59e0b');await shuttle(sp,'up');sp.querySelector(`[data-p=${k}]`).classList.add('on');log(`🛰️ ${m} attached`);await sleep(reduce?0:500)}
+  for(const [k,m] of [['core','spaceport core module'],['ring','habitat ring'],['wing','solar mirror'],['dock','docking arms and beacon']]){log(`🚀 shuttle flight · ${m}`,'#f59e0b');await shuttle(sp,'up');sp.querySelector(`[data-p=${k}]`).classList.add('on');log(`🛰️ ${m} attached`);await sleep(reduce?0:3400)}
   sp.classList.add('open');log('🪐 Sadamverse Spaceport is open · a passenger hub in orbit, the ISS stays the research lab');await marsHop(sp);
   log('🔴 shuttle away to region mars-1 · ping time 12 minutes, one way');await cheer(crew);crewLeave(crew);life=11}
  // ---------- bankruptcy: only after ~10× the pings, and it cools 10× slower
