@@ -8,7 +8,7 @@ def gh(*a,inp=None):
     return r.stdout.decode('utf-8') if r.returncode==0 else None
 repos=json.loads(gh('api',f'users/{USER}/repos?per_page=100&type=owner&sort=updated'))
 # local screenshots win over README images; curated category, featured order and blurbs
-LOCAL={'smart':'assets/smart.png','SekitarKampus':'assets/sekitarkampus.png','TalentHub':'assets/talenthub.jpg','APK-Resep-AI':'assets/resepai.png',
+LOCAL={'smart':'assets/smart.webp','SekitarKampus':'assets/sekitarkampus.webp','TalentHub':'assets/talenthub.jpg','APK-Resep-AI':'assets/resepai.webp',
  'smartcook':'assets/smartcook.svg','GDGOC-Ecommerce':'assets/gdgoc-ecommerce.svg','BGN':'assets/bgn.svg','DOT_Challenge':'assets/bengkel-api.svg',
  'image-organize':'assets/photo-organizer.svg','hmps':'assets/himatif.jpg'}
 CAT={'hmps':'web ai','smart':'ai mobile web','smartcook':'mobile backend ai','kaneo-mcp':'ai backend','GDGOC-Ecommerce':'backend web','BGN':'backend web',
@@ -28,7 +28,7 @@ BLURB={'smart':'Scholarship monitoring and recommendations with machine learning
 SKIP={'Sadamdi','hasil-oprec-gdgoc','smartcook-backend','moltbook-agentic-ai','deepseek-chat','DATSTRUK_UAS','comgraph','APK-Resep-Offline','APK-Resep-Online'}  # kept off the portfolio on purpose
 DEMO={'BGN':'https://bgn-xi.vercel.app','smart':'https://smart-web-three.vercel.app','deep-notes':'https://deepnotes-app.vercel.app','kaneo-mcp':None}
 NAME.update({'deep-notes':'Deep Notes','smartcook':'SmartCook','kaneo-mcp':'kaneo-mcp','SKAKMAT':'SKAKMAT','smartcook-backend':'SmartCook API'})
-LOCAL['deep-notes']='assets/deepnotes.png'
+LOCAL['deep-notes']='assets/deepnotes.webp'
 ORDER=['deep-notes','smart','smartcook','hmps','kaneo-mcp','TalentHub','BGN','GDGOC-Ecommerce','SekitarKampus','DOT_Challenge','APK-Resep-AI','SKAKMAT','moltbook-agentic-ai','image-organize']
 PRIVATE=[
  {'repo':None,'name':'Soko','desc':'Digital cooperative aggregator: five Go services (core, aggregator, supply chain, savings and loans, accounting) on one shared infrastructure.','private':True,
