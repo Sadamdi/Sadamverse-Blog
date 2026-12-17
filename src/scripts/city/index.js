@@ -53,7 +53,7 @@ export default function({$,reduce}){
  // moving things keep their x in world units and glide with transforms
  const actor=(cls,html,x,y,css='')=>{const e=document.createElement('div');e.className='ac '+cls;e.innerHTML=html;e.style.cssText=`bottom:${y}px;`+css;e._x=x;e.style.transform=`translateX(${x}px)`;wd.appendChild(e);return e};
  // vehicles speed up and slow down at the ends of a drive; people walk at an even pace
- async function move(e,x,speed=70){if(!isFinite(e._x))e._x=x;const d=Math.abs(x-e._x);if(!(d>=1))return;speed=Math.abs(speed)||70;e.classList.toggle('fl',x<e._x);e.classList.add('walk');
+ async function move(e,x,speed=70){if(!isFinite(e._x))e._x=x;const d=Math.abs(x-e._x);if(!(d>=1))return;speed=Math.abs(speed)||70;if(d>400&&e.classList.contains('wk'))speed*=1.3;e.classList.toggle('fl',x<e._x);e.classList.add('walk');
   const veh=!e.matches('.wk,.ped,.tech,.bird,.walkr'),ease=veh?(d>160?'cubic-bezier(.4,0,.6,1)':'ease-in-out'):'linear';
   const a=e.animate([{transform:`translateX(${e._x}px)`},{transform:`translateX(${x}px)`}],{duration:reduce?1:d/speed*1000*(veh?1.08:1),easing:ease,fill:'forwards'});e._x=x;
   try{await a.finished}catch{}e.style.transform=`translateX(${x}px)`;a.cancel();e.classList.remove('walk')}
@@ -312,7 +312,7 @@ export default function({$,reduce}){
   ['cat crossing',()=>1,async()=>{const c=emo('🐈',X(420+Math.random()*300),10,18);log('🐈 a cat crosses the road, traffic waits');await move(c,c._x+(Math.random()<.5?60:-60),30);await sleep(400);c.remove()}],
   ['birds',h=>h>=6&&h<18,async()=>{log('🐦 a flock of birds');for(let i=0;i<7;i++){const b=actor('bird',BIRD,-30-i*20,230+Math.random()*60);move(b,Wd.w+30,100).then(()=>b.remove())}await sleep(5000)}],
   ['hot air balloon',h=>h>=6&&h<10,async()=>{log('🎈 a hot air balloon drifts over the city, the pilot fires the burner now and then');const d=Math.random()<.5,b=actor('air bln',BALLOON,d?-80:Wd.w+20,220+Math.random()*50);b.style.transition='bottom 3s ease-out';
-   const brn=setInterval(()=>{b.classList.add('burn');setTimeout(()=>b.classList.remove('burn'),900);b.style.bottom=Math.min(Wd.h-100,parseFloat(b.style.bottom)+8)+'px'},4200);await move(b,d?Wd.w+20:-80,24);clearInterval(brn);b.remove()}],
+   const brn=setInterval(()=>{b.classList.add('burn');setTimeout(()=>b.classList.remove('burn'),900);b.style.bottom=Math.min(Wd.h-100,parseFloat(b.style.bottom)+8)+'px'},3000);await move(b,d?Wd.w+20:-80,36);clearInterval(brn);b.remove()}],
   ['airplane',()=>1,async()=>{const d=Math.random()<.5,y=Math.min(Wd.h-50,270+Math.random()*50),p=actor('air pln',PLANE,d?-140:Wd.w+20,y);log(rnd(['✈️ a flight to Jakarta climbs out over the city','✈️ an airliner passes high overhead','✈️ the evening flight to Bali']));
    const ct=setInterval(()=>{const q=wp(p);dust(q.x+(d?-58:58),q.y+2,1,.5,'#f8fafc')},150);p.style.transition='bottom 9s linear';requestAnimationFrame(()=>p.style.bottom=y+24+'px');await move(p,d?Wd.w+20:-140,150);clearInterval(ct);p.remove()}],
   ['helicopter',h=>life>=5&&h>=8&&h<18,async()=>{const b=[...wd.querySelectorAll('.bld.door-on:not(.house)')].filter(b=>!b._ruin).sort((a,c)=>c._h-a._h)[0];if(!b)return;const r=roof(b),d=Math.random()<.5,hl=actor('air hel',HELI,d?-100:Wd.w+20,Math.min(Wd.h-60,r.y+90));
@@ -333,8 +333,8 @@ export default function({$,reduce}){
    dr.classList.add('drop');const pk=wdEl('pkg',r.x-6,r.y,PKG);pk.style.cssText+=';position:absolute;z-index:4';await sleep(reduce?0:700);dr.style.bottom=r.y+80+'px';await sleep(reduce?0:1300);log('📦 package delivered on the roof');
    await move(dr,d?Wd.w+10:-50,140);dr.remove();await sleep(reduce?0:2500);go(pk,[{opacity:1},{opacity:0}],600).then(()=>pk.remove())}],
   ['garbage truck',h=>h>=4.5&&h<7,async()=>{log('🚛 early garbage collection');await carC('#16a34a','♻️',90,3)}],
-  ['street sweeper',h=>h>=5&&h<8,async()=>{const p=pedAt(-30);p.style.setProperty('--c','#f97316');bubble(p,'🧹',8000);log('🧹 the street sweeper starts the day');await move(p,Wd.w+10,30);p.remove()}],
-  ['kites',h=>h>=15&&h<18,async()=>{log('🪁 kids flying kites');await Promise.all([flyBy('🪁',25,240,20),sleep(1500).then(()=>flyBy('🪁',22,270,16))])}],
+  ['street sweeper',h=>h>=5&&h<8,async()=>{const p=pedAt(-30);p.style.setProperty('--c','#f97316');bubble(p,'🧹',8000);log('🧹 the street sweeper starts the day');await move(p,Wd.w+10,48);p.remove()}],
+  ['kites',h=>h>=15&&h<18,async()=>{log('🪁 kids flying kites');await Promise.all([flyBy('🪁',25,240,34),sleep(1500).then(()=>flyBy('🪁',22,270,28))])}],
   ['fender bender',h=>h>=8&&h<20,async()=>{const a=actor('car',CAR,-110,16),b=actor('car',CAR,-240,16);a.style.setProperty('--c','#3b82f6');b.style.setProperty('--c','#ef4444');const x=X(500);
    await Promise.all([move(a,x,170),move(b,x-80,190)]);bubble(b,'💥',1500);log('💥 small fender bender, nobody hurt','#f59e0b');await sleep(2500);const tw=actor('car',CAR,Wd.w+20,3);tw.style.setProperty('--c','#facc15');bubble(tw,'🛻 tow',3000);await move(tw,x+60,180);
    await sleep(1200);await Promise.all([move(a,Wd.w+20,150),move(b,Wd.w+20,120),move(tw,-130,150)]);[a,b,tw].forEach(e=>e.remove())}],
@@ -886,7 +886,7 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   log('$ sudo systemctl restart sadamverse');rk.classList.remove('dead');rk.classList.add('boot');await sleep(1000);rk.classList.remove('boot');
   bubble(t,'👍 fixed',1100);await sleep(1100);t.classList.remove('flip','tool');await walkTo(t,W+20,Math.max(900,(W-tx)*3.6));t.remove()}
  const online=m=>{rk.classList.remove('dead','boot','warm','hot');site.querySelectorAll('.bld').forEach(b=>b.classList.remove('warm','hot','broke'));L2.innerHTML='<span style="color:#22c55e">●</span> '+m;heat=0;busy=false};
- const crewLeave=async crew=>{await Promise.all(crew.map((w,i)=>sleep(i*110).then(()=>move(w,Wd.w+30+i*8,90)).then(()=>w.remove())))};
+ const crewLeave=async crew=>{await Promise.all(crew.map((w,i)=>sleep(i*110).then(()=>move(w,Wd.w+30+i*8,125)).then(()=>w.remove())))};
  const cheer=async(crew,t)=>{S.cheer();crew.forEach((w,i)=>setTimeout(()=>{w.classList.add('jump');bubble(w,rnd(['🎉','🥳','👏','🙌']),900)},i*80));await sleep(1200);crew.forEach(w=>w.classList.remove('jump'));if(t)log(t)};
  // ---------- stage 2: one server building (5 crew)
  // paving: the paver lays hot asphalt one stretch at a time and the roller follows; stretches scale with the screen
