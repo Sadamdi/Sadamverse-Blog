@@ -206,6 +206,25 @@
  let dn=0;const isF=e=>[...(e.dataTransfer?.types||[])].includes('Files');
  addEventListener('dragenter',e=>{if(!isF(e))return;dn++;dz.classList.add('on')});addEventListener('dragleave',()=>{if(--dn<=0){dn=0;dz.classList.remove('on')}});
  addEventListener('dragover',e=>{if(isF(e))e.preventDefault()});addEventListener('drop',e=>{if(!isF(e))return;e.preventDefault();dn=0;dz.classList.remove('on');const f=[...e.dataTransfer.files].filter(f=>/^audio\/|\.(mp3|m4a|ogg|wav|flac|aac)$/i.test(f.type||f.name));if(f.length){open(true);add(f)}});
+ // carry the song across pages (home <-> playground): which one, where it was, and whether it was playing.
+ // A fresh page may not start sound by itself, so if the browser says no, the first tap or key anywhere picks it up.
+ const NOW='mp-now';
+ addEventListener('pagehide',()=>{try{if(cur)sessionStorage.setItem(NOW,JSON.stringify({id:cur.id,t:au.currentTime||0,on:!au.paused,v:au0.volume,at:Date.now()}))}catch{}});
+ function resume(){let s=null;try{s=JSON.parse(sessionStorage.getItem(NOW)||'null')}catch{}
+  const i=s&&Date.now()-s.at<36e5?lib.findIndex(t=>t.id===s.id):-1;
+  if(i<0){if(lib.length)load(order[0]);return}
+  const k=order.indexOf(i);if(k>0){order.splice(k,1);order.unshift(i)}pos=0;load(i);
+  if(s.v>=0&&s.v<=1){vol.value=Math.round(s.v*100);vol.oninput()}
+  let sought=0;const seekTo=()=>{if(sought++||!(s.t>1))return;try{au.currentTime=s.t}catch{}};
+  if(yt.on)au.addEventListener('play',seekTo);else{au0.addEventListener('loadedmetadata',seekTo,{once:true});if(au0.readyState>0)seekTo()}
+  if(!s.on)return;
+  const gest=['pointerdown','keydown'],off=()=>gest.forEach(g=>removeEventListener(g,tap,true));
+  // the visualizer needs a sound context, and that only starts inside a tap; until then the song plays without it
+  function tap(e){if(e.key==='Escape')return;off();if(au.paused){play();$('mpPt').innerHTML=`<b>♪</b> ${esc(cur.t)} · ${esc(cur.a)}`}else{viz();if(ac&&ac.state==='suspended')ac.resume()}}
+  gest.forEach(g=>addEventListener(g,tap,true));
+  const blocked=()=>{$('mpPt').innerHTML='<b>▶ tap</b> to resume · '+esc(cur.t)};
+  if(yt.on){blocked();return}
+  played=true;ensureLy();au0.play().catch(blocked)}
  // start: bundled + saved songs, shuffled fresh on every visit, nothing plays until asked
- tx('readonly',s=>s.getAll()).then(a=>{(a||[]).forEach(t=>lib.push(mine(t)))}).catch(()=>{}).finally(()=>{const sv=JSON.parse(localStorage.getItem('mp-list')||'[]');if(sv.length)lib.sort((x,y)=>{const a=sv.indexOf(x.id),b=sv.indexOf(y.id);return(a<0?1e4:a)-(b<0?1e4:b)});reorder();if(lib.length)load(order[0])});
+ tx('readonly',s=>s.getAll()).then(a=>{(a||[]).forEach(t=>lib.push(mine(t)))}).catch(()=>{}).finally(()=>{const sv=JSON.parse(localStorage.getItem('mp-list')||'[]');if(sv.length)lib.sort((x,y)=>{const a=sv.indexOf(x.id),b=sv.indexOf(y.id);return(a<0?1e4:a)-(b<0?1e4:b)});reorder();resume()});
  addEventListener('pagehide',()=>urls.forEach(u=>URL.revokeObjectURL(u)))})();
