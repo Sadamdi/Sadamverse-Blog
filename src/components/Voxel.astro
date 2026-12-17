@@ -1,0 +1,79 @@
+---
+// Small isometric voxel scene drawn as inline SVG at build time (no image files, no WebGL).
+// Each section heading gets one; cubes drop in layer by layer when the section scrolls into view.
+interface Props { m: 'stack' | 'desk' | 'crates' | 'doc' }
+const { m } = Astro.props;
+
+type V = { x: number; y: number; z: number; c: string; k?: string };
+const vox: V[] = [];
+const put = (x: number, y: number, z: number, c: string, k?: string) => vox.push({ x, y, z, c, k });
+const box = (x0: number, y0: number, z0: number, w: number, d: number, h: number, c: string | ((x: number, y: number, z: number) => string), k?: string) => {
+  for (let z = z0; z < z0 + h; z++) for (let y = y0; y < y0 + d; y++) for (let x = x0; x < x0 + w; x++) put(x, y, z, typeof c === 'string' ? c : c(x, y, z), k);
+};
+const TEAL = '#14b8a6', DTEAL = '#0f766e', INK = '#1f2328', STEEL = '#3a4048', WOOD = '#a0703f', PUR = '#8b5cf6', GOLD = '#facc15', PAPER = '#f1efe8', GREY = '#a3a8ad', RED = '#ef4444';
+
+if (m === 'stack') {
+  // the tech stack: four layers, widest at the bottom, a lit core on top
+  box(0, 0, 0, 5, 5, 1, STEEL);
+  box(1, 1, 1, 4, 4, 1, INK);
+  box(1, 1, 2, 3, 3, 1, DTEAL);
+  box(2, 2, 3, 2, 2, 1, PUR);
+  put(3, 3, 4, GOLD, 'lt');
+  [[0, 4], [2, 4], [4, 4], [4, 0], [4, 2]].forEach(([x, y]) => put(x, y, 1, TEAL, 'lt'));
+} else if (m === 'desk') {
+  // a desk with a monitor (lit screen), a tower and a mug
+  [[0, 0], [7, 0], [0, 2], [7, 2]].forEach(([x, y]) => box(x, y, 0, 1, 1, 3, INK));
+  box(0, 0, 3, 8, 3, 1, WOOD);
+  box(2, 0, 4, 4, 1, 3, INK);
+  box(2, 1, 5, 4, 1, 2, TEAL, 'lt');
+  box(3, 1, 4, 2, 1, 1, STEEL);
+  box(9, 0, 0, 2, 3, 4, INK);
+  put(10, 2, 2, PUR, 'lt'); put(10, 2, 3, PUR, 'lt');
+  put(7, 2, 4, PAPER);
+} else if (m === 'crates') {
+  // shipped projects: stacked crates, one lid open with a glowing block
+  box(0, 0, 0, 3, 3, 3, (x, y, z) => (x + y + z) % 2 ? WOOD : '#8a5d31');
+  box(3, 1, 0, 2, 2, 2, DTEAL);
+  box(0, 1, 3, 2, 2, 2, PUR);
+  put(1, 1, 5, GOLD, 'lt');
+  box(4, 0, 2, 1, 1, 1, TEAL, 'lt');
+} else {
+  // the resume: a standing page with a teal title, text lines and a gold badge
+  box(0, 0, 0, 5, 1, 7, (x, y, z) => {
+    if (z === 5 && x >= 1 && x <= 3) return DTEAL;
+    if ((z === 3 && x >= 1 && x <= 3) || (z === 2 && x >= 1 && x <= 2) || (z === 1 && x >= 1 && x <= 3)) return GREY;
+    return PAPER;
+  });
+  box(5, 0, 0, 1, 2, 1, STEEL);
+  put(4, 1, 1, GOLD, 'lt'); put(4, 1, 2, RED);
+}
+
+// isometric projection, painter's order, hidden faces culled
+const S = 10, HW = S * 0.866;
+const has = new Set(vox.map(v => `${v.x},${v.y},${v.z}`));
+const at = (x: number, y: number, z: number) => has.has(`${x},${y},${z}`);
+const P = (x: number, y: number, z: number) => [(x - y) * HW, (x + y) * S / 2 - z * S];
+const shade = (hex: string, f: number) => {
+  const n = parseInt(hex.slice(1), 16), ch = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)));
+  return '#' + ch.map(v => v.toString(16).padStart(2, '0')).join('');
+};
+const pts = (a: number[][]) => a.map(p => p.map(n => +n.toFixed(1)).join(',')).join(' ');
+let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+const zmax = Math.max(...vox.map(v => v.z));
+const cubes = vox.sort((a, b) => (a.x + a.y + a.z) - (b.x + b.y + b.z) || a.z - b.z).map(v => {
+  const { x, y, z, c } = v, f: string[] = [];
+  const poly = (corners: number[][], col: string) => {
+    const p = corners.map(([a, b, cc]) => P(a, b, cc));
+    p.forEach(([px, py]) => { x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py) });
+    f.push(`<polygon points="${pts(p)}" fill="${col}"/>`);
+  };
+  if (!at(x, y, z + 1)) poly([[x, y, z + 1], [x + 1, y, z + 1], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]], shade(c, .22));
+  if (!at(x + 1, y, z)) poly([[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x + 1, y, z + 1]], shade(c, -.18));
+  if (!at(x, y + 1, z)) poly([[x, y + 1, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]], c);
+  if (!f.length) return '';
+  const i = z * 4 + Math.round((x + y) / 3);
+  return `<g${v.k ? ` class="${v.k}"` : ''} style="--i:${i}">${f.join('')}</g>`;
+}).join('');
+const pad = 2, vb = `${(x0 - pad).toFixed(0)} ${(y0 - pad).toFixed(0)} ${(x1 - x0 + pad * 2).toFixed(0)} ${(y1 - y0 + pad * 2).toFixed(0)}`;
+---
+<div class="vxh" aria-hidden="true"><svg class="vx" data-z={zmax} viewBox={vb} focusable="false" set:html={cubes}></svg></div>
