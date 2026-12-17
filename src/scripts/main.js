@@ -8,13 +8,13 @@ const path='/engineers/sadamdi',pe=$('path');let i=0;
 const roles=['Backend Engineer','System Architect','AI Agent Builder','Technology Explorer','Anime Enthusiast'];
 (function(){const el=$('typed');if(reduce){el.textContent=roles[0];return}let r=0,c=0,del=false;
  (function tick(){const w=roles[r];el.textContent=w.slice(0,c);
-  if(!del&&c<w.length){c++;return setTimeout(tick,95)}
+  if(!del&&c<w.length){c++;dispatchEvent(new Event('herotype'));return setTimeout(tick,95)}
   if(!del){del=true;return setTimeout(tick,1800)}
   if(c>0){c--;return setTimeout(tick,45)}
   del=false;r=(r+1)%roles.length;setTimeout(tick,300)})()})();
 
 // ---- three.js desk scene (hero-scene.js) loads on its own; window.__ready is set once its first frame is drawn
-import('./hero-scene.js').then(m=>m.default({$,reduce}));
+import('./hero-scene.js').then(m=>m.default({$,reduce})).catch(()=>{document.querySelector('.hero').classList.add('no3d');window.__ready=true});
 const cl=v=>Math.min(1,Math.max(0,v));
 
 // ---- nav: the link of the section in view is marked, like the dock on phones
