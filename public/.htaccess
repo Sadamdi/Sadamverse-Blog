@@ -6,6 +6,8 @@ DirectoryIndex index.html home.html
   RewriteEngine On
   RewriteRule ^$ site.php?f=index.html [L]
   RewriteRule ^(index\.html|playground\.html|robots\.txt|sitemap\.xml)$ site.php?f=$1 [L]
+  # The share image comes from og.php, which deploy re-sends every time (see the note there).
+  RewriteRule ^assets/og-sadamverse-2\.jpg$ og.php [L]
 </IfModule>
 AddType video/webm .webm
 AddType video/mp4 .mp4
