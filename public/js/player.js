@@ -122,7 +122,7 @@
   play(){if(!yt.on)return au0.play();return ytLoad().then(()=>{if(!yt.armed)ytArm();yt.p.playVideo();placeYt()})},pause(){yt.on?yt.p&&yt.p.pauseVideo():au0.pause()},
   get loop(){return au0.loop},set loop(v){au0.loop=v},get volume(){return au0.volume},set volume(v){au0.volume=v;if(yt.p&&yt.p.setVolume)yt.p.setVolume(v*100)},
   set crossOrigin(v){au0.crossOrigin=v},
-  set src(v){const box=$('mpYtBox');if(v.startsWith('yt:')){yt.on=true;yt.paused=true;au0.pause();au0.removeAttribute('src');box.hidden=false;document.querySelector('.mp-now')?.classList.add('hasy');yt.vid=v.slice(3);const fresh=!yt.p;ytLoad().then(()=>{if(!fresh&&yt.on&&yt.vid===v.slice(3)){yt.p.cueVideoById({videoId:yt.vid});placeYt()}})}
+  set src(v){const box=$('mpYtBox');if(v.startsWith('yt:')){yt.on=true;yt.paused=true;au0.pause();au0.removeAttribute('src');box.classList.add('off');box.hidden=false;placeYt();document.querySelector('.mp-now')?.classList.add('hasy');yt.vid=v.slice(3);const fresh=!yt.p;ytLoad().then(()=>{if(!fresh&&yt.on&&yt.vid===v.slice(3)){yt.p.cueVideoById({videoId:yt.vid});placeYt()}})}
    else{if(yt.on&&yt.p&&yt.p.stopVideo)yt.p.stopVideo();yt.on=false;box.hidden=true;document.querySelector('.mp-now')?.classList.remove('hasy');au0.src=v}},
   addEventListener(k,f){(Ls[k]=Ls[k]||[]).push(f);au0.addEventListener(k,f)}};
  ['ontimeupdate','onplay','onpause','onloadedmetadata','onerror','onended'].forEach(k=>Object.defineProperty(au,k,{set(f){H[k]=f;au0[k]=f},get(){return H[k]}}));
