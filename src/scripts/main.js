@@ -171,13 +171,34 @@ $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();apply()};apply();
  const paint=()=>{g.globalCompositeOperation='source-over';g.clearRect(0,0,140,140);const r=g.createRadialGradient(56,52,8,70,70,70);r.addColorStop(0,'#f2c66d');r.addColorStop(1,'#b7791f');g.fillStyle=r;g.beginPath();g.arc(70,70,66,0,7);g.fill();
   g.strokeStyle='rgba(120,70,10,.5)';g.lineWidth=3;g.beginPath();g.arc(70,70,50,0,7);g.stroke();g.fillStyle='#7a4a0e';g.font='700 34px "JetBrains Mono Variable",Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('SA',70,72)};
  const left=()=>{const d=g.getImageData(0,0,140,140).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>40)n++;return n/(d.length/16)};
- const open=()=>{if(opened)return;opened=true;env.classList.add('open');setTimeout(()=>box.classList.add('read'),reduce?0:1500)};
+ let run=0;const letter=$('letter'),clear=()=>{run++;box.classList.remove('read','unf');box.querySelectorAll('.cv-fold').forEach(e=>e.remove());letter.style.visibility=''};
+ // unfold: take over from the letter once it is clear of the envelope, open the top third, then the bottom third, then settle onto the real page
+ async function unfold(id){const img=box.querySelector('.cv-pages img'),pages=box.querySelector('.cv-pages');
+  try{await img.decode()}catch{}
+  if(id!==run)return;if(reduce||!img.offsetWidth||!letter.animate){box.classList.add('read');return}
+  const B=box.getBoundingClientRect(),L=letter.getBoundingClientRect(),R=img.getBoundingClientRect(),P=pages.getBoundingClientRect();
+  const f=document.createElement('div');f.className='cv-fold';f.style.cssText=`left:${R.left-B.left}px;top:${R.top-B.top}px;width:${R.width}px;height:${R.height}px`;
+  const w=document.createElement('div');f.appendChild(w);
+  const panel=(k,origin,t)=>{const e=document.createElement('i');e.style.cssText=`top:${k*33.3}%;transform-origin:${origin};transform:${t}`;e.innerHTML='<b></b><b></b>';e.firstChild.style.backgroundImage=`url("${img.currentSrc||img.src}")`;e.firstChild.style.backgroundPosition=`0 ${k*50}%`;w.appendChild(e);return e};
+  panel(1,'50% 50%','none');
+  const lo=panel(2,'50% 0','translateZ(1px) rotateX(180deg)'),hi=panel(0,'50% 100%','translateZ(2px) rotateX(-180deg)');
+  const cx=R.left+R.width/2,cy=R.top+R.height/2,sm=Math.min(1,innerHeight*.84/R.height);
+  const at=(x,y,k)=>`translate(${x-cx}px,${y-cy}px) scale(${k})`,from=at(L.left+L.width/2,L.top+L.height/2,L.width/R.width),mid=at(innerWidth/2,innerHeight/2,sm);
+  f.style.transform=from;box.appendChild(f);letter.style.visibility='hidden';box.classList.add('unf');
+  const go=(el,kf,d,e='cubic-bezier(.45,0,.2,1)')=>{const a=el.animate(kf,{duration:d,easing:e,fill:'forwards'});return a.finished.then(()=>{try{a.commitStyles()}catch{}a.cancel()},()=>{})};
+  await go(f,[{transform:from},{transform:mid}],600);if(id!==run)return;
+  await go(hi,[{transform:'translateZ(2px) rotateX(-180deg)'},{transform:'translateZ(0px) rotateX(0deg)'}],620);if(id!==run)return;
+  await go(lo,[{transform:'translateZ(1px) rotateX(180deg)'},{transform:'translateZ(0px) rotateX(0deg)'}],620);if(id!==run)return;
+  const cut=Math.max(0,R.bottom-P.bottom);
+  await go(f,[{transform:mid,clipPath:'inset(0 0 0px 0)'},{transform:'translate(0px,0px) scale(1)',clipPath:`inset(0 0 ${cut}px 0)`}],450);if(id!==run)return;
+  box.classList.add('read');setTimeout(()=>f.remove(),600)}
+ const open=()=>{if(opened)return;opened=true;env.classList.add('open');const id=++run;setTimeout(()=>{if(id===run)unfold(id)},reduce?0:1450)};
  const xy=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*140/r.width,(e.clientY-r.top)*140/r.height]};
  const scratch=e=>{const[p,q]=xy(e);g.globalCompositeOperation='destination-out';g.lineCap='round';g.lineWidth=34;g.beginPath();g.moveTo(...(last||[p,q]));g.lineTo(p,q);g.stroke();last=[p,q];if(left()<full*.6)open()};
  cv.addEventListener('pointerdown',e=>{down=true;last=null;cv.setPointerCapture(e.pointerId);scratch(e)});cv.addEventListener('pointermove',e=>{if(down)scratch(e)});
  cv.addEventListener('pointerup',()=>{down=false});cv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open()});cv.tabIndex=0;
- const close=()=>{box.hidden=true;document.body.style.overflow=''};
- btn.addEventListener('click',e=>{e.preventDefault();opened=false;env.classList.remove('open');box.classList.remove('read');paint();full=left();box.hidden=false;document.body.style.overflow='hidden';if(reduce)open();$('cvSkip').focus({preventScroll:true})});
+ const close=()=>{clear();box.hidden=true;document.body.style.overflow=''};
+ btn.addEventListener('click',e=>{e.preventDefault();opened=false;env.classList.remove('open');clear();paint();full=left();box.hidden=false;document.body.style.overflow='hidden';if(reduce)open();$('cvSkip').focus({preventScroll:true})});
  $('cvSkip').onclick=open;box.querySelectorAll('[data-x]').forEach(b=>b.onclick=close);addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()})})();// ---- contact: the form folds into a paper plane that flies off toward the inbox
 function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.top+r.height/2-28,p=document.createElement('div');p.className='plane';
  p.innerHTML='<svg viewBox="0 0 64 64"><path d="M4 30 60 6 44 56 30 38z" fill="#fff"/><path d="M30 38 60 6 22 34z" fill="#d7e3e0"/><path d="M30 38 26 52 22 34z" fill="#9fb3af"/><path d="M4 30 60 6 44 56 30 38z" fill="none" stroke="#0f766e" stroke-width="1.6" stroke-linejoin="round"/></svg>';

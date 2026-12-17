@@ -80,15 +80,19 @@ form{transform-origin:50% 40%;transition:transform .55s cubic-bezier(.6,0,.3,1),
 .env-front{background:linear-gradient(160deg,#12857c,#0f766e);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);z-index:3;pointer-events:none}
 .flap{height:58%;background:#14a093;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transform:perspective(900px) rotateX(0deg);transition:transform .8s cubic-bezier(.5,0,.2,1);z-index:4}
 .env.open .flap{transform:perspective(900px) rotateX(180deg);z-index:1;transition:transform .8s cubic-bezier(.5,0,.2,1),z-index 0s linear .4s}
-.letter{position:absolute;left:6%;right:6%;top:6%;height:88%;background:#fff;border-radius:6px;overflow:hidden;z-index:2;transition:transform .9s .55s cubic-bezier(.3,1.2,.4,1);box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}.letter img{width:100%;display:block}
-.env.open .letter{transform:translateY(-62%)}
+/* the letter is the CV folded in three: it leaves between the back and the front of the envelope, and only then comes forward */.letter{position:absolute;left:6%;right:6%;top:18%;aspect-ratio:2.121;background:linear-gradient(#fff,#f1f0ea);border-radius:3px;z-index:2;transition:transform .8s .6s cubic-bezier(.45,0,.2,1);box-shadow:0 2px 6px -3px rgba(0,0,0,.4)}
+.env.open .letter{transform:translateY(-122%)}
 .seal{position:absolute;left:50%;top:58%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;z-index:5;cursor:crosshair;touch-action:none;transition:opacity .4s,transform .4s}
 .env.open .seal{opacity:0;transform:scale(.4);pointer-events:none}
 .cv-hint{position:absolute;bottom:max(6vh,24px);left:0;right:0;text-align:center;color:#d7e3e0;font:13px var(--mono)}.cv-hint button{background:none;border:0;color:#5eead4;text-decoration:underline;cursor:pointer;font:inherit}
 .cv-view{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:64px 16px 20px;opacity:0;pointer-events:none;transition:opacity .5s}
 .cvx.read .cv-view{opacity:1;pointer-events:auto}.cvx.read .env,.cvx.read .cv-hint{opacity:0;pointer-events:none;transition:opacity .4s}
 .cv-pages{flex:1;overflow:auto;width:min(760px,100%);display:grid;gap:14px;border-radius:10px;-webkit-overflow-scrolling:touch}.cv-pages img{width:100%;border-radius:6px;box-shadow:0 10px 30px -12px rgba(0,0,0,.6);background:#fff}
-/* the CV comes out folded in three and opens like paper, page two a beat later */.cvx.read .cv-pages img{animation:m3Unfold 1s cubic-bezier(.2,.9,.25,1) both;transform-origin:50% 0;backface-visibility:hidden}.cvx.read .cv-pages img+img{animation-delay:.2s}@keyframes m3Unfold{0%{transform:perspective(1600px) translateY(60px) rotateX(-96deg) scaleY(.34);opacity:0}40%{transform:perspective(1600px) translateY(16px) rotateX(-38deg) scaleY(.7);opacity:1}72%{transform:perspective(1600px) rotateX(7deg) scaleY(1.01)}100%{transform:none}}
+.cvx.unf .env,.cvx.unf .cv-hint{opacity:0;pointer-events:none;transition:opacity .35s}
+.cv-fold{position:absolute;z-index:5;pointer-events:none;perspective:1800px}.cv-fold>div{position:absolute;inset:0;transform-style:preserve-3d}
+.cv-fold i{position:absolute;left:0;width:100%;height:33.4%;transform-style:preserve-3d}
+.cv-fold b{position:absolute;inset:0;backface-visibility:hidden;background-color:#fff;background-size:100% 300%}
+.cv-fold b+b{transform:rotateX(180deg);background:linear-gradient(#fff,#f1f0ea);box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
 .cv-acts .btn:not(.p){background:#fff;color:#141413;border-color:#fff}.cv-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .cv-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font-size:16px;cursor:pointer;z-index:6}
 .tsec{border-block:1px solid var(--line);background:var(--panel)}.wrp{display:block;max-width:760px;margin:0 auto 34px;border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:transform .25s,border-color .25s}.wrp:hover{transform:translateY(-3px);border-color:var(--ac)}.wrp img{display:block;width:100%;height:auto}@media (prefers-reduced-motion:reduce){.wrp{transition:none}.wrp:hover{transform:none}}.term{margin:34px 0;border:1px solid var(--line);border-radius:12px;background:#0f1514;color:#d7e3e0;font:14px/1.7 var(--mono);overflow:hidden}
