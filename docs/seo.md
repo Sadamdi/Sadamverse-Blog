@@ -6,8 +6,9 @@
   `src/pages/playground.astro`.
 - Structured data (schema.org `Person`, `WebSite`, `ProfilePage`) in `Base.astro`.
 - `public/robots.txt` allows everything and points to `public/sitemap.xml`. Update `lastmod` there when a page changes.
-- Share image: `public/assets/og-sadamverse-2.jpg` (1200 × 630). A new share image needs a new file name, because the
-  deploy only uploads media the server doesn't have yet.
+- Share image: `public/assets/og-sadamverse-2.jpg` (1200 × 630). The .jpg upload arrived cut off on both servers, so
+  `.htaccess` serves that address from `public/og.php`, which holds the same picture as text and is sent again on every
+  deploy. After changing the .jpg, paste the output of `base64 -w0 public/assets/og-sadamverse-2.jpg` into og.php.
 
 ## Two domains, each its own
 
