@@ -11,7 +11,8 @@ const ACH = [
   ['st5', '🌆', 'Enterprise', 'reach stage 5'],
   ['st7', '🌬️', 'Green power', 'reach stage 7'],
   ['st9', '🛰️', 'To orbit', 'reach stage 9'],
-  ['st10', '🎂', 'Unbreakable', 'reach stage 10'],
+  ['st10', '🎂', 'Ten years', 'reach stage 10'],
+  ['st11', '🪐', 'Unbreakable', 'open the spaceport (stage 11)'],
   ['ev1', '🎪', 'Something happened', 'see a city event'],
   ['ev25', '🗓️', 'Busy city', 'see 25 city events'],
   ['shot1', '🎯', 'Sharpshooter', 'shoot down something yourself'],
@@ -34,6 +35,7 @@ const SHOP = [
 export default function cityGame({ reduce }) {
   const ft = document.querySelector('.ft'), C = ft && ft._city;
   if (!C || ft.querySelector('.chud')) return;
+  const TOP = C.STG.length - 1; // the last stage (11, the spaceport)
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } };
   const sv = Object.assign({ stage: 0, best: 0, coins: 0, earned: 0, pings: 0, events: 0, shots: 0, ach: {} }, load());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(sv)) } catch {} };
@@ -64,7 +66,7 @@ export default function cityGame({ reduce }) {
     else if (d.type === 'stage') {
       sv.stage = d.n; sv.best = Math.max(sv.best, d.n);
       if (!d.jump) coins(25 + d.n * 5);
-      [1, 2, 3, 5, 7, 9, 10].forEach(k => { if (d.n >= k) unlock('st' + k) });
+      [1, 2, 3, 5, 7, 9, 10, 11].forEach(k => { if (d.n >= k) unlock('st' + k) });
       save(); paint();
     }
     else if (d.type === 'event') { sv.events++; coins(REW.event); unlock('ev1'); if (sv.events >= 25) unlock('ev25') }
@@ -77,7 +79,7 @@ export default function cityGame({ reduce }) {
   // ---------- HUD values, refreshed once a second while the footer is on screen
   const paint = () => {
     const n = C.stage(), name = (C.STG[Math.min(n, C.STG.length - 1)] || '').replace(/^\d+ · /, '');
-    o('stage').innerHTML = `stage ${Math.min(n, 10)}/10<span class="sn"> · ${C.god() ? 'unbreakable' : name}</span>`;
+    o('stage').innerHTML = `stage ${Math.min(n, TOP)}/${TOP}<span class="sn"> · ${C.god() ? 'unbreakable' : name}</span>`;
     o('coins').firstChild.textContent = `🪙 ${sv.coins}`;
     o('pop').textContent = `👥 ${C.people()}`;
     const s = C.sats(); o('sats').hidden = !(C.life() >= 9); o('sats').textContent = `🛰️ ${s}`;
@@ -93,7 +95,7 @@ export default function cityGame({ reduce }) {
   setInterval(() => { if (vis && !document.hidden) paint() }, 1000);
 
   // ---------- continue / start over
-  q('[data-a=cont]').onclick = async () => { q('.chud-cont').dataset.off = 1; q('.chud-cont').hidden = true; await C.goTo(Math.min(sv.stage, 10)); paint() };
+  q('[data-a=cont]').onclick = async () => { q('.chud-cont').dataset.off = 1; q('.chud-cont').hidden = true; await C.goTo(Math.min(sv.stage, TOP)); paint() };
   q('[data-a=new]').onclick = () => { sv.stage = 0; sv.coins = 0; save(); q('.chud-cont').dataset.off = 1; paint(); C.log('$ new city · coins back to 0, achievements kept') };
 
   // ---------- popovers

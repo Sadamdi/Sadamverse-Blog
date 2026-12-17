@@ -1,6 +1,6 @@
 // The footer city: a server rack that grows into a small city. Loaded only when the footer comes near (see main.js).
 // Drawings, data tables and small pure helpers live in ./data.js; everything that shares the city's state lives here.
-import {quips,TECH,WK,PERSON,CAR,MOTO,MIXER,DIG,TREE,BIRD,STG,LOGO,MCR,ROLLER,PAVER,TRAIN,FTRUCK,ROCKET,PLANE,HELI,BALLOON,DRONE,PKG,TANK,JET,FLATBED,SCAF,WRK,CRANE,floors,openSign,SKY,mixc,rnd,dress,TRAINC,WEIGHT,FOODT,isDef,MODS,ROCKET2,BOOSTER,PART,UFO,ALIEN,MET,godQ} from './data.js';
+import {quips,TECH,WK,PERSON,CAR,MOTO,MIXER,DIG,TREE,BIRD,STG,LOGO,MCR,ROLLER,PAVER,TRAIN,FTRUCK,ROCKET,PLANE,HELI,BALLOON,DRONE,PKG,TANK,JET,FLATBED,SCAF,WRK,CRANE,floors,openSign,SKY,mixc,rnd,dress,TRAINC,WEIGHT,FOODT,isDef,MODS,ROCKET2,SPPORT,SHUTTLE,BOOSTER,PART,UFO,ALIEN,MET,godQ} from './data.js';
 export default function({$,reduce}){
 // ---- footer: a tiny server rack that sleeps until you reach the bottom, then boots; tap it to ping
 (()=>{const ft=document.querySelector('.ft'),rk=$('rack'),L2=$('ftL2'),L3=$('ftL3'),up=$('ftUp'),t0=Date.now();let on=false;
@@ -33,7 +33,7 @@ export default function({$,reduce}){
  const wd=$('wd'),Wd={k:1,b:1,z:1,px:0,w:1000,h:380},X=x=>(Wd.w-880)/2+x-120;// the story lives in x 120..1000, centred on any screen
  // Wd.b is the fit-to-width scale, Wd.z the player's zoom (1 up to zmax(): 2.5 at most, less when the street would be much taller than the window) and Wd.k=b*z the scale on screen; Wd.px pans the zoomed street (screen px)
  const zmax=()=>Math.max(1.6,Math.min(2.5,innerHeight*.95/((Wd.h+(lotOn?150:0))*Wd.b))),wdT=()=>`translateX(${-Wd.px}px) scale(${Wd.k})`;
- function fit(){const sw=site.clientWidth||ft.clientWidth;Wd.b=Math.min(1,Math.max(sw/900,.4));Wd.k=Wd.b*Wd.z;Wd.w=sw/Wd.b;Wd.px=Math.max(0,Math.min(Wd.px,sw*(Wd.z-1)));wd.style.width=Wd.w+'px';wd.style.transform=wdT();site.classList.toggle('zm',Wd.z>1);Wd.h=wd.classList.contains('sp')?530:380;const LH=lotOn?150:0;ft.style.setProperty('--sh',(Wd.h+LH)*Wd.k+'px');wd.style.bottom=LH*Wd.k+'px';lotFit();wd.style.setProperty('--w',(Wd.w+40)+'px');if(spc)renderOrbit();
+ function fit(){const sw=site.clientWidth||ft.clientWidth;Wd.b=Math.min(1,Math.max(sw/900,.4));Wd.k=Wd.b*Wd.z;Wd.w=sw/Wd.b;Wd.px=Math.max(0,Math.min(Wd.px,sw*(Wd.z-1)));wd.style.width=Wd.w+'px';wd.style.transform=wdT();site.classList.toggle('zm',Wd.z>1);if(spc){const sp=spc.querySelector('.spport');if(sp)sp.classList.toggle('lo',MOB())}Wd.h=wd.classList.contains('sp')?530:380;const LH=lotOn?150:0;ft.style.setProperty('--sh',(Wd.h+LH)*Wd.k+'px');wd.style.bottom=LH*Wd.k+'px';lotFit();wd.style.setProperty('--w',(Wd.w+40)+'px');if(spc)renderOrbit();
   wd.querySelectorAll('[data-x]').forEach(e=>e.style.left=X(+e.dataset.x)+'px')}
  fit();addEventListener('resize',()=>{if(Wd.z>1)Wd.z=Math.min(Wd.z,zmax());fit()});
  // ---------- zoom and pan: buttons in the HUD (city-game.js), ctrl/⌘ + wheel, two-finger pinch, drag or shift + wheel to pan
@@ -239,6 +239,10 @@ export default function({$,reduce}){
   ['ISS module docking',()=>life>=9&&launches>=5&&iss<8,dockISS,()=>{if(launches<5)launches=5}],
   ['crewed mission',()=>life>=9&&launches>=3,()=>launch('ok','crew'),()=>{if(launches<3)launches=3}],
   ['satellite repair',()=>life>=9&&sats>0,()=>launch('ok','repair')],
+  ['spaceport shuttle',()=>life>=11&&!!spport(),async()=>{const sp=spport();padBusy=true;emit('launch',{kind:'shuttle'});try{log('🧑‍🚀 spaceport shuttle · 6 passengers walk out to the pad','#38bdf8');const pad=wd.querySelector('.pad'),x=pad?X(+pad.dataset.x):Wd.w*.8;
+   const g=[0,1,2,3,4,5].map(k=>pedAt(x-150-k*14));await Promise.all(g.map((p,k)=>move(p,x-10+k*3,90)));g.forEach(p=>p.remove());await shuttle(sp,'up');log('🪐 docked at the spaceport · passengers on board the ring');await sleep(4000);
+   log('🛬 return flight · the shuttle lands back on the pad');await shuttle(sp,'down')}finally{padBusy=false}}],
+  ['Mars shuttle',()=>life>=11&&!!spport(),async()=>{const sp=spport();log('🔴 Mars shuttle leaves the spaceport · region mars-1 gets a fresh rack','#ef4444');await marsHop(sp);log('📡 mars-1 says hi · pong in 24 minutes')}],
   ['cheat: finish the ISS',()=>life>=9,async()=>{if(!spc)return;iss=8;issDone=Date.now();drawISS(Wd.w*.4);log('🧪 cheat: the ISS is complete (8/8)','#a855f7')}],
   ['ISS hacked',()=>life>=9&&iss>=1,()=>issHack(),()=>{if(spc&&!iss){iss=3;drawISS(Wd.w*.4)}}],
   ['cheat: ISS hack, crew saves it',()=>life>=9,()=>issHack('save'),()=>{if(spc&&iss<2){iss=3;drawISS(Wd.w*.4)}}],
@@ -343,7 +347,7 @@ export default function({$,reduce}){
  const EVB={rainbow:async()=>{const r=put('rbow eg','',300,120);log('🌈 a rainbow after the rain');await sleep(7000);done(r)}};
  // events: a quick roll every 12 s; ones that ran recently are less likely, ones that never ran get a push
  const seen={},recent=[];
- const act=new Map(),TAG=n=>/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
+ const act=new Map(),TAG=n=>/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls|shuttle/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
  const canRun=n=>act.size<3&&![...act.values()].includes(TAG(n));
  async function runEv(e,prep){const n=e[0];act.set(n,TAG(n));busy=evOn=true;try{if(prep)await prepFor(e);await e[2]()}catch(err){}finally{act.delete(n);busy=evOn=act.size>0;emit('event',{name:n})}}
  setInterval(async()=>{if(!vis||reduce||life<3||document.hidden||act.size>=3)return;if(Math.random()<(act.size?.55:.2))return;const h=hr(),d=day%7,ok=EVENTS.filter(e=>!/^cheat/.test(e[0])&&canRun(e[0])&&e[1](h,d));if(!ok.length)return;
@@ -471,7 +475,7 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   if(n>=8)g+='<rect x="88" y="15" width="10" height="7" rx="2" fill="#fde68a" stroke="#b45309" stroke-width=".6"/>';
   return `<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true">${g}</svg><b>ISS · ${n} module${n>1?'s':''}</b>`}
  function drawISS(x){if(!spc)return;let el=spc.querySelector('.iss');if(!iss){if(el)el.remove();orbCnt();return}if(!el){el=document.createElement('div');el.className='iss';spc.appendChild(el);if(x!=null)el.style.animationDelay=-(((x+40)/(Wd.w+80)+1)%1*150)+'s'}el.innerHTML=ISS(iss);orbCnt()}
- function resetSpace(){sats=0;iss=0;launches=0;padBusy=false;want.sentinel=false;if(spc)spc.querySelectorAll('.orb,.iss,.issm,.ufo,.sent').forEach(e=>e.remove());wd.querySelectorAll('.aegis,.sent,.dome,.bstr,.msn').forEach(e=>e.remove());if(spc)space(false);
+ function resetSpace(){sats=0;iss=0;launches=0;padBusy=false;want.sentinel=false;if(spc)spc.querySelectorAll('.orb,.iss,.issm,.ufo,.sent,.spport,.shtl').forEach(e=>e.remove());wd.querySelectorAll('.aegis,.sent,.dome,.bstr,.msn,.shtl').forEach(e=>e.remove());if(spc)space(false);
   if(lotEl){lotEl.remove();lotEl=null;lotOn=false;fit()}shp=0;lostDef.aegis=lostDef.sent=lostDef.shg=0;wd.querySelectorAll('.bld,.stn,.kantin').forEach(b=>{b._ruin=0;b._aeg=0;b.classList.remove('ruin')});mrt.wait=0;mrt.vis=[];mrt.extra=0;mrt.closed=0;mrt.down=false}
  const wp=el=>{const w=wd.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:(r.left+r.width/2-w.left)/Wd.k,y:(w.bottom-r.top-r.height/2)/Wd.k}};
  function beam(a,b,c='#22d3ee',ms=600,wd2=7){const H=Wd.h,sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','beam');sv.setAttribute('width',Wd.w);sv.setAttribute('height',H);sv.style.overflow='visible';
@@ -1028,6 +1032,30 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   await Promise.all(dr.map((e,i)=>e.animate([{transform:'translate(0,0)'},{transform:`translate(${S[i][0]*2.2}px,${-170-S[i][1]*2.2}px)`}],{duration:reduce?1:2600+i*30,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'}).finished.catch(()=>{})));
   log('drones: S for Sadamverse ✨');fireworks();await sleep(1200);fireworks();await cheer(g.concat(crew));await sleep(1500);dr.forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:900,fill:'forwards'}).onfinish=()=>e.remove());
   g.forEach(p=>walkOff(p));life=10;crewLeave(crew)}
+ // ---------- stage 11: the street is full, so the next region goes up. Four shuttle flights from the pad build a spaceport in orbit,
+ // then the first passengers fly on to Mars. After this it can't crash.
+ const spport=()=>spc&&spc.querySelector('.spport');
+ function spBuild(){if(!spc)space(true);let sp=spport();if(!sp){sp=document.createElement('div');sp.className='spport';sp.innerHTML=SPPORT;spc.appendChild(sp)}sp.classList.toggle('lo',MOB());return sp}
+ // where the spaceport's docking port is, in world units (left, bottom)
+ function spDock(sp){const w=rel(wd),r=rel(sp);return{x:(r.x-w.x+r.w/2)/Wd.k,y:(w.y+w.h-(r.y+r.h*.55))/Wd.k}}
+ // one shuttle flight between the pad and the spaceport; 'up' docks there, 'down' lands back on the pad
+ async function shuttle(sp,dir='up'){const pad=wd.querySelector('.pad');if(!pad||!sp)return;const px=X(+pad.dataset.x)+16,py=60,d=spDock(sp),dx=d.x-px,dy=d.y-py-14,s=dx<0?-1:1;
+  if(reduce)return;const e=wdEl('shtl',px,py,SHUTTLE);
+  const kf=[{transform:'none'},{transform:'translate(0,-130px)',offset:.35},{transform:`translate(${dx*.55}px,${-dy*.82}px) rotate(${s*55}deg)`,offset:.7},{transform:`translate(${dx}px,${-dy}px) rotate(${s*90}deg) scale(.6)`}];
+  if(dir==='up'){e.classList.add('burn');S.rumble(2);await go(e,kf,3400,'ease-in-out');S.chime();await go(e,[{opacity:1},{opacity:0}],400)}
+  else{const k=kf.map(f=>f.transform).reverse();e.style.transform=k[0];await go(e,[{transform:k[0],opacity:0},{transform:k[0],opacity:1}],400);
+   setTimeout(()=>e.isConnected&&e.classList.add('burn'),2300);await go(e,[{transform:k[0]},{transform:k[1],offset:.3},{transform:k[2],offset:.65},{transform:k[3]}],3400,'ease-in-out')}
+  e.remove()}
+ // a shuttle leaves the spaceport for the small planet on the right of the sky
+ async function marsHop(sp){if(!sp||reduce||!spc)return;const pl=spc.querySelector('.plnt'),e=document.createElement('div');e.className='shtl mars burn';e.innerHTML=SHUTTLE;
+  const x0=sp.offsetLeft+52,y0=sp.offsetTop+10;e.style.left=x0+'px';e.style.top=y0+'px';spc.appendChild(e);const x1=pl.offsetLeft+2,y1=pl.offsetTop-6;
+  await go(e,[{transform:'rotate(90deg)'},{transform:`translate(${(x1-x0)/2}px,${(y1-y0)/2-18}px) rotate(80deg) scale(.6)`},{transform:`translate(${x1-x0}px,${y1-y0}px) rotate(70deg) scale(.15)`,opacity:.2}],6000,'ease-in-out');e.remove()}
+ async function stage11(){log('ceo: eleven outages. the street is full, so the next region goes up 🪐');await focus();const crew=hire(6,3);
+  await Promise.all(crew.map((w,i)=>sleep(i*120).then(()=>move(w,X(820+i*16),85))));if(brk)await fix(brk,crew.slice(0,4),['crew: repairing '+name(brk),'crew: refitting the pad for shuttles']);
+  space(true);await focus();const sp=spBuild();sp.querySelectorAll('g[data-p]').forEach(g=>g.classList.remove('on'));sp.classList.remove('open');
+  for(const [k,m] of [['core','spaceport core module'],['ring','habitat ring'],['wing','solar wings'],['dock','docking arms and beacon']]){log(`🚀 shuttle flight · ${m}`,'#f59e0b');await shuttle(sp,'up');sp.querySelector(`[data-p=${k}]`).classList.add('on');log(`🛰️ ${m} attached`);await sleep(reduce?0:500)}
+  sp.classList.add('open');log('🪐 Sadamverse Spaceport is open · first passengers on board');await marsHop(sp);
+  log('🔴 shuttle away to region mars-1 · ping time 12 minutes, one way');await cheer(crew);crewLeave(crew);life=11}
  // ---------- bankruptcy: only after ~10× the pings, and it cools 10× slower
  async function bankrupt(){busy=true;const bs=[...wd.querySelectorAll('.bld')];bs.forEach(b=>b.classList.add('hot'));
   for(const m of ['monitor: 3 regions at 100% CPU','finance: the electricity bill has its own electricity bill','📉 Sadamverse files for bankruptcy']){log(m,'#ef4444');await sleep(reduce?500:1100)}
@@ -1040,7 +1068,7 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  function wipe(){wd.querySelectorAll('.bld,.eg,.tree,.ac,.jet,.rain').forEach(e=>e.remove());clock=7*60;life=0;sky(false);wd.classList.remove('night','dusk','dark');wd.style.setProperty('--r',0);resetSpace();
   ft.classList.remove('big');rk.classList.remove('big','dead','hot','warm');rk.querySelectorAll('.ux').forEach(u=>u.classList.remove('in'));crashes=0;god=false;load=0;heat=0;hit=null;brk=null}
  async function goTo(n){if(busy)return;const r0=reduce;busy=true;reduce=true;turbo=true;log('⏩ skipping ahead…','#f59e0b');
-  try{wipe();const k=n==='b'?10:n;for(let i=0;i<k;i++){hit=null;busy=false;await explode()}if(n==='b'){reduce=r0;turbo=false;await focus();await bankrupt()}}
+  try{wipe();const k=n==='b'?11:n;for(let i=0;i<k;i++){hit=null;busy=false;await explode()}if(n==='b'){reduce=r0;turbo=false;await focus();await bankrupt()}}
   finally{reduce=r0;turbo=false;busy=false}
   if(n===0)online('active (running), one small rack');if(crashes>=2){await focus();clock=9*60;dayTick(0)}emit('stage',{n:crashes,jump:true})}
  function godPing(){rk.classList.remove('ping');void rk.offsetWidth;rk.classList.add('ping');load++;
@@ -1056,10 +1084,10 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
    await stage2();online('active (running), dc-01 server building online');log('$ ping sadamverse → pong · 4ms · building-grade')}
   else{brk=hit&&hit.isConnected?hit:tgt();hit=null;const nm=name(brk);
    await bang(brk,[`ERROR: ${nm} overloaded`,`ERROR: cooling failure in ${nm}`,`kernel: ${nm} is on fire 🔥`]);
-   const S=[null,null,null,stage3,stage4,stage5,stage6,stage7,stage8,stage9,stage10][n];await S();brk=null;
-   const ok=['','','','Sadamverse · 3 buildings + canteen','Sadamverse · officially open, MRT station','Sadamverse · tower, data hall, bus stop','Sadamverse · + Academy campus','Sadamverse · wind + solar powered','Sadamverse · + city park','Sadamverse · + ground station, sadamsat-1','Sadamverse · 10 years, unbreakable'][n];
+   const S=[null,null,null,stage3,stage4,stage5,stage6,stage7,stage8,stage9,stage10,stage11][n];await S();brk=null;
+   const ok=['','','','Sadamverse · 3 buildings + canteen','Sadamverse · officially open, MRT station','Sadamverse · tower, data hall, bus stop','Sadamverse · + Academy campus','Sadamverse · wind + solar powered','Sadamverse · + city park','Sadamverse · + ground station, sadamsat-1','Sadamverse · 10 years, anniversary night','Sadamverse · orbital spaceport, unbreakable'][n];
    online('active (running), '+ok);log(`$ ping sadamverse → pong · ${Math.max(1,6-Math.floor(n/2))}ms`);
-   if(n>=10){god=true;load=0;log('$ ping sadamverse → pong · 1ms · it can’t crash any more (probably)')}}}
+   if(n>=11){god=true;load=0;log('$ ping sadamverse → pong · 1ms · it can’t crash any more (probably)')}}}
  // what the game layer may read and do; every action goes through the same queue as the settings menu
  const when=e=>{try{return !!e[1](hr(),day%7)}catch{return false}};
  ft._city={STG,stage:()=>crashes,life:()=>life,sats:()=>sats,time:()=>$('clk')?.textContent||'',busy:()=>busy||evOn,people:()=>wd.querySelectorAll('.ac.ped').length,god:()=>god,
