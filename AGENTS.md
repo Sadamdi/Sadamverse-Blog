@@ -53,8 +53,8 @@ Project data is in `public/assets/projects.js` (`window.PROJECTS`) and `public/a
 
 The server rack in the footer grows into a small city: 10 stages, from one rack to a ground station with rockets, an ISS and defences.
 
-- **Code:** `public/assets/city.js`, an ES module with one default export `({$, reduce})`. Its CSS is in `src/styles/site.css`. The loader at the end of the main module imports it only when the footer is within 900 px of the viewport, or when the URL has `#evtest`. The loader is in `src/scripts/main.js`. Bump `city.js?v=N` there after every change, or browsers keep the old file.
-- **Deploy:** pushes to `main` deploy automatically (see `docs/deploy.md`); `city.js` is a public file, so it is always re-sent and the `?v=N` bump is what makes browsers fetch it again.
+- **Code:** `src/scripts/city/index.js`, an ES module with one default export `({$, reduce})`. The drawings (inline SVG strings), data tables and small pure helpers are in `src/scripts/city/data.js`; anything that reads or changes the city's state stays in `index.js`, because it all shares one closure. Its CSS is in `src/styles/site.css`. The loader at the end of `src/scripts/main.js` imports it with a dynamic `import()` only when the footer is within 900 px of the viewport, or when the URL has `#evtest`, so Vite bundles it as its own chunk in `_astro/` with a hashed name. No version bump is needed.
+- **Deploy:** pushes to `main` deploy automatically (see `docs/deploy.md`); the city chunk gets a new hashed name in `_astro/` whenever it changes, so browsers always fetch the new one.
 - **Events:** the `EVENTS` table holds `[name, condition(h, day), run, prep]`.
   - A scheduler rolls every 12 s.
   - Weights live in `WEIGHT`.
@@ -79,13 +79,13 @@ The server rack in the footer grows into a small city: 10 stages, from one rack 
   - `wreck`, `collapse` and `rebuild`: a ruin is rebuilt about 25 s later, and roof guns go down with their building.
   - `rail damage` clips a gap into `.trk`; the span and a train can fall, then a crane, a low loader, scaffolding and a new span repair it.
   - A 5 s safety net sends a fire truck to anything left burning.
-- **Game layer:** `src/scripts/city-game.js` is bundled with the site and loaded right after `city.js`. It never reaches into the city's DOM; it talks to `ft._city` and listens for the `city` event on `.ft`.
-  - `ft._city` (set by `city.js`): `stage()`, `life()`, `sats()`, `time()`, `busy()`, `people()`, `goTo(n)`, `log(t)`, `events()` (the events that can run now, without cheats), `run(name)` (waits for a free tag, resolves `true` when it ran), `canShield()/shield()`, `damage()/repair()`.
+- **Game layer:** `src/scripts/city-game.js` is bundled with the site and loaded right after the city module. It never reaches into the city's DOM; it talks to `ft._city` and listens for the `city` event on `.ft`.
+  - `ft._city` (set by `city/index.js`): `stage()`, `life()`, `sats()`, `time()`, `busy()`, `people()`, `goTo(n)`, `log(t)`, `events()` (the events that can run now, without cheats), `run(name)` (waits for a free tag, resolves `true` when it ran), `canShield()/shield()`, `damage()/repair()`.
   - `ft.dispatchEvent(new CustomEvent('city',{detail:{type}}))` with `type` = `ping`, `stage` (`n`, `jump` when the ⚙ menu jumped), `event`, `launch`, `shot` (`me` when the visitor tapped the meteor), `blocked`, `bankrupt`.
   - HUD `.chud`: stage, coins, people, satellites (stage 9+), clock, 🛒 shop, 🏆 20 achievements, ⛶ fullscreen. Coins: ping 1, stage 25+5n, event 5, own shot 3, defence shot 1, dome block 2, launch 10. Shop: random event 20, shield 15, repair 25, launch 40; a run that fails is refunded.
   - Save: `localStorage['city-save']` = `{stage,best,coins,earned,pings,events,shots,ach}`. With a save at stage 2+, a "▶ continue / start over" bar appears.
   - Meteors and other threats carry `.tap`; a tap takes one HP off them.
-  - Extra events (added to `EVENTS` in `city.js`): flood, earthquake, blackout, concert, DevFest, bazar Ramadan, malam takbiran.
+  - Extra events (added to `EVENTS` in `city/index.js`): flood, earthquake, blackout, concert, DevFest, bazar Ramadan, malam takbiran.
 - **Testing:** `#evtest` exposes `window.__ev`:
   - `list()`, `run(name)`, `set(stage, hour)` and `st()`.
   - Jump to a stage with the ⚙ stage menu, then run events.
