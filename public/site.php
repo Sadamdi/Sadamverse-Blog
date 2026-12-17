@@ -25,6 +25,11 @@ $host = strtolower(preg_replace('/:\d+$/', '', isset($_SERVER['HTTP_HOST']) ? $_
 if (count($sites) === 2 && $host !== '' && $host === strtolower(parse_url($sites[1], PHP_URL_HOST))) {
   $body = strtr($body, [$sites[0] => $sites[1], $sites[1] => $sites[0]]);
 }
+// Each domain shows only its own Search Console tag (data-site: 0 = main, 1 = second).
+if (count($sites) === 2) {
+  $own = $host === strtolower(parse_url($sites[1], PHP_URL_HOST)) ? '1' : '0';
+  $body = preg_replace('#<meta name="google-site-verification"[^>]*data-site="' . (1 - $own) . '"[^>]*>#', '', $body);
+}
 header('Content-Type: ' . $types[$f]);
 header('Cache-Control: no-cache, must-revalidate');
 echo $body;
