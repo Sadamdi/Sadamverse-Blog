@@ -17,6 +17,8 @@ export default function({$,reduce}){
  const TECH='<div class="bd"><svg viewBox="0 0 64 92" aria-hidden="true"><g class="tb"><rect x="2" y="58" width="18" height="13" rx="2" fill="#dc2626"/><rect x="7" y="54" width="8" height="5" rx="2" fill="none" stroke="#7f1d1d" stroke-width="2"/></g><g class="lg l1"><rect x="23" y="60" width="8" height="26" rx="3" fill="#1e3a5f"/><rect x="22" y="84" width="12" height="6" rx="2" fill="#111"/></g><g class="lg l2"><rect x="33" y="60" width="8" height="26" rx="3" fill="#24476f"/><rect x="32" y="84" width="12" height="6" rx="2" fill="#111"/></g><rect x="18" y="34" width="28" height="30" rx="7" fill="#0f766e"/><rect x="18" y="56" width="28" height="4" fill="#134e4a"/><rect x="27" y="40" width="10" height="7" rx="1.5" fill="#99f6e4"/><circle cx="32" cy="23" r="11" fill="#e8b98a"/><circle cx="37" cy="22" r="1.7" fill="#1f2937"/><path d="M36 28q3 1 5-1" stroke="#7c4a2d" stroke-width="1.4" fill="none"/><path d="M20 21a12 12 0 0 1 24 0z" fill="#facc15"/><rect x="18" y="19" width="30" height="3.5" rx="1.5" fill="#eab308"/><g class="ar"><rect x="40" y="37" width="6" height="20" rx="3" fill="#0f766e"/><circle cx="43" cy="58" r="3.4" fill="#e8b98a"/><path d="M43 58l9 9" stroke="#9ca3af" stroke-width="3.2" stroke-linecap="round"/><circle cx="53" cy="68" r="3.4" fill="none" stroke="#9ca3af" stroke-width="2.4"/></g></svg></div>';
  const walkTo=async(t,x,ms)=>{t.classList.add('walk');t.style.transition=`transform ${ms}ms linear`;t.style.transform=`translateX(${x}px)`;await sleep(ms);t.classList.remove('walk')};
  const log=(t,c)=>{L3.innerHTML=c?`<span style="color:${c}">${t}</span>`:t};
+ // the game layer (src/scripts/city-game.js) listens to these: ping, stage, event, shot, blocked, launch, bankrupt
+ const emit=(type,d={})=>ft.dispatchEvent(new CustomEvent('city',{detail:{type,...d}}));
  // every crash levels the story up: 1 patch + more units · 2 a server building · 3 three buildings, Sadamverse the company
  // 4 repairs and a grand opening · 5 a campus that can't crash any more, unless you ping it ten times harder. A refresh starts over.
  let crashes=0,god=false,load=0;const site=$('site');
@@ -366,7 +368,7 @@ export default function({$,reduce}){
  const seen={},recent=[];
  const act=new Map(),TAG=n=>/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
  const canRun=n=>act.size<3&&![...act.values()].includes(TAG(n));
- async function runEv(e,prep){const n=e[0];act.set(n,TAG(n));busy=evOn=true;try{if(prep)await prepFor(e);await e[2]()}catch(err){}finally{act.delete(n);busy=evOn=act.size>0}}
+ async function runEv(e,prep){const n=e[0];act.set(n,TAG(n));busy=evOn=true;try{if(prep)await prepFor(e);await e[2]()}catch(err){}finally{act.delete(n);busy=evOn=act.size>0;emit('event',{name:n})}}
  setInterval(async()=>{if(!vis||reduce||life<3||document.hidden||act.size>=3)return;if(Math.random()<(act.size?.55:.2))return;const h=hr(),d=day%7,ok=EVENTS.filter(e=>!/^cheat/.test(e[0])&&canRun(e[0])&&e[1](h,d));if(!ok.length)return;
   const W0=WEIGHT;const e=(()=>{const w=ok.map(x=>(W0[x[0]]?W0[x[0]](h,d):1)*(recent.includes(x[0])?.15:1)*(seen[x[0]]?1:2.5)),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i]}return ok[ok.length-1]})();
   seen[e[0]]=1;recent.push(e[0]);if(recent.length>6)recent.shift();runEv(e)},12000);
@@ -459,10 +461,12 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
  function guard(e,p){const now=performance.now();for(const g of allGuns()){if(!g.isConnected||(g._cd||0)>now)continue;g._cd=now+(g.classList.contains('aegis')?600:850)+Math.random()*250;shootAt(g,p);if(Math.random()<.8){e._hp--;e.animate([{filter:'brightness(3)'},{filter:'none'}],160)}return}}
  const rebase=e=>{const q=wp(e);e.getAnimations().forEach(a=>a.cancel());e.style.transform='';const q2=wp(e),cs=getComputedStyle(e);e.style.left=(parseFloat(cs.left)||0)+q.x-q2.x+'px';e.style.bottom=(parseFloat(cs.bottom)||0)+q.y-q2.y+'px';return q};
  async function threat(e,to,{ms=2000,hp=1,ease='ease-in',spin=0,trail,nodome=false}={}){const from=rebase(e),dx=to.x-from.x,dy=from.y-to.y;e._hp=hp;
+  // the player can shoot too: tap or click anything that is falling on the city
+  e.classList.add('tap');e.addEventListener('pointerdown',ev=>{ev.stopPropagation();ev.preventDefault();if(e._hp<=0)return;e._hp--;e._me=1;e.animate([{filter:'brightness(3)'},{filter:'none'}],160);S.clank()});
   const an=e.animate([{transform:'translate(0,0)'},{transform:`translate(${dx}px,${dy}px) rotate(${spin}deg)`}],{duration:reduce?1:Math.max(1,ms),easing:ease,fill:'forwards'});
   const tr=trail&&!reduce?setInterval(()=>{if(e.isConnected){const q=wp(e);dust(q.x,q.y,1,trail[0],trail[1])}},140):0;let res='hit',p=to;
   while(an.playState==='running'||an.playState==='pending'){await sleep(80);if(!e.isConnected||e._hp<=0){res='shot';break}p=wp(e);if(!nodome&&domeOn()&&p.y<domeY(p.x)&&p.y>34){res='dome';break}guard(e,p)}
-  if(e.isConnected&&res!=='hit')p=wp(e);clearInterval(tr);an.cancel();e.remove();if(res==='shot'){pop(p);S.boom()}else if(res==='dome')shieldHit(p);return{res,p}}
+  if(e.isConnected&&res!=='hit')p=wp(e);clearInterval(tr);an.cancel();e.remove();if(res==='shot'){pop(p);S.boom();emit('shot',{me:!!e._me})}else if(res==='dome'){shieldHit(p);emit('blocked')}return{res,p}}
  // a plasma bolt or laser pulse: slow enough to be shot down
  async function zap(from,b,c='#ef4444',o={}){if(!b||!b.isConnected)return false;const e=wdEl('pbolt'+(o.big?' big':''),from.x,from.y);e.style.setProperty('--c',c);const r=tgtPt(b),d=Math.hypot(r.x-from.x,r.y-from.y);
   const {res}=await threat(e,r,{ms:o.ms||260+d*1.5,hp:o.hp||1,ease:'linear',nodome:o.nodome||b.classList.contains('sent')});if(res==='shot'&&Math.random()<.35)log('🛡️ a shot was intercepted mid-air','#22d3ee');if(res!=='hit')return false;
@@ -584,7 +588,7 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   const t=document.createElement('div');t.className='sent dep';t._slot=slot;t.style.left=slot*100+'%';t.innerHTML=`<i></i><b>SENTINEL${used.length?'-'+(used.length+1):''}</b>`;spc.appendChild(t);
   const sx=Wd.w*slot+17,sy=Wd.h-126;await t.animate([{transform:`translate(${P.x-sx}px,${sy-P.y}px) scale(.4)`},{transform:'none'}],{duration:reduce?1:2400,easing:'cubic-bezier(.2,.7,.3,1)'}).finished.catch(()=>{});
   log('🛰️🛡️ Sentinel in its slot, panels out, weapons free');return t}
- async function launch(kind,pay){const pad=wd.querySelector('.pad');if(!pad||reduce||!spc)return null;const x=+pad.dataset.x;pad._x=x;pad._w=48;pad._h=120;
+ async function launch(kind,pay){const pad=wd.querySelector('.pad');if(!pad||reduce||!spc)return null;emit('launch',{kind});const x=+pad.dataset.x;pad._x=x;pad._w=48;pad._h=120;
   if(!kind){const r=Math.random();kind=r<.78?'ok':r<.86?'padfire':r<.93?'lost':'fall'}pay=pay||plan();if(pay!=='sats')kind=kind==='fall'?'ok':kind;
   padBusy=true;launches++;const N=10+(Math.random()*11|0);
   log(`🚀 mission ${launches} · ${pay==='sats'?N+' sadamsats':pay==='iss'?'ISS '+MODS[Math.min(iss,7)]+' module':pay==='crew'?'crewed flight, 3 astronauts':pay==='repair'?'satellite servicing tug':'Sentinel defence satellite'} · T-3… 2… 1…`,'#f59e0b');
@@ -863,6 +867,31 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
  // every 4–6 city hours: one mission. It carries satellites, an ISS module or Sentinel; some fail.
  let nextL=0;setInterval(async()=>{if(!vis||reduce||life<9||document.hidden||!spc)return;const T=nowT();
   if(busy||evOn||padBusy)return;if(!nextL){nextL=T+240;return}if(T<nextL)return;nextL=T+240+Math.random()*120;evOn=busy=true;try{await launch()}catch{}evOn=busy=false},1000);
+ // ---------- weather, disasters and festivals added in the 2026 rework
+ const wfx=(cls,css)=>{const e=document.createElement('div');e.className=cls;e.style.cssText=css||'';wd.appendChild(e);return e};
+ EVENTS.push(
+  ['flood',()=>life>=3,async()=>{const r=wfx('rain on');S.rain(1);log('🌧️ a week of rain in one afternoon, the drains give up','#60a5fa');await sleep(3000);const f=wfx('flood');void f.offsetWidth;f.classList.add('on');S.water(6);
+   log('🌊 the main road floods · the MRT keeps running on the viaduct','#60a5fa');const g=crowd(6,300,800);await talk(g,['🌊','☔','🩴','🚣'],4,1800);
+   log('city: pumps on, sandbags at every door');r.classList.remove('on');S.rain(0);await sleep(3500);f.classList.remove('on');await bye(g);await sleep(2600);r.remove();f.remove();log('✅ water gone, everyone dry. mostly')}],
+  ['earthquake',()=>life>=4,async()=>{log('📳 earthquake! magnitude 5.1, everyone out of the buildings','#ef4444');S.rumble(5);ft.classList.add('quake');
+   wd.animate([{translate:'0 0'},{translate:'6px -2px'},{translate:'-6px 2px'},{translate:'4px 1px'},{translate:'0 0'}],{duration:240,iterations:reduce?1:14});const bs=anyB(),g=[];
+   for(let i=0;i<Math.min(8,bs.length*3);i++){const p=pedAt(doorX(rnd(bs)));g.push(p);bubble(p,rnd(['😨','📳','🏃']),1400);await sleep(160)}await sleep(2400);ft.classList.remove('quake');
+   const b=bs.length?rnd(bs):null;if(b&&Math.random()<.5){b.classList.add('fire');log(`🔥 a short circuit in ${name(b)} after the shaking`,'#ef4444');await douse(b)}
+   log('inspectors: structures OK, back to work 👷');await talk(g,['😮‍💨','👍'],2,1200);await bye(g)}],
+  ['blackout',h=>life>=5&&(h<5.5||h>=18.5),async()=>{wd.classList.add('dark');log('⚫ city-wide blackout · the grid is down','#f59e0b');S.siren(2);await sleep(2500);
+   if(wd.querySelector('.wind,.sol,.shg'))log('⚡ wind, solar and batteries take over the critical racks','#22c55e');else log('⛽ diesel generators kick in for the data hall','#f59e0b');
+   const t=pedAt(-30);t.style.setProperty('--c','#f59e0b');bubble(t,'🔦',4000);await move(t,X(500),80);await sleep(2500);bubble(t,'🔧',1800);await sleep(2000);
+   wd.classList.remove('dark');log('💡 power back · uptime 100%, thanks to whoever bought the batteries');await walkOff(t)}],
+  ['concert',(h,d)=>life>=6&&h>=19&&h<23&&d>=4,async()=>{log('🎸 night concert in the plaza · local bands, free entry');const st=put('cst eg','<i></i><i></i><i></i><b></b>',660,46);const g=crowd(12,560,800);
+   for(let k=0;k<6;k++){g.forEach(p=>p.isConnected&&p.classList.add('jump'));S.cheer();bubble(rnd(g),rnd(['🎸','🤘','🎶','🔥']),900);await sleep(900);g.forEach(p=>p.classList.remove('jump'));await sleep(700)}
+   S.fireworks();log('🎆 encore, then fireworks');await sleep(2500);await bye(g);done(st)}],
+  ['DevFest',(h,d)=>life>=5&&d>=5&&h>=8&&h<17,async()=>{log('💙 DevFest at Sadamverse · talks, codelabs and too much free merch');const bn=put('dvf eg','<span>DevFest</span><i></i><i></i><i></i><i></i>',560,150);const g=crowd(12,430,760);
+   await talk(g,['💻','🎤','🚀','☁️','🤖','🧑‍💻'],6,1900);log('🎤 last talk: how this city was deployed (it crashed ten times)');await sleep(2500);await bye(g);done(bn)}],
+  ['bazar Ramadan',h=>life>=4&&h>=15.5&&h<18.5,async()=>{log('🌙 bazar Ramadan · takjil stalls along the road before iftar');const L=[430,560,690].map(x=>put('kantin eg','<div class="aw"></div><i class="po a"></i><i class="po b"></i><div class="ct"></div>',x,46,'transform:scale(.7);transform-origin:50% 100%'));
+   const g=crowd(12,400,760);await talk(g,['🍢','🥤','🍡','🥟','🍧'],6,1900);log('🕌 the adzan for maghrib · iftar time');await sleep(2500);await bye(g);L.forEach(done)}],
+  ['malam takbiran',h=>life>=3&&h>=19&&h<23.5,async()=>{log('🏮 malam takbiran · a lantern parade down the main road');S.bell();const g=[];for(let i=0;i<10;i++){const p=dress(actor('ped',PERSON,-30-i*24,16));g.push(p)}
+   for(let k=0;k<g.length;k++){const p=g[k];move(p,Wd.w+20,50).then(()=>p.remove());if(k%2)bubble(p,rnd(['🏮','🥁','🏮']),9000)}await sleep(reduce?300:9000);S.fireworks();log('🎆 fireworks over the city · selamat hari raya');await sleep(2500)}]
+ );
  // the cheat's event menu: an event that needs a later stage (or more satellites, or the ISS) gets there first
  async function prepFor(e){if(e[3])e[3]();const h0=hr(),d0=day%7,ok=(L,h,d)=>{const s=life;life=L;try{return !!e[1](h,d)}catch{return false}finally{life=s}};
   if(life>=3&&wd.classList.contains('day')&&ok(life,h0,d0))return;let best=null;
@@ -1052,17 +1081,17 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   bs.forEach(b=>b.classList.add('fall'));wd.querySelectorAll('.tree').forEach(t=>done(t));life=0;await sleep(reduce?300:1700);
   log('liquidator: selling everything except one slightly toasted rack');await sleep(1200);bs.forEach(b=>b.remove());wd.querySelectorAll('.eg,.tree,.ac').forEach(e=>e.remove());clock=7*60;sky(false);wd.classList.remove('night','dusk');wd.style.setProperty('--r',0);resetSpace();
   ft.classList.remove('big');rk.classList.remove('big');rk.querySelectorAll('.ux').forEach(u=>u.classList.remove('in'));crashes=0;god=false;load=0;
-  online('active (running), back to one small rack. humble beginnings');log('$ ping sadamverse → pong · 12ms · we start again')}
+  online('active (running), back to one small rack. humble beginnings');log('$ ping sadamverse → pong · 12ms · we start again');emit('bankrupt')}
  // cheat: jump to any stage. The world is wiped, then every crash replays at full speed.
  function wipe(){wd.querySelectorAll('.bld,.eg,.tree,.ac,.jet,.rain').forEach(e=>e.remove());clock=7*60;life=0;sky(false);wd.classList.remove('night','dusk','dark');wd.style.setProperty('--r',0);resetSpace();
   ft.classList.remove('big');rk.classList.remove('big','dead','hot','warm');rk.querySelectorAll('.ux').forEach(u=>u.classList.remove('in'));crashes=0;god=false;load=0;heat=0;hit=null;brk=null}
  async function goTo(n){if(busy)return;const r0=reduce;busy=true;reduce=true;turbo=true;log('⏩ skipping ahead…','#f59e0b');
   try{wipe();const k=n==='b'?10:n;for(let i=0;i<k;i++){hit=null;busy=false;await explode()}if(n==='b'){reduce=r0;turbo=false;await focus();await bankrupt()}}
   finally{reduce=r0;turbo=false;busy=false}
-  if(n===0)online('active (running), one small rack');if(crashes>=2){await focus();clock=9*60;dayTick(0)}}
+  if(n===0)online('active (running), one small rack');if(crashes>=2){await focus();clock=9*60;dayTick(0)}emit('stage',{n:crashes,jump:true})}
  const godQ=['pong · 2ms · auto-scaler added 3 nodes','pong · 1ms · traffic shifted to ap-southeast','pong · 2ms · liquid cooling at 18°C','pong · 1ms · nice try','pong · 3ms · 99.999% and counting'];
  function godPing(){rk.classList.remove('ping');void rk.offsetWidth;rk.classList.add('ping');load++;
-  if(load>=80){bankrupt();return}const p=Math.round(load/80*100);
+  emit('ping');if(load>=80){bankrupt();return}const p=Math.round(load/80*100);
   log(`$ ping sadamverse → ${godQ[load%godQ.length]} · load ${p}%`,p>75?'#ef4444':p>45?'#f59e0b':null)}
  setInterval(()=>{if(god&&!busy&&load>0)load--},40000);
  async function explode(){crashes++;const n=crashes;
@@ -1078,7 +1107,16 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
    const ok=['','','','Sadamverse · 3 buildings + canteen','Sadamverse · officially open, MRT station','Sadamverse · tower, data hall, bus stop','Sadamverse · + Academy campus','Sadamverse · wind + solar powered','Sadamverse · + city park','Sadamverse · + ground station, sadamsat-1','Sadamverse · 10 years, unbreakable'][n];
    online('active (running), '+ok);log(`$ ping sadamverse → pong · ${Math.max(1,6-Math.floor(n/2))}ms`);
    if(n>=10){god=true;load=0;log('$ ping sadamverse → pong · 1ms · it can’t crash any more (probably)')}}}
+ // what the game layer may read and do; every action goes through the same queue as the settings menu
+ const when=e=>{try{return !!e[1](hr(),day%7)}catch{return false}};
+ ft._city={STG,stage:()=>crashes,life:()=>life,sats:()=>sats,time:()=>$('clk')?.textContent||'',busy:()=>busy||evOn,people:()=>wd.querySelectorAll('.ac.ped').length,god:()=>god,
+  goTo:n=>goTo(n),log,fit,
+  events:()=>EVENTS.filter(e=>!/^cheat|\(old\)/.test(e[0])&&when(e)).map(e=>e[0]),
+  run:async n=>{const e=EVENTS.find(x=>x[0]===n);if(!e||!when(e))return false;const t0=Date.now();while(!canRun(n)&&Date.now()-t0<120000)await sleep(400);if(!canRun(n))return false;await runEv(e);return true},
+  canShield:()=>!!hasGen(),shield:()=>shieldUp(),
+  damage:()=>ruins().length+wd.querySelectorAll('.bld.fire,.kantin.fire,.stn.fire').length,
+  repair:async()=>{const f=[...wd.querySelectorAll('.bld.fire,.kantin.fire,.stn.fire')].filter(b=>!b._ruin);await Promise.all([...f.map(douse),...ruins().map(rebuild)]);healAll()}};
  let hit=null,brk=null;site.addEventListener('click',e=>{const b=e.target.closest('.bld');if(!b||busy)return;hit=b;b.classList.remove('ping');void b.offsetWidth;b.classList.add('ping');rk.onclick()});
  rk.onclick=e=>{if(busy)return;if(e&&e.currentTarget===rk)hit=null;if(god){godPing();return}if(!on){on=true;ft.classList.add('up')}rk.classList.remove('ping');void rk.offsetWidth;rk.classList.add('ping');heat++;
-  if(heat>=8){explode();return}paint();L3.textContent='$ ping sadamverse → '+(heat>=6?hotQ[(heat-6)%2]:heat>=4?warmQ[heat-4]:quips[q++%quips.length])}})();// ---- detail view: media viewer, overview / README tabs, info sidebar
+  emit('ping');if(heat>=8){explode().then(()=>emit('stage',{n:crashes}));return}paint();L3.textContent='$ ping sadamverse → '+(heat>=6?hotQ[(heat-6)%2]:heat>=4?warmQ[heat-4]:quips[q++%quips.length])}})();// ---- detail view: media viewer, overview / README tabs, info sidebar
 }

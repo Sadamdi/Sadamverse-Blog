@@ -1,0 +1,141 @@
+// The game layer on top of the footer city (public/assets/city.js).
+// city.js keeps the story; this file adds a HUD, coins, a small shop, achievements, a saved stage and fullscreen.
+// It talks to the city only through ft._city and the 'city' events that city.js dispatches on the footer.
+const KEY = 'city-save';
+const ACH = [
+  ['ping1', '🏓', 'First ping', 'ping the rack once'],
+  ['ping100', '📡', 'Persistent', '100 pings'],
+  ['st1', '🔥', 'It crashed', 'overheat the rack'],
+  ['st2', '🏗️', 'Building-grade', 'reach stage 2'],
+  ['st3', '🏢', 'Sadamverse Inc.', 'reach stage 3'],
+  ['st5', '🌆', 'Enterprise', 'reach stage 5'],
+  ['st7', '🌬️', 'Green power', 'reach stage 7'],
+  ['st9', '🛰️', 'To orbit', 'reach stage 9'],
+  ['st10', '🎂', 'Unbreakable', 'reach stage 10'],
+  ['ev1', '🎪', 'Something happened', 'see a city event'],
+  ['ev25', '🗓️', 'Busy city', 'see 25 city events'],
+  ['shot1', '🎯', 'Sharpshooter', 'shoot down something yourself'],
+  ['shot25', '🛡️', 'Air defence', 'shoot down 25 things yourself'],
+  ['dome', '🫧', 'Under the dome', 'the shield stops a hit'],
+  ['launch', '🚀', 'Liftoff', 'watch a rocket launch'],
+  ['c100', '🪙', 'Pocket money', 'earn 100 coins'],
+  ['c500', '💰', 'Venture capital', 'earn 500 coins'],
+  ['shop', '🛒', 'Mayor', 'spend coins in the shop'],
+  ['broke', '📉', 'Too big to fail?', 'go bankrupt'],
+  ['fs', '🖥️', 'Big screen', 'play in fullscreen'],
+];
+const SHOP = [
+  ['event', '🎪', 'Host an event', 20, 'pick one that fits the hour'],
+  ['shield', '🛡️', 'Raise the shield', 15, 'needs the shield generator'],
+  ['repair', '🏗️', 'Rush repairs', 25, 'put out fires, rebuild ruins'],
+  ['launch', '🚀', 'Launch a mission', 40, 'needs the ground station'],
+];
+
+export default function cityGame({ reduce }) {
+  const ft = document.querySelector('.ft'), C = ft && ft._city;
+  if (!C || ft.querySelector('.chud')) return;
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } };
+  const sv = Object.assign({ stage: 0, best: 0, coins: 0, earned: 0, pings: 0, events: 0, shots: 0, ach: {} }, load());
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(sv)) } catch {} };
+
+  const hud = document.createElement('div');
+  hud.className = 'chud';
+  hud.innerHTML = `<div class="chud-bar">
+<span class="chip" data-o="stage"></span><span class="chip" data-o="coins" title="coins"><span></span></span><span class="chip" data-o="pop" title="people on the street"></span><span class="chip" data-o="sats" title="satellites" hidden></span><span class="chip" data-o="time" title="city time"></span>
+<button type="button" data-a="shop" aria-expanded="false" title="Shop">🛒</button><button type="button" data-a="ach" aria-expanded="false" title="Achievements"></button><button type="button" data-a="fs" title="Fullscreen">⛶</button>
+</div>
+<div class="chud-cont" hidden><span></span><button type="button" data-a="cont"></button><button type="button" data-a="new">start over</button></div>
+<div class="chud-pop" data-p="shop" hidden><h5>shop</h5>${SHOP.map(([k, i, t, c, n]) => `<button type="button" data-s="${k}"><span>${i} ${t}<small>${n}</small></span><b>🪙 ${c}</b></button>`).join('')}<label class="chud-ev" hidden>event <select></select><button type="button" data-a="evgo">run ▶</button></label></div>
+<div class="chud-pop" data-p="ach" hidden><h5>achievements</h5><ul></ul></div>
+<div class="chud-toast" aria-live="polite"></div>`;
+  ft.appendChild(hud);
+  const q = s => hud.querySelector(s), o = k => q(`[data-o=${k}]`);
+
+  // ---------- toasts: coins float up from the coin chip, achievements slide in
+  const toast = (html, ms = 2600) => { const t = document.createElement('div'); t.className = 'ct'; t.innerHTML = html; q('.chud-toast').appendChild(t); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400) }, ms) };
+  const coinFx = n => { const c = o('coins'); if (reduce || !c.offsetParent) return; const f = document.createElement('i'); f.className = 'cplus'; f.textContent = (n > 0 ? '+' : '') + n; c.appendChild(f); f.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-22px)', opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = () => f.remove() };
+  const unlock = id => { if (sv.ach[id]) return; const a = ACH.find(x => x[0] === id); if (!a) return; sv.ach[id] = Date.now(); save(); toast(`<b>${a[1]} ${a[2]}</b><span>${a[3]}</span>`); paintAch() };
+  const coins = n => { sv.coins = Math.max(0, sv.coins + n); if (n > 0) { sv.earned += n; if (sv.earned >= 100) unlock('c100'); if (sv.earned >= 500) unlock('c500') } coinFx(n); save(); paint() };
+
+  // ---------- what the city reports
+  const REW = { ping: 1, event: 5, blocked: 2, launch: 10 };
+  ft.addEventListener('city', ({ detail: d }) => {
+    if (d.type === 'ping') { sv.pings++; coins(1); unlock('ping1'); if (sv.pings >= 100) unlock('ping100') }
+    else if (d.type === 'stage') {
+      sv.stage = d.n; sv.best = Math.max(sv.best, d.n);
+      if (!d.jump) coins(25 + d.n * 5);
+      [1, 2, 3, 5, 7, 9, 10].forEach(k => { if (d.n >= k) unlock('st' + k) });
+      save(); paint();
+    }
+    else if (d.type === 'event') { sv.events++; coins(REW.event); unlock('ev1'); if (sv.events >= 25) unlock('ev25') }
+    else if (d.type === 'shot') { if (d.me) { sv.shots++; coins(3); unlock('shot1'); if (sv.shots >= 25) unlock('shot25') } else coins(1) }
+    else if (d.type === 'blocked') { coins(REW.blocked); unlock('dome') }
+    else if (d.type === 'launch') { coins(REW.launch); unlock('launch') }
+    else if (d.type === 'bankrupt') { sv.stage = 0; unlock('broke'); save(); paint() }
+  });
+
+  // ---------- HUD values, refreshed once a second while the footer is on screen
+  const paint = () => {
+    const n = C.stage(), name = (C.STG[Math.min(n, C.STG.length - 1)] || '').replace(/^\d+ · /, '');
+    o('stage').innerHTML = `stage ${Math.min(n, 10)}/10<span class="sn"> · ${C.god() ? 'unbreakable' : name}</span>`;
+    o('coins').firstChild.textContent = `🪙 ${sv.coins}`;
+    o('pop').textContent = `👥 ${C.people()}`;
+    const s = C.sats(); o('sats').hidden = !(C.life() >= 9); o('sats').textContent = `🛰️ ${s}`;
+    o('time').textContent = `🕒 ${C.time() || '--:--'}`;
+    q('[data-a=ach]').textContent = `🏆 ${Object.keys(sv.ach).length}/${ACH.length}`;
+    const cont = q('.chud-cont'), show = sv.stage > C.stage() && sv.stage > 0 && !C.busy() && !cont.dataset.off;
+    cont.hidden = !show;
+    if (show) { cont.firstChild.textContent = `saved city at stage ${sv.stage}`; q('[data-a=cont]').textContent = `▶ continue`; }
+    paintShop();
+  };
+  let vis = false;
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting }).observe(ft);
+  setInterval(() => { if (vis && !document.hidden) paint() }, 1000);
+
+  // ---------- continue / start over
+  q('[data-a=cont]').onclick = async () => { q('.chud-cont').dataset.off = 1; q('.chud-cont').hidden = true; await C.goTo(Math.min(sv.stage, 10)); paint() };
+  q('[data-a=new]').onclick = () => { sv.stage = 0; sv.coins = 0; save(); q('.chud-cont').dataset.off = 1; paint(); C.log('$ new city · coins back to 0, achievements kept') };
+
+  // ---------- popovers
+  const pops = [...hud.querySelectorAll('.chud-pop')];
+  const toggle = k => { pops.forEach(p => { const on = p.dataset.p === k && p.hidden; p.hidden = !on; q(`[data-a=${p.dataset.p}]`).setAttribute('aria-expanded', on) }); paint() };
+  q('[data-a=shop]').onclick = () => toggle('shop');
+  q('[data-a=ach]').onclick = () => toggle('ach');
+  document.addEventListener('pointerdown', e => { if (!hud.contains(e.target)) pops.forEach(p => { p.hidden = true; q(`[data-a=${p.dataset.p}]`).setAttribute('aria-expanded', false) }) });
+  addEventListener('keydown', e => { if (e.key === 'Escape') pops.forEach(p => p.hidden = true) });
+  const paintAch = () => { q('[data-p=ach] ul').innerHTML = ACH.map(([id, i, t, n]) => `<li class="${sv.ach[id] ? 'on' : ''}"><span>${sv.ach[id] ? i : '🔒'}</span><b>${t}</b><small>${n}</small></li>`).join('') };
+  paintAch();
+
+  // ---------- shop
+  const can = k => {
+    if (C.busy() && k !== 'shield') return 'the city is busy';
+    if (k === 'shield' && !C.canShield()) return 'no shield generator yet';
+    if (k === 'repair' && !C.damage()) return 'nothing to repair';
+    if (k === 'launch' && (C.life() < 9 || !C.events().includes('rocket launch'))) return 'needs the ground station';
+    if (k === 'event' && !C.events().length) return 'nothing fits this hour';
+    return '';
+  };
+  function paintShop() {
+    if (q('[data-p=shop]').hidden) return;
+    hud.querySelectorAll('[data-s]').forEach(b => { const k = b.dataset.s, it = SHOP.find(x => x[0] === k), why = can(k); b.disabled = !!why || sv.coins < it[3]; b.title = why || (sv.coins < it[3] ? 'not enough coins' : '') });
+  }
+  const refund = k => { sv.coins += SHOP.find(x => x[0] === k)[3]; save(); paint() };
+  const pay = k => { const it = SHOP.find(x => x[0] === k); if (sv.coins < it[3]) return false; coins(-it[3]); unlock('shop'); return true };
+  hud.querySelector('[data-p=shop]').addEventListener('click', async e => {
+    const b = e.target.closest('[data-s]'); if (!b || b.disabled) return; const k = b.dataset.s;
+    if (k === 'event') { const l = q('.chud-ev'), s = l.querySelector('select'); s.innerHTML = C.events().map(n => `<option>${n}</option>`).join(''); l.hidden = false; return }
+    if (!pay(k)) return; toggle(null);
+    if (k === 'shield') C.shield();
+    else if (k === 'repair') { C.log('🏗️ rush order: every crew on the repairs', '#f59e0b'); await C.repair() }
+    else if (k === 'launch') { if (!(await C.run('rocket launch'))) refund('launch') }
+  });
+  q('[data-a=evgo]').onclick = async () => { const n = q('.chud-ev select').value; if (!n || !pay('event')) return; q('.chud-ev').hidden = true; toggle(null); C.log(`🎪 you booked: ${n}`, '#22d3ee'); if (!(await C.run(n))) refund('event') };
+
+  // ---------- fullscreen
+  const fsb = q('[data-a=fs]');
+  if (!document.fullscreenEnabled) fsb.hidden = true;
+  fsb.onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else ft.requestFullscreen().then(() => unlock('fs')).catch(() => {}) };
+  document.addEventListener('fullscreenchange', () => { const on = document.fullscreenElement === ft; ft.classList.toggle('fs', on); fsb.textContent = on ? '✕' : '⛶'; fsb.title = on ? 'Exit fullscreen' : 'Fullscreen'; setTimeout(C.fit, 60) });
+
+  paint();
+}
