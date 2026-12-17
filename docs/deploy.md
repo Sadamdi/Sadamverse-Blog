@@ -34,14 +34,13 @@ The site is hosted on InfinityFree (account `if0_37208551`), under two domains w
 3. Run `npm run build`, then **Upload Files** from `dist/` and pick the changed files:
    - usually `index.html` and the new files in `_astro/` (their names change on every build);
    - `js/` when the player or the playground curtain changes;
-   - `assets/city.js` (into `htdocs/assets`) whenever the city changes, after bumping `city.js?v=N` in `src/scripts/main.js`;
    - `music/tracks.js`, mp3s, covers and lyrics into the same folders under `htdocs/music`;
    - `playground.html` or `stats.php` when they change;
    - `assets/projects.js` and `assets/media.js` after running the generators;
    - new files under `assets/shots/`.
 4. Press **Upload Files** in the dialog. Existing files are overwritten.
 5. Repeat for the other domain.
-6. Open both domains with a cache-busting query (`?v=<anything>`) and check the change. A quick check from the browser console on each domain is `fetch('/assets/city.js?t='+Date.now()).then(r=>r.text())`, then searching for a string you just added.
+6. Open both domains with a cache-busting query (`?v=<anything>`) and check the change. A quick check from the browser console on each domain is `fetch('/?t='+Date.now()).then(r=>r.text())`, then looking for the new `_astro/` file names from your build.
 
 Notes:
 - For many files, zip them and use **Upload & Unzip**. Root-level files sometimes get skipped by the extractor; upload those individually.
