@@ -4,7 +4,7 @@ import {quips,TECH,WK,PERSON,CAR,MOTO,MIXER,DIG,TREE,BIRD,STG,LOGO,MCR,ROLLER,PA
 export default function({$,reduce}){
 // ---- footer: a tiny server rack that sleeps until you reach the bottom, then boots; tap it to ping
 (()=>{const ft=document.querySelector('.ft'),rk=$('rack'),L2=$('ftL2'),L3=$('ftL3'),up=$('ftUp'),t0=Date.now();let on=false;
- const tick=()=>{const s=Math.floor((Date.now()-t0)/1000);up.textContent=`uptime ${Math.floor(s/60)}m ${s%60}s on this tab`};tick();setInterval(tick,1000);
+ const tick=()=>{const s=Math.floor((Date.now()-t0)/1000);up.textContent=`uptime ${Math.floor(s/60)}m ${s%60}s on this tab`};tick();setInterval(()=>{if(vis&&!document.hidden)tick()},1000);
  new IntersectionObserver(([e])=>{if(!e.isIntersecting||on)return;on=true;ft.classList.add('up');L2.classList.remove('mu');L2.innerHTML='<span style="color:#22c55e">●</span> active (running), you made it to the bottom';L3.textContent='tap the rack to ping it'},{threshold:.5}).observe(ft);
  let q=0;
  // ping it too often and it heats up: amber at 4, red at 6, boom at 8 (heat cools by one every 4 s)
@@ -24,7 +24,9 @@ export default function({$,reduce}){
  // 4 repairs and a grand opening · 5 a campus that can't crash any more, unless you ping it ten times harder. A refresh starts over.
  let crashes=0,god=false,load=0;const site=$('site');
  const tech=(cls='')=>{const t=document.createElement('div');t.className='tech '+cls;t.innerHTML=TECH;ft.appendChild(t);return t};
- const sparkAt=(x,y,n=3)=>{for(let i=0;i<n;i++){const a=-Math.random()*3.1,d=14+Math.random()*22;fx('spark',x,y,'',[{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],380)}};
+ // one budget for the small particles (sparks, dust): past it, new ones are skipped, the effect still reads
+ let pN=0;const PMAX=()=>innerWidth<760?24:40;
+ const sparkAt=(x,y,n=3)=>{for(let i=0;i<n;i++){if(pN>=PMAX())return;pN++;setTimeout(()=>pN--,380);const a=-Math.random()*3.1,d=14+Math.random()*22;fx('spark',x,y,'',[{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],380)}};
  const rel=el=>{const f=ft.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height}};
  function tgt(){return site.querySelector('.bld.main')||rk}
  const name=b=>{if(b===rk)return'the rack';if(b.classList.contains('stn'))return'the MRT station';if(b.classList.contains('kantin'))return'the kantin';const l=b.querySelector('.logo');return l?[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()||'the building':b.classList.contains('pad')?'the launch pad':'the building'};
@@ -53,8 +55,8 @@ export default function({$,reduce}){
  async function move(e,x,speed=70){if(!isFinite(e._x))e._x=x;const d=Math.abs(x-e._x);if(!(d>=1))return;speed=Math.abs(speed)||70;e.classList.toggle('fl',x<e._x);e.classList.add('walk');
   const a=e.animate([{transform:`translateX(${e._x}px)`},{transform:`translateX(${x}px)`}],{duration:reduce?1:d/speed*1000,easing:'linear',fill:'forwards'});e._x=x;
   try{await a.finished}catch{}e.style.transform=`translateX(${x}px)`;a.cancel();e.classList.remove('walk')}
- const dust=(x,y,n=4,big=1,col)=>{if(reduce)return;for(let i=0;i<n;i++){const d=document.createElement('i');d.className='dust';if(col)d.style.setProperty('--dc',col);d.style.left=x+'px';d.style.bottom=y+'px';wd.appendChild(d);
-  d.animate([{transform:'scale(.5)',opacity:.75},{transform:`translate(${(Math.random()-.5)*50*big}px,${-20-Math.random()*40*big}px) scale(${2+big})`,opacity:0}],{duration:900+Math.random()*700,easing:'ease-out'}).onfinish=()=>d.remove()}};
+ const dust=(x,y,n=4,big=1,col)=>{if(reduce)return;for(let i=0;i<n;i++){if(pN>=PMAX())return;pN++;const d=document.createElement('i');d.className='dust';if(col)d.style.setProperty('--dc',col);d.style.left=x+'px';d.style.bottom=y+'px';wd.appendChild(d);
+  d.animate([{transform:'scale(.5)',opacity:.75},{transform:`translate(${(Math.random()-.5)*50*big}px,${-20-Math.random()*40*big}px) scale(${2+big})`,opacity:0}],{duration:900+Math.random()*700,easing:'ease-out'}).onfinish=()=>{pN--;d.remove()}}};
  const bubble=(e,t,ms)=>{const b=document.createElement('span');b.className='bub';b.textContent=t;e.appendChild(b);if(ms)setTimeout(()=>b.remove(),ms);return b};
  // ---------- assets (inline SVG, drawn here)
  // ---------- aircraft: drawn, with spinning rotors, a burner and blinking lights
@@ -448,11 +450,11 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   const {res}=await threat(e,r,{ms:o.ms||260+d*1.5,hp:o.hp||1,ease:'linear',nodome:o.nodome||b.classList.contains('sent')});if(res==='shot'&&Math.random()<.35)log('🛡️ a shot was intercepted mid-air','#22d3ee');if(res!=='hit')return false;
   pop(r);if(isDef(b)){if(!hurt(b,o.dmg||1))log(`⚠️ ${LBL[kindOf(b)]} hit · ${b._hp} hp left`,'#ef4444');return false}b.classList.add('fire');S.boom();return true}
  // ---------- orbit: satellites join one by one (no full redraw), capped at 100; old ones deorbit and burn up
- const CAP=100,LANES=[22,40,58,76];
+ const CAP=100,LANES=[22,40,58,76],ORBV=()=>innerWidth<760?16:28; // ORBV: how many of the satellites are drawn
  const orbCnt=()=>{if(spc)spc.querySelector('.cnt').textContent=`🛰️ ${sats}/${CAP} sadamsats${iss?` · ISS ${iss} module${iss>1?'s':''}`:''}`};
- function addOrb(x,L){if(!spc)return;sats++;const o=document.createElement('i'),T=48+L*9;o.className='orb';o.style.top=LANES[L]+'px';o.style.setProperty('--t',T+'s');o.style.animationDelay=-(((x+40)/(Wd.w+80)+1)%1*T)+'s';spc.appendChild(o);o.animate([{filter:'brightness(4)'},{filter:'none'}],700);orbCnt()}
- function renderOrbit(){if(!spc)return;const have=spc.querySelectorAll('.orb:not(.hx)').length,n=Math.min(sats,CAP);if(have!==n){spc.querySelectorAll('.orb:not(.hx)').forEach(o=>o.remove());const sp=Wd.w+70;
-   for(let i=0;i<n;i++){const L=i%4,k=Math.floor(i/4),T=48+L*9,o=document.createElement('i');o.className='orb';o.style.top=LANES[L]+'px';o.style.setProperty('--t',T+'s');o.style.animationDelay=-((k*16/sp*T)+L*T*.27)%T+'s';spc.appendChild(o)}}orbCnt()}
+ function addOrb(x,L){if(!spc)return;sats++;if(spc.querySelectorAll('.orb:not(.hx)').length>=ORBV()){orbCnt();return}const o=document.createElement('i'),T=48+L*9;o.className='orb';o.style.top=LANES[L]+'px';o.style.setProperty('--t',T+'s');o.style.animationDelay=-(((x+40)/(Wd.w+80)+1)%1*T)+'s';spc.appendChild(o);o.animate([{filter:'brightness(4)'},{filter:'none'}],700);orbCnt()}
+ function renderOrbit(){if(!spc)return;const have=spc.querySelectorAll('.orb:not(.hx)').length,n=Math.min(sats,CAP,ORBV());if(have!==n){spc.querySelectorAll('.orb:not(.hx)').forEach(o=>o.remove());const sp=Wd.w+70;
+   for(let i=0;i<n;i++){const L=i%4,k=Math.floor(i/4),T=48+L*9,o=document.createElement('i');o.className='orb';o.style.top=LANES[L]+'px';o.style.setProperty('--t',T+'s');o.style.animationDelay=-((k/Math.ceil(n/4)*T)+L*T*.27)%T+'s';spc.appendChild(o)}}orbCnt()}
  const setSats=n=>{sats=Math.max(0,Math.min(CAP,n));renderOrbit()};
  const visOrbs=()=>{const w=wd.getBoundingClientRect();return[...spc.querySelectorAll('.orb:not(.hx)')].filter(o=>{const r=o.getBoundingClientRect();return r.left>w.left+20&&r.right<w.right-20})};
  function burnUp(p){const e=wdEl('reent',p.x,p.y);go(e,[{transform:'none',opacity:1},{transform:`translate(${-60-Math.random()*90}px,${p.y-(Wd.h-185)}px) scale(1.6)`,opacity:1,offset:.8},{transform:`translate(-170px,${p.y-(Wd.h-205)}px) scale(.3)`,opacity:0}],2200,'ease-in').then(()=>e.remove())}
