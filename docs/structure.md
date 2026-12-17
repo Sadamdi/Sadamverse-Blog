@@ -20,9 +20,10 @@ public/                   copied to dist/ as is, under the same names
   js/transition.js        curtain to and from the playground
   (playground.html is built from src/pages/playground.astro)
   stats.php               live numbers for the stats terminal (GitHub views, repos, commits; cached 1 h)
-  .htaccess               DirectoryIndex, MIME types for webm/mp4/webp, pages through site.php
+  .htaccess               DirectoryIndex, MIME types for webm/mp4/webp, pages through site.php, share image through og.php
   site.php                serves the pages, robots.txt and sitemap.xml with the visited domain's address (docs/seo.md)
   hosts.txt               the two site addresses, filled in by deploy; read by site.php
+  og.php                  the share image as text, served at assets/og-sadamverse-2.jpg (docs/seo.md)
   robots.txt, sitemap.xml
   music/                  tracks.js (window.TRACKS), mp3s, covers/, lyrics/ (see docs/player.md)
   assets/
