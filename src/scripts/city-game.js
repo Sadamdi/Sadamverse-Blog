@@ -1,6 +1,6 @@
-// The game layer on top of the footer city (public/assets/city.js).
-// city.js keeps the story; this file adds a HUD, coins, a small shop, achievements, a saved stage and fullscreen.
-// It talks to the city only through ft._city and the 'city' events that city.js dispatches on the footer.
+// The game layer on top of the footer city (src/scripts/city/index.js).
+// The city module (./city/) keeps the story; this file adds a HUD, coins, a small shop, achievements, a saved stage and fullscreen.
+// It talks to the city only through ft._city and the 'city' events that the city dispatches on the footer.
 const KEY = 'city-save';
 const ACH = [
   ['ping1', '🏓', 'First ping', 'ping the rack once'],
