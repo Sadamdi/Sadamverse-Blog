@@ -1,4 +1,12 @@
 DirectoryIndex index.html home.html
+
+# Each domain names itself to search engines: the pages, robots.txt and sitemap.xml go through site.php,
+# which puts in the address of the domain they were opened on. Without mod_rewrite the files go out as built.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^$ site.php?f=index.html [L]
+  RewriteRule ^(index\.html|playground\.html|robots\.txt|sitemap\.xml)$ site.php?f=$1 [L]
+</IfModule>
 AddType video/webm .webm
 AddType video/mp4 .mp4
 AddType image/webp .webp

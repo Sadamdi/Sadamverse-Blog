@@ -144,7 +144,9 @@ grid.innerHTML=P.map((p,i)=>`<article class="card" data-i="${i}" data-cat="${p.c
 <div class="shot">${cover(p,i)}<span class="badge">${p.private?'private':p.demo?'live':'repo'}${cnt_(p)?' · '+cnt_(p):''}</span></div><h4>${esc(p.name)}</h4><p>${esc(p.desc)}</p>
 ${fb(p)||`<div class="lang">${p.langs.slice(0,4).map(l=>`<span>${esc(l)}</span>`).join('')}</div>`}
 <div class="acts">${p.demo?`<a class="demo" href="${p.demo}" target="_blank" rel="noopener">Live demo ↗</a>`:''}${p.url?`<a href="${p.url}" target="_blank" rel="noopener">Repo ↗</a>`:''}<span>Details</span></div></article>`).join('');
-if(!reduce){const cio=window.__cio||(window.__cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const c=e.target;window.__cio.unobserve(c);c.classList.add('pop');requestAnimationFrame(()=>c.classList.remove('pre'));setTimeout(()=>c.classList.remove('pop'),1600)}),{threshold:.12}));grid.querySelectorAll('.card').forEach((c,i)=>{c.classList.add('pre');c.style.setProperty('--d',(i%3)*90+'ms');c.style.setProperty('--ry',(i%3-1)*-18+'deg');cio.observe(c)})}
+// cards come in with the scroll where the browser can drive it in CSS (site.css, "scroll motion"); elsewhere on first sight
+if(!reduce){const sd=CSS.supports('animation-timeline','view()'),cio=sd?null:window.__cio||(window.__cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const c=e.target;window.__cio.unobserve(c);c.classList.add('pop');requestAnimationFrame(()=>c.classList.remove('pre'));setTimeout(()=>c.classList.remove('pop'),1600)}),{threshold:.12}));
+ grid.querySelectorAll('.card').forEach((c,i)=>{c.style.setProperty('--ry',(i%3-1)*-18+'deg');if(sd){c.style.setProperty('--r0',(i%3)*12+'%');c.style.setProperty('--r1',(i%3)*12+70+'%')}else{c.classList.add('pre');c.style.setProperty('--d',(i%3)*90+'ms');cio.observe(c)}})}
 let f='all',q='';const cnt=$('count');
 function apply(){let n=0;grid.querySelectorAll('.card').forEach(c=>{const p=P[c.dataset.i];const hay=(p.name+' '+p.desc+' '+p.langs.join(' ')+' '+(p.fe||'')+' '+(p.be||'')+' '+(p.topics||[]).join(' ')).toLowerCase();
  const ok=(f==='all'||p.cat.split(' ').includes(f))&&(!q||hay.includes(q));c.classList.toggle('hide',!ok);n+=ok});cnt.textContent=`${n} of ${P.length} projects`}
@@ -289,5 +291,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
 // voxel section art: build once when it comes into view, float only while visible
 {const vxs=document.querySelectorAll('.vx');if(vxs.length){const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.classList.add('in');v.classList.toggle('on',e.isIntersecting)}),{threshold:.3});vxs.forEach(v=>vio.observe(v))}}
 // section titles decode like terminal output, and the optional 8-bit click sounds
+// scroll progress under the nav: CSS fills it where scroll timelines exist, this covers the rest
+{const sb=document.querySelector('.sbar');if(sb&&(reduce||!CSS.supports('animation-timeline','scroll()'))){let q=0;const u=()=>{q=0;const h=document.documentElement.scrollHeight-innerHeight;sb.style.scale=(h>0?Math.min(1,Math.max(0,scrollY/h)):0)+' 1'};addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(u)},{passive:true});addEventListener('resize',u);u()}}
 import('./decode.js').then(m=>m.default({reduce})).catch(()=>{});
 import('./sfx.js').then(m=>m.default()).catch(()=>{});

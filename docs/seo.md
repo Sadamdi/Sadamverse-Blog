@@ -6,25 +6,34 @@
   `src/pages/playground.astro`.
 - Structured data (schema.org `Person`, `WebSite`, `ProfilePage`) in `Base.astro`.
 - `public/robots.txt` allows everything and points to `public/sitemap.xml`. Update `lastmod` there when a page changes.
-- Share image: `public/assets/og-sadamverse.jpg` (1200 × 630). A new share image needs a new file name, because the
+- Share image: `public/assets/og-sadamverse-2.jpg` (1200 × 630). A new share image needs a new file name, because the
   deploy only uploads media the server doesn't have yet.
 
-## Two domains, one canonical
+## Two domains, each its own
 
-The same files go to both domains. Every page's canonical, `og:url`, sitemap and structured data point at
-`SITE_DOMAIN_MAIN`, so Google treats the second domain as a copy and shows the main one in results. To change which
-domain is the main one, swap the two repository secrets; nothing in the code changes.
+The same files go to both domains, built with the `SITE_DOMAIN_MAIN` address. On the server, `.htaccess` sends the home
+page, `/playground.html`, `robots.txt` and `sitemap.xml` through `public/site.php`, which swaps in the address of the
+domain the visitor opened. So each domain names itself in its canonical, `og:url`, share image, structured data,
+`robots.txt` and sitemap, and lists the other domain under `sameAs`. Deploy writes the two addresses into
+`public/hosts.txt`; any other host name gets the files as built. If the host ever turns `mod_rewrite` off, the
+static files are served instead and both domains point at the main one, which is also safe.
+
+Google may still treat the two domains as copies of each other, because their content is the same, and show only one
+of them for a given search. Search Console then marks the other as "Duplicate, Google chose different canonical".
+That is expected, not an error.
 
 ## Google Search Console
 
-1. Open https://search.google.com/search-console and add a **URL prefix** property for the main domain, with `https://`.
+Do these steps once for each domain, as two separate properties.
+
+1. Open https://search.google.com/search-console and add a **URL prefix** property for the domain, with `https://`.
    (A Domain property needs DNS access, which the free subdomains don't give.)
-2. Pick the **HTML tag** method. Copy only the value inside `content="..."` into `src/seo.ts`, open a PR and merge it.
-   Wait for the Deploy workflow, then press **Verify**.
+2. Pick the **HTML tag** method. Copy only the value inside `content="..."` into `src/seo.ts`: the main domain's in
+   the first slot, the second domain's in the second. Both tags go on both domains, which is fine. Open a PR and merge
+   it, wait for the Deploy workflow, then press **Verify**.
    (The **HTML file** method also works: put the downloaded `google....html` file in `public/` the same way.)
-3. In **Sitemaps**, submit `sitemap.xml`.
+3. In **Sitemaps**, submit `sitemap.xml`. Each domain serves a sitemap with its own address.
 4. In **URL inspection**, enter the home page address and press **Request indexing**. Do the same for `/playground.html`.
-5. Optional: add the second domain as its own property too, to watch it. Don't submit a sitemap there.
 
 The host's browser check (the `aes.js` page) doesn't stop Google's crawler, but Search Console's **live test** can fail
 on it. A failed live test alone is not a problem; the real crawl result shows under **Pages** after a few days.

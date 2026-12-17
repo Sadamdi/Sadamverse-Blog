@@ -164,6 +164,23 @@ footer{padding:40px 0;font:13px var(--mono);color:var(--mu);display:flex;justify
 .dock.c .dk-p a{opacity:0;transform:translateY(calc((var(--k) - 2.5) * -44px)) scale(.3)}
 .dk-p a{transition-delay:calc(var(--k) * 45ms)}
 }
+/* scroll motion: driven by the scroll position in CSS, so it runs off the main thread. Browsers without
+   scroll timelines keep the IntersectionObserver reveals in main.js; reduced motion keeps everything still.
+   .vis clips its content, which makes it a scroll container, so its children follow the timeline named on it.
+   Longhands on purpose: the minifier folds a full set into the animation shorthand, which can't carry a timeline. */
+.sbar{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ac);transform-origin:0 50%;scale:0 1;pointer-events:none}
+@keyframes svProg{from{scale:0 1}to{scale:1 1}}
+@keyframes svRise{from{opacity:0;transform:perspective(1400px) rotateX(16deg) translateY(56px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes svCardIn{from{opacity:0;transform:perspective(1000px) rotateY(var(--ry,-18deg)) rotateX(12deg) translateY(46px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes svDepth{0%{rotate:x 9deg;scale:.95}42%,58%{rotate:x 0deg;scale:1}100%{rotate:x -7deg;scale:.96}}
+@keyframes svShow{from{translate:0 3%;scale:1.07}to{translate:0 -3%;scale:1.13}}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+.sbar{animation-name:svProg;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:scroll(root)}
+.reveal{opacity:1;transform:none;animation-name:svRise;animation-timing-function:linear;animation-fill-mode:backwards;animation-timeline:view();animation-range:entry 5% cover 32%}
+#grid{perspective:1400px}
+#grid .card{animation-name:svCardIn,svDepth;animation-timing-function:linear;animation-fill-mode:backwards,both;animation-timeline:view(),view();animation-range:entry var(--r0,0%) entry var(--r1,70%),cover 0% cover 100%}
+@media (min-width:861px){.work .vis{view-timeline-name:--wvis}.work .vis>*{animation-name:svShow;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--wvis;animation-range:cover 0% cover 100%}}
+}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}h1 .w,.reveal{opacity:1;transform:none}}
 
 :root[data-theme=dark]{--bg:#0e0f0e;--panel:#171816;--line:#2c2d29;--tx:#ecebe6;--mu:#9a988f;--ac:#2dd4bf;--acs:#0f2f2b;--ink:#050505}
