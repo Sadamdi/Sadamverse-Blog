@@ -100,6 +100,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 <script>
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { pacer } from '../scripts/gl-pace.js';
 const $=id=>document.getElementById(id);
 const touch=matchMedia('(pointer:coarse)').matches, lite=touch||innerWidth<760;
 let wave=0,running=true,lastShadow=0;
@@ -424,7 +425,10 @@ addEventListener('resize',size);size();
 const clock=new THREE.Clock();const tmp=new THREE.Vector3(),dir=new THREE.Vector3(),fw=new THREE.Vector3(),rt=new THREE.Vector3(),camT=new THREE.Vector3(),hsl=new THREE.Color();
 
 cam.position.copy(P).add(OFF);cam.lookAt(P);
-function frame(){if(!running)return;requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
+// while Adam stands still and nobody touches anything, the room only idles (fans, screen) at a lower rate
+const gp=pacer(R,{idleFps:touch?24:30});let lastIn=0,still=false;
+['keydown','pointerdown','pointermove','wheel','resize'].forEach(ev=>addEventListener(ev,()=>{lastIn=performance.now()},{passive:true,capture:true}));
+function frame(){if(!running)return;requestAnimationFrame(frame);if(!gp.draw(performance.now(),still&&!J&&!down&&wave<=0&&performance.now()-lastIn>1500))return;const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
  // input → direction (camera relative)
  const off=OFF.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP,camYaw).multiplyScalar(zoom);
  fw.set(-off.x,0,-off.z).normalize();rt.set(-fw.z,0,fw.x);
@@ -457,7 +461,7 @@ function frame(){if(!running)return;requestAnimationFrame(frame);const dt=Math.m
  // labels
  layoutLabels(t);
  if(!lite&&(moving||t-lastShadow>2)){R.shadowMap.needsUpdate=true;lastShadow=t}
- R.render(S,cam)}
+ R.render(S,cam);still=!moving&&spd<.01&&!target&&cam.position.distanceToSquared(camT)<1e-5}
 document.addEventListener('visibilitychange',()=>{running=!document.hidden;if(running){clock.getDelta();frame()}});
 R.shadowMap.needsUpdate=true;frame();
 const reveal=()=>{if(loaded)return;loaded=true;requestAnimationFrame(()=>requestAnimationFrame(()=>$('ld').classList.add('done')))};
