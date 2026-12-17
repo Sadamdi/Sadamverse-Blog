@@ -666,3 +666,9 @@ nav ul a[aria-current]{color:var(--tx);text-decoration:underline;text-decoration
 #f [aria-invalid=true]{border-color:#dc2626;box-shadow:0 0 0 3px color-mix(in srgb,#dc2626 18%,transparent)}
 /* finger-sized targets on touch screens (44 px), without changing the desktop look */
 @media (pointer:coarse){.chip,#sksp,.tmore{min-height:44px}.contact .links a,#grid .card a{display:inline-flex;align-items:center;min-height:44px}}
+/* hero desk: hover tips on the 3D objects, and the picture shown when WebGL can't start */
+.htip{position:fixed;left:0;top:0;z-index:20;pointer-events:none;padding:6px 10px;border-radius:8px;background:var(--ink);color:#f7f5ef;font:600 12px/1.2 var(--mono);opacity:0;transition:opacity .15s;white-space:nowrap}
+.htip.on{opacity:1}
+.hero.no3d #scene{background:url(/assets/hero-desk.webp) right 2% center/min(58%,820px) auto no-repeat}
+.hero.no3d .legend{display:none}
+@media (max-width:860px){.hero.no3d #scene{background-position:center;background-size:min(94%,520px) auto}}
