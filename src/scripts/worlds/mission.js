@@ -11,6 +11,8 @@
 //   reward(M, why)  coins for what got done
 //   leave(M)        null if the crew can fly home now, or a line saying why not yet
 //   late(M)         at the end of the last day: a line, and whether the crew still flies (Mars waits if the tank is low)
+//   events          [{k, p, dur, ok(M), start(M, again), tick(M, dt), end(M)}]: from the second day on, each new day may
+//                   bring one event (chance p); only one runs at a time, it is saved, and dur 0 means it ends itself
 //
 // The crew is always safe: an empty suit battery walks the astronaut back to the door (half a day is lost and the
 // reward shrinks), and when time runs out the crew comes home with the reward for the jobs done so far.
@@ -22,7 +24,9 @@ export default function mission(sc, { def: D, ft, worlds, reduce, home }) {
   const S = Object.assign({ built: {}, runs: 0, best: 0 }, read(D.key));
   const P = play(sc, { g: D.g, jump: D.jump, reduce, rover: D.rover });
   const hud = sc.el.querySelector('.wl-tag');
-  const M = { S, P, sc, R: S.run || null, worlds, reduce, save, paint, say: P.say, done: () => M.jobs().every(j => j.ok), jobs: () => M.R ? D.jobs(M) : [] };
+  const M = { S, P, sc, R: S.run || null, worlds, reduce, save, paint, say: P.say, done: () => M.jobs().every(j => j.ok), jobs: () => M.R ? D.jobs(M) : [],
+    drain: 1, evk: () => M.R && M.R.ev ? M.R.ev.k : '', end: evEnd, bonus: n => { if (M.R) M.R.bonus = (M.R.bonus || 0) + n } };
+  const EV = D.events || [], evOf = k => EV.find(e => e.k === k);
   let warned = false, hudT = 0, saveT = 0, ending = false, leaveT = 0, homeAsk = 0;
   D.setup(M);
 
@@ -63,7 +67,8 @@ export default function mission(sc, { def: D, ft, worlds, reduce, home }) {
   function finish(why, line) {
     if (!M.R || ending) return; ending = true; P.lock(true);
     const js = M.jobs(), all = js.every(j => j.ok), done = js.filter(j => j.ok).length, days = day();
-    const c = why === 'quit' ? 0 : Math.round(D.reward(M, why, all) * Math.max(.5, 1 - .1 * M.R.rescues));
+    if (M.R.ev) evEnd(true);
+    const c = why === 'quit' ? 0 : Math.round((D.reward(M, why, all) + (M.R.bonus || 0)) * Math.max(.5, 1 - .1 * M.R.rescues));
     S.best = Math.max(S.best, done); M.R = null; S.run = null; try { localStorage.setItem(D.key, JSON.stringify(S)) } catch {}
     P.say(line || (why === 'quit' ? 'mission ended · the crew flies home' : all ? '🚀 all jobs done · lifting off' : '🚀 lifting off early'), 2600);
     if (why !== 'quit') ft.dispatchEvent(new CustomEvent('city', { detail: { type: 'mission', w: sc.w, coins: c, done, total: js.length, full: all && why === 'home', days, unit: U } }));
@@ -77,16 +82,35 @@ export default function mission(sc, { def: D, ft, worlds, reduce, home }) {
     if (R.t >= D.DAYS * D.DAY) { const l = D.late(M); if (l.fly) finish('time', l.line); else { R.t = D.DAYS * D.DAY - D.DAY / 2; P.say(l.line, 3600) } return }
     const x = P.x(), atDoor = Math.abs(x - D.door) < 40 && !P.ride();
     if (atDoor) { R.bat = Math.min(100, R.bat + 30 * dt); if (R.bat > 40) warned = false }
-    else if (!P.ride() && !P.st.auto) R.bat = Math.max(0, R.bat - 100 / D.SUIT * dt);
+    else if (!P.ride() && !P.st.auto) R.bat = Math.max(0, R.bat - 100 / D.SUIT * M.drain * dt);
     if (R.bat <= 25 && !warned) { warned = true; P.say('🔋 suit battery at 25% · head back to the door', 3200) }
     if (R.bat <= 0 && !P.st.auto) {
       R.rescues++; P.say('🔋 suit battery empty · walking back on reserve', 3400);
       P.walkTo(D.door, 80).then(() => { if (!M.R) return; M.R.t = Math.min(D.DAYS * D.DAY - 1, M.R.t + D.DAY / 2); M.R.bat = 100; warned = false; P.say(`safe inside · half a ${U} lost`, 2400); save() });
     }
     D.tick(M, dt, x);
+    events(dt);
     if ((hudT += dt) > .25) { hudT = 0; paintHud() }
     if ((saveT += dt) > 2) { saveT = 0; save() }
   });
+
+  // events: a solar storm, a dust devil, a broken rover... at most one at a time
+  function events(dt) {
+    const R = M.R; if (!R || !EV.length) return;
+    if (R.ev) { const e = evOf(R.ev.k); if (!e) { R.ev = null; return } e.tick && e.tick(M, dt); if (e.dur && (R.ev.left -= dt) <= 0) evEnd(); return }
+    const d = Math.floor(R.t / D.DAY); if (d < 1 || R.ed === d) return; R.ed = d;
+    const can = EV.filter(e => !e.ok || e.ok(M)).sort(() => Math.random() - .5);
+    for (const e of can) if (Math.random() < e.p) { evStart(e); break }
+  }
+  function evStart(e, again) {
+    if (!again) M.R.ev = { k: e.k, left: e.dur || 0 };
+    sc.el.classList.add('wl-ev-' + e.k); e.start(M, again); paint(); if (!again) save();
+  }
+  function evEnd(quiet) {
+    const R = M.R; if (!R || !R.ev) return; const e = evOf(R.ev.k); R.ev = null;
+    if (e) { sc.el.classList.remove('wl-ev-' + e.k); e.end && e.end(M, quiet) }
+    M.drain = 1; P.st.mul = 1; if (!quiet) { paint(); save() }
+  }
 
   // leaving during a mission: the back button asks once; progress is kept either way
   const back = sc.el.querySelector('.wl-back');
@@ -97,7 +121,7 @@ export default function mission(sc, { def: D, ft, worlds, reduce, home }) {
     setTimeout(() => { back.textContent = '🏙️ back to the city' }, 4000);
   }, true);
 
-  if (M.R) { P.place(M.R.x || D.door); paint(); P.say(`welcome back · ${U} ${day()} of ${D.DAYS}`, 2400) }
+  if (M.R) { P.place(M.R.x || D.door); if (M.R.ev && evOf(M.R.ev.k)) evStart(evOf(M.R.ev.k), true); else M.R.ev = null; paint(); P.say(`welcome back · ${U} ${day()} of ${D.DAYS}`, 2400) }
   else { paint(); board() }
   return { destroy() { save(); P.destroy() } };
 }

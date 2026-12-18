@@ -131,3 +131,11 @@ export const OXY = `<svg viewBox="0 0 48 34" width="48" height="34" aria-hidden=
 <rect x="4" y="8" width="26" height="24" rx="2" fill="#e7e5e4" stroke="#78716c" stroke-width=".8"/><rect x="8" y="12" width="18" height="6" fill="#0f172a"/><path d="M9 15h4" stroke="#22c55e" stroke-width="2" class="wl-led"/>
 <circle cx="38" cy="22" r="8" fill="#e0f2fe" stroke="#0ea5e9" stroke-width=".8"/><path d="M34 22h8M38 18v8" stroke="#38bdf8" stroke-width="1"/>
 <path d="M30 20h2M17 8V3h-6" stroke="#a8a29e" stroke-width="1.4" fill="none"/><rect x="0" y="31" width="48" height="3" rx="1" fill="#7c4a2d"/></svg>`;
+
+// ---------- events: a cargo crate (Moon), a dust devil (Mars)
+export const CRATE = `<svg viewBox="0 0 30 40" width="30" height="40" aria-hidden="true">
+<path class="wl-jet" d="M9 30l2 9 2-9M17 30l2 9 2-9" fill="#fbbf24"/><rect x="3" y="12" width="24" height="18" rx="2" fill="#e2e8f0" stroke="#64748b"/>
+<path d="M3 18h24M15 12v18" stroke="#64748b" stroke-width=".8"/><rect x="10" y="20" width="10" height="5" fill="#0d9488"/><path d="M15 12V5M11 5h8" stroke="#94a3b8"/></svg>`;
+export const DEVIL = `<svg viewBox="0 0 40 120" width="40" height="120" aria-hidden="true">
+<path d="M2 4q18 6 36 0Q30 40 26 70q-3 30-4 50h-4q-1-20-4-50Q10 40 2 4z" fill="#c2410c" opacity=".35"/>
+<path d="M6 14q14 5 28 0M10 34q10 4 20 0M13 56q7 3 14 0M15 80q5 2 10 0" stroke="#fdba74" stroke-width="1.5" fill="none" opacity=".6"/></svg>`;
