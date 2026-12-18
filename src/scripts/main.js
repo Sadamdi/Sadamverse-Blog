@@ -1,5 +1,6 @@
 // Main page module: hero desk scene, skills, projects, stats, contact and the footer city loader.
 // Moved out of index.html as is. The desk scene lives in hero-scene.js and loads as its own chunk, so three.js no longer holds up the rest of the page.
+import {share,checkShare} from './share.js';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id);
 // ---- request line + typing role, same rhythm as the old site
@@ -240,7 +241,8 @@ function overview(p){return `${p.private&&p.facts?.length?`<div class="facts">${
 let rmP=null;const readmes=()=>rmP||(rmP=new Promise(r=>{const t=document.createElement('script');t.src='assets/readmes.js?v='+(window.RMV||'');t.onload=t.onerror=()=>{if(!window.READMES)rmP=null;r()};document.head.appendChild(t)}));
 function open_(i){const p=cur=P[i];kf='all';
  $('dk').textContent=p.private?'private repository · overview only':`github.com/Sadamdi/${p.repo}`;$('dt').textContent=p.name;window.__decode?.($('dt'));$('dd').textContent=p.role||p.desc;
- $('dl').innerHTML=(p.demo?`<a class="btn p s" href="${p.demo}" target="_blank" rel="noopener">Live demo ↗</a>`:'')+(p.url?`<a class="btn s" href="${p.url}" target="_blank" rel="noopener">View repository ↗</a>`:'');
+ $('dl').innerHTML=(p.demo?`<a class="btn p s" href="${p.demo}" target="_blank" rel="noopener">Live demo ↗</a>`:'')+(p.url?`<a class="btn s" href="${p.url}" target="_blank" rel="noopener">View repository ↗</a>`:'')+'<button type="button" class="btn s sh" id="dsh">Share link</button>';
+ $('dsh').onclick=()=>share($('dsh'),{title:p.name+' · Sadamverse',text:p.desc,slug:pslug(p.name)});
  dlg.classList.toggle('nomedia',!p.media.length);
  const kinds=[...new Set(p.media.map(m=>m.kind==='design'?'web':m.kind))];
  $('vk').innerHTML=kinds.length>1?['all',...kinds].map(k=>`<button class="chip" data-k="${k}" aria-pressed="${k==='all'}">${k==='all'?'All':KN[k]} ${k==='all'?p.media.length:p.media.filter(m=>(m.kind==='design'?'web':m.kind)===k).length}</button>`).join(''):'';
@@ -283,6 +285,9 @@ const setHash=h=>history.replaceState(history.state,'',location.pathname+locatio
 dlg.addEventListener('close',()=>{if(location.hash.startsWith('#p/'))setHash(backHash)});
 function openFromHash(){const m=location.hash.match(/^#p\/([\w-]+)$/);if(!m)return;const i=P.findIndex(p=>pslug(p.name)===m[1]);if(i>=0&&!dlg.open){backHash='#more';open_(i)}}
 addEventListener('hashchange',openFromHash);openFromHash();
+// share: the contact links and each project's details hand out the share page links (share.js says why)
+$('shr').onclick=()=>share($('shr'),{title:'Sadamverse · Sulthan Adam Rahmadi',text:'Backend engineer portfolio: projects, resume and CV.'});
+setTimeout(checkShare,2500);document.addEventListener('pointerover',e=>{if(e.target.closest&&e.target.closest('.sh,.card,#ring .pc'))checkShare()},{passive:true});
 // contact: check each field when it is left and answer in the response panel, like an API would
 {const st=$('rst'),code=$('code'),why={name:'name is empty',email:'email looks wrong',message:'message is empty'};
  $('f').querySelectorAll('input[required],textarea[required]').forEach(el=>{

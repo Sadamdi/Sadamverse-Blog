@@ -39,3 +39,19 @@ Do these steps once for each domain, as two separate properties.
 The host's browser check (the `aes.js` page) doesn't stop Google's crawler, but Search Console's **live test** can fail
 on it. A failed live test alone is not a problem; the real crawl result shows under **Pages** after a few days.
 Link previews in WhatsApp, Discord and X may still show no image, because the host's check blocks those fetchers.
+
+## Share link (link previews in WhatsApp and other apps)
+
+The host's free-plan browser check turns away the bots that build link previews, so a link to the site
+itself shows no preview in WhatsApp, Facebook, X, Telegram, Discord or LinkedIn. Share this link instead:
+
+    https://sadamdi.github.io/Sadamverse-Blog/
+
+It is `share/index.html` on GitHub Pages, published by `.github/workflows/pages.yml`. It carries the same
+title, description and image as the site, and sends people straight on to the main domain
+(`SITE_DOMAIN_MAIN`). A section works too: `https://sadamdi.github.io/Sadamverse-Blog/#projects`.
+
+Turn it on once: Settings > Pages > Build and deployment > Source: **GitHub Actions**, then run
+"Share page" from the Actions tab. After that it republishes by itself when `share/` changes.
+
+WhatsApp keeps a preview it has seen. To test a change, add something new to the link, like `?v=3`.
