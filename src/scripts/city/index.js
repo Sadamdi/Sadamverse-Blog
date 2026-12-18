@@ -1,6 +1,6 @@
 // The footer city: a server rack that grows into a small city. Loaded only when the footer comes near (see main.js).
 // Drawings, data tables and small pure helpers live in ./data.js; everything that shares the city's state lives here.
-import {quips,TECH,WK,PERSON,CAR,MOTO,MIXER,DIG,TREE,BIRD,STG,LOGO,MCR,ROLLER,PAVER,TRAIN,FTRUCK,ROCKET,PLANE,HELI,BALLOON,DRONE,PKG,TANK,JET,FLATBED,SCAF,WRK,CRANE,floors,openSign,SKY,mixc,rnd,dress,TRAINC,WEIGHT,FOODT,isDef,MODS,ROCKET2,SPPORT,SHUTTLE,BOOSTER,PART,UFO,ALIEN,MET,godQ} from './data.js';
+import {quips,TECH,WK,PERSON,CAR,MOTO,MIXER,DIG,TREE,BIRD,STG,LOGO,MCR,ROLLER,PAVER,TRAIN,FTRUCK,ROCKET,PLANE,HELI,BALLOON,DRONE,PKG,TANK,JET,FLATBED,SCAF,WRK,CRANE,floors,openSign,SKY,mixc,rnd,dress,TRAINC,WEIGHT,FOODT,isDef,MODS,ROCKET2,SPPORT,SHUTTLE,BOOSTER,PART,UFO,ALIEN,MET,godQ,BARR,VAN} from './data.js';
 export default function({$,reduce}){
 // ---- footer: a tiny server rack that sleeps until you reach the bottom, then boots; tap it to ping
 (()=>{const ft=document.querySelector('.ft'),rk=$('rack'),L2=$('ftL2'),L3=$('ftL3'),up=$('ftUp'),t0=Date.now();let on=false;
@@ -365,7 +365,7 @@ export default function({$,reduce}){
  const canRun=n=>act.size<3&&![...act.values()].includes(TAG(n));
  // an event that has to wait its turn shows up as "queued" in the HUD until it starts
  let qN=0;async function waitTurn(n,ms){if(canRun(n))return true;qN++;emit('queue',{q:qN});const t0=Date.now();try{while(!canRun(n)&&Date.now()-t0<ms)await sleep(400)}finally{qN--;emit('queue',{q:qN})}return canRun(n)}
- async function runEv(e,prep){const n=e[0];act.set(n,TAG(n));busy=evOn=true;try{if(prep)await prepFor(e);await e[2]()}catch(err){}finally{act.delete(n);busy=evOn=act.size>0;emit('event',{name:n})}}
+ async function runEv(e,prep){const n=e[0];act.set(n,TAG(n));busy=evOn=true;try{if(prep)await prepFor(e);await e[2]()}catch(err){if(location.hash==="#evtest")console.error(err)}finally{act.delete(n);busy=evOn=act.size>0;emit('event',{name:n})}}
  setInterval(async()=>{if(!vis||reduce||life<3||document.hidden||act.size>=3)return;if(Math.random()<(act.size?.55:.2))return;const h=hr(),d=day%7,ok=EVENTS.filter(e=>!/^cheat/.test(e[0])&&canRun(e[0])&&e[1](h,d));if(!ok.length)return;
   const W0=WEIGHT;const e=(()=>{const w=ok.map(x=>(W0[x[0]]?W0[x[0]](h,d):1)*(recent.includes(x[0])?.15:1)*(seen[x[0]]?1:2.5)),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i]}return ok[ok.length-1]})();
   seen[e[0]]=1;recent.push(e[0]);if(recent.length>6)recent.shift();runEv(e)},12000);
@@ -492,7 +492,7 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   if(n>=8)g+='<rect x="88" y="15" width="10" height="7" rx="2" fill="#fde68a" stroke="#b45309" stroke-width=".6"/>';
   return `<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true">${g}</svg><b>ISS · ${n} module${n>1?'s':''}</b>`}
  function drawISS(x){if(!spc)return;let el=spc.querySelector('.iss');if(!iss){if(el)el.remove();orbCnt();return}if(!el){el=document.createElement('div');el.className='iss';spc.appendChild(el);if(x!=null)el.style.animationDelay=-(((x+40)/(Wd.w+80)+1)%1*150)+'s'}el.innerHTML=ISS(iss);orbCnt()}
- function resetSpace(){sats=0;iss=0;launches=0;padBusy=false;marsAt=0;spEv=false;for(const k in spHP)delete spHP[k];site.querySelectorAll('.aur').forEach(e=>e.remove());site.querySelectorAll('.mpan').forEach(e=>e.remove());want.sentinel=false;if(spc)spc.querySelectorAll('.orb,.iss,.issm,.ufo,.sent,.spport,.shtl').forEach(e=>e.remove());wd.querySelectorAll('.aegis,.sent,.dome,.bstr,.msn,.shtl').forEach(e=>e.remove());if(spc)space(false);
+ function resetSpace(){if(GB)GB.stop=true;GB=null;invOn=false;sats=0;iss=0;launches=0;padBusy=false;marsAt=0;spEv=false;for(const k in spHP)delete spHP[k];site.querySelectorAll('.aur').forEach(e=>e.remove());site.querySelectorAll('.mpan').forEach(e=>e.remove());want.sentinel=false;if(spc)spc.querySelectorAll('.orb,.iss,.issm,.ufo,.sent,.spport,.shtl').forEach(e=>e.remove());wd.querySelectorAll('.aegis,.sent,.dome,.bstr,.msn,.shtl').forEach(e=>e.remove());if(spc)space(false);
   if(lotEl){lotEl.remove();lotEl=null;lotOn=false;fit()}shp=0;lostDef.aegis=lostDef.sent=lostDef.shg=0;wd.querySelectorAll('.bld,.stn,.kantin').forEach(b=>{b._ruin=0;b._aeg=0;b.classList.remove('ruin')});mrt.wait=0;mrt.vis=[];mrt.extra=0;mrt.closed=0;mrt.down=false}
  const wp=el=>{const w=wd.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:(r.left+r.width/2-w.left)/Wd.k,y:(w.bottom-r.top-r.height/2)/Wd.k}};
  function beam(a,b,c='#22d3ee',ms=600,wd2=7){const H=Wd.h,sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','beam');sv.setAttribute('width',Wd.w);sv.setAttribute('height',H);sv.style.overflow='visible';
@@ -639,50 +639,86 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   wd.animate([{translate:'0 0'},{translate:'8px -4px'},{translate:'-8px 4px'},{translate:'0 0'}],{duration:260,iterations:big?4:2});
   const hb=[...wd.querySelectorAll('.bld.door-on:not(.house)')].find(b=>!b._ruin&&Math.abs(roof(b).x-gx)<(big?70:30));if(hb){if(big&&!hb.classList.contains('main'))collapse(hb,'the falling mothership');else{hb.classList.add('fire');blaze(hb)}}
   const w=wdEl('ufowr',gx-(big?42:20),28,WRK(big));w.style.cssText+=';position:absolute;z-index:5';return w}
- async function groundBattle(pts){if(!pts||!pts.length){const x=Wd.w*(.3+Math.random()*.4);log('👽 a saucer is shot down over the city!','#ef4444');const w=await fallShip({x:x+180,y:Wd.h-40},x,false);pts=[{x,n:MOB()?3:5,w}]}
-  S.siren(4);log('👽 armed aliens climb out of the wreck'+(pts.length>1?'s':'')+'!','#ef4444');let dead=0,lost=0,hurtS=0;const CAPD=MOB()?4:6,burnt=new Set(),capA=MOB()?5:8;
-  const al=[];for(const p of pts)for(let k=0;k<p.n&&al.length<capA;k++){const a=actor('ped alien',ALIEN,Math.max(10,p.x+(k-p.n/2)*12),30);a._hp=3;a.style.opacity=0;sleep(k*180).then(()=>{a.style.opacity=''});al.push(a)}
-  const alive=()=>al.filter(a=>a.isConnected&&a._hp>0),civ=()=>[...wd.querySelectorAll('.ped:not(.alien):not(.sold):not(.dead)')];
-  const kill=(p,who)=>{if(!p.isConnected||p.classList.contains('dead'))return;if(who!=='sold'){if(dead>=CAPD||Math.random()<.5){bubble(p,'😱',1200);move(p,Math.random()<.5?-40:Wd.w+40,190).then(()=>p.remove());return}dead++}p.classList.add('dead');p.getAnimations().forEach(a=>a.cancel());p.style.transform=`translateX(${p._x}px)`;bubble(p,'💀',1400);go(p,[{rotate:'0deg'},{rotate:who==='sold'?'90deg':'-90deg',translate:'0 6px'}],400,'ease-in').then(()=>sleep(reduce?0:6000)).then(()=>go(p,[{opacity:1},{opacity:0}],800)).then(()=>p.remove())};
-  const hitA=(a,n)=>{if(!a.isConnected||a._dn)return;a._hp-=n;a.animate([{filter:'brightness(3)'},{filter:'none'}],150);if(a._hp<=0){a._dn=1;pop(wp(a));go(a,[{opacity:1},{opacity:0,transform:`translateX(${a._x}px) translateY(8px) rotate(-90deg)`}],600).then(()=>a.remove())}};
+ // ---------- ground battle: aliens leave each wreck at once, security answers in seconds, the army follows from HQ
+ // CITY_DEATHS=false: nobody dies in the city, people are hurt and the ambulance takes them to hospital
+ const CITY_DEATHS=false;var GB=null,invOn=false;
+ const civs=()=>[...wd.querySelectorAll('.ped:not(.alien):not(.sold):not(.dead):not(.sec)')];
+ function gbFlee(x){for(const p of civs().filter(p=>Math.abs(p._x-x)<460).slice(0,16)){bubble(p,rnd(['😱','🏃','‼']),1400);move(p,p._x<x?-40:Wd.w+40,170).then(()=>p.remove())}}
+ function gbAdd(p){const st=GB||gbStart();st.pts.push(p);gbFlee(p.x);const capA=MOB()?5:8,n=Math.max(1,Math.min(p.n,capA-st.al.length));if(n<=0||st.al.length>=capA)return st;
+  S.clank();log(`👽 the hatch of the wreck hisses open · ${n} armed alien${n>1?'s climb':' climbs'} out`,'#ef4444');
+  for(let k=0;k<n;k++){const a=actor('ped alien',ALIEN,Math.max(10,Math.min(Wd.w-20,p.x+(k-n/2)*12)),30);a._hp=3;a.style.opacity=0;sleep(reduce?0:k*220).then(()=>{a.style.opacity=''});st.al.push(a)}return st}
+ function gbStart(){const st={al:[],pts:[],sec:[],so:[],tanks:[],bar:[],inj:[],hurtC:0,hurtS:0,dead:0,lost:0,hold:invOn,stop:false,burnt:new Set()};GB=st;S.siren(4);
+  st.done=gbRun(st).catch(()=>{}).finally(()=>{if(GB===st)GB=null});return st}
+ async function gbRun(st){
+  const alive=()=>st.al.filter(a=>a.isConnected&&a._hp>0&&!a._sur),ours=()=>[...st.sec,...st.so].filter(s=>s.isConnected&&!s.classList.contains('dead')),tks=()=>st.tanks.filter(t=>t.isConnected&&t._hp>0);
+  // a person who is hit: hurt and waiting for the ambulance, or (only with CITY_DEATHS) killed
+  const down=(p,civ)=>{if(!p||!p.isConnected||p.classList.contains('dead'))return;if(civ&&Math.random()<.45){bubble(p,'😱',1200);move(p,Math.random()<.5?-40:Wd.w+40,190).then(()=>p.remove());return}
+   const kd=CITY_DEATHS&&Math.random()<.3&&(!civ||st.dead<(MOB()?4:6));p.classList.add('dead');p.getAnimations().forEach(a=>a.cancel());p.style.transform=`translateX(${p._x}px)`;bubble(p,kd?'💀':'🤕',1600);
+   go(p,[{rotate:'0deg'},{rotate:'-90deg',translate:'0 6px'}],400,'ease-in');if(civ)kd?st.dead++:st.hurtC++;else kd?st.lost++:st.hurtS++;
+   if(kd)sleep(reduce?0:6000).then(()=>go(p,[{opacity:1},{opacity:0}],800)).then(()=>p.remove());else st.inj.push(p)};
+  const hitA=(a,n)=>{if(!a.isConnected||a._dn||a._sur)return;a._hp-=n;a.animate([{filter:'brightness(3)'},{filter:'none'}],150);if(a._hp<=0){a._dn=1;pop(wp(a));go(a,[{opacity:1},{opacity:0,transform:`translateX(${a._x}px) translateY(8px) rotate(-90deg)`}],600).then(()=>a.remove())}};
   const blast=(p,r,n)=>{pop(p);S.boom();dust(p.x,p.y,4,1,'#57534e');for(const a of alive())if(Math.abs(a._x+7-p.x)<r)hitA(a,n)};
-  for(const p of civ().slice(0,18)){const cx0=pts[0].x;bubble(p,rnd(['😱','🏃','‼']),1400);move(p,wp(p).x<cx0?-40:Wd.w+40,170).then(()=>p.remove())}
-  // the aliens roam the city and shoot at people, buildings and defences
-  let war=false;const ashoot=a=>{const r=Math.random(),cs=civ().filter(p=>Math.abs(p._x-a._x)<260);if(r<.3&&cs.length){const p=rnd(cs);beam(wp(a),wp(p),'#a855f7',220,2);kill(p)}else if(r<.6){const b=anyTarget();if(b)zap(wp(a),b,'#a855f7',{nodome:true,ms:600}).then(h=>{if(h&&!burnt.has(b)){burnt.add(b);log(`👽 aliens set ${name(b)} on fire`,'#ef4444')}})}else if(r<.8){}else{const t=rnd([...wd.querySelectorAll('.aegis'),...gens()]);if(t)zap(wp(a),t,'#a855f7',{nodome:true,ms:600})}};
-  const roam=(async()=>{await sleep(reduce?0:900);while(!war&&alive().length){for(const a of alive()){move(a,Math.max(20,Math.min(Wd.w-20,a._x+(Math.random()-.5)*240)),45);if(Math.random()<.7)ashoot(a)}await sleep(reduce?0:1500)}})();
-  await sleep(reduce?0:2500);log('👽 the aliens walk into the city, shooting at anything that moves','#ef4444');await sleep(reduce?0:4000);
-  log('🪖 the army is here: infantry, tanks and two fighter jets','#22c55e');S.siren(3);war=true;await roam;
-  const cx=(alive().reduce((s,a)=>s+a._x,0)/Math.max(1,alive().length))||Wd.w/2,dir=cx>Wd.w/2?-1:1,ent=dir<0?-170:Wd.w+70,at=d=>Math.max(15,Math.min(Wd.w-110,cx+dir*d));
-  const tanks=Array.from({length:MOB()?1:2},(_,i)=>{const t=actor('tank',TANK,ent+dir*i*110,24);t._hp=6;return t});
-  const so=Array.from({length:MOB()?4:6},(_,k)=>{const p=pedAt(ent+dir*(40+k*18),' sold');p.style.filter='sepia(1) hue-rotate(40deg) saturate(2.5) brightness(.75)';return p});
-  await Promise.all([...tanks.map((t,i)=>move(t,at(250+i*100),110)),...so.map((p,k)=>move(p,at(170+k*16),140))]);log('🪖 soldiers take cover, the tanks open fire','#22c55e');
-  const muz=t=>{const q=wp(t);return{x:q.x-dir*46,y:q.y+8}};
-  const tankFire=t=>{const a=rnd(alive());if(!a||!t.isConnected||t._hp<=0)return;const m=muz(t),to={x:a._x+7,y:42},sh=wdEl('shl',m.x,m.y);t.animate([{translate:`${dir*4}px 0`},{translate:'0 0'}],250);dust(m.x,m.y,2,.8,'#d6d3d1');S.boom();
-   go(sh,[{transform:'none'},{transform:`translate(${to.x-m.x}px,${m.y-to.y}px)`}],reduce?1:350,'linear').then(()=>{sh.remove();blast(to,40,2)})};
-  const jetRun=async k=>{await sleep(reduce?0:k*1000);const a=rnd(alive());if(!a)return;const y=Math.min(Wd.h-60,Wd.h*.55+k*26),sp=560,tx=a._x,st=dir<0?-140:Wd.w+60,j=actor('jet',JET,st,y);S.rumble&&S.rumble(2);
-   const end=dir<0?Wd.w+160:-160;move(j,end,sp).then(()=>j.remove());const fx0=tx-dir*170;await sleep(reduce?0:Math.abs(fx0-st)/sp*1000);if(!j.isConnected)return;
-   for(let i=0;i<2;i++){const m=wdEl('msl',fx0+dir*i*10,y+8),to={x:tx+(i-.5)*30,y:40};go(m,[{transform:'none'},{transform:`translate(${to.x-fx0}px,${y+8-to.y}px)`}],reduce?1:500,'ease-in').then(()=>{m.remove();blast(to,50,3)})}log('✈️ a jet fires two missiles on its strafing run','#22c55e')};
-  for(let r=0;r<26&&alive().length;r++){
-   if(r===2)jetRun(0);if(r===7)jetRun(1);if(r%2===0)tanks.forEach((t,i)=>setTimeout(()=>tankFire(t),i*300));
-   for(const s of so){if(!s.isConnected||s.classList.contains('dead'))continue;const a=rnd(alive());if(!a)break;beam(wp(s),wp(a),'#fde047',140,1.5);if(Math.random()<.55)hitA(a,1)}
-   for(const a of alive()){if(Math.random()<.5)continue;const r2=Math.random(),ss=so.filter(s=>s.isConnected&&!s.classList.contains('dead')),tk=tanks.filter(t=>t.isConnected&&t._hp>0);
-    if(r2<.55&&ss.length){const s=rnd(ss);beam(wp(a),wp(s),'#a855f7',200,2);const z=Math.random();if(z<.12){kill(s,'sold');lost++;log('🪖 a soldier was killed','#ef4444')}else if(z<.3){hurtS++;bubble(s,'🤕',1200);s.classList.add('dead');move(s,ent,90).then(()=>s.remove())}}
-    else if(r2<.8&&tk.length){const t=rnd(tk);beam(wp(a),wp(t),'#a855f7',220,3);t._hp--;t.animate([{filter:'brightness(2)'},{filter:'none'}],200);if(t._hp<=0){pop(wp(t));S.boom();t.style.filter='grayscale(1) brightness(.5)';t._sm=setInterval(()=>{const q=wp(t);dust(q.x,q.y+10,1,1,'#292524')},200);log('💥 a tank is knocked out','#ef4444')}}
-    else{const cs=civ();if(cs.length&&Math.random()<.4){const p=rnd(cs);beam(wp(a),wp(p),'#a855f7',200,2);kill(p)}else ashoot(a)}}
-   await sleep(reduce?0:700)}
-  const left=alive();left.forEach(a=>{bubble(a,'🏳️',1800);a._hp=99;move(a,dir<0?Wd.w+40:-40,70).then(()=>a.remove())});if(left.length)log(`👽 ${left.length} alien${left.length>1?'s':''} surrender and are taken away`,'#a855f7');
-  log(`✅ the city is safe · ${dead} civilian${dead===1?'':'s'} and ${lost} soldier${lost===1?'':'s'} lost, ${hurtS} wounded`,dead+lost?'#f59e0b':'#22c55e');
-  await carC('#f8fafc','🚑',260);await sleep(reduce?0:1500);
-  // recovery: the crane loads the wrecks, the army pulls out
-  const mc=actor('mcr',MCR,Wd.w+20,8);for(const p of pts){if(!p.w||!p.w.isConnected)continue;await move(mc,Math.min(Wd.w-130,p.x+30),160);mc.classList.remove('fl');mc.classList.add('up');log('🏗️ a crane lifts the alien wreck onto a truck');await sleep(reduce?0:1500);done(p.w,900);mc.classList.remove('up');await sleep(reduce?0:600)}
-  move(mc,Wd.w+30,160).then(()=>mc.remove());tanks.forEach(t=>{clearInterval(t._sm);move(t,ent,110).then(()=>t.remove())});so.forEach(p=>p.isConnected&&!p.classList.contains('dead')&&move(p,ent,100).then(()=>p.remove()));await sleep(reduce?0:2500)}
- async function invasion(){if(!spc)return;S.siren(4);log('👽 ALERT: an alien fleet is entering orbit','#a855f7');shieldUp();reinforce();
+  const near=(arr,x,r=300)=>arr.filter(e=>Math.abs(e._x-x)<r);
+  const ashoot=a=>{const r=Math.random(),os=near(ours(),a._x,280),cs=near(civs(),a._x,240);
+   if(r<.4&&os.length){const s=rnd(os);beam(wp(a),wp(s),'#a855f7',200,2);if(Math.random()<.28){down(s,false);if(st.hurtS===1)log('🚑 a responder is hit and pulled back behind the barricade','#f59e0b')}}
+   else if(r<.55&&cs.length){const p=rnd(cs);beam(wp(a),wp(p),'#a855f7',220,2);down(p,true)}
+   else if(r<.7&&tks().length){const t=rnd(tks());beam(wp(a),wp(t),'#a855f7',220,3);t._hp--;t.animate([{filter:'brightness(2)'},{filter:'none'}],200);if(t._hp<=0){pop(wp(t));S.boom();t.style.filter='grayscale(1) brightness(.5)';t._sm=setInterval(()=>{const q=wp(t);dust(q.x,q.y+10,1,1,'#292524')},200);log('💥 a tank is knocked out, the crew climbs out','#ef4444')}}
+   else if(r<.85){const b=anyTarget();if(b)zap(wp(a),b,'#a855f7',{nodome:true,ms:600}).then(h=>{if(h&&!st.burnt.has(b)){st.burnt.add(b);log(`👽 aliens set ${name(b)} on fire`,'#ef4444')}})}
+   else{const t=rnd([...wd.querySelectorAll('.aegis'),...gens()]);if(t)zap(wp(a),t,'#a855f7',{nodome:true,ms:600})}};
+  const cen=()=>{const A=alive();return A.length?A.reduce((s,a)=>s+a._x,0)/A.length:(st.pts[0]?st.pts[0].x:Wd.w/2)};
+  // 1) within a second or two: police and building security already in the street
+  await sleep(reduce?0:1400);if(st.stop)return;
+  {const fx0=cen(),s=fx0<Wd.w/2?1:-1,px=Math.max(20,Math.min(Wd.w-110,fx0+s*190)),pc=actor('car',CAR,s>0?Wd.w+20:-110,16);pc.style.setProperty('--c','#1e3a8a');bubble(pc,'🚓',3000);S.siren(3);st.pc=pc;
+   log('👮 police and building security are first on the scene · barricades up, people sent away from the wreck','#38bdf8');move(pc,px,260);
+   const bs=doors(),n=MOB()?2:3;for(let k=0;k<n;k++){const b=bs.length?bs.reduce((m,b)=>Math.abs(doorX(b)-fx0)<Math.abs(doorX(m)-fx0)?b:m):null,p=pedAt(b?doorX(b):(s>0?Wd.w+10:-30),' sec');p.style.setProperty('--c','#1e3a8a');p.style.setProperty('--p','#0f172a');bubble(p,'👮',2000);st.sec.push(p);move(p,fx0+s*(120+k*18),120)}
+   for(const d of [130,-130]){const bx=fx0+s*d;if(bx<10||bx>Wd.w-40)continue;const br=actor('barr',BARR,bx,30);br.style.opacity=0;go(br,[{opacity:0},{opacity:1}],400);st.bar.push(br)}}
+  const toHQ=()=>{const m=wd.querySelector('.bld.main');return m?doorX(m):null};let t=0,army=false;const cap=MOB()?70:90;
+  while(!st.stop){const A=alive();if(!A.length&&!st.hold)break;if(t>=cap&&A.length){A.forEach(a=>a._sur=1);break}
+   // 2) the army arrives from HQ: soldiers out of the HQ door, tanks down the road from that side, then two jets
+   if(!army&&t>=7&&A.length){army=true;const fx=cen(),hx=toHQ(),dir=hx!=null?(hx>fx?1:-1):(fx>Wd.w/2?-1:1),ent=dir>0?Wd.w+70:-170,at=d=>Math.max(15,Math.min(Wd.w-110,fx+dir*d));st.dir=dir;st.ent=ent;
+    st.t0=t;log(`🪖 the army rolls out of ${hx!=null?'HQ':'the base'}: infantry, ${MOB()?'a tank':'two tanks'} and two fighter jets`,'#22c55e');S.siren(3);
+    for(let i=0;i<(MOB()?1:2);i++){const tk=actor('tank',TANK,ent+dir*i*110,24);tk._hp=6;st.tanks.push(tk);move(tk,at(250+i*100),110)}
+    for(let k=0;k<(MOB()?4:6);k++){const p=pedAt(hx!=null?hx:ent+dir*(40+k*18),' sold');p.style.filter='sepia(1) hue-rotate(40deg) saturate(2.5) brightness(.75)';p.style.opacity=0;sleep(reduce?0:k*200).then(()=>{p.style.opacity=''});st.so.push(p);move(p,at(170+k*16),140)}}
+   const ar=army?t-st.t0:-1;
+   if(army&&(ar===4||ar===10))fighter(st,alive,blast);
+   if(army&&ar>=3&&t%2===0)tks().forEach((tk,i)=>setTimeout(()=>tankFire(st,tk,alive,blast),i*300));
+   // responders fire at the nearest alien
+   for(const s of ours()){const a=near(A,s._x,320).sort((p,q)=>Math.abs(p._x-s._x)-Math.abs(q._x-s._x))[0];if(!a||Math.random()<.4)continue;beam(wp(s),wp(a),'#fde047',140,1.5);if(Math.random()<.45)hitA(a,1)}
+   // Aegis railguns take ground shots too
+   if(t%3===1)for(const g of [...wd.querySelectorAll('.aegis')]){const a=rnd(alive());if(!a)break;rail(g,wp(a)).then(()=>{if(Math.random()<.7)hitA(a,2)})}
+   // aliens move and shoot
+   for(const a of alive()){if(Math.random()<.35)move(a,Math.max(20,Math.min(Wd.w-20,a._x+(Math.random()-.5)*(army?80:200))),45);if(Math.random()<.55)ashoot(a)}
+   // outnumbered aliens give up
+   const L=alive();if(army&&L.length&&L.length<=2&&ours().length>=L.length*3&&Math.random()<.2){L.forEach(a=>a._sur=1);break}
+   t++;await sleep(reduce?0:700)}
+  const sur=st.al.filter(a=>a.isConnected&&a._sur);
+  if(sur.length){sur.forEach(a=>{a.getAnimations().forEach(x=>x.cancel());a.style.transform=`translateX(${a._x}px)`;bubble(a,'🏳️',2400)});log(sur.length>1?`👽 the last ${sur.length} aliens drop their weapons and surrender`:'👽 the last alien drops its weapon and surrenders','#a855f7');await sleep(reduce?0:1200);
+   const vx=sur.reduce((s,a)=>s+a._x,0)/sur.length,s=vx<Wd.w/2?-1:1,v=actor('van',VAN,s>0?Wd.w+20:-120,14);if(s>0)v.classList.add('fl');S.siren(3);await move(v,Math.max(10,Math.min(Wd.w-110,vx-40)),220);log('🚓 police load them into the prison van');
+   await Promise.all(sur.map(a=>move(a,v._x+20,50).then(()=>go(a,[{opacity:1},{opacity:0}],300)).then(()=>a.remove())));await sleep(reduce?0:600);v.classList.toggle('fl');move(v,s>0?Wd.w+30:-130,220).then(()=>v.remove())}
+  const tot=st.hurtC+st.hurtS;
+  log(CITY_DEATHS&&st.dead+st.lost?`✅ the city is safe · ${st.dead} civilian${st.dead===1?'':'s'} and ${st.lost} soldier${st.lost===1?'':'s'} lost, ${tot} hurt`:`✅ the city is safe · ${tot?tot+' hurt, none critical':'no one was hurt'}`,tot+st.dead+st.lost?'#f59e0b':'#22c55e');
+  // the ambulance picks up everyone who is hurt
+  const inj=st.inj.filter(p=>p.isConnected).sort((a,b)=>a._x-b._x);if(inj.length){const am=actor('car',CAR,-120,14);am.style.setProperty('--c','#f8fafc');bubble(am,'🚑',4000);S.siren(4);log(`🚑 paramedics arrive for ${inj.length} injured`,'#f8fafc');
+   for(const p of inj){await move(am,Math.max(-40,p._x-50),200);await sleep(reduce?0:500);bubble(p,'🩹',900);await go(p,[{opacity:1},{opacity:0}],400);p.remove()}log('🏥 everyone hurt is on the way to hospital and will be fine','#22c55e');move(am,Wd.w+30,220).then(()=>am.remove())}
+  // recovery: the crane loads the wrecks, responders pull out
+  const mc=actor('mcr',MCR,Wd.w+20,8);for(const p of st.pts){if(!p.w||!p.w.isConnected)continue;await move(mc,Math.min(Wd.w-130,p.x+30),160);mc.classList.remove('fl');mc.classList.add('up');log('🏗️ a crane lifts the alien wreck onto a truck');await sleep(reduce?0:1500);done(p.w,900);mc.classList.remove('up');await sleep(reduce?0:600)}
+  move(mc,Wd.w+30,160).then(()=>mc.remove());st.bar.forEach(b=>done(b,500));st.tanks.forEach(tk=>{clearInterval(tk._sm);move(tk,st.ent??-170,110).then(()=>tk.remove())});
+  [...st.so,...st.sec].forEach(p=>p.isConnected&&!p.classList.contains('dead')&&walkOff(p));if(st.pc&&st.pc.isConnected)move(st.pc,Wd.w+30,200).then(()=>st.pc.remove());await sleep(reduce?0:2500)}
+ function tankFire(st,t,alive,blast){const a=rnd(alive());if(!a||!t.isConnected||t._hp<=0)return;const dir=st.dir||1,q=wp(t),m={x:q.x-dir*46,y:q.y+8},to={x:a._x+7,y:42},sh=wdEl('shl',m.x,m.y);t.animate([{translate:`${dir*4}px 0`},{translate:'0 0'}],250);dust(m.x,m.y,2,.8,'#d6d3d1');S.boom();
+  go(sh,[{transform:'none'},{transform:`translate(${to.x-m.x}px,${m.y-to.y}px)`}],reduce?1:350,'linear').then(()=>{sh.remove();blast(to,40,2)})}
+ async function fighter(st,alive,blast){const a=rnd(alive());if(!a)return;const dir=st.dir||1,y=Math.min(Wd.h-60,Wd.h*.55+Math.random()*26),sp=560,tx=a._x,s0=dir<0?-140:Wd.w+60,j=actor('jet',JET,s0,y);S.rumble&&S.rumble(2);
+  move(j,dir<0?Wd.w+160:-160,sp).then(()=>j.remove());const fx0=tx-dir*170;await sleep(reduce?0:Math.abs(fx0-s0)/sp*1000);if(!j.isConnected)return;
+  for(let i=0;i<2;i++){const m=wdEl('msl',fx0+dir*i*10,y+8),to={x:tx+(i-.5)*30,y:40};go(m,[{transform:'none'},{transform:`translate(${to.x-fx0}px,${y+8-to.y}px)`}],reduce?1:500,'ease-in').then(()=>{m.remove();blast(to,50,3)})}log('✈️ a jet fires two missiles on its strafing run','#22c55e')}
+ async function groundBattle(pts){if(!pts||!pts.length){const x=Wd.w*(.3+Math.random()*.4);log('👽 a saucer is shot down over the city!','#ef4444');const w=await fallShip({x:x+180,y:Wd.h-40},x,false);pts=[{x,n:MOB()?3:5,w}]}
+  let st=null;for(const p of pts)st=gbAdd(p);if(st)await st.done}
+ async function invasion(){if(!spc)return;invOn=true;try{await invasion2()}finally{invOn=false;if(GB)GB.hold=false}}
+ async function invasion2(){S.siren(4);log('👽 ALERT: an alien fleet is entering orbit','#a855f7');shieldUp();reinforce();
   const n=MOB()?3:5,fleet=[],falls=[];let M=null,on=true;for(let i=0;i<n;i++){const u=document.createElement('div');u.className='ufo';u.innerHTML=UFO;spc.appendChild(u);u._x=Wd.w*(.15+i*.7/n);u._hp=3;fleet.push(u);go(u,[{transform:`translate(${Wd.w+60+i*40}px,${-20}px)`},{transform:`translate(${u._x}px,${30+(i%2)*26}px)`}],2400+i*250,'cubic-bezier(.2,.7,.3,1)')}
-  const crash=u=>{u._down=1;const s=wp(u),big=u===M;u.getAnimations().forEach(a=>a.cancel());u.remove();log(big?'💥 the mothership is hit hard and falling!':'💥 a saucer is hit and going down!','#ef4444');const gx=Math.max(60,Math.min(Wd.w-60,s.x+(Math.random()-.5)*200));return fallShip(s,gx,big).then(w=>({x:gx,n:big?(MOB()?4:6):2,w}))};
+  const crash=u=>{u._down=1;const s=wp(u),big=u===M;u.getAnimations().forEach(a=>a.cancel());u.remove();log(big?'💥 the mothership is hit hard and falling!':'💥 a saucer is hit and going down!','#ef4444');const gx=Math.max(60,Math.min(Wd.w-60,s.x+(Math.random()-.5)*200));return fallShip(s,gx,big).then(w=>{const p={x:gx,n:big?(MOB()?4:6):(MOB()?1:2)+(Math.random()<.5?1:0),w};gbAdd(p);return p})};
   await sleep(2900);
   // every defence fires at whatever is up there, the whole time
-  const gl=(async()=>{while(on){const us=[...fleet,M].filter(u=>u&&u.isConnected&&!u._down);const u=rnd(us);if(u){guard(u,wp(u));if(u._hp<=0)falls.push(crash(u))}await sleep(140)}})();
-  for(let r=0;r<3;r++){for(const u of fleet){if(!u.isConnected||u._down)continue;if(Math.random()<.35&&visOrbs().length){const o=rnd(visOrbs()),p=wp(o);beam(wp(u),p,'#a3e635',400,3);pop(p);o.remove();sats--;orbCnt()}else{const t=anyTarget({orbit:true});if(t)zap(wp(u),t,'#a3e635')}await sleep(reduce?0:250)}await sleep(reduce?0:1100)}
+  const gl=(async()=>{while(on){const us=[...fleet,M].filter(u=>u&&u.isConnected&&!u._down);const u=rnd(us);if(u){guard(u,wp(u));spShoot(u);if(u._hp<=0)falls.push(crash(u))}await sleep(140)}})();
+  for(let r=0;r<3;r++){for(const u of fleet){if(!u.isConnected||u._down)continue;const rr=Math.random();if(rr<.3&&visOrbs().length){const o=rnd(visOrbs()),p=wp(o);beam(wp(u),p,'#a3e635',400,3);pop(p);o.remove();sats--;orbCnt()}else if(rr<.5&&spStrike(wp(u))){}else if(rr<.58&&issHit(wp(u))){}else{const t=anyTarget({orbit:true});if(t)zap(wp(u),t,'#a3e635')}await sleep(reduce?0:250)}await sleep(reduce?0:1100)}
   M=document.createElement('div');M.className='ufo mom';M.innerHTML=UFO;M._hp=16;spc.appendChild(M);const mx=Wd.w*.45;log('👽 the MOTHERSHIP arrives','#ef4444');S.siren(3);
   await go(M,[{transform:`translate(${Wd.w*.45}px,-140px) scale(3)`},{transform:`translate(${mx}px,40px) scale(3)`}],reduce?1:3000,'ease-out');
   if(!M._down){log('⚡ the mothership is charging a massive shot…','#ef4444');const glow=M.animate([{filter:'drop-shadow(0 0 2px #a3e635)'},{filter:'drop-shadow(0 0 26px #a3e635) brightness(1.8)'}],{duration:reduce?1:3500,fill:'forwards'});await sleep(reduce?0:3600);glow.cancel();
@@ -691,31 +727,36 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
     if(o.res==='shot')log('🛡️ the defences broke up the charge shot in mid-air!','#22c55e');
     else if(o.res==='dome'){while(shp>0)shieldHit(o.p);log('💥 the charge shot emptied the shield and blew the dome!','#ef4444');const g=rnd(gens());if(g){await sleep(700);hurt(g,3)}}
     else{pop(o.p);wd.animate([{translate:'0 0'},{translate:'6px -3px'},{translate:'-6px 3px'},{translate:'0 0'}],{duration:300,iterations:3});if(isDef(b))hurt(b,6);else{await wreck(b,'the mothership charge shot');if(!b.classList.contains('main'))await collapse(b,'the mothership charge shot')}}}}}
-  for(let k=0;k<24&&M.isConnected&&!M._down;k++){if(k%4===0){const t=anyTarget({orbit:true});if(t)zap(wp(M),t,'#bef264',{hp:2})}await sleep(reduce?0:300)}
+  for(let k=0;k<24&&M.isConnected&&!M._down;k++){if(k%4===0){if(!(Math.random()<.3&&spStrike(wp(M),'#bef264',2))){const t=anyTarget({orbit:true});if(t)zap(wp(M),t,'#bef264',{hp:2})}}await sleep(reduce?0:300)}
   on=false;await gl;const pts=await Promise.all(falls);
   for(const u of [M,...fleet])if(u&&u.isConnected&&!u._down)go(u,[{opacity:1},{opacity:0,transform:'translate(-200px,-120px)'}],1800,'ease-in').then(()=>u.remove());
   if(!pts.length)log('👽 the fleet withdraws','#a855f7');await sleep(1500);
-  if(pts.length){log(`🔥 ${pts.length} alien ship${pts.length>1?'s':''} crashed into the city`,'#ef4444');await sleep(1200);await groundBattle(pts)}
+  invOn=false;if(GB){GB.hold=false;if(pts.length>1)log(`🔥 ${pts.length} alien ships came down in the city · the ground fight goes on`,'#ef4444');await GB.done}
   healAll();setTimeout(shieldDown,3000)}
  async function alien(){if(!spc)return;const u=document.createElement('div');u.className='ufo';u.innerHTML=UFO;spc.appendChild(u);const hx=Wd.w*.42;S.siren(3);
   log('👽 an unknown object is entering orbit','#a855f7');await go(u,[{transform:`translate(${Wd.w+40}px,10px)`},{transform:`translate(${hx}px,44px)`}],3200,'cubic-bezier(.2,.7,.3,1)');
   const mc=lotEl&&lotEl.querySelector('.mcc');if(mc)mc.classList.add('alert');
-  const zapG=(p)=>beam(wp(u),p,'#a3e635',600,8);
+  let abd=null;const zapG=(p)=>beam(wp(u),p,'#a3e635',600,8);
   for(const o of visOrbs().sort(()=>Math.random()-.5).slice(0,MOB()?4:6)){const p=wp(o);zapG(p);await sleep(260);pop(p);o.remove();sats--;orbCnt();await sleep(300)}
   log('👽 it is shooting our satellites down','#ef4444');const el=spc.querySelector('.iss');
   if(el&&iss>1){const p=wp(el);zapG(p);await sleep(300);pop(p);const m=wdEl('wcap',p.x,p.y);go(m,[{transform:'none'},{transform:'translate(70px,30px) rotate(200deg)',opacity:0}],2600).then(()=>m.remove());iss--;drawISS();log('💥 a module was torn off the ISS','#ef4444');await sleep(900)}
   const el2=spc.querySelector('.iss');if(el2){el2.classList.add('cmd');log('🛰️ the ISS takes command: coordinating every defence from orbit','#fde047');await sleep(1200)}
   if(!domeOn()&&Math.random()<.6){const ped=rnd([...wd.querySelectorAll('.ped')].filter(p=>p.isConnected&&!p.classList.contains('sold')));if(ped){const q=wp(ped);log('👽 it dives into the street, tractor beam on, '+rnd(['collecting human samples','studying how we commute','it wants to learn about bakso','looking for the person who runs this server']),'#a855f7');
    await go(u,[{transform:`translate(${hx}px,44px)`},{transform:`translate(${q.x-30}px,${Math.max(20,Wd.h-q.y-170)}px)`}],1800,'ease-in-out');const bu=wdEl('beamup',q.x-22,q.y-10);bu.style.height='150px';bu.animate([{opacity:0},{opacity:1}],400);
-   bubble(ped,'😱',1600);await go(ped,[{transform:'none'},{transform:'translateY(-120px) scale(.5)',opacity:0}],1800,'ease-in');ped.remove();bu.remove();log('👽 a citizen was abducted!','#ef4444');
+   bubble(ped,'😱',1600);await go(ped,[{transform:'none'},{transform:'translateY(-120px) scale(.5)',opacity:0}],1800,'ease-in');ped.remove();abd={x:q.x};bu.remove();log('👽 a citizen was abducted!','#ef4444');
    await go(u,[{transform:`translate(${q.x-30}px,${Math.max(20,Wd.h-q.y-170)}px)`},{transform:`translate(${hx}px,44px)`}],1500,'ease-in-out')}}
   shieldUp();await reinforce();
   const tg=victim();if(tg){if(await zap(wp(u),tg,'#a3e635'))log('👽 it fired on '+name(tg),'#ef4444');;await sleep(700)}
-  let hp=9;while(hp>0&&(allGuns().length||visOrbs().length)){const p=wp(u);const os=visOrbs().slice(0,3);os.forEach(o=>beam(wp(o),p,'#38bdf8',350,2));if(os.length&&hp===9)log('🛰️ the sadamsats open fire on the object','#38bdf8');if(allGuns().length)await fire(allGuns(),p);else await sleep(500);u.classList.remove('hit');void u.offsetWidth;u.classList.add('hit');hp--;await sleep(450);
-   if(hp%3===0){const t=anyTarget({orbit:true});if(t){zap(wp(u),t,'#a3e635',{dmg:2});log('👽 it fights back')}}}
-  log('👽 the object is damaged and retreats','#a855f7');const p=wp(u);for(let i=0;i<4;i++)dust(p.x,p.y,1,.8,'#475569');
-  await go(u,[{transform:`translate(${hx}px,44px)`},{transform:`translate(-120px,-40px) rotate(-20deg)`}],1800,'ease-in');u.remove();
-  if(tg&&tg.classList.contains('fire'))await douse(tg);if(el2)setTimeout(()=>el2.classList.remove('cmd'),3000);if(mc)mc.classList.remove('alert');setTimeout(shieldDown,2500);healAll();
+  u._hp=MOB()?7:9;let told=0;while(u._hp>0&&(allGuns().length||visOrbs().length||spGun())){const p=wp(u);const os=visOrbs().slice(0,3);os.forEach(o=>beam(wp(o),p,'#38bdf8',350,2));if(os.length&&!told++)log('🛰️ the sadamsats open fire on the object','#38bdf8');if(allGuns().length)await fire(allGuns(),p);else await sleep(500);spShoot(u,true);u.classList.remove('hit');void u.offsetWidth;u.classList.add('hit');if(Math.random()<.85)u._hp--;await sleep(450);
+   if(u._hp>0&&u._hp<=3&&Math.random()<.3)break;
+   if(u._hp>0&&u._hp%3===0){if(!(Math.random()<.35&&spStrike(wp(u)))){const t=anyTarget({orbit:true});if(t)zap(wp(u),t,'#a3e635',{dmg:2})}log('👽 it fights back')}}
+  const end=()=>{if(tg&&tg.classList.contains('fire'))douse(tg);if(el2)setTimeout(()=>el2.classList.remove('cmd'),3000);if(mc)mc.classList.remove('alert');setTimeout(shieldDown,2500);healAll()};
+  if(u._hp<=0){log('💥 the object is hit hard and falls out of the sky!','#ef4444');const s0=wp(u);u.getAnimations().forEach(a=>a.cancel());u.remove();const gx=Math.max(60,Math.min(Wd.w-60,s0.x+(Math.random()-.5)*160)),w=await fallShip(s0,gx,false);let r=null;
+   if(abd){r=pedAt(gx+24);bubble(r,'🙌',2400);log('🙌 the abducted citizen crawls out of the wreck, shaken but unhurt','#22c55e');await sleep(reduce?0:1800)}
+   end();await groundBattle([{x:gx,n:MOB()?1:2,w}]);if(r&&r.isConnected)walkOff(r)}
+  else{log('👽 the object is damaged and retreats','#a855f7');const p=wp(u);for(let i=0;i<4;i++)dust(p.x,p.y,1,.8,'#475569');
+   if(abd){const r=pedAt(abd.x);r.style.opacity=0;go(r,[{opacity:0},{opacity:1}],700);bubble(r,'😵',2200);log('👽 it beams the abducted citizen back down before it runs','#a855f7');walkOff(r)}
+   await go(u,[{transform:`translate(${hx}px,44px)`},{transform:`translate(-120px,-40px) rotate(-20deg)`}],1800,'ease-in');u.remove();end()}
   log(`✅ ISS command: all stations, stand down · ${sats} sadamsats left, the next launches refill the orbit`)}
  // ---------- new city events
  EVENTS.push(
@@ -1170,7 +1211,19 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   try{for(const t of [`🔧 the crew cuts away the damaged panel on the ${m.n}`,'🔩 new panel bolted on, seals and cables checked',`✅ ${m.n}: back online`]){log(t);await sleep(reduce?0:1700)}}finally{clearInterval(iv);a.remove();spArm(sp,null)}
   g.classList.remove('dmg');spHP[k]=SP_HP;S.chime();if(!spDown())log('🟢 every module is green · shuttle flights resume','#22c55e')}
  // damage from outside an event (aliens, later) gets fixed by the next free crew
- setInterval(()=>{if(!vis||document.hidden||spEv||!spc)return;const sp=spport(),g=sp&&sp.querySelector('g.dmg,g.lost');if(!g||g._fix)return;g._fix=1;spRepair(g.dataset.p).finally(()=>{g._fix=0})},15000);
+ setInterval(()=>{if(!vis||document.hidden||spEv||!spc||GB||invOn||spc.querySelector('.ufo'))return;const sp=spport(),g=sp&&sp.querySelector('g.dmg,g.lost');if(!g||g._fix)return;g._fix=1;spRepair(g.dataset.p).finally(()=>{g._fix=0})},15000);
+ // ---------- the spaceport in an alien attack: a target, a small laser turret, a lifeboat for the passengers
+ let spEvT=-1e9,spTold2=-1e9;
+ function spEvac(){const sp=spport(),pad=wd.querySelector('.pad');if(!sp||!pad||performance.now()-spEvT<60000)return;spEvT=performance.now();log('🧑‍🚀 spaceport: passengers board the lifeboat and head down to the pad','#38bdf8');
+  const a=spPt(sp,80,48),b={x:X(+pad.dataset.x)+24,y:40},e=wdEl('evac',a.x,a.y);go(e,[{transform:'none',opacity:1},{transform:`translate(${b.x-a.x}px,${a.y-b.y}px)`,opacity:1,offset:.92},{transform:`translate(${b.x-a.x}px,${a.y-b.y}px)`,opacity:0}],reduce?1:5200,'cubic-bezier(.4,0,.6,1)').then(()=>{e.remove();if(pad.isConnected){const p=pedAt(b.x);bubble(p,'😮‍💨',1800);walkOff(p)}})}
+ // an alien beam hits one working module of the spaceport
+ function spStrike(from,c='#a3e635',n=1){const sp=spport();if(!sp||spBld||!sp.classList.contains('open'))return false;const ks=spOn(sp,Object.keys(SPM));if(!ks.length)return false;const k=rnd(ks),m=SPM[k];beam(from,spPt(sp,m.x,m.y),c,600,6);setTimeout(()=>spHit(k,n,'an alien beam'),300);log(`👽 it fires on the spaceport's ${m.n}`,'#ef4444');setTimeout(spEvac,1600);return true}
+ // an alien beam tears a module off the ISS
+ function issHit(from){const el=spc&&spc.querySelector('.iss');if(!el||iss<=1)return false;const p=wp(el);beam(from,p,'#a3e635',600,7);setTimeout(()=>{pop(p);const m=wdEl('wcap',p.x,p.y);go(m,[{transform:'none'},{transform:'translate(70px,30px) rotate(200deg)',opacity:0}],2600).then(()=>m.remove());iss--;drawISS()},300);log('💥 a module was torn off the ISS','#ef4444');return true}
+ // the hub's small laser turret works while the core module is up
+ const spGun=()=>{const sp=spport();return!!sp&&!spBld&&sp.classList.contains('open')&&spOn(sp,['core']).length>0};
+ function spShoot(u){if(!u||!u.isConnected||!spGun())return;const now=performance.now();if((u._spc||0)>now)return;u._spc=now+1400+Math.random()*600;const sp=spport();if(now-spTold2>60000){spTold2=now;log('🛰️ the spaceport turret engages','#f472b6')}
+  const t=sp.querySelector('.spt');if(t)t.animate([{opacity:1},{opacity:.4},{opacity:1}],220);beam(spPt(sp,66.5,32),wp(u),'#f472b6',300,3);if(Math.random()<.7){u._hp--;u.animate([{filter:'brightness(3)'},{filter:'none'}],160)}}
  async function spRun(f){const sp=spport();if(!spOk())return;spEv=true;try{await f(sp)}finally{spEv=false;sp.classList.remove('alarm','fold','dim','thr','hkd')}}
  // a passenger shuttle to the spaceport; ab makes the first approach abort and retry from the hold point
  async function spShuttle(ab){const sp=spport();if(!sp||spDown())return;padBusy=true;emit('launch',{kind:'shuttle'});try{log('🧑‍🚀 spaceport shuttle · 6 passengers walk out to the pad','#38bdf8');const pad=wd.querySelector('.pad'),x=pad?X(+pad.dataset.x):Wd.w*.8;
