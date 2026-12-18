@@ -17,7 +17,7 @@ const roles=['Backend Engineer','System Architect','AI Agent Builder','Technolog
 import('./hero-scene.js').then(m=>m.default({$,reduce})).catch(()=>{document.querySelector('.hero').classList.add('no3d');window.__ready=true});
 const cl=v=>Math.min(1,Math.max(0,v));
 let flipSrc=null,flipPend=null,flipAt=0,flipAn=null;// project panel flip (see flipIn)
-// ---- voxel layer (voxel-fx.js, shares the three.js chunk): the intro on each arrival from outside the site, cube shapes behind the sections, the burst on the way to the playground
+// ---- voxel layer (voxel-fx.js, shares the three.js chunk): the intro on the first page of a visit (Intro.astro has the rules), cube shapes behind the sections, the burst on the way to the playground
 {const ov=$('m3i'),drop=()=>{if(!ov||!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>{ov.remove();document.documentElement.classList.remove('m3i-on')},550)};
  if(reduce)drop();else import('./voxel-fx.js').then(m=>{if(!m.default({reduce}))drop()}).catch(drop)}
 
@@ -157,6 +157,11 @@ $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();apply()};apply();
 (()=>{const tm=document.querySelector('.term'),ty=tm.querySelector('.typ'),s=ty.dataset.t;
  const go=()=>{if(reduce){ty.textContent=s;tm.classList.add('on');return}let k=0;const t=setInterval(()=>{ty.textContent=s.slice(0,++k);if(k>=s.length){clearInterval(t);tm.classList.add('on');tm.querySelectorAll('.tr').forEach((r,j)=>r.style.transitionDelay=j*120+'ms')}},38)};
  new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();go()}},{threshold:.4}).observe(tm)})();
+// ---- section links land below the fixed nav and, when the music pill was dragged to the top of the screen, below the pill too
+{const pl=$('mpPill'),nv=document.querySelector('nav'),root=document.documentElement;let q=0;
+ const pad=()=>{q=0;let t=(nv?nv.getBoundingClientRect().bottom:56)+10;if(pl&&!pl.hidden&&getComputedStyle(pl).display!=='none'){const r=pl.getBoundingClientRect();if(r.height&&r.top<innerHeight*.35)t=Math.max(t,r.bottom+12)}root.style.scrollPaddingTop=Math.round(t)+'px'};
+ const later=()=>{if(!q)q=requestAnimationFrame(pad)};pad();addEventListener('resize',later);
+ if(pl)new MutationObserver(later).observe(pl,{attributes:true,attributeFilter:['style','hidden','class']})}
 // ---- projects ring: real screenshots on a CSS 3D carousel, drag to spin, tap to open; paused offscreen
 (()=>{const box=$('p3d'),ring=$('ring');const L=P.map((p,i)=>({p,i,m:p.media.find(m=>m.kind==='web'||m.kind==='design')||p.media.find(m=>m.kind==='mobile')})).filter(x=>x.m).slice(0,12);
  if(L.length<4){box.remove();return}const n=L.length,w=ring.offsetWidth||220,R=Math.round(w/2/Math.tan(Math.PI/n))+24;
@@ -168,6 +173,8 @@ $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();apply()};apply();
  box.addEventListener('pointerdown',e=>{drag={x:e.clientX,a};moved=0;v=0});
  addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;moved=Math.max(moved,Math.abs(dx));const na=drag.a+dx*.35;v=(a-na)*.5;a=na},{passive:true});
  addEventListener('pointerup',e=>{if(!drag)return;drag=null;if(moved<6){const c=document.elementFromPoint(e.clientX,e.clientY)?.closest('.pc');if(c)open_(+c.dataset.i)}});
+ // a touch that turns into a page scroll ends in pointercancel, not pointerup: let go there too, or the ring stays held and stops turning (phones)
+ addEventListener('pointercancel',()=>{drag=null});addEventListener('blur',()=>{drag=null});
  draw()})();// ---- CV envelope: scratch the wax seal (or tap "just open it"), the flap opens, the CV slides out, then read or download
 (()=>{const btn=$('cvBtn'),box=$('cvx'),env=$('env'),cv=$('seal'),g=cv.getContext('2d');let opened=false,down=false,last=null,full=1;
  const paint=()=>{g.globalCompositeOperation='source-over';g.clearRect(0,0,140,140);const r=g.createRadialGradient(56,52,8,70,70,70);r.addColorStop(0,'#f2c66d');r.addColorStop(1,'#b7791f');g.fillStyle=r;g.beginPath();g.arc(70,70,66,0,7);g.fill();
