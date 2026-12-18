@@ -19,21 +19,37 @@ export const total = () => Object.keys(B.s).length;
 export const worlds = () => new Set(Object.keys(B.s).map(id => id.split(':')[0]));
 export const on = fn => { subs.add(fn); return () => subs.delete(fn) };
 
+// Variants of the stories (events/story.js): one pick of cast, place and ending. Kept in their own key,
+// 'sv-evvar' = { earth: ['lost kitten#1.0.2', ...] }, because there can be thousands.
+const VKEY = 'sv-evvar';
+const rdv = () => { try { const v = JSON.parse(localStorage.getItem(VKEY) || '{}'); return v && typeof v === 'object' ? v : {} } catch { return {} } };
+let V = rdv(), VS = null;
+const vset = () => VS || (VS = new Set(Object.entries(V).flatMap(([w, l]) => (l || []).map(id => w + ':' + id))));
+export const varSeen = (w, id) => vset().has(w + ':' + id);
+export const varCount = w => (V[w] || []).length;
+export function markVar(w, id) {
+  if (varSeen(w, id)) return false;
+  V = rdv(); (V[w] || (V[w] = [])).push(id); VS = null;
+  try { localStorage.setItem(VKEY, JSON.stringify(V)) } catch {}
+  return true;
+}
+
 // the kinds an unseen event shows instead of its name
 export const KIND = {
   sp: ['🪐', 'spaceport'], pad: ['🚀', 'launch pad'], mrt: ['🚇', 'rail'], sky: ['☄️', 'from the sky'],
   crowd: ['🎪', 'crowds'], city: ['🏙️', 'city life'], moon: ['🌕', 'luna-1'], mars: ['🔴', 'mars-1'],
+  wx: ['⛈️', 'weather'], road: ['🛣️', 'roads'], help: ['🚑', 'emergencies'], cal: ['📅', 'calendar'], food: ['🍜', 'food'], work: ['💼', 'work'], kids: ['🧒', 'families'], pets: ['🐾', 'animals'],
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// draws the book into el. tabs: [{ w, icon, name, list: [{ k, n, kind, i? }] }]. Long lists draw 60 rows at a time
+// draws the book into el. tabs: [{ w, icon, name, list: [{ k, n, kind, i? }], vt? (variants in all) }]. Long lists draw 60 rows at a time
 // and add the next 60 as the visitor scrolls near the end, so even a list of thousands opens at once.
 export function render(el, tabs, cur) {
   cur = tabs.find(t => t.w === cur) ? cur : tabs[0].w;
   const t = tabs.find(x => x.w === cur), got = t.list.filter(e => seen(t.w, e.k)).length;
   const all = tabs.reduce((a, x) => a + x.list.length, 0), allGot = tabs.reduce((a, x) => a + x.list.filter(e => seen(x.w, e.k)).length, 0);
   el.innerHTML = `<div class="eb-tabs" role="tablist">${tabs.map(x => `<button type="button" role="tab" data-eb="${x.w}" aria-selected="${x.w === cur}">${x.icon} ${esc(x.name)}<small>${x.list.filter(e => seen(x.w, e.k)).length}/${x.list.length}</small></button>`).join('')}</div>
-<div class="eb-sum"><span>${got} of ${t.list.length} seen here · ${allGot}/${all} in all</span><i style="--p:${t.list.length ? got / t.list.length : 0}"></i></div>
+<div class="eb-sum"><span>${got} of ${t.list.length} seen here · ${allGot}/${all} in all${t.vt ? ` · <b title="one pick of cast, place and ending">${varCount(t.w).toLocaleString('en')}/${t.vt.toLocaleString('en')} variants</b>` : ''}</span><i style="--p:${t.list.length ? got / t.list.length : 0}"></i></div>
 <ol class="eb-list" role="tabpanel"></ol>`;
   const ol = el.querySelector('.eb-list');
   // seen first, newest first, then the rest

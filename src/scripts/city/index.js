@@ -4,6 +4,8 @@ import {quips,TECH,WK,PERSON,BAKSO,MTN,KAMPUNG,CAR,MOTO,MIXER,DIG,TREE,BIRD,STG,
 import {newCrew,setCrew,crewLine,flown} from '../crew.js';
 import {lim,measure} from '../events/perf.js';
 import * as eng from '../events/engine.js';
+import {play,fits,randVar,varId,variants,PLACES} from '../events/story.js';
+import {varSeen} from '../events/book.js';
 export default function({$,reduce}){
 // ---- footer: a tiny server rack that sleeps until you reach the bottom, then boots; tap it to ping
 (()=>{const ft=document.querySelector('.ft'),rk=$('rack'),L2=$('ftL2'),L3=$('ftL3'),up=$('ftUp'),t0=Date.now();let on=false;
@@ -371,19 +373,42 @@ export default function({$,reduce}){
    for(let i=0;i<2;i++){walkOff(pedAt(x+30));await sleep(300)}log('🚌 the city bus stops by the data hall');await move(b,Wd.w+20,150);b.remove()}],
   ['home time',h=>life>=4&&h>=17&&h<18.5,async()=>{const bs=anyB();if(!bs.length)return;log('🏠 office hours over, everyone heads home');for(let i=0;i<10;i++){const p=pedAt(doorX(rnd(bs)));walkOff(p);await sleep(300)}}]];
  {const i=EVENTS.findIndex(e=>e[0]==='ISS hacked (old)');if(i>=0){issHackFn=EVENTS[i][2];EVENTS.splice(i,1)}}
- if(location.hash==='#evtest')window.__ev={st:()=>({c:crashes,b:busy,l:life}),list:()=>EVENTS.map(e=>e[0]),run:async n=>{const e=EVENTS.find(x=>x[0]===n);await runEv(e,true)},set:(l,h)=>{life=l;clock=h*60;dayTick(0)},adv:m=>{for(let i=0;i<m;i+=30)dayTick(Math.min(30,m-i))},d:()=>({day,h:hr()})};
+ if(location.hash==='#evtest')window.__ev={stories:()=>loadSt().then(l=>l.map(s=>s.k)),story:async(k,v,fast)=>{await loadSt();const s=STN[k];if(!s)return;turbo=!!fast;try{await runSt(s,v)}finally{turbo=false}},st:()=>({c:crashes,b:busy,l:life}),list:()=>EVENTS.map(e=>e[0]),run:async n=>{const e=EVENTS.find(x=>x[0]===n);await runEv(e,true)},set:(l,h)=>{life=l;clock=h*60;dayTick(0)},adv:m=>{for(let i=0;i<m;i+=30)dayTick(Math.min(30,m-i))},d:()=>({day,h:hr()})};
  const EVB={rainbow:async()=>{const r=put('rbow eg','',300,120);log('🌈 a rainbow after the rain');await sleep(7000);done(r)}};
  // events: a quick roll every 12 s; ones that ran recently are less likely, ones that never ran get a push
  const seen={},recent=[];
- const act=new Map(),TAG=n=>/^spaceport:/.test(n)?'sp':/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls|shuttle|Moon mission|Mars mission/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|museum|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
+ const STN={};
+ const act=new Map(),TAG=n=>STN[n]?'st:'+(STN[n].kd||'city'):/^spaceport:/.test(n)?'sp':/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls|shuttle|Moon mission|Mars mission/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|museum|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
  const canRun=n=>act.size<lim().active&&![...act.values()].includes(TAG(n));
+ // ---------- stories (events/story.js): the small scenes from the event packs, loaded once the city has life
+ const PACKS=[()=>import('../events/packs/pack-earth-1.js')];
+ let ST=[],stLoad=null;const loadSt=()=>stLoad||(stLoad=Promise.all(PACKS.map(f=>f().then(m=>m.default.list).catch(()=>[]))).then(ls=>{ST=ls.flat();ST.forEach(s=>STN[s.k]=s);return ST}));
+ const LOOK=[[/police|officer/,'#1e3a8a','#1e3a8a'],[/nurse|medic|doctor/,'#f8fafc','#e5e7eb'],[/student|pupil/,'#f8fafc','#7f1d1d'],[/courier|ojol|driver|rider/,'#16a34a'],[/satpam|guard/,'#1e293b','#1e293b'],[/chef|cook|vendor|seller|baker/,'#f8fafc'],[/engineer|worker|builder/,'#f97316'],[/tourist/,'#f472b6'],[/runner|athlete/,'#ef4444']];
+ const toneC={warn:'#f59e0b',good:'#22c55e',bad:'#ef4444'};
+ const VEHS={police:['car',CAR,'#1e3a8a','🚓'],ambulance:['car',CAR,'#f8fafc','🚑'],taxi:['car',CAR,'#facc15','🚕'],ojol:['moto',MOTO,'#16a34a','🛵'],van:['van',VAN,'#e2e8f0','🚐'],firetruck:['car',CAR,'#dc2626','🚒'],bus:['car',CAR,'#0ea5e9','🚌']};
+ const SH={get W(){return Wd.w},place:n=>X((PLACES.earth[n]||PLACES.earth.street)[0]),
+  ped:(x,l='')=>{const p=pedAt(x);for(const [re,c,pn] of LOOK)if(re.test(l)){p.style.setProperty('--c',c);if(pn)p.style.setProperty('--p',pn);break}
+   if(/grand|elder|old /.test(l))p.style.setProperty('--hr','#d1d5db');if(/kid|child|boy|girl|toddler/.test(l)){const b=p.querySelector('.bd');if(b)b.style.cssText+='scale:.72;transform-origin:50% 100%'}return p},
+  move:(e,x,sp)=>move(e,x,sp),off:(e,now)=>now?done(e,400):e.classList.contains('car')||e.classList.contains('moto')||e.classList.contains('van')?move(e,Wd.w+40,130).then(()=>e.remove()):walkOff(e),
+  say:(e,t,ms)=>bubble(e,t,ms),log:(t,k)=>log(t,toneC[k]),wait:ms=>sleep(ms),
+  crowd:(n,x)=>{const g=[];for(let i=0;i<Math.min(n,lim().people>40?10:6);i++){const p=pedAt(i%2?-30:Wd.w+10);g.push(p);move(p,x-50+Math.random()*100,55)}return g},
+  talk:(g,es)=>talk(g,es,3,1400),bye:g=>bye(g),
+  vehicle:async(k,x)=>{const [c,h,col,em]=VEHS[k]||VEHS.taxi,e=actor(c,h,Wd.w+20,16);e.style.setProperty('--c',col);bubble(e,em,2600);await move(e,x,150);return e},
+  fx:k=>{try{if(k==='rain'){const r=document.createElement('div');r.className='rain';wd.appendChild(r);setTimeout(()=>r.classList.add('on'),30);S.rain(1);setTimeout(()=>{r.classList.remove('on');S.rain(0);setTimeout(()=>r.remove(),1000)},9000)}
+   else if(k==='dark'){wd.classList.add('dark');setTimeout(()=>wd.classList.remove('dark'),2500)}else if(k==='flash')wd.animate([{filter:'brightness(2)'},{filter:'none'}],260);
+   else if(k==='shake')wd.animate([{translate:'0 0'},{translate:'3px 0'},{translate:'-3px 0'},{translate:'0 0'}],{duration:420,iterations:2});else if(k==='confetti')dust(Wd.w/2,60,8,1.4,'#f472b6');
+   else if(k==='siren')S.siren(2);else if(S[k])S[k]()}catch{}},
+  chain:k=>{const s=STN[k];if(s)setTimeout(()=>{if(vis&&canRun(k)&&fits(s,stCtx()))runSt(s)},15000)}};
+ const stCtx=()=>({h:hr(),d:day%7,life,cal:eng.cal()});
+ function runSt(s,v){v=v||randVar(s,'earth',id=>varSeen('earth',id));const id=varId(s,v);return runEv([s.k,()=>1,async()=>{await play(s,v,SH);emit('story',{k:s.k,id})}])}
  // an event that has to wait its turn shows up as "queued" in the HUD until it starts
  let qN=0;async function waitTurn(n,ms){if(canRun(n))return true;qN++;emit('queue',{q:qN});const t0=Date.now();try{while(!canRun(n)&&Date.now()-t0<ms)await sleep(400)}finally{qN--;emit('queue',{q:qN})}return canRun(n)}
  const evMo=new MutationObserver(ms=>{if(!act.size)return;for(const m of ms)for(const x of m.addedNodes)if(x.nodeType===1&&(x.classList.contains('ac')||x.classList.contains('tech')))evBorn.push(x);if(evBorn.length>40)evBorn=evBorn.filter(x=>x.isConnected);chipUp()});evMo.observe(wd,{childList:true});evMo.observe(ft,{childList:true});
  async function showEv(){const ns=evBorn.filter(x=>x.isConnected&&x.getBoundingClientRect().width);if(!ns.length)return;if(!ft.classList.contains('big'))await focus();const t=[...ns].reverse().find(x=>x.getBoundingClientRect().width>=24)||ns[ns.length-1],mid=()=>{const q=t.getBoundingClientRect(),r=site.getBoundingClientRect();return q.left+q.width/2-(r.left+r.width/2)};zoomTo(Math.max(Wd.z,Math.min(1.8,zmax())),t.getBoundingClientRect().left+t.getBoundingClientRect().width/2);await new Promise(f=>setTimeout(f,340));if(t.isConnected)panBy(mid());const sw=site.clientWidth||ft.clientWidth;emit('evshow',{n:ns.length,off:Math.round(mid()),edge:Wd.px<1||Wd.px>sw*(Wd.z-1)-1})}
  L3.addEventListener('click',e=>{if(e.target.closest('.evgo'))showEv()});
  async function runEv(e,prep){const n=e[0];act.set(n,TAG(n));busy=evOn=true;if(act.size===1)evBorn=[];try{if(prep)await prepFor(e);await e[2]()}catch(err){if(location.hash==="#evtest")console.error(err)}finally{act.delete(n);busy=evOn=act.size>0;if(!act.size){evBorn=[];L3.querySelector('.evgo')?.remove()}emit('event',{name:n})}}
- setInterval(async()=>{if(!vis||reduce||life<3||document.hidden||act.size>=lim().active)return;measure();if(Math.random()<(act.size?.55:.2))return;const h=hr(),d=day%7,ok=EVENTS.filter(e=>!/^cheat/.test(e[0])&&canRun(e[0])&&e[1](h,d));if(!ok.length)return;
+ setInterval(async()=>{if(!vis||reduce||life<3||document.hidden||act.size>=lim().active)return;measure();if(Math.random()<(act.size?.55:.2))return;if(!stLoad)loadSt();if(ST.length&&Math.random()<.55){const cx=stCtx(),c=ST.filter(s=>canRun(s.k)&&fits(s,cx));if(c.length){const it=eng.pick('earth-st',c.map(s=>({k:s.k,w:s.w,kind:s.kd,cool:s.cool,rare:s.rare,s})));if(it){eng.drawn('earth-st',it.k,{n:ST.length,kind:it.kind,cool:it.cool});runSt(it.s);return}}}
+  const h=hr(),d=day%7,ok=EVENTS.filter(e=>!/^cheat/.test(e[0])&&canRun(e[0])&&e[1](h,d));if(!ok.length)return;
   const W0=WEIGHT;const e=(()=>{const w=ok.map(x=>(W0[x[0]]?W0[x[0]](h,d):1)*(recent.includes(x[0])?.15:1)*eng.factor('earth',x[0])),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i]}return ok[ok.length-1]})();
   seen[e[0]]=1;eng.drawn('earth',e[0],{n:EVENTS.length-7});recent.push(e[0]);if(recent.length>6)recent.shift();runEv(e)},12000);
  // safety net: anything still burning with nobody on it gets a fire truck
@@ -1461,6 +1486,7 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  const when=e=>{try{return !!e[1](hr(),day%7)}catch{return false}};
  ft._city={STG,stage:()=>crashes,life:()=>life,sats:()=>sats,time:()=>$('clk')?.textContent||'',busy:()=>busy||evOn,people:()=>wd.querySelectorAll('.ac.ped').length,god:()=>god,
   goTo:n=>goTo(n),log,fit,zoom:z=>z==null?Wd.z:zoomTo(z),zmax,pan:dx=>panBy(dx),
+  stories:()=>loadSt().then(l=>l.map(s=>({k:s.k,i:s.i,kind:s.kd||'city',v:variants(s)}))),
   all:()=>EVENTS.filter(e=>!/^cheat|\(old\)/.test(e[0])).map(e=>[e[0],TAG(e[0])]),
   events:()=>EVENTS.filter(e=>!/^cheat|\(old\)/.test(e[0])&&when(e)).map(e=>e[0]),
   run:async n=>{const e=EVENTS.find(x=>x[0]===n);if(!e||!when(e))return false;if(!await waitTurn(n,120000))return false;await runEv(e);return true},

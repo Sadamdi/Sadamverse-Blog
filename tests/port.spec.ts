@@ -71,6 +71,8 @@ test('new build loads with no script errors and no sideways scroll', async ({ pa
 
 test('new build renders the same content as the live version', async ({ browser }, testInfo) => {
   test.skip(!OLD, 'OLD_DIR not set');
+  // two full loads, a scroll through each and 16 screenshots: on a shared CI runner this alone can pass two minutes
+  test.setTimeout(240_000);
   const ctx = await browser.newContext(testInfo.project.use);
   const a = await ctx.newPage();
   await open(a, OLD);
