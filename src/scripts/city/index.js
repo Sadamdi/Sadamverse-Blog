@@ -247,7 +247,7 @@ export default function({$,reduce}){
    if(!spTold){spTold=1;log('ℹ️ the spaceport is a passenger hub: shuttles dock here and people change to the Mars line. The ISS is the research lab','#7dd3fc')}
    const g=[0,1,2,3,4,5].map(k=>pedAt(x-150-k*14));await Promise.all(g.map((p,k)=>move(p,x-10+k*3,90)));g.forEach(p=>p.remove());const sh=await dockFlight(sp);log('🪐 passengers walk into the ring · next stop Mars');await sleep(3500);
    log('🛬 undocking · the shuttle flies back to the pad');await undockFlight(sp,sh)}finally{padBusy=false}}],
-  ['Mars shuttle',()=>life>=11&&!spBld&&!!spport(),async()=>{const sp=spport();log('🔴 Mars shuttle leaves the spaceport · region mars-1 gets a fresh rack','#ef4444');await marsHop(sp);log('📡 mars-1 says hi · pong in 24 minutes')}],
+  ['Mars mission',()=>life>=11&&!spBld&&!!spport()&&day>=marsAt,marsMission,()=>{marsAt=0}],
   ['cheat: rebuild the spaceport',()=>life>=11&&!!spc,async()=>{padBusy=false;const sp=spBuild();await spBuildAll(sp);log('🪐 spaceport rebuilt, all five modules','#a855f7')}],
   ['cheat: finish the ISS',()=>life>=9,async()=>{if(!spc)return;iss=8;issDone=Date.now();drawISS(Wd.w*.4);log('🧪 cheat: the ISS is complete (8/8)','#a855f7')}],
   ['ISS hacked',()=>life>=9&&iss>=1,()=>issHack(),()=>{if(spc&&!iss){iss=3;drawISS(Wd.w*.4)}}],
@@ -371,7 +371,7 @@ export default function({$,reduce}){
  setInterval(()=>{if(!vis||reduce||life<5||!canRun('city bus'))return;const h=hr();if(h<6||h>=21||Math.random()<.5)return;runEv(EVENTS.find(x=>x[0]==='city bus'))},40000);
  // ---------- low Earth orbit: once the launch pad exists the world grows a band of space above the sky.
  // Every satellite launched stays there as a dot in a train; the ISS grows a module at a time.
- var sats=0,iss=0,spc=null,padBusy=false,spBld=false;
+ var sats=0,iss=0,spc=null,padBusy=false,spBld=false,marsAt=0;
  function space(on){if(!spc){spc=document.createElement('div');spc.className='space';spc.innerHTML='<div class="st2"></div><div class="plnt"></div><div class="hz"></div><div class="cnt"></div>';wd.insertBefore(spc,wd.querySelector('.road'))}wd.classList.toggle('sp',on);fit()}
  // ===================== egg9 ==============================================================================
  // a realistic clock for the MRT and the crowds, two-stage rocket missions with a returning booster,
@@ -488,7 +488,7 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   if(n>=8)g+='<rect x="88" y="15" width="10" height="7" rx="2" fill="#fde68a" stroke="#b45309" stroke-width=".6"/>';
   return `<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true">${g}</svg><b>ISS · ${n} module${n>1?'s':''}</b>`}
  function drawISS(x){if(!spc)return;let el=spc.querySelector('.iss');if(!iss){if(el)el.remove();orbCnt();return}if(!el){el=document.createElement('div');el.className='iss';spc.appendChild(el);if(x!=null)el.style.animationDelay=-(((x+40)/(Wd.w+80)+1)%1*150)+'s'}el.innerHTML=ISS(iss);orbCnt()}
- function resetSpace(){sats=0;iss=0;launches=0;padBusy=false;want.sentinel=false;if(spc)spc.querySelectorAll('.orb,.iss,.issm,.ufo,.sent,.spport,.shtl').forEach(e=>e.remove());wd.querySelectorAll('.aegis,.sent,.dome,.bstr,.msn,.shtl').forEach(e=>e.remove());if(spc)space(false);
+ function resetSpace(){sats=0;iss=0;launches=0;padBusy=false;marsAt=0;site.querySelectorAll('.mpan').forEach(e=>e.remove());want.sentinel=false;if(spc)spc.querySelectorAll('.orb,.iss,.issm,.ufo,.sent,.spport,.shtl').forEach(e=>e.remove());wd.querySelectorAll('.aegis,.sent,.dome,.bstr,.msn,.shtl').forEach(e=>e.remove());if(spc)space(false);
   if(lotEl){lotEl.remove();lotEl=null;lotOn=false;fit()}shp=0;lostDef.aegis=lostDef.sent=lostDef.shg=0;wd.querySelectorAll('.bld,.stn,.kantin').forEach(b=>{b._ruin=0;b._aeg=0;b.classList.remove('ruin')});mrt.wait=0;mrt.vis=[];mrt.extra=0;mrt.closed=0;mrt.down=false}
  const wp=el=>{const w=wd.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:(r.left+r.width/2-w.left)/Wd.k,y:(w.bottom-r.top-r.height/2)/Wd.k}};
  function beam(a,b,c='#22d3ee',ms=600,wd2=7){const H=Wd.h,sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','beam');sv.setAttribute('width',Wd.w);sv.setAttribute('height',H);sv.style.overflow='visible';
@@ -1100,10 +1100,47 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   else{const k=kf.map(f=>f.transform).reverse();e.style.transform=k[0];await go(e,[{transform:k[0],opacity:0},{transform:k[0],opacity:1}],400);
    setTimeout(()=>e.isConnected&&e.classList.add('burn'),2300);await go(e,[{transform:k[0]},{transform:k[1],offset:.3},{transform:k[2],offset:.65},{transform:k[3]}],3400,'ease-in-out')}
   e.remove()}
- // a shuttle leaves the spaceport for the small planet on the right of the sky
- async function marsHop(sp){if(!sp||reduce||!spc)return;const pl=spc.querySelector('.plnt'),e=document.createElement('div');e.className='shtl mars burn';e.innerHTML=SHUTTLE;
-  const sr=spc.getBoundingClientRect(),br=sp.getBoundingClientRect(),x0=(br.left-sr.left+br.width/2)/Wd.k-8,y0=(br.top-sr.top+br.height*.45)/Wd.k-14;e.style.left=x0+'px';e.style.top=y0+'px';spc.appendChild(e);const x1=pl.offsetLeft+2,y1=pl.offsetTop-6;
-  await go(e,[{transform:'rotate(90deg)'},{transform:`translate(${(x1-x0)/2}px,${(y1-y0)/2-18}px) rotate(80deg) scale(.6)`},{transform:`translate(${x1-x0}px,${y1-y0}px) rotate(70deg) scale(.15)`,opacity:.2}],6000,'ease-in-out');e.remove()}
+ // ---------- Mars mission: a crew flies up to the spaceport, boards the parked Mars ship, it tanks up at the depot
+ // and leaves when the transfer window opens. Earth and Mars line up about every 26 months, so the next window
+ // comes a few city days later. A small panel shows the ~210 day cruise, then the landing next to mars-1.
+ const MARS_DAYS=210,MARS_GAP=3;
+ function marsPanel(){let p=site.querySelector('.mpan');if(!p){p=document.createElement('div');p.className='mpan';site.appendChild(p)}p.classList.remove('edl');return p}
+ // a point on a circle orbit (degrees, counter-clockwise) inside the 64×64 diagram, sun in the middle
+ const orbPt=(r,a)=>[32+r*Math.cos(a*Math.PI/180),32-r*Math.sin(a*Math.PI/180)];
+ async function marsCruise(p){const R1=15,R2=26,A=(R1+R2)/2,C=(R2-R1)/2,B=Math.sqrt(R1*R2);
+  p.innerHTML=`<svg class="orb2" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${R1}" class="o"/><circle cx="32" cy="32" r="${R2}" class="o"/><path class="tr" d="M${32-R1} 32A${A} ${B} 0 0 0 ${32+R2} 32"/><circle cx="32" cy="32" r="3" fill="#fde047"/><circle class="e" r="2.2" fill="#38bdf8"/><circle class="m" r="1.9" fill="#ef4444"/><circle class="s" r="1.3" fill="#f8fafc"/></svg><div class="mt"><b>EARTH → MARS</b><span class="d">day 0 of ${MARS_DAYS}</span><i class="bar"><i></i></i><small>crew of 4 · Red Line 1</small></div>`;
+  const [e,m,sh,d,bar]=['.e','.m','.s','.d','.bar i'].map(q=>p.querySelector(q)),put2=(el,[x,y])=>{el.setAttribute('cx',x.toFixed(2));el.setAttribute('cy',y.toFixed(2))},
+   notes={40:'🛰️ day 40 · small course correction burn, right on track',120:'☀️ day 120 · solar storm, the crew shelters behind the water tanks for a day',196:'🔴 day 196 · Mars ahead, the crew straps in for landing'};
+  p.classList.add('on');const N=reduce?1:100;
+  for(let i=0;i<=N;i++){const t=i/N,dd=Math.round(t*MARS_DAYS),E=Math.PI+t*Math.PI;
+   // Earth moves 360° a year, Mars 360° in 687 days; the ship rides half an ellipse that touches both orbits
+   put2(e,orbPt(R1,180+dd/365*360));put2(m,orbPt(R2,360-(MARS_DAYS-dd)/687*360));put2(sh,[32-C+A*Math.cos(E)+2*C,32-B*Math.sin(E)]);
+   d.textContent=`day ${dd} of ${MARS_DAYS}`;bar.style.width=t*100+'%';for(const k in notes)if(+k<=dd&&!notes[k+'x']){notes[k+'x']=1;log(notes[k],'#7dd3fc')}
+   await sleep(reduce?0:200)}}
+ async function marsLanding(p){p.classList.add('edl');
+  p.innerHTML=`<svg class="mls" viewBox="0 0 250 64" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="250" height="64" fill="url(#msk)"/><defs><linearGradient id="msk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1917"/><stop offset="1" stop-color="#9a3412"/></linearGradient></defs><path d="M0 52Q40 46 80 51T170 49T250 50V64H0z" fill="#b45309"/><path d="M0 57Q60 53 120 57T250 56V64H0z" fill="#92400e"/><g transform="translate(196 38)"><path d="M0 14a10 10 0 0 1 20 0z" fill="#e7e5e4" stroke="#a8a29e" stroke-width=".6"/><rect x="22" y="4" width="7" height="10" fill="#16191a" stroke="#2dd4bf" stroke-width=".6"/><circle class="led" cx="25.5" cy="7" r="1.1"/><circle class="led" cx="25.5" cy="10.5" r="1.1"/><path d="M33 14V2M30 2h6" stroke="#a8a29e" stroke-width=".8"/><text x="10" y="11" text-anchor="middle" font-size="4.2" font-weight="700" fill="#57534e">mars-1</text></g></svg><div class="cap"><i class="ch"></i><i class="cp"></i><i class="fl"></i></div><b class="lbl">MARS · landing</b>`;
+  const c=p.querySelector('.cap'),W=p.clientWidth,H=p.clientHeight,ms=k=>reduce?1:k,T=(x,y)=>`translate(${x}px,${y}px)`,gx=W*.62,gy=H-22;
+  log('🔥 entry · the heat shield glows as the ship hits the thin Martian air','#f97316');c.classList.add('hot');
+  await go(c,[{transform:T(6,-14)},{transform:T(W*.3,H*.22)}],ms(3200),'ease-in');c.classList.remove('hot');
+  log('🪂 supersonic parachute out · the heat shield drops away');c.classList.add('chute');
+  await go(c,[{transform:T(W*.3,H*.22)},{transform:T(gx-8,H*.42)}],ms(3000),'ease-out');
+  log('🔥 parachute cut · landing engines on');c.classList.remove('chute');c.classList.add('burn');S.rumble&&S.rumble(2);
+  await go(c,[{transform:T(gx-8,H*.42)},{transform:T(gx,gy)}],ms(2600),'cubic-bezier(.3,.6,.4,1)');c.classList.remove('burn');
+  c.animate([{filter:'none'},{filter:'drop-shadow(0 0 6px #fdba74)'},{filter:'none'}],600);S.chime();log('✅ touchdown on Mars, a short walk from mars-1','#22c55e');
+  await sleep(reduce?0:1800);p.classList.add('live');log('📡 mars-1 is online · a ping takes about 12 minutes each way','#22c55e');await sleep(reduce?0:3500)}
+ async function marsMission(){const sp=spport();if(!sp||spBld||!sp.classList.contains('open'))return;padBusy=true;emit('launch',{kind:'shuttle'});const p0=sp.querySelector('.msh');
+  try{log('🔴 the Mars transfer window opens in a few hours · 4 crew walk out to the pad','#ef4444');const pad=wd.querySelector('.pad'),x=pad?X(+pad.dataset.x):Wd.w*.8;
+   const cr=[0,1,2,3].map(k=>{const q=pedAt(x-150-k*14);q.style.filter='grayscale(1) brightness(1.6)';return q});await Promise.all(cr.map((q,k)=>move(q,x-10+k*3,90)));cr.forEach(q=>q.remove());
+   const sh=await dockFlight(sp);await sleep(reduce?0:1200);log('🧑‍🚀 the crew floats through the dock into the Mars ship');await sleep(reduce?0:2500);
+   log('🛬 the empty shuttle undocks and flies home');await undockFlight(sp,sh);
+   log('⛽ the Mars ship tanks up from the depot · liquid oxygen and methane');sp.classList.add('fuel','hose');await sleep(reduce?0:3500);sp.classList.remove('fuel','hose');
+   log('⏱️ transfer window open · departure burn in 10 seconds','#f59e0b');await sleep(reduce?0:2000);
+   log('🔥 departure burn · Red Line 1 leaves orbit for Mars','#ef4444');S.rumble&&S.rumble(3);
+   if(p0){p0.classList.add('burn');await go(p0,[{transform:'none'},{transform:'translate(40px,-6px)',offset:.35},{transform:'translate(420px,-70px) scale(.25)',opacity:0}],reduce?1:4200,'ease-in');p0.classList.add('away');p0.classList.remove('burn')}
+   const p=marsPanel();await marsCruise(p);await marsLanding(p);
+   p.classList.remove('on');setTimeout(()=>{if(!p.classList.contains('on'))p.remove()},800);
+   marsAt=day+MARS_GAP;log(`🗓️ next Mars window in about 26 months (${MARS_GAP} city days) · a new ship is docked for it`,'#94a3b8')}
+  finally{padBusy=false;if(p0){p0.getAnimations().forEach(a=>a.cancel());p0.classList.remove('away','burn')}}}
  // build all five modules: each one is finished in the hangar, launched like any other mission and berthed by the robot arm
  // while the spaceport is being built (spBld), its flights own the pad
  async function spBuildAll(sp){spBld=true;try{sp.querySelectorAll('g[data-p]').forEach(g=>g.classList.remove('on'));sp.classList.remove('open');
@@ -1115,8 +1152,8 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   await Promise.all(crew.map((w,i)=>sleep(i*120).then(()=>move(w,X(820+i*16),85))));if(brk)await fix(brk,crew.slice(0,4),['crew: repairing '+name(brk),'crew: refitting the pad for shuttles']);
   space(true);await focus();const sp=spBuild();sp.querySelectorAll('g[data-p]').forEach(g=>g.classList.remove('on'));sp.classList.remove('open');
   await spBuildAll(sp);
-  sp.classList.add('open');log('🪐 Sadamverse Spaceport is open · a passenger hub in orbit, the ISS stays the research lab');await marsHop(sp);
-  log('🔴 shuttle away to region mars-1 · ping time 12 minutes, one way');await cheer(crew);crewLeave(crew);life=11}
+  sp.classList.add('open');log('🪐 Sadamverse Spaceport is open · a passenger hub in orbit, the ISS stays the research lab');marsAt=day;
+  log('🔴 the first Mars ship is parked at the dock · it leaves when the next transfer window opens','#ef4444');await cheer(crew);crewLeave(crew);life=11}
  // ---------- bankruptcy: only after ~10× the pings, and it cools 10× slower
  async function bankrupt(){busy=true;const bs=[...wd.querySelectorAll('.bld')];bs.forEach(b=>b.classList.add('hot'));
   for(const m of ['monitor: 3 regions at 100% CPU','finance: the electricity bill has its own electricity bill','📉 Sadamverse files for bankruptcy']){log(m,'#ef4444');await sleep(reduce?500:1100)}
