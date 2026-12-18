@@ -2,6 +2,7 @@
 // The city module (./city/) keeps the story; this file adds a HUD, coins, a small shop, achievements, a saved stage and fullscreen.
 // It talks to the city only through ft._city and the 'city' events that the city dispatches on the footer.
 import * as book from './events/book.js';
+import { progress as campaigns } from './events/campaigns.js';
 import * as perf from './events/perf.js';
 import { EVN } from './worlds/evnames.js';
 const KEY = 'city-save';
@@ -43,6 +44,9 @@ const ACH = [
   ['book10', '📖', 'Field notes', 'see 10 different events'],
   ['book50', '📚', 'Chronicler', 'see 50 different events'],
   ['book3', '🗺️', 'Three-world diarist', 'see an event on Earth, the Moon and Mars'],
+  ['camp-stars', '🚀', 'Road to the stars', 'finish the campaign from the launch pad to Mars'],
+  ['camp-out', '👽', 'Believer', 'finish the campaign about the strange lights'],
+  ['camp-home', '🏡', 'Homesick', 'finish the campaign about home, seen from far away'],
 ];
 const SHOP = [
   ['event', '🎪', 'Host an event', 20, 'pick one that fits the hour'],
@@ -158,6 +162,7 @@ export default function cityGame({ reduce }) {
     if (!book.mark(w, k)) return;
     const n = book.total(); if (n >= 10) unlock('book10'); if (n >= 50) unlock('book50');
     const ws = book.worlds(); if (ws.has('earth') && ws.has('moon') && ws.has('mars')) unlock('book3');
+    for (const p of campaigns(book.seen)) if (p.got === p.c.ch.length && !sv.ach['camp-' + p.c.id]) { unlock('camp-' + p.c.id); coins(50) }
     if (!q('[data-p=book]').hidden) paintBook();
   }
   function paintBook() {
@@ -171,7 +176,9 @@ export default function cityGame({ reduce }) {
       else if (C.wstories && !wWait[w]) wWait[w] = C.wstories(w).then(l => { wst[w] = l; paintBook() }).catch(() => {});
       tabs.push(t);
     }
-    book.render(el, tabs, bookTab);
+    // the campaigns sit over the list, one bar each, with the world of the next chapter as the only hint
+    const cps = campaigns(book.seen).map(({ c, got, next }) => `<div class="eb-sum eb-cp"><span>${c.i} ${c.n} · ${got}/${c.ch.length} · ${next ? `next chapter ${next}` : 'done ✓'}</span><i style="--p:${got / c.ch.length}"></i></div>`).join('');
+    book.render(el, tabs, bookTab, cps);
   }
   // events seen before the book existed still count as seen once they run again
 

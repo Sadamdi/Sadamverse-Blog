@@ -1,4 +1,4 @@
-// The Event Book lists every event on the three worlds and marks the ones that ran; the graphics menu switches power saver.
+// The Event Book lists every event on the three worlds and marks the ones that ran, with the campaigns on top; the graphics menu switches power saver.
 import { test, expect } from '@playwright/test';
 
 test('event book and power saver', async ({ page }) => {
@@ -14,6 +14,9 @@ test('event book and power saver', async ({ page }) => {
   const earth = page.locator('[data-eb=earth] small');
   await expect(earth).toHaveText(/^[1-9]\d*\/\d{3,}$/);
   await expect(page.locator('.eb-list li.on', { hasText: 'city bus' })).toHaveCount(1);
+  // the three campaigns sit over the list, each with its chapter count and the world of its next chapter
+  await expect(page.locator('.eb-cp')).toHaveCount(3);
+  await expect(page.locator('.eb-cp').first()).toHaveText(/Road to the stars · 0\/8 · next chapter on Earth/);
   await page.locator('[data-eb=moon]').click();
   // the Moon's 6 events, then its crew stories (worlds/stories.js) once their pack has loaded
   await expect.poll(() => page.locator('.eb-list li').count()).toBe(56);

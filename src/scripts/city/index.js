@@ -397,11 +397,13 @@ export default function({$,reduce}){
   vehicle:async(k,x)=>{const [c,h,col,em]=VEHS[k]||VEHS.taxi,e=actor(c,h,Wd.w+20,16);e.style.setProperty('--c',col);bubble(e,em,2600);await move(e,x,150);return e},
   fx:k=>{try{if(k==='rain'){const r=document.createElement('div');r.className='rain';wd.appendChild(r);setTimeout(()=>r.classList.add('on'),30);S.rain(1);setTimeout(()=>{r.classList.remove('on');S.rain(0);setTimeout(()=>r.remove(),1000)},9000)}
    else if(k==='dark'){wd.classList.add('dark');setTimeout(()=>wd.classList.remove('dark'),2500)}else if(k==='flash')wd.animate([{filter:'brightness(2)'},{filter:'none'}],260);
-   else if(k==='shake')wd.animate([{translate:'0 0'},{translate:'3px 0'},{translate:'-3px 0'},{translate:'0 0'}],{duration:420,iterations:2});else if(k==='confetti')dust(Wd.w/2,60,8,1.4,'#f472b6');
+   else if(k==='shake'){wd.animate([{translate:'0 0'},{translate:'3px 0'},{translate:'-3px 0'},{translate:'0 0'}],{duration:420,iterations:2});S.rumble(1)}else if(k==='confetti'){dust(Wd.w/2,60,8,1.4,'#f472b6');S.cheer()}
    else if(k==='siren')S.siren(2);else if(S[k])S[k]()}catch{}},
   chain:k=>{const s=STN[k];if(s)setTimeout(()=>{if(vis&&canRun(k)&&fits(s,stCtx()))runSt(s)},15000)}};
  const stCtx=()=>({h:hr(),d:day%7,life,cal:eng.cal()});
- function runSt(s,v){v=v||randVar(s,'earth',id=>varSeen('earth',id));const id=varId(s,v);return runEv([s.k,()=>1,async()=>{await play(s,v,SH);emit('story',{k:s.k,id})}])}
+ // each kind of story opens with its own short sound (S stays quiet unless the city's sound is on and in view)
+ const KSND={cal:()=>S.bell(),crowd:()=>S.cheer(),road:()=>S.horn(),help:()=>S.siren(1),wx:()=>S.thunder(),pad:()=>S.rumble(2),sp:()=>S.clank(),sky:()=>S.chime(),mrt:()=>S.chime(),food:()=>S.clank(),work:()=>S.clank(),kids:()=>S.pop(),pets:()=>S.pop()};
+ function runSt(s,v){v=v||randVar(s,'earth',id=>varSeen('earth',id));const id=varId(s,v);return runEv([s.k,()=>1,async()=>{try{KSND[s.kd]&&KSND[s.kd]()}catch{}await play(s,v,SH);emit('story',{k:s.k,id})}])}
  // an event that has to wait its turn shows up as "queued" in the HUD until it starts
  let qN=0;async function waitTurn(n,ms){if(canRun(n))return true;qN++;emit('queue',{q:qN});const t0=Date.now();try{while(!canRun(n)&&Date.now()-t0<ms)await sleep(400)}finally{qN--;emit('queue',{q:qN})}return canRun(n)}
  const evMo=new MutationObserver(ms=>{if(!act.size)return;for(const m of ms)for(const x of m.addedNodes)if(x.nodeType===1&&(x.classList.contains('ac')||x.classList.contains('tech')))evBorn.push(x);if(evBorn.length>40)evBorn=evBorn.filter(x=>x.isConnected);chipUp()});evMo.observe(wd,{childList:true});evMo.observe(ft,{childList:true});

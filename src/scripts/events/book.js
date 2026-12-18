@@ -42,13 +42,13 @@ export const KIND = {
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// draws the book into el. tabs: [{ w, icon, name, list: [{ k, n, kind, i? }], vt? (variants in all) }]. Long lists draw 60 rows at a time
+// draws the book into el, with head (HTML, e.g. the campaigns) over the list. tabs: [{ w, icon, name, list: [{ k, n, kind, i? }], vt? (variants in all) }]. Long lists draw 60 rows at a time
 // and add the next 60 as the visitor scrolls near the end, so even a list of thousands opens at once.
-export function render(el, tabs, cur) {
+export function render(el, tabs, cur, head = '') {
   cur = tabs.find(t => t.w === cur) ? cur : tabs[0].w;
   const t = tabs.find(x => x.w === cur), got = t.list.filter(e => seen(t.w, e.k)).length;
   const all = tabs.reduce((a, x) => a + x.list.length, 0), allGot = tabs.reduce((a, x) => a + x.list.filter(e => seen(x.w, e.k)).length, 0);
-  el.innerHTML = `<div class="eb-tabs" role="tablist">${tabs.map(x => `<button type="button" role="tab" data-eb="${x.w}" aria-selected="${x.w === cur}">${x.icon} ${esc(x.name)}<small>${x.list.filter(e => seen(x.w, e.k)).length}/${x.list.length}</small></button>`).join('')}</div>
+  el.innerHTML = `<div class="eb-tabs" role="tablist">${tabs.map(x => `<button type="button" role="tab" data-eb="${x.w}" aria-selected="${x.w === cur}">${x.icon} ${esc(x.name)}<small>${x.list.filter(e => seen(x.w, e.k)).length}/${x.list.length}</small></button>`).join('')}</div>${head}
 <div class="eb-sum"><span>${got} of ${t.list.length} seen here · ${allGot}/${all} in all${t.vt ? ` · <b title="one pick of cast, place and ending">${varCount(t.w).toLocaleString('en')}/${t.vt.toLocaleString('en')} variants</b>` : ''}</span><i style="--p:${t.list.length ? got / t.list.length : 0}"></i></div>
 <ol class="eb-list" role="tabpanel"></ol>`;
   const ol = el.querySelector('.eb-list');
@@ -65,5 +65,5 @@ export function render(el, tabs, cur) {
   };
   more();
   ol.onscroll = () => { if (n < rows.length && ol.scrollTop + ol.clientHeight > ol.scrollHeight - 120) more() };
-  el.querySelectorAll('[data-eb]').forEach(b => b.onclick = () => render(el, tabs, b.dataset.eb));
+  el.querySelectorAll('[data-eb]').forEach(b => b.onclick = () => render(el, tabs, b.dataset.eb, head));
 }

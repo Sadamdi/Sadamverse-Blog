@@ -12,6 +12,18 @@ const cache = {};
 export const load = w => cache[w] || (cache[w] = (PACKS[w] ? PACKS[w]() : Promise.reject()).then(m => m.default.list).catch(() => []));
 const DRONE = '<svg viewBox="0 0 30 12" width="30" height="12" aria-hidden="true"><rect x="9" y="5" width="12" height="5" rx="2" fill="#e5e7eb"/><path d="M3 3h10M17 3h10" stroke="#94a3b8" stroke-width="1.6"/><path d="M15 5V2" stroke="#94a3b8"/></svg>';
 const sleep = ms => new Promise(f => setTimeout(f, ms));
+// sounds: a radio click with each log line, a low rumble for a quake, wind for dust; only when the site's sounds are on
+// (the speaker button in the nav, localStorage 'sv-sfx'), and at most one radio click a second
+let ac = null, lastClick = 0;
+const snd = () => { if (localStorage.getItem('sv-sfx') === '0' || document.hidden) return null; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac.state === 'running' ? ac : null } catch { return null } };
+function noise(ms, f, type, vol) {
+  const c = snd(); if (!c) return;
+  const n = c.createBuffer(1, Math.ceil(c.sampleRate * ms / 1000), c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+  s.buffer = n; fl.type = type; fl.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0005, t + ms / 1000);
+  s.connect(fl).connect(g).connect(c.destination); s.start(t);
+}
+const radio = () => { const now = Date.now(); if (now - lastClick < 1000) return; lastClick = now; noise(90, 2400, 'bandpass', .05) };
 
 export default function stories(sc, { ft, reduce, n = 1 }) {
   const w = sc.w, P = PLACES[w] || {}, el = sc.el;
@@ -19,6 +31,7 @@ export default function stories(sc, { ft, reduce, n = 1 }) {
   const byK = {};
   const log = document.createElement('div'); log.className = 'wl-rlog'; log.setAttribute('aria-live', 'polite'); el.appendChild(log);
   const line = (t, k) => {
+    if (!reduce) radio();
     const p = document.createElement('p'); p.textContent = '📻 ' + t; if (k) p.className = 'wl-' + k;
     log.appendChild(p); while (log.children.length > 3) log.firstChild.remove();
     setTimeout(() => p.classList.add('wl-old'), 7000); setTimeout(() => p.remove(), 9000);
@@ -53,8 +66,8 @@ export default function stories(sc, { ft, reduce, n = 1 }) {
     vehicle: async (k, x) => { const e = k === 'rover' ? put(x + 260, ROVER(w === 'mars' ? '#fde68a' : '#e5e7eb', w === 'mars' ? '#b45309' : '#9ca3af'), 'wl-nv') : k === 'drone' ? put(x + 200, DRONE, 'wl-nv wl-fly') : put(x, CRATE, 'wl-nv wl-crate wl-drop');
       if (k === 'rover' || k === 'drone') await move(e, x, 90); else await sleep(reduce ? 0 : 2200); return e },
     fx: k => { if (reduce) return; if (k === 'dark') fxOn('wl-sdark', 2600); else if (k === 'flash') el.animate([{ filter: 'brightness(1.8)' }, { filter: 'none' }], 300);
-      else if (k === 'quake' || k === 'shake' || k === 'boom') sc.l1.animate([{ translate: '0 0' }, { translate: '3px 0' }, { translate: '-3px 0' }, { translate: '0 0' }], { duration: 380, iterations: 2, composite: 'add' });
-      else if (k === 'dust' || k === 'wind' || k === 'rain') fxOn('wl-sdust', 3500); else if (k === 'confetti' || k === 'cheer') line('🎉', 'good') },
+      else if (k === 'quake' || k === 'shake' || k === 'boom') noise(1400, 90, 'lowpass', .25), sc.l1.animate([{ translate: '0 0' }, { translate: '3px 0' }, { translate: '-3px 0' }, { translate: '0 0' }], { duration: 380, iterations: 2, composite: 'add' });
+      else if (k === 'dust' || k === 'wind' || k === 'rain') { fxOn('wl-sdust', 3500); if (w === 'mars') noise(3000, 500, 'bandpass', .06) } else if (k === 'confetti' || k === 'cheer') line('🎉', 'good') },
     chain: k => { const s = byK[k]; if (s) setTimeout(() => { if (!gone && !on && !held && fits(s, ctx(), w)) run(s) }, 15000) },
   };
   const ctx = () => { const c = eng.cal(); return { h: c.h, d: (c.dow + 6) % 7, life: n, cal: c } };
