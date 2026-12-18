@@ -85,6 +85,7 @@
 .wl-mk{position:absolute;left:50%;bottom:calc(100% + 6px);width:7px;height:7px;margin-left:-3.5px;background:#2dd4bf;transform:rotate(45deg);box-shadow:0 0 6px #2dd4bf;display:none;animation:wlMk 1.4s ease-in-out infinite}
 .wl-on>.wl-mk{display:block}
 @keyframes wlMk{50%{translate:0 -4px}}
+.wl-core{bottom:63px}.wl-core.wl-drilled svg{filter:brightness(.7)}.wl-core.wl-drilled::after{content:'';position:absolute;left:15px;top:5px;width:4px;height:4px;border-radius:50%;background:#1c0a03}.wl-off .wl-led{animation:none;opacity:.25}
 .wl-pnl.wl-dust svg{filter:sepia(.8) brightness(.62) contrast(.9)}
 .wl-run .wl-drl{stroke-dasharray:3 3;animation:wlDrl .4s linear infinite}
 @keyframes wlDrl{to{stroke-dashoffset:-6}}
