@@ -9,6 +9,7 @@
 //
 // Keys only work while the world is open, the footer is on screen and focus is not in a form field:
 // A/D or ←/→ to walk, W, ↑ or space to jump, E or Enter to use. On touch screens, buttons at the bottom corners.
+import { lim as perfLim } from '../events/perf.js';
 import { ROVER } from './art.js';
 import { W } from './scene.js';
 
@@ -105,6 +106,9 @@ export default function play(sc, { g = 160, jump = 188, reduce = false, rover = 
   // ---------- the loop
   function step(t) {
     raf = 0; if (!run || !vis || document.hidden) { last = 0; return }
+    // phones and power saver draw at 30 fps (events/perf.js): skip a frame that comes too soon
+    const fps = perfLim().fps, cap = fps < 60 ? 1000 / fps - 4 : 0;
+    if (cap && last && t - last < cap) { raf = requestAnimationFrame(step); return }
     const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
     if (st.auto) { const d = st.auto.x - st.x; st.dir = Math.sign(d) || st.dir; st.vx = Math.sign(d) * Math.min(Math.abs(d) / dt || 0, st.auto.v); if (Math.abs(d) < 2) { const a = st.auto; st.auto = null; st.vx = 0; a.done() } }
     else if (!st.locked) {
