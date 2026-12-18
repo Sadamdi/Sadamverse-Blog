@@ -728,13 +728,30 @@ nav ul a[aria-current]{color:var(--tx);text-decoration:underline;text-decoration
 .m3-vx{position:fixed;inset:0;width:100%;height:100%;z-index:57;pointer-events:none;opacity:0;transition:opacity .6s}
 .m3-vx.on{opacity:1}.m3-vx.top{z-index:401;transition:opacity .3s}
 html.m3i-on{overflow:hidden}
-.m3i{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:#0b0d0d;color:#d6dcda;font:600 15px/1.8 var(--mono);text-align:center;transition:opacity .55s;cursor:pointer}
+.m3i{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:#0b0d0d;color:#d6dcda;font:600 15px/1.8 var(--mono);text-align:center;transition:opacity .55s;cursor:pointer;overflow:hidden}
 .m3i.out{opacity:0;pointer-events:none}.m3i p{margin:0}
-.m3i>div{transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .4s}.m3i.m3go>div{transform:translateY(min(-24vh,-140px))}.m3i.out>div{opacity:0}
-.m3i-t span{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;width:0;border-right:2px solid #2dd4bf;animation:m3Type .7s steps(17) .1s forwards,m3Caret .7s step-end infinite}
-.m3i-s{color:#7d8a87;font-size:12px;opacity:0;animation:m3Fade .4s .9s forwards}
+/* the old monitor powering on: a dot, a line, then the whole screen, with faint scanlines over the log */
+.m3i::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.m3i::after{content:"";position:absolute;inset:0;pointer-events:none;background:#e7fdf8;opacity:0;transform:scale(0,.004)}
+.m3i.run::after{animation:m3Pwr .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes m3Pwr{0%{opacity:1;transform:scale(0,.004)}40%{opacity:1;transform:scale(1,.004)}70%{opacity:.3;transform:scale(1,1)}100%{opacity:0;transform:scale(1,1)}}
+.m3i-c{transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .4s}.m3i.m3go .m3i-c{transform:translateY(min(-24vh,-140px))}.m3i.out .m3i-c{opacity:0}
+.m3i-log{text-align:left;font:500 12.5px/1.65 var(--mono);color:#8fa19c;margin:0 auto 14px;width:max-content;max-width:calc(100vw - 40px);transition:opacity .5s}
+.m3i-log p{opacity:0;white-space:nowrap}.m3i-log b{color:#e7fdf8}.m3i-log em{font-style:normal;color:#2dd4bf}
+.m3i.run .m3i-log p{animation:m3Fade .01s calc(.5s + var(--i) * .11s) forwards}
+.m3i.m3go .m3i-log{opacity:.25}
+.m3i-t span{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;width:0;border-right:2px solid #2dd4bf}
+.m3i.run .m3i-t span{animation:m3Type .5s steps(17) 1.25s forwards,m3Caret .7s step-end infinite}
+.m3i-s{color:#7d8a87;font-size:12px;opacity:0}.m3i.run .m3i-s{animation:m3Fade .4s .6s forwards}
 @keyframes m3Type{to{width:17ch}}@keyframes m3Caret{50%{border-color:transparent}}@keyframes m3Fade{to{opacity:1}}
-@media print{.m3-vx,.m3i{display:none}}
+/* a reload inside the same visit: one terminal line and a bar, then the screen opens like shutters */
+.m3r{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:#0b0d0d;color:#d6dcda;font:600 13px/1.6 var(--mono);cursor:pointer}
+.m3r p{margin:0 0 10px}.m3r i{display:block;width:180px;height:3px;border-radius:2px;background:#1f2927;overflow:hidden}
+.m3r i::after{content:"";display:block;height:100%;background:#2dd4bf;transform:scaleX(0);transform-origin:0 50%}
+.m3r.run i::after{animation:m3rBar .5s .05s cubic-bezier(.4,0,.2,1) forwards}
+.m3r.out{pointer-events:none;animation:m3rOpen .38s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes m3rBar{to{transform:none}}@keyframes m3rOpen{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(50% 0 50% 0)}}
+@media print{.m3-vx,.m3i,.m3r{display:none}}
 .van{width:92px;height:39px;z-index:6}.barr{width:30px;height:14px;z-index:5}
 .van .lb{animation:vanLb .5s steps(1) infinite}.van .lb.b{animation-delay:.25s}.barr .lb{animation:vanLb .9s steps(1) infinite}@keyframes vanLb{50%{opacity:.25}}
 .evac{position:absolute;width:12px;height:7px;margin-left:-6px;border-radius:4px 4px 2px 2px;background:#fb923c;box-shadow:0 0 6px #fdba74;z-index:6}.evac::before{content:"";position:absolute;left:-4px;top:-9px;width:20px;height:10px;border-radius:10px 10px 0 0;background:#f8fafc;opacity:.9;animation:evacB 1s ease-in-out infinite alternate}@keyframes evacB{to{transform:scaleX(.85)}}

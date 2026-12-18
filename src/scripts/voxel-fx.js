@@ -1,5 +1,5 @@
 // Voxel layer: one three.js canvas of small cubes, shared by three moments.
-//  - intro: each time someone arrives from outside the site the cubes fly in and spell SADAM, then the camera pushes through them (#m3i)
+//  - intro: on the first page of a visit, after the boot log, the cubes fly in and spell SADAM, then the camera pushes through them (#m3i)
 //  - scroll: behind the sections the cubes regroup into each section's shape (stack, desk, crates, doc, rocket)
 //  - leaving for the playground: the cubes burst out from where you clicked; the playground builds a cube from them while it loads
 // It draws only while cubes move or the page scrolls, stops in hidden tabs, and main.js never loads it under reduced motion.
@@ -131,17 +131,23 @@ export default function voxelFx({ reduce }) {
    if (key === 'rocket') { const pg = document.getElementById('playground'), r = pg && pg.getBoundingClientRect(); prog = active === 'playground' && r ? Math.min(1, Math.max(0, (vh * .5 - r.top) / r.height)) : 0 }
    kick(250) }, { passive: true }) }
 
- // ---- intro: SADAM in cubes, then the camera flies through the letters into the page
+ // ---- intro: the boot log (Intro.astro) types first, then SADAM in cubes, then the camera flies through the letters into the page
  function runIntro() {
   const ov = document.getElementById('m3i'); if (!ov) return;
-  setMode('top'); canvas.classList.add('on'); group.position.set(0, 0, 0); group.rotation.set(0, 0, 0);
-  const s = Math.min(visW * .8 / 58, visH * .3 / 14); group.scale.setScalar(s);
-  ov.classList.add('m3go'); morph('text', { delay: .05, wave: .55 });
-  const t0 = performance.now() / 1000; let push = null, done = false;
+  // the log started when the overlay came on screen (window.__m3at); the cubes wait until it has typed out
+  const bootEnd = (window.__m3at || performance.now()) + (window.__m3boot || 0);
+  let t0 = 0, push = null, done = false, started = false;
+  const begin = () => { started = true; t0 = performance.now() / 1000;
+   setMode('top'); canvas.classList.add('on'); group.position.set(0, 0, 0); group.rotation.set(0, 0, 0);
+   const s = Math.min(visW * .8 / 58, visH * .3 / 14); group.scale.setScalar(s);
+   ov.classList.add('m3go'); morph('text', { delay: .05, wave: .55 }) };
   const finish = () => { if (done) return; done = true; onFrame = null; ov.remove(); document.documentElement.classList.remove('m3i-on'); cam.position.z = 60; for (let i = 0; i < N; i++)S[i] = ST[i] = 0;
    intro = false; canvas.classList.remove('on'); setMode('bg'); dispatchEvent(new Event('m3-intro')); if (active) pick(active); kick() };
-  const go = (fast) => { if (push) return; push = { t: performance.now() / 1000, d: fast ? .45 : .8 }; ov.classList.add('out') };
-  onFrame = now => { const t = now - t0; if (!push && t > 1.55) go(false);
+  // a tap during the log skips straight to the page; a tap once the cubes are up flies through them fast
+  const go = (fast) => { if (push) return; ov.classList.add('out'); if (!started) { push = { skip: 1 }; setTimeout(finish, 460); return } push = { t: performance.now() / 1000, d: fast ? .45 : .8 } };
+  onFrame = now => { if (push && push.skip) return;
+   if (!started) { if (now * 1000 >= bootEnd) begin(); return }
+   const t = now - t0; if (!push && t > 1.55) go(false);
    if (push) { const p = Math.min(1, (now - push.t) / push.d), e = p * p * p; cam.position.z = 60 - e * 66; if (p >= 1) finish() }
    else { group.rotation.y = Math.sin(t * 1.3) * .08; group.rotation.x = Math.sin(t * .9) * .05 } };
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => go(true), { once: true, passive: true }));
