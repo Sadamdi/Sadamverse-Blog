@@ -45,13 +45,17 @@ Link previews in WhatsApp, Discord and X may still show no image, because the ho
 The host's free-plan browser check turns away the bots that build link previews, so a link to the site
 itself shows no preview in WhatsApp, Facebook, X, Telegram, Discord or LinkedIn. Share this link instead:
 
-    https://sadamdi.github.io/Sadamverse-Blog/
+    https://sadamdi.github.io/
 
-It is `share/index.html` on GitHub Pages, published by `.github/workflows/pages.yml`. It carries the same
-title, description and image as the site, and sends people straight on to the main domain
-(`SITE_DOMAIN_MAIN`). A section works too: `https://sadamdi.github.io/Sadamverse-Blog/#projects`.
+It lives in the repo Sadamdi/Sadamdi.github.io. Its `index.html` (kept by hand) carries the title, description and
+image and sends people straight on to sadamverse.wuaze.com, keeping any `#section`, so
+`https://sadamdi.github.io/#projects` works too. Each project also has its own page with its name and summary in the
+preview: `https://sadamdi.github.io/p/soko/` opens Soko's details. Those pages come from `share/index.html` and
+`share/build.mjs` here; the workflow "Project share pages" in that repo rebuilds them from main every 6 hours, or at
+once from its Actions tab.
 
-Turn it on once: Settings > Pages > Build and deployment > Source: **GitHub Actions**, then run
-"Share page" from the Actions tab. After that it republishes by itself when `share/` changes.
+The Share buttons on the site ("Share this site" in Contact, "Share link" in a project's details) hand out these
+links. A project that has no page there yet is shared as `https://sadamdi.github.io/#p/<project>`, and if
+sadamdi.github.io doesn't answer, the site's own address is shared.
 
 WhatsApp keeps a preview it has seen. To test a change, add something new to the link, like `?v=3`.

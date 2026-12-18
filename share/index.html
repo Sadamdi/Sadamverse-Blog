@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{TITLE}} | Sadamverse</title>
 <!-- Share link for Sadamverse. The site's host turns away link-preview bots, so this page carries the
-     preview tags and sends people on to the site. share/build.mjs fills it in, .github/workflows/pages.yml publishes it. -->
+     preview tags and sends people on to the site. share/build.mjs fills it in; the pages are served from sadamdi.github.io (repo Sadamdi/Sadamdi.github.io). -->
 <meta name="description" content="{{DESC}}">
 <meta name="robots" content="noindex,follow">
 <meta name="theme-color" content="#0f766e">
@@ -14,16 +14,16 @@
 <meta property="og:title" content="{{TITLE}}">
 <meta property="og:description" content="{{DESC}}">
 <meta property="og:url" content="{{URL}}">
-<meta property="og:image" content="{{SHARE}}/og-sadamverse-2.jpg">
-<meta property="og:image:secure_url" content="{{SHARE}}/og-sadamverse-2.jpg">
+<meta property="og:image" content="{{SHARE}}/{{OG}}">
+<meta property="og:image:secure_url" content="{{SHARE}}/{{OG}}">
 <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="SADAM spelled in teal voxel cubes above the name Sulthan Adam Rahmadi, Backend Engineer">
+<meta property="og:image:alt" content="{{ALT}}">
 <meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="id_ID">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{TITLE}}">
 <meta name="twitter:description" content="{{DESC}}">
-<meta name="twitter:image" content="{{SHARE}}/og-sadamverse-2.jpg">
-<meta name="twitter:image:alt" content="SADAM spelled in teal voxel cubes above the name Sulthan Adam Rahmadi, Backend Engineer">
+<meta name="twitter:image" content="{{SHARE}}/{{OG}}">
+<meta name="twitter:image:alt" content="{{ALT}}">
 <link rel="icon" href="{{SITE}}/assets/foto.png">
 <!-- Script only, no meta refresh: preview bots don't run scripts, so they stay here and read the tags
      above, while people go straight on. A #section added to the share link wins over the page's own. -->

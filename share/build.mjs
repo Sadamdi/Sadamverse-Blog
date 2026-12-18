@@ -1,8 +1,10 @@
-// Builds the share link pages for GitHub Pages into the folder given as the first argument:
+// Builds the share link pages into the folder given as the first argument:
 //   index.html          the whole site
 //   p/<project>/        one per project, with the project's name and summary in the preview, opening its details
-// Usage: SITE=https://example.com SHARE=https://user.github.io/repo node share/build.mjs _site
-// The project list and the image come from public/assets, so they stay the same as on the site.
+// Usage: SITE=https://example.com SHARE=https://user.github.io node share/build.mjs out
+// Optional: OG=<image file name at SHARE> and ALT=<its description> (default: og-sadamverse-2.jpg, copied from
+// public/assets), ROOT=0 to write only p/ (the root page of sadamdi.github.io is kept by hand).
+// The pages live on sadamdi.github.io: its workflow runs this from main and commits p/.
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +18,10 @@ if (!out || !/^https:\/\//.test(SITE) && !/^http:\/\/127\./.test(SITE) || !SHARE
   console.error('usage: SITE=https://… SHARE=https://… node share/build.mjs <out dir>'); process.exit(1);
 }
 
+const OG = process.env.OG || 'og-sadamverse-2.jpg';
+const ALT = process.env.ALT || (process.env.OG ? 'Sulthan Adam Rahmadi, Backend Engineer, Malang'
+  : 'SADAM spelled in teal voxel cubes above the name Sulthan Adam Rahmadi, Backend Engineer');
+const ROOT = process.env.ROOT !== '0';
 const tpl = readFileSync(join(root, 'share/index.html'), 'utf8');
 const ctx = { window: {} }; vm.runInNewContext(readFileSync(join(root, 'public/assets/projects.js'), 'utf8'), ctx);
 const projects = ctx.window.PROJECTS || [];
@@ -37,9 +43,9 @@ function page(dir, v) {
 }
 
 mkdirSync(out, { recursive: true });
-copyFileSync(join(root, 'public/assets/og-sadamverse-2.jpg'), join(out, 'og-sadamverse-2.jpg'));
-const base = { SITE, SHARE };
-page('.', { ...base, TYPE: 'profile', URL: SHARE + '/', HASH: '', CMD: 'sadamverse', LINK: 'Sadamverse',
+if (!process.env.OG) copyFileSync(join(root, 'public/assets/og-sadamverse-2.jpg'), join(out, 'og-sadamverse-2.jpg'));
+const base = { SITE, SHARE, OG, ALT };
+if (ROOT) page('.', { ...base, TYPE: 'profile', URL: SHARE + '/', HASH: '', CMD: 'sadamverse', LINK: 'Sadamverse',
   TITLE: 'Sulthan Adam Rahmadi (Sadamdi) · Backend Engineer',
   DESC: 'Backend engineer in Malang: Go, TypeScript, Node.js, PostgreSQL. Lead GDGOC UIN Malang 2026/2027. Projects, resume and CV.' });
 const seen = new Set();
@@ -49,4 +55,4 @@ for (const p of projects) {
   page('p/' + s, { ...base, TYPE: 'website', URL: SHARE + '/p/' + s + '/', HASH: '#p/' + s, CMD: 'sadamverse --project ' + s, LINK: p.name,
     TITLE: p.name + ' · Sadamdi', DESC: cut(p.desc || p.role || '', 200) });
 }
-console.log(`share pages: 1 + ${seen.size} projects → ${out}`);
+console.log(`share pages: ${ROOT ? 1 : 0} + ${seen.size} projects → ${out}`);
