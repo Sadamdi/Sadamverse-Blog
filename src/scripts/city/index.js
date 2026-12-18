@@ -243,11 +243,12 @@ export default function({$,reduce}){
   ['ISS module docking',()=>life>=9&&launches>=5&&iss<8,dockISS,()=>{if(launches<5)launches=5}],
   ['crewed mission',()=>life>=9&&launches>=3,()=>launch('ok','crew'),()=>{if(launches<3)launches=3}],
   ['satellite repair',()=>life>=9&&sats>0,()=>launch('ok','repair')],
-  ['spaceport shuttle',()=>life>=11&&!!spport(),async()=>{const sp=spport();padBusy=true;emit('launch',{kind:'shuttle'});try{log('🧑‍🚀 spaceport shuttle · 6 passengers walk out to the pad','#38bdf8');const pad=wd.querySelector('.pad'),x=pad?X(+pad.dataset.x):Wd.w*.8;
+  ['spaceport shuttle',()=>life>=11&&!spBld&&!!spport(),async()=>{const sp=spport();padBusy=true;emit('launch',{kind:'shuttle'});try{log('🧑‍🚀 spaceport shuttle · 6 passengers walk out to the pad','#38bdf8');const pad=wd.querySelector('.pad'),x=pad?X(+pad.dataset.x):Wd.w*.8;
    if(!spTold){spTold=1;log('ℹ️ the spaceport is a passenger hub: shuttles dock here and people change to the Mars line. The ISS is the research lab','#7dd3fc')}
    const g=[0,1,2,3,4,5].map(k=>pedAt(x-150-k*14));await Promise.all(g.map((p,k)=>move(p,x-10+k*3,90)));g.forEach(p=>p.remove());const sh=await dockFlight(sp);log('🪐 passengers walk into the ring · next stop Mars');await sleep(3500);
    log('🛬 undocking · the shuttle flies back to the pad');await undockFlight(sp,sh)}finally{padBusy=false}}],
-  ['Mars shuttle',()=>life>=11&&!!spport(),async()=>{const sp=spport();log('🔴 Mars shuttle leaves the spaceport · region mars-1 gets a fresh rack','#ef4444');await marsHop(sp);log('📡 mars-1 says hi · pong in 24 minutes')}],
+  ['Mars shuttle',()=>life>=11&&!spBld&&!!spport(),async()=>{const sp=spport();log('🔴 Mars shuttle leaves the spaceport · region mars-1 gets a fresh rack','#ef4444');await marsHop(sp);log('📡 mars-1 says hi · pong in 24 minutes')}],
+  ['cheat: rebuild the spaceport',()=>life>=11&&!!spc,async()=>{padBusy=false;const sp=spBuild();await spBuildAll(sp);log('🪐 spaceport rebuilt, all five modules','#a855f7')}],
   ['cheat: finish the ISS',()=>life>=9,async()=>{if(!spc)return;iss=8;issDone=Date.now();drawISS(Wd.w*.4);log('🧪 cheat: the ISS is complete (8/8)','#a855f7')}],
   ['ISS hacked',()=>life>=9&&iss>=1,()=>issHack(),()=>{if(spc&&!iss){iss=3;drawISS(Wd.w*.4)}}],
   ['cheat: ISS hack, crew saves it',()=>life>=9,()=>issHack('save'),()=>{if(spc&&iss<2){iss=3;drawISS(Wd.w*.4)}}],
@@ -370,7 +371,7 @@ export default function({$,reduce}){
  setInterval(()=>{if(!vis||reduce||life<5||!canRun('city bus'))return;const h=hr();if(h<6||h>=21||Math.random()<.5)return;runEv(EVENTS.find(x=>x[0]==='city bus'))},40000);
  // ---------- low Earth orbit: once the launch pad exists the world grows a band of space above the sky.
  // Every satellite launched stays there as a dot in a train; the ISS grows a module at a time.
- var sats=0,iss=0,spc=null,padBusy=false;
+ var sats=0,iss=0,spc=null,padBusy=false,spBld=false;
  function space(on){if(!spc){spc=document.createElement('div');spc.className='space';spc.innerHTML='<div class="st2"></div><div class="plnt"></div><div class="hz"></div><div class="cnt"></div>';wd.insertBefore(spc,wd.querySelector('.road'))}wd.classList.toggle('sp',on);fit()}
  // ===================== egg9 ==============================================================================
  // a realistic clock for the MRT and the crowds, two-stage rocket missions with a returning booster,
@@ -563,12 +564,12 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   const t=document.createElement('div');t.className='sent dep';t._slot=slot;t.style.left=slot*100+'%';t.innerHTML=`<i></i><b>SENTINEL${used.length?'-'+(used.length+1):''}</b>`;spc.appendChild(t);
   const sx=Wd.w*slot+17,sy=Wd.h-126;await t.animate([{transform:`translate(${P.x-sx}px,${sy-P.y}px) scale(.4)`},{transform:'none'}],{duration:reduce?1:2400,easing:'cubic-bezier(.2,.7,.3,1)'}).finished.catch(()=>{});
   log('🛰️🛡️ Sentinel in its slot, panels out, weapons free');return t}
- async function launch(kind,pay){const pad=wd.querySelector('.pad');if(!pad||reduce||!spc)return null;emit('launch',{kind});const x=+pad.dataset.x;pad._x=x;pad._w=48;pad._h=120;
+ async function launch(kind,pay){const pad=wd.querySelector('.pad');if(!pad||reduce||!spc||(spBld&&pay!=='spport'))return null;emit('launch',{kind});const x=+pad.dataset.x;pad._x=x;pad._w=48;pad._h=120;
   if(!kind){const r=Math.random();kind=r<.78?'ok':r<.86?'padfire':r<.93?'lost':'fall'}pay=pay||plan();if(pay!=='sats')kind=kind==='fall'?'ok':kind;
   padBusy=true;launches++;const N=10+(Math.random()*11|0);
-  log(`🚀 mission ${launches} · ${pay==='sats'?N+' sadamsats':pay==='iss'?'ISS '+MODS[Math.min(iss,7)]+' module':pay==='crew'?'crewed flight, 3 astronauts':pay==='repair'?'satellite servicing tug':'Sentinel defence satellite'} · rollout to the pad`,'#f59e0b');
+  log(`🚀 mission ${launches} · ${pay==='spport'?'spaceport '+SPM[spK].n:pay==='sats'?N+' sadamsats':pay==='iss'?'ISS '+MODS[Math.min(iss,7)]+' module':pay==='crew'?'crewed flight, 3 astronauts':pay==='repair'?'satellite servicing tug':'Sentinel defence satellite'} · rollout to the pad`,'#f59e0b');
   wd.querySelectorAll('.bstr,.msn').forEach(e=>e.remove());const R=put('msn eg',ROCKET2(pay),x+11,52);
-  try{log('🏗 assembly: crane stacks the booster, the upper stage, then the '+(pay==='sats'?'satellite fairing':pay==='iss'?'ISS module':'Sentinel'),'#94a3b8');
+  try{log('🏗 assembly: crane stacks the booster, the upper stage, then the '+(pay==='spport'?SPM[spK].n:pay==='sats'?'satellite fairing':pay==='iss'?'ISS module':'Sentinel'),'#94a3b8');
    const crew=hire(3,4);await Promise.all(crew.map((w,i)=>move(w,X(x)-26+i*16,110)));crew.forEach(w=>w.classList.add('weld'));
    const tw=put('eg',`<svg viewBox="0 0 30 150" width="30" height="150" aria-hidden="true"><path d="M4 150V4h22M4 20h22M4 50h22M4 80h22M4 110h22M4 140h22M26 4v146M4 20l22 30M4 80l22 30" stroke="#f59e0b" stroke-width="2" fill="none"/></svg>`,x-14,52);
    R.animate([{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(66% 0 0 0)',offset:.33},{clipPath:'inset(33% 0 0 0)',offset:.66},{clipPath:'inset(0 0 0 0)'}],{duration:4200,easing:'steps(12,end)',fill:'backwards'});
@@ -592,7 +593,7 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   await go(R,[{transform:'translate(-30px,-250px) rotate(-12deg)'},{transform:`translate(-150px,-${Wd.h-150}px) rotate(-62deg)`}],2600,'ease-out');
   R.classList.add('fo');log('fairing separation');await sleep(800);const P=wp(R.querySelector('.pl'));R.querySelector('.pl').style.visibility='hidden';
   const away=()=>{if(!R.isConnected)return;R.classList.remove('s2');go(R,[{opacity:1},{opacity:0,transform:`translate(-280px,-${Wd.h-140}px) rotate(-85deg)`}],2400).then(()=>R.remove())};if(pay!=='sats')setTimeout(away,reduce?0:1500);
-  let lost=null;if(pay==='sats')lost=await deploySats(P,N,kind==='fall');else if(pay==='iss')await dockModule(P);else if(pay==='crew')await crewFlight(P);else if(pay==='repair')await repairFlight(P);else{want.sentinel=false;await deploySentinel(P)}
+  let lost=null;if(pay==='sats')lost=await deploySats(P,N,kind==='fall');else if(pay==='iss')await dockModule(P);else if(pay==='crew')await crewFlight(P);else if(pay==='repair')await repairFlight(P);else if(pay==='spport')await spInstall(P);else{want.sentinel=false;await deploySentinel(P)}
   if(pay==='sats')away();
   await trimOrbit();
   if(lost){await sleep(800);const b=victim();const p=wp(lost);lost.remove();if(b){log('⚠️ one satellite failed to raise its orbit and is coming down','#ef4444');await crashSat(p,b)}else burnUp(p)}
@@ -1058,10 +1059,26 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  function stack(e,pad,ms){e.classList.add('stk','burn');const x=+pad.dataset.x,sm=setInterval(()=>{if(!e.isConnected||!e.classList.contains('stk')){clearInterval(sm);return}const p=wp(e);dust(p.x,Math.max(52,p.y-70),MOB()?1:2,1,'#e5e7eb')},140);
   setTimeout(()=>{const s=e.querySelector('.stg');clearInterval(sm);if(!e.isConnected||!s)return;const p=wp(s);e.classList.remove('stk');wd.querySelectorAll('.bstr').forEach(b=>b.remove());log('MECO · stage separation · the booster flips for home');boostBack(p,x)},ms)}
  function spBuild(){if(!spc)space(true);let sp=spport();if(!sp){sp=document.createElement('div');sp.className='spport';sp.innerHTML=SPPORT;spc.appendChild(sp)}sp.classList.toggle('lo',MOB());return sp}
+ // the five spaceport modules in build order: name, where the robot arm grips it (svg units), what the log says when it is berthed
+ const SPM={core:{n:'core module',x:80,y:42,t:'core module docks itself · the robot arm unfolds and the lights come on'},truss:{n:'truss and solar arrays',x:118,y:42,t:'solar arrays unroll · the spaceport has its own power'},
+  ring:{n:'habitat ring',x:104,y:30,t:'the habitat ring spins up · gravity for the passengers'},depot:{n:'fuel depot and radiators',x:94,y:60,t:'propellant tanks and radiators connected · ships can refuel here'},dock:{n:'Mars dock',x:83,y:58,t:'Mars dock pressurised · the beacon is on'}};let spK='core';
+ // a point of the spaceport drawing (svg units) in world units (left, bottom)
+ function spPt(sp,x,y){const w=rel(wd),r=rel(sp.querySelector('svg'));return{x:(r.x-w.x+x/160*r.w)/Wd.k,y:(w.y+w.h-(r.y+y/100*r.h))/Wd.k}}
+ // two-joint robot arm: shoulder on the core at (94,35.5), links of 18 and 16 units; null folds it back
+ function spArm(sp,t){if(!t){sp.style.removeProperty('--a1');sp.style.removeProperty('--a2');return}const L1=18,L2=16,dx=t.x-94,dy=t.y-35.5,d=Math.min(L1+L2-.5,Math.max(4,Math.hypot(dx,dy))),th=Math.atan2(dy,dx),
+  al=Math.acos((L1*L1+d*d-L2*L2)/(2*L1*d)),be=Math.acos((L1*L1+L2*L2-d*d)/(2*L1*L2)),D=180/Math.PI;sp.style.setProperty('--a1',(th-al)*D+'deg');sp.style.setProperty('--a2',(Math.PI-be)*D+'deg')}
+ // the module leaves the upper stage, coasts to a hold point next to the spaceport, the arm grapples it and berths it in place
+ async function spInstall(P){const sp=spBuild(),k=spK,m=SPM[k],g=sp.querySelector(`[data-p=${k}]`);if(!g)return;const T=spPt(sp,m.x,m.y),H={x:T.x-34,y:T.y-26},c=wdEl('wcap spm',P.x,P.y),tr=(q,s=1)=>`translate(${q.x-P.x}px,${P.y-q.y}px) scale(${s})`;
+  log(`🔓 the upper stage lets go of the ${m.n}`);await go(c,[{transform:'none'},{transform:tr({x:P.x-14,y:P.y+8})}],reduce?1:900,'ease-out');log(`🛰️ ${m.n}: own thrusters on, coasting to the spaceport`);
+  await go(c,[{transform:tr({x:P.x-14,y:P.y+8})},{transform:tr(H,.9)}],reduce?1:3000,'ease-in-out');
+  if(k==='core'){log('⏸️ hold point · the core lines up for its own docking');await go(c,[{transform:tr(H,.9)},{transform:tr(T,.7),opacity:.3}],reduce?1:1600,'ease-in-out')}
+  else{log(`🦾 the robot arm reaches out and grapples the ${m.n}`);spArm(sp,{x:m.x-14,y:m.y-12});S.clank();await sleep(reduce?0:1300);spArm(sp,{x:m.x,y:m.y});await go(c,[{transform:tr(H,.9)},{transform:tr(T,.7),opacity:.3}],reduce?1:1500,'ease-in-out')}
+  c.remove();g.classList.add('on','new');setTimeout(()=>g.classList.remove('new'),1200);S.chime();const q=rel(sp.querySelector('svg'));sparkAt(q.x+m.x/160*q.w,q.y+m.y/100*q.h,6);
+  log(`🔩 ${m.n} berthed · bolts driven, power and air connected`);await sleep(reduce?0:900);spArm(sp,null);log(`✨ ${m.t}`,'#7dd3fc');await sleep(reduce?0:1200)}
  // where the spaceport's docking port is, in world units (left, bottom)
  function spDock(sp){const w=rel(wd),r=rel(sp);return{x:(r.x-w.x+r.w/2)/Wd.k,y:(w.y+w.h-(r.y+r.h*.55))/Wd.k}}
  // the docking port under the hub, in world units (left, bottom)
- function spPort(sp){const w=rel(wd),r=rel(sp);return{x:(r.x-w.x+r.w/2)/Wd.k,y:(w.y+w.h-(r.y+r.h*72/84))/Wd.k}}
+ function spPort(sp){const w=rel(wd),r=rel(sp);return{x:(r.x-w.x+r.w/2)/Wd.k,y:(w.y+w.h-(r.y+r.h*85/100))/Wd.k}}
  // a passenger flight that docks the way real ones do: climb, stop at a hold point under the port, creep in,
  // soft capture (the ring catches), hard capture (hooks close, airtight), then the hatch opens. Returns the docked shuttle.
  async function dockFlight(sp){const pad=wd.querySelector('.pad');if(!pad||!sp||reduce)return null;const px=X(+pad.dataset.x)+16,py=60+STK,d=spPort(sp),tx=d.x-px-8,ty=d.y-py-22.4,s=tx<0?-1:1;
@@ -1087,10 +1104,17 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  async function marsHop(sp){if(!sp||reduce||!spc)return;const pl=spc.querySelector('.plnt'),e=document.createElement('div');e.className='shtl mars burn';e.innerHTML=SHUTTLE;
   const sr=spc.getBoundingClientRect(),br=sp.getBoundingClientRect(),x0=(br.left-sr.left+br.width/2)/Wd.k-8,y0=(br.top-sr.top+br.height*.45)/Wd.k-14;e.style.left=x0+'px';e.style.top=y0+'px';spc.appendChild(e);const x1=pl.offsetLeft+2,y1=pl.offsetTop-6;
   await go(e,[{transform:'rotate(90deg)'},{transform:`translate(${(x1-x0)/2}px,${(y1-y0)/2-18}px) rotate(80deg) scale(.6)`},{transform:`translate(${x1-x0}px,${y1-y0}px) rotate(70deg) scale(.15)`,opacity:.2}],6000,'ease-in-out');e.remove()}
+ // build all five modules: each one is finished in the hangar, launched like any other mission and berthed by the robot arm
+ // while the spaceport is being built (spBld), its flights own the pad
+ async function spBuildAll(sp){spBld=true;try{sp.querySelectorAll('g[data-p]').forEach(g=>g.classList.remove('on'));sp.classList.remove('open');
+  for(const k of Object.keys(SPM)){spK=k;const m=SPM[k],g=sp.querySelector(`[data-p=${k}]`);if(reduce){g.classList.add('on');continue}
+   log(`🏭 hangar: the ${m.n} is finished and trucked to the pad`,'#94a3b8');let ok=null;for(let t=0;t<4&&!ok;t++){ok=await launch('ok','spport');if(!ok){log('🕑 next launch window soon, the module waits in the hangar');await sleep(4000)}}
+   if(!ok){g.classList.add('on');log(`🛰️ ${m.n} attached`)}await sleep(1800)}
+  sp.classList.add('open')}finally{spBld=false}}
  async function stage11(){log('ceo: eleven outages. the street is full, so the next region goes up 🪐');await focus();const crew=hire(6,3);
   await Promise.all(crew.map((w,i)=>sleep(i*120).then(()=>move(w,X(820+i*16),85))));if(brk)await fix(brk,crew.slice(0,4),['crew: repairing '+name(brk),'crew: refitting the pad for shuttles']);
   space(true);await focus();const sp=spBuild();sp.querySelectorAll('g[data-p]').forEach(g=>g.classList.remove('on'));sp.classList.remove('open');
-  for(const [k,m] of [['core','spaceport core module'],['ring','habitat ring'],['wing','solar mirror'],['dock','docking arms and beacon']]){log(`🚀 shuttle flight · ${m}`,'#f59e0b');await shuttle(sp,'up');sp.querySelector(`[data-p=${k}]`).classList.add('on');log(`🛰️ ${m} attached`);await sleep(reduce?0:3400)}
+  await spBuildAll(sp);
   sp.classList.add('open');log('🪐 Sadamverse Spaceport is open · a passenger hub in orbit, the ISS stays the research lab');await marsHop(sp);
   log('🔴 shuttle away to region mars-1 · ping time 12 minutes, one way');await cheer(crew);crewLeave(crew);life=11}
  // ---------- bankruptcy: only after ~10× the pings, and it cools 10× slower
