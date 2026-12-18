@@ -7,7 +7,7 @@ import { varSeen } from '../events/book.js';
 import { ASTRO, ROVER, CRATE } from './art.js';
 import { W } from './scene.js';
 
-const PACKS = { moon: () => import('../events/packs/pack-moon-1.js') };
+const PACKS = { moon: () => import('../events/packs/pack-moon-1.js'), mars: () => import('../events/packs/pack-mars-1.js') };
 const cache = {};
 export const load = w => cache[w] || (cache[w] = (PACKS[w] ? PACKS[w]() : Promise.reject()).then(m => m.default.list).catch(() => []));
 const DRONE = '<svg viewBox="0 0 30 12" width="30" height="12" aria-hidden="true"><rect x="9" y="5" width="12" height="5" rx="2" fill="#e5e7eb"/><path d="M3 3h10M17 3h10" stroke="#94a3b8" stroke-width="1.6"/><path d="M15 5V2" stroke="#94a3b8"/></svg>';

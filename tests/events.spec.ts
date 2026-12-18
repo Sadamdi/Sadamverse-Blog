@@ -17,6 +17,9 @@ test('event book and power saver', async ({ page }) => {
   await page.locator('[data-eb=moon]').click();
   // the Moon's 6 events, then its crew stories (worlds/stories.js) once their pack has loaded
   await expect.poll(() => page.locator('.eb-list li').count()).toBe(56);
+  await page.locator('[data-eb=mars]').click();
+  // Mars: its 5 world events, then the 49 crew stories of pack-mars-1
+  await expect.poll(() => page.locator('.eb-list li').count()).toBe(54);
   await page.locator('[data-a=gfx]').click();
   await page.locator('[data-fx=on]').click();
   await expect(page.locator('html')).toHaveClass(/fx-low/);
