@@ -6,6 +6,7 @@ import ride from './ride.js';
 import scene from './scene.js';
 import moon from './moon.js';
 import mars from './mars.js';
+import stories from './stories.js';
 import { crewOf } from '../crew.js';
 
 const RKEY = 'city-ride'; // {seen:{moon:1,mars:1}, mode:'short'|'full'|'skip'}
@@ -14,7 +15,7 @@ export const rideMode = (m) => { let r = {}; try { r = JSON.parse(localStorage.g
 
 export default function worlds({ ft, C, reduce, onChange }) {
   const site = ft.querySelector('.site');
-  let cur = 'city', busy = false, wrap = null, sc = null, ms = null;
+  let cur = 'city', busy = false, wrap = null, sc = null, ms = null, st = null;
   const emit = () => onChange && onChange(cur);
   // phones give a world a taller frame (worlds.css), which moves the page's bottom; keep the frame in view while it grows
   const keep = () => { if (innerWidth > 860) return; const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 140; if (!atEnd) return;
@@ -32,6 +33,7 @@ export default function worlds({ ft, C, reduce, onChange }) {
     if (!wrap) { wrap = document.createElement('div'); wrap.className = 'wl-w'; site.appendChild(wrap) }
     if (from === 'city') { if (C.zoom() > 1) C.zoom(1); C.pause(true); ft.classList.add('inw'); document.documentElement.classList.add('wl-in'); keep() }
     try { await ride(wrap, { from, to, mode, reduce }) } catch (e) { console.warn('ride', e) }
+    if (st) { st.destroy(); st = null }
     if (ms) { ms.destroy(); ms = null }
     if (sc) { sc.destroy(); sc = null }
     if (to === 'city') { wrap.remove(); wrap = null; ft.classList.remove('inw'); document.documentElement.classList.remove('wl-in'); keep(); C.pause(false); C.log(from === 'city' ? '🏙️ back in Sadamverse' : `🏙️ back in Sadamverse · ${crewOf(from).join(', ')} are home`) }
@@ -39,6 +41,8 @@ export default function worlds({ ft, C, reduce, onChange }) {
       sc = scene(wrap, { w: to, worlds: ws, onBack: () => go('city') });
       // both worlds can be walked: a mission (moon.js: 7 days, mars.js: 10 sols) or a free walk
       ms = (to === 'moon' ? moon : mars)(sc, { ft, worlds: ws, reduce, home: () => go('city') });
+      // the crew's small scenes from the world's event pack (stories.js), between the mission's own events
+      st = stories(sc, { ft, reduce, n: ws[to] });
       if (!seen[to]) { seen[to] = 1; r.seen = seen; try { localStorage.setItem(RKEY, JSON.stringify(r)) } catch {} }
     }
     cur = to; busy = false; emit(); return true;

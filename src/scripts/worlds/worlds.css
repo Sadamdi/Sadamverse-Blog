@@ -153,3 +153,16 @@ html.wl-in .dock{opacity:0;visibility:hidden;pointer-events:none}
 .wl-o.wl-box{bottom:66px}.wl-box .wl-led{animation:wlBoxLed 1s steps(1) infinite}.wl-box.wl-saved .wl-led{fill:#f59e0b;animation:none}
 @keyframes wlBoxLed{50%{opacity:.2}}
 @media (prefers-reduced-motion:reduce){.wl-ev-rise .wl-planet,.wl-mate svg,.wl-box .wl-led,.wl-ly,.wl-cone,.wl-ev-sun::after,.wl-ev-dust::after,.wl-ev-quake .wl-l1,.wl-devil svg,.wl-drop,.wl-drop .wl-jet,.wl-mk,.wl-drl,.wl-whl,.wl-me svg,.wl-rsh,.wl-scn[data-w=mars] .wl-planet{animation:none}}
+/* the crew's stories (stories.js): suited people at the base, speech bubbles and a radio log under the HUD */
+.wl-np{z-index:1}.wl-np.wl-wk svg{animation:none}
+.wl-np.wl-wk .wl-lg1{animation:wlStep .5s ease-in-out infinite;transform-origin:7.6px 19px}.wl-np.wl-wk .wl-lg2{animation:wlStep .5s ease-in-out infinite reverse;transform-origin:11.2px 19px}
+.wl-bub{position:absolute;left:50%;bottom:50px;z-index:2;max-width:200px;width:max-content;padding:3px 7px;border-radius:8px;background:#f8fafc;color:#0b0d0d;font:600 9px/1.3 var(--mono);transform:translate(-50%,4px);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:normal}
+.wl-bub.on{opacity:1;transform:translate(-50%,0)}
+.wl-nv{z-index:1}.wl-nv.wl-fly{bottom:120px}
+.wl-rlog{position:absolute;right:10px;top:42px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:min(60%,380px);pointer-events:none;font:600 10px/1.3 var(--mono)}
+.wl-rlog p{margin:0;padding:3px 8px;border-radius:6px;background:#0b0d0dd9;border:1px solid #26302e;color:#e2e8f0;transition:opacity 1.8s}
+.wl-rlog .wl-good{color:#86efac}.wl-rlog .wl-bad{color:#fca5a5}.wl-rlog .wl-warn{color:#fcd34d}.wl-rlog .wl-old{opacity:0}
+.wl-sdark .wl-v{filter:brightness(.55);transition:filter .6s}
+.wl-sdust .wl-v{filter:sepia(.35) contrast(.92) brightness(.92);transition:filter 1s}
+@media (max-width:640px){.wl-rlog{font-size:9px;max-width:72%}}
+@media (prefers-reduced-motion:reduce){.wl-np.wl-wk .wl-lg1,.wl-np.wl-wk .wl-lg2{animation:none}}

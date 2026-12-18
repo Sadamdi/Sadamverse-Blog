@@ -15,7 +15,8 @@ test('event book and power saver', async ({ page }) => {
   await expect(earth).toHaveText(/^[1-9]\d*\/\d{3,}$/);
   await expect(page.locator('.eb-list li.on', { hasText: 'city bus' })).toHaveCount(1);
   await page.locator('[data-eb=moon]').click();
-  await expect(page.locator('.eb-list li')).toHaveCount(6);
+  // the Moon's 6 events, then its crew stories (worlds/stories.js) once their pack has loaded
+  await expect.poll(() => page.locator('.eb-list li').count()).toBe(56);
   await page.locator('[data-a=gfx]').click();
   await page.locator('[data-fx=on]').click();
   await expect(page.locator('html')).toHaveClass(/fx-low/);
