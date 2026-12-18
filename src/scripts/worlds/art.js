@@ -80,3 +80,41 @@ export function layers(w, W) {
 <path d="M0 22 ${Array.from({ length: Math.ceil(W / 120) + 1 }, (_, i) => `L${i * 120} ${20 + (i * 5 % 6)}`).join(' ')} V${GY + 20} H0Z" fill="url(#wlRg)"/>${rocks(W, Math.round(W / 70), 22, '#7c3f22', 7)}${craters(W, Math.round(W / 260), 40, 78, '#b0643a', '#e0955f', 3)}</svg>`,
   };
 }
+
+// ---------- things to find and build on a walk (PR: walkable worlds)
+// a rock sample: grey with a faint glow, so it reads as "pick me up" against the ground
+export const ROCK = (c = '#9ca3af', d = '#6b7280') => `<svg viewBox="0 0 16 10" width="16" height="10" aria-hidden="true">
+<path d="M1 10 3 4 7 1l5 1 3 4 1 4z" fill="${c}" stroke="${d}" stroke-width=".7"/><path d="M5 4l2 2 3-2" stroke="${d}" stroke-width=".6" fill="none"/>
+<circle cx="11" cy="4" r=".8" fill="#fff" opacity=".8"/></svg>`;
+
+// the rover: six wheels, a flat bed, a seat with a high-gain antenna; the driver's helmet shows when someone rides it
+export const ROVER = (body = '#e5e7eb', dust = '#9ca3af') => `<svg viewBox="0 0 64 34" width="64" height="34" aria-hidden="true">
+<path d="M6 20h52l2-6H8z" fill="${body}" stroke="#64748b" stroke-width=".8"/><rect x="4" y="19" width="56" height="4" rx="1" fill="#475569"/>
+<path d="M44 14V6l4-2" stroke="#94a3b8" stroke-width="1.2" fill="none"/><ellipse cx="49" cy="3.4" rx="4" ry="1.6" fill="#f1f5f9" stroke="#94a3b8" stroke-width=".6"/>
+<path d="M22 14v-4h8v4" fill="#334155" stroke="#64748b" stroke-width=".6"/><rect x="11" y="15" width="9" height="4" rx=".6" fill="#1e3a8a" stroke="#93c5fd" stroke-width=".5"/>
+<g class="wl-rdr"><circle cx="26" cy="7" r="4" fill="#f8fafc" stroke="#94a3b8" stroke-width=".6"/><path d="M23.4 6.6a2.8 2.4 0 0 1 5.4 0v.8a2.8 2 0 0 1-5.4 0z" fill="#d97706"/></g>
+${[10, 22, 42, 54].map(x => `<g class="wl-whl"><circle cx="${x}" cy="28" r="5.4" fill="#1f2937" stroke="${dust}" stroke-width="1.4"/><path d="M${x - 4} 28h8M${x} 24v8" stroke="#6b7280" stroke-width=".8"/></g>`).join('')}</svg>`;
+
+// the ice mine: a drill tower over a crater, with a tank and a pipe toward the base
+export const MINE = `<svg viewBox="0 0 70 70" width="70" height="70" aria-hidden="true">
+<path d="M22 66 32 8h6l10 58" fill="none" stroke="#94a3b8" stroke-width="1.6"/><path d="M26 46h18M28 30h14M30 18h10M24 58h22" stroke="#94a3b8" stroke-width="1"/>
+<rect x="31" y="4" width="8" height="6" fill="#f59e0b" stroke="#92400e" stroke-width=".6"/><circle cx="35" cy="3" r="1.2" fill="#ef4444" class="wl-led"/>
+<path d="M35 10v54" stroke="#cbd5e1" stroke-width="1.4" class="wl-drl"/>
+<rect x="50" y="44" width="18" height="22" rx="8" fill="#e0f2fe" stroke="#0ea5e9" stroke-width=".8"/><path d="M53 52h12" stroke="#38bdf8" stroke-width="2"/>
+<path d="M0 64h50" stroke="#64748b" stroke-width="2"/><rect x="0" y="66" width="70" height="4" rx="1" fill="#6b7280"/></svg>`;
+
+// a crater with ice at the bottom, where the mine goes
+export const ICE = `<svg viewBox="0 0 90 18" width="90" height="18" aria-hidden="true">
+<ellipse cx="45" cy="12" rx="44" ry="6" fill="#4b5059"/><ellipse cx="45" cy="13" rx="30" ry="3.6" fill="#bae6fd" opacity=".85"/>
+<path d="M30 12l3-2 2 2M52 13l2-3 3 3" stroke="#f0f9ff" stroke-width=".8" fill="none"/><path d="M1 12a44 6 0 0 0 88 0" stroke="#71717a" fill="none"/></svg>`;
+
+// the sample depot: a small shed with shelves of boxed rocks
+export const DEPOT = `<svg viewBox="0 0 54 34" width="54" height="34" aria-hidden="true">
+<path d="M3 32V12L27 3l24 9v20z" fill="#e2e8f0" stroke="#64748b" stroke-width=".8"/><rect x="9" y="16" width="16" height="16" fill="#334155"/>
+<path d="M11 22h12M11 27h12" stroke="#94a3b8" stroke-width=".8"/><rect x="12" y="19" width="4" height="3" fill="#9ca3af"/><rect x="18" y="24" width="4" height="3" fill="#a8a29e"/>
+<rect x="30" y="17" width="15" height="8" rx="1" fill="#0f766e"/><path d="M33 21h9" stroke="#ccfbf1" stroke-width="1"/><rect x="0" y="31" width="54" height="3" rx="1" fill="#6b7280"/></svg>`;
+
+// the lookout on the east rim: a post with a camera on top
+export const LOOK = `<svg viewBox="0 0 20 40" width="20" height="40" aria-hidden="true">
+<path d="M10 14v26M4 40h12" stroke="#94a3b8" stroke-width="1.6"/><rect x="3" y="6" width="14" height="9" rx="2" fill="#334155" stroke="#94a3b8" stroke-width=".8"/>
+<circle cx="10" cy="10.5" r="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/><rect x="5" y="3" width="4" height="3" rx="1" fill="#475569"/></svg>`;
