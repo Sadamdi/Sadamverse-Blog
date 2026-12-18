@@ -41,14 +41,15 @@ export default function({$,reduce}){
  // ---------- zoom and pan: buttons in the HUD (city-game.js), ctrl/⌘ + wheel, two-finger pinch, drag or shift + wheel to pan
  function zoomTo(z,cx){const sw=site.clientWidth||ft.clientWidth,r=site.getBoundingClientRect(),x=cx==null?sw/2:cx-r.left,wx=(x+Wd.px)/Wd.k;Wd.z=Math.round(Math.max(1,Math.min(zmax(),z))*100)/100;if(Wd.z<1.02)Wd.z=1;Wd.px=wx*Wd.b*Wd.z-x;const bot=innerHeight+scrollY>=document.documentElement.scrollHeight-8;ft.classList.add('zmd');clearTimeout(zoomTo.t);zoomTo.t=setTimeout(()=>ft.classList.remove('zmd'),300);fit();if(bot&&ft.classList.contains('big')){const end=()=>scrollTo({top:document.documentElement.scrollHeight});end();requestAnimationFrame(end);setTimeout(end,320)}ft.dispatchEvent(new CustomEvent('city',{detail:{type:'zoom',z:Wd.z}}));return Wd.z}
  function panBy(dx){if(Wd.z<=1)return;Wd.px+=dx;fit()}
- {const inSite=e=>{if(!ft.classList.contains('big'))return false;const r=site.getBoundingClientRect();return e.clientY>=r.top&&e.clientY<=r.bottom&&e.clientX>=r.left&&e.clientX<=r.right},skip=e=>e.target.closest('button,a,input,select,label,.chud');
+ {const inSite=e=>{if(!ft.classList.contains('big'))return false;const r=site.getBoundingClientRect();return e.clientY>=r.top&&e.clientY<=r.bottom&&e.clientX>=r.left&&e.clientX<=r.right},skip=e=>e.target.closest('button,a,input,select,label,.chud,.wl-w');
   ft.addEventListener('wheel',e=>{if(!inSite(e)||skip(e))return;if(e.ctrlKey||e.metaKey){e.preventDefault();zoomTo(Wd.z*Math.exp(-e.deltaY*(e.deltaMode?.05:.0025)),e.clientX)}else if(Wd.z>1&&(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))){e.preventDefault();panBy((e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX)*(e.deltaMode?16:1))}},{passive:false});
   const pts=new Map();let pinch=null,drag=null,moved=false;
   ft.addEventListener('pointerdown',e=>{if(!inSite(e)||skip(e)||e.button>0)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:Wd.z};drag=null}else if(pts.size===1&&Wd.z>1)drag={x:e.clientX,px:Wd.px,id:e.pointerId}});
   addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&pts.size===2){const[a,b]=[...pts.values()];moved=true;zoomTo(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2)}else if(drag&&drag.id===e.pointerId){const dx=drag.x-e.clientX;if(Math.abs(dx)>6)moved=true;if(moved){Wd.px=drag.px+dx;fit()}}});
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(drag&&drag.id===e.pointerId)drag=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
   ft.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true)}
- let vis=false;new IntersectionObserver(([e])=>{vis=e.isIntersecting;site.classList.toggle('off',!vis)}).observe(ft);
+ // a Moon or Mars world (src/scripts/worlds/) pauses the city with ft._city.pause(true): the loops stop and the street hides
+ let vis=false,inV=false,wpause=false;new IntersectionObserver(([e])=>{inV=e.isIntersecting;vis=inV&&!wpause;site.classList.toggle('off',!inV)}).observe(ft);
  const put=(cls,html,x,y,css='')=>{const e=document.createElement('div');e.className=cls;e.innerHTML=html;e.dataset.x=x;e.style.cssText=`left:${X(x)}px;bottom:${y}px;`+css;wd.appendChild(e);return e};
  // moving things keep their x in world units and glide with transforms
  const actor=(cls,html,x,y,css='')=>{const e=document.createElement('div');e.className='ac '+cls;e.innerHTML=html;e.style.cssText=`bottom:${y}px;`+css;e._x=x;e.style.transform=`translateX(${x}px)`;wd.appendChild(e);return e};
@@ -145,7 +146,7 @@ export default function({$,reduce}){
    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl).connect(g).connect(G[bus]);s.start(t);s.stop(t+dur)}
   const fx=(fn)=>(...a)=>{if(on()&&st.sfx!==false&&live())fn(C.currentTime,...a)};
   // when is the city allowed to make sound
-  function live(){if(!C||st.mute||music||!wd.classList.contains('day'))return false;if(st.scope==='all')return true;return vis&&innerHeight+scrollY>=document.documentElement.scrollHeight-140}
+  function live(){if(!C||wpause||st.mute||music||!wd.classList.contains('day'))return false;if(st.scope==='all')return true;return vis&&innerHeight+scrollY>=document.documentElement.scrollHeight-140}
   // generative BGM: one chord per bar, a soft melody on top; the mode follows the time of day
   const N=n=>440*Math.pow(2,(n-69)/12);
   const PROG={morning:[[60,64,67],[67,71,74],[69,72,76],[65,69,72]],day:[[62,66,69],[64,67,71],[66,69,73],[64,67,71]],evening:[[57,60,64],[53,57,60],[55,59,62],[52,55,59]],night:[[50,53,57,60],[46,50,53,57],[48,52,55,59],[45,48,52,55]]};
@@ -1422,6 +1423,7 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   goTo:n=>goTo(n),log,fit,zoom:z=>z==null?Wd.z:zoomTo(z),zmax,pan:dx=>panBy(dx),
   events:()=>EVENTS.filter(e=>!/^cheat|\(old\)/.test(e[0])&&when(e)).map(e=>e[0]),
   run:async n=>{const e=EVENTS.find(x=>x[0]===n);if(!e||!when(e))return false;if(!await waitTurn(n,120000))return false;await runEv(e);return true},
+  pause:on=>{wpause=!!on;vis=inV&&!wpause;site.classList.toggle('wo',wpause)},paused:()=>wpause,
   canShield:()=>!!hasGen(),shield:()=>shieldUp(),
   damage:()=>ruins().length+wd.querySelectorAll('.bld.fire,.kantin.fire,.stn.fire').length,
   repair:async()=>{const f=[...wd.querySelectorAll('.bld.fire,.kantin.fire,.stn.fire')].filter(b=>!b._ruin);await Promise.all([...f.map(douse),...ruins().map(rebuild)]);healAll()}};

@@ -1,0 +1,82 @@
+// Drawings for the Moon and Mars worlds, as inline SVG strings (no image files). Sizes are in world units:
+// a world is 380 units tall, like the city street, and the ground's top edge sits at y = GY from the bottom.
+export const GY = 70;
+
+// the astronaut: legs and arms are their own groups so CSS can swing them while walking
+export const ASTRO = `<svg viewBox="0 0 18 30" width="18" height="30" aria-hidden="true">
+<rect x="2" y="9" width="5" height="10" rx="1.5" fill="#cbd5e1" stroke="#64748b" stroke-width=".6"/>
+<g class="wl-lg1"><rect x="6" y="19" width="3.2" height="9" rx="1.2" fill="#f8fafc" stroke="#94a3b8" stroke-width=".5"/><rect x="5.6" y="27" width="4" height="2.4" rx="1" fill="#475569"/></g>
+<g class="wl-lg2"><rect x="9.6" y="19" width="3.2" height="9" rx="1.2" fill="#f1f5f9" stroke="#94a3b8" stroke-width=".5"/><rect x="9.4" y="27" width="4" height="2.4" rx="1" fill="#475569"/></g>
+<rect x="5.5" y="9" width="8" height="11.5" rx="2.4" fill="#f8fafc" stroke="#94a3b8" stroke-width=".6"/>
+<rect x="7.4" y="12" width="4.2" height="2.6" rx=".6" fill="#2dd4bf"/><circle cx="8.3" cy="17" r=".7" fill="#ef4444"/><circle cx="10.6" cy="17" r=".7" fill="#38bdf8"/>
+<g class="wl-arm"><rect x="12.4" y="10" width="2.8" height="8" rx="1.3" fill="#f1f5f9" stroke="#94a3b8" stroke-width=".5"/></g>
+<circle cx="10" cy="5.6" r="5" fill="#f8fafc" stroke="#94a3b8" stroke-width=".6"/>
+<path d="M6.6 5.2a3.6 3.2 0 0 1 7 0v1.2a3.6 2.6 0 0 1-7 0z" fill="url(#wlVis)"/>
+<defs><linearGradient id="wlVis" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".5" stop-color="#d97706"/><stop offset="1" stop-color="#78350f"/></linearGradient></defs>
+</svg>`;
+
+// a two-stage lander: gold foil descent stage on four legs, white ascent stage with a window and a dish
+export const LANDER = (dust = '#9ca3af') => `<svg viewBox="0 0 60 64" width="60" height="64" aria-hidden="true">
+<path d="M10 40 2 62M50 40l8 22M20 42l-4 20M40 42l4 20" stroke="#94a3b8" stroke-width="1.6"/>
+<rect x="0" y="61" width="7" height="2.4" rx="1" fill="${dust}"/><rect x="53" y="61" width="7" height="2.4" rx="1" fill="${dust}"/>
+<path d="M12 30h36l4 6v8l-4 4H12l-4-4v-8z" fill="#d4a017" stroke="#92400e" stroke-width=".8"/>
+<path d="M12 36h36M14 42h32" stroke="#fbbf24" stroke-width=".7" opacity=".8"/>
+<rect x="26" y="48" width="8" height="5" fill="#334155"/>
+<path d="M17 30V18l6-6h14l6 6v12z" fill="#e5e7eb" stroke="#64748b" stroke-width=".8"/>
+<path d="M24 16h12v7H24z" fill="#0f172a"/><path d="M25 17h4v3h-4z" fill="#38bdf8" opacity=".6"/>
+<path d="M41 12l8-6" stroke="#94a3b8" stroke-width="1"/><ellipse cx="50" cy="5" rx="4" ry="2.2" fill="#f1f5f9" stroke="#94a3b8" stroke-width=".6" transform="rotate(-30 50 5)"/>
+<circle cx="20" cy="22" r="1" fill="#ef4444" class="wl-led"/></svg>`;
+
+// the habitat dome of luna-1, ribbed, with a door and a green light
+export const DOME = `<svg viewBox="0 0 90 48" width="90" height="48" aria-hidden="true">
+<path d="M4 46a41 40 0 0 1 82 0z" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+<path d="M45 6v40M24 12q-8 16-6 34M66 12q8 16 6 34M8 34h74M14 22h62" stroke="#94a3b8" stroke-width=".8" fill="none"/>
+<path d="M38 46V33a7 7 0 0 1 14 0v13z" fill="#334155" stroke="#64748b"/><circle cx="45" cy="28" r="1.4" fill="#22c55e" class="wl-led"/>
+<rect x="0" y="44" width="90" height="4" rx="1" fill="#6b7280"/></svg>`;
+
+// a solar panel on a post, tilted toward the sun
+export const PANEL = `<svg viewBox="0 0 34 40" width="34" height="40" aria-hidden="true">
+<path d="M17 18v22" stroke="#94a3b8" stroke-width="2"/><rect x="10" y="37" width="14" height="3" fill="#6b7280"/>
+<g transform="rotate(-14 17 10)"><rect x="1" y="4" width="32" height="14" fill="#1e3a8a" stroke="#93c5fd" stroke-width=".8"/>
+<path d="M9 4v14M17 4v14M25 4v14M1 11h32" stroke="#60a5fa" stroke-width=".5"/></g></svg>`;
+
+export const FLAG = `<svg viewBox="0 0 22 40" width="22" height="40" aria-hidden="true">
+<path d="M2 2v38" stroke="#cbd5e1" stroke-width="1.4"/><path d="M2 3h18v11H2z" fill="#0f766e"/><path d="M13.5 5.6h-3.6a1.6 1.6 0 0 0 0 3.2h2.2a1.6 1.6 0 0 1 0 3.2H8.4" stroke="#ccfbf1" stroke-width="1.3" fill="none"/></svg>`;
+
+// mars-1: a white cylinder habitat with a rust stripe, and a dish antenna
+export const HAB = `<svg viewBox="0 0 96 46" width="96" height="46" aria-hidden="true">
+<rect x="6" y="10" width="84" height="32" rx="16" fill="#f1f5f9" stroke="#78716c"/>
+<path d="M6 30h84" stroke="#c2410c" stroke-width="3"/><circle cx="30" cy="22" r="4" fill="#0f172a" stroke="#94a3b8"/><circle cx="66" cy="22" r="4" fill="#0f172a" stroke="#94a3b8"/>
+<rect x="44" y="20" width="9" height="22" rx="2" fill="#334155"/><circle cx="48.5" cy="16" r="1.3" fill="#22c55e" class="wl-led"/>
+<rect x="0" y="42" width="96" height="4" rx="1" fill="#7c4a2d"/></svg>`;
+export const DISH = `<svg viewBox="0 0 36 50" width="36" height="50" aria-hidden="true">
+<path d="M18 22v28M12 50h12" stroke="#a8a29e" stroke-width="2"/><path d="M3 10a16 16 0 0 0 30 6z" fill="#e7e5e4" stroke="#78716c"/>
+<path d="M18 13l6-9" stroke="#78716c"/><circle cx="24" cy="4" r="1.4" fill="#ef4444" class="wl-led"/></svg>`;
+
+// ground and hills: one wide strip per layer, drawn across W units so the camera can pan over it
+const ridge = (w, h, base, amp, seed, fill) => {
+  let d = `M0 ${h}`, x = 0, i = 0;
+  while (x <= w) { const y = base - amp * (.5 + .5 * Math.sin(x / 90 + seed) * Math.cos(x / 230 + seed * 2)) - (i % 3 ? 0 : amp * .2); d += ` L${x} ${y.toFixed(1)}`; x += 40; i++ }
+  return `<path d="${d} L${w} ${h}Z" fill="${fill}"/>`;
+};
+const craters = (w, n, y0, y1, fill, rim, seed) => {
+  let s = ''; for (let i = 0; i < n; i++) { const x = (i * 397 + seed * 131) % w, y = y0 + ((i * 53 + seed) % (y1 - y0)), r = 8 + (i * 29 % 26);
+    s += `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${(r * .32).toFixed(1)}" fill="${fill}"/><path d="M${x - r} ${y}a${r} ${(r * .32).toFixed(1)} 0 0 0 ${2 * r} 0" stroke="${rim}" stroke-width="1" fill="none"/>` }
+  return s;
+};
+const rocks = (w, n, y0, fill, seed) => { let s = ''; for (let i = 0; i < n; i++) { const x = (i * 271 + seed * 97) % w, r = 3 + (i * 7 % 9); s += `<path d="M${x - r} ${y0 + 4}q${r * .4} -${r * 1.2} ${r} -${r}q${r * .8} 0 ${r} ${r}z" fill="${fill}"/>` } return s };
+
+export function layers(w, W) {
+  if (w === 'moon') return {
+    l3: `<svg viewBox="0 0 ${W * .72} 150" width="${W * .72}" height="150" preserveAspectRatio="none">${ridge(W * .72, 150, 120, 60, 1, '#3f444c')}</svg>`,
+    l2: `<svg viewBox="0 0 ${W * .86} 120" width="${W * .86}" height="120" preserveAspectRatio="none">${ridge(W * .86, 120, 92, 34, 4, '#5a6069')}${craters(W * .86, 10, 98, 112, '#4b5059', '#6b7280', 2)}</svg>`,
+    l1: `<svg viewBox="0 0 ${W} ${GY + 20}" width="${W}" height="${GY + 20}" preserveAspectRatio="none"><defs><linearGradient id="wlMg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a1a6ae"/><stop offset="1" stop-color="#6b7078"/></linearGradient></defs>
+<path d="M0 22 ${Array.from({ length: Math.ceil(W / 120) + 1 }, (_, i) => `L${i * 120} ${20 + (i * 7 % 5)}`).join(' ')} V${GY + 20} H0Z" fill="url(#wlMg)"/>${craters(W, Math.round(W / 140), 34, 80, '#80858d', '#b8bcc3', 5)}${rocks(W, Math.round(W / 110), 22, '#8a8f97', 3)}</svg>`,
+  };
+  return {
+    l3: `<svg viewBox="0 0 ${W * .72} 150" width="${W * .72}" height="150" preserveAspectRatio="none">${ridge(W * .72, 150, 118, 40, 2, '#a86a46')}<path d="M${W * .32} 150 L${W * .32 + 70} 70 Q${W * .32 + 120} 52 ${W * .32 + 170} 70 L${W * .32 + 260} 150Z" fill="#9c5c3a" opacity=".85"/></svg>`,
+    l2: `<svg viewBox="0 0 ${W * .86} 120" width="${W * .86}" height="120" preserveAspectRatio="none">${ridge(W * .86, 120, 94, 30, 5, '#b8693f')}${rocks(W * .86, 14, 96, '#94502e', 4)}</svg>`,
+    l1: `<svg viewBox="0 0 ${W} ${GY + 20}" width="${W}" height="${GY + 20}" preserveAspectRatio="none"><defs><linearGradient id="wlRg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d0804c"/><stop offset="1" stop-color="#8f4a28"/></linearGradient></defs>
+<path d="M0 22 ${Array.from({ length: Math.ceil(W / 120) + 1 }, (_, i) => `L${i * 120} ${20 + (i * 5 % 6)}`).join(' ')} V${GY + 20} H0Z" fill="url(#wlRg)"/>${rocks(W, Math.round(W / 70), 22, '#7c3f22', 7)}${craters(W, Math.round(W / 260), 40, 78, '#b0643a', '#e0955f', 3)}</svg>`,
+  };
+}

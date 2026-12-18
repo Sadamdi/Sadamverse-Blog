@@ -1,0 +1,38 @@
+// The Moon and Mars worlds. city-game.js imports this file the first time the visitor switches worlds, so a visitor
+// who only reads the portfolio never downloads it. It draws over the footer city's frame (.site) and pauses the city
+// while a world is open; the city goes on where it was when the visitor comes back.
+import './worlds.css';
+import ride from './ride.js';
+import scene from './scene.js';
+
+const RKEY = 'city-ride'; // {seen:{moon:1,mars:1}, mode:'short'|'full'|'skip'}
+export const readWorlds = () => { try { return Object.assign({ moon: 0, mars: 0 }, JSON.parse(localStorage.getItem('city-worlds') || '{}')) } catch { return { moon: 0, mars: 0 } } };
+export const rideMode = (m) => { let r = {}; try { r = JSON.parse(localStorage.getItem(RKEY) || '{}') } catch {} if (m) { r.mode = m; try { localStorage.setItem(RKEY, JSON.stringify(r)) } catch {} } return r };
+
+export default function worlds({ ft, C, reduce, onChange }) {
+  const site = ft.querySelector('.site');
+  let cur = 'city', busy = false, wrap = null, sc = null;
+  const emit = () => onChange && onChange(cur);
+
+  async function go(to) {
+    if (busy || to === cur) return false;
+    const ws = readWorlds();
+    if (to !== 'city' && !ws[to]) return false;
+    busy = true; const from = cur;
+    const r = rideMode(), seen = r.seen || {};
+    // the first trip to a world plays in full; after that the visitor's choice (short by default)
+    let mode = to === 'city' ? (r.mode || 'short') : seen[to] ? (r.mode || 'short') : 'full';
+    if (mode === 'skip') mode = 'fade';
+    if (!wrap) { wrap = document.createElement('div'); wrap.className = 'wl-w'; site.appendChild(wrap) }
+    if (from === 'city') { if (C.zoom() > 1) C.zoom(1); C.pause(true); ft.classList.add('inw') }
+    try { await ride(wrap, { from, to, mode, reduce }) } catch (e) { console.warn('ride', e) }
+    if (sc) { sc.destroy(); sc = null }
+    if (to === 'city') { wrap.remove(); wrap = null; ft.classList.remove('inw'); C.pause(false); C.log('🏙️ back in Sadamverse · the crew is home') }
+    else {
+      sc = scene(wrap, { w: to, worlds: ws, onBack: () => go('city') });
+      if (!seen[to]) { seen[to] = 1; r.seen = seen; try { localStorage.setItem(RKEY, JSON.stringify(r)) } catch {} }
+    }
+    cur = to; busy = false; emit(); return true;
+  }
+  return { go, cur: () => cur, busy: () => busy };
+}
