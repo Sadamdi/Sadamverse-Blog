@@ -1,6 +1,6 @@
 // The footer city: a server rack that grows into a small city. Loaded only when the footer comes near (see main.js).
 // Drawings, data tables and small pure helpers live in ./data.js; everything that shares the city's state lives here.
-import {quips,TECH,WK,PERSON,CAR,MOTO,MIXER,DIG,TREE,BIRD,STG,LOGO,MCR,ROLLER,PAVER,TRAIN,FTRUCK,ROCKET,PLANE,HELI,BALLOON,DRONE,PKG,TANK,JET,FLATBED,SCAF,WRK,CRANE,floors,openSign,SKY,mixc,rnd,dress,TRAINC,WEIGHT,FOODT,isDef,MODS,ROCKET2,SPPORT,BOOSTER,PART,UFO,ALIEN,MET,godQ,BARR,VAN} from './data.js';
+import {quips,TECH,WK,PERSON,CAR,MOTO,MIXER,DIG,TREE,BIRD,STG,LOGO,MCR,ROLLER,PAVER,TRAIN,FTRUCK,ROCKET,PLANE,HELI,BALLOON,DRONE,PKG,TANK,JET,FLATBED,SCAF,WRK,CRANE,floors,openSign,SKY,mixc,rnd,dress,TRAINC,WEIGHT,FOODT,isDef,MODS,ROCKET2,SPPORT,BOOSTER,PART,CAPSULE,UFO,ALIEN,MET,godQ,BARR,VAN} from './data.js';
 import {newCrew,setCrew,crewLine,flown} from '../crew.js';
 export default function({$,reduce}){
 // ---- footer: a tiny server rack that sleeps until you reach the bottom, then boots; tap it to ping
@@ -526,17 +526,19 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
  // world point of an svg spot on the station, plus the station scale in world px per svg unit
  const issPt=(el,ox,oy)=>{const sv=el.querySelector('svg')||el,r=sv.getBoundingClientRect(),w=wd.getBoundingClientRect(),k=r.width/120;return{x:(r.left+ox*k-w.left)/Wd.k,y:(w.bottom-(r.top+oy*k))/Wd.k,u:k/Wd.k}};
  const thr=(e,dx)=>{const q=wp(e);const f=wdEl('puff',q.x+dx,q.y);go(f,[{transform:'none',opacity:.9},{transform:`translate(${dx}px,0) scale(2)`,opacity:0}],450).then(()=>f.remove())};
- function craft(pi,u){const d=PART[pi],[,,vw_,vh_]=d.v.split(' ').map(Number);const e=wdEl('dkp','0','0',`<svg viewBox="${d.v}" width="${vw_*u}" height="${vh_*u}" aria-hidden="true" style="display:block;overflow:visible">${d.g}</svg>`);e.style.cssText+=`;position:absolute;z-index:7;width:${vw_*u}px;height:${vh_*u}px;margin:0 0 -${vh_*u/2}px -${vw_*u/2}px;filter:drop-shadow(0 0 3px #e0f2fe)`;return e}
+ const craft=(pi,u)=>craftD(PART[pi],u);
+ const CAPU=1.3,CAPH=32*CAPU,capsule=()=>{const c=craftD(CAPSULE,CAPU);c.classList.add('ccap');c._u=CAPU;c._h=CAPH;return c};
+ function craftD(d,u){const[,,vw_,vh_]=d.v.split(' ').map(Number);const e=wdEl('dkp','0','0',`<svg viewBox="${d.v}" width="${vw_*u}" height="${vh_*u}" aria-hidden="true" style="display:block;overflow:visible">${d.g}</svg>`);e.style.cssText+=`;position:absolute;z-index:7;width:${vw_*u}px;height:${vh_*u}px;margin:0 0 -${vh_*u/2}px -${vw_*u/2}px;filter:drop-shadow(0 0 3px #e0f2fe)`;return e}
  // fly a part from P to a port: coast, hold and align, slow final approach, soft capture
  // the station orbits; if it is off screen, let it come round faster, then hold it where everyone can see the docking
  async function bringISS(el){const inV=()=>{const r=(el.querySelector('svg')||el).getBoundingClientRect(),w=wd.getBoundingClientRect();return r.width>0&&r.left>w.left+w.width*.18&&r.right<w.left+w.width*.78};el.classList.remove('issdk');
   const an=el.getAnimations()[0];if(an&&!inV()){an.playbackRate=14;for(let k=0;k<300&&!inV();k++)await sleep(50);an.playbackRate=1}el.classList.add('issdk')}
- async function rendezvous(el,pi,P,label){const d=PART[pi];const bp=bringISS(el),u0=((el.querySelector('svg')||el).getBoundingClientRect().width/120||1)/Wd.k;const c=craft(pi,u0);let T;c.style.left=P.x+'px';c.style.bottom=P.y+'px';
+ async function rendezvous(el,pi,P,label,cap){const d=PART[pi];const bp=bringISS(el),u0=((el.querySelector('svg')||el).getBoundingClientRect().width/120||1)/Wd.k;const c=cap?capsule():craft(pi,u0),[s1,s2,s3]=cap?[1,1,1]:[.55,.7,.9];let T;c.style.left=P.x+'px';c.style.bottom=P.y+'px';
   // separation: springs push the payload clear of the upper stage, it drifts out slowly, then its own thrusters take over
-  c.style.transform='rotate(-62deg) scale(.55)';log(`🔓 ${label}: payload separation`);await go(c,[{transform:'rotate(-62deg) scale(.55)'},{transform:'translate(-12px,-10px) rotate(-62deg) scale(.7)'}],reduce?1:1400,'ease-out');
-  await bp;T=issPt(el,d.x,d.y);const hold={x:T.x-70*Math.max(.6,T.u),y:T.y};
+  c.style.transform=`rotate(-62deg) scale(${s1})`;log(`🔓 ${label}: payload separation`);await go(c,[{transform:`rotate(-62deg) scale(${s1})`},{transform:`translate(-12px,-10px) rotate(-62deg) scale(${s2})`}],reduce?1:1400,'ease-out');
+  await bp;T=issPt(el,d.x,d.y);if(cap){T=issPt(el,60,24);T={x:T.x,y:T.y-CAPH/2,u:T.u}}const hold={x:T.x-70*Math.max(.6,T.u),y:T.y};
   thr(c,-6);log(`🛰️ ${label}: own thrusters on, coasting to the station`);
-  await go(c,[{transform:'translate(-12px,-10px) rotate(-62deg) scale(.7)'},{transform:`translate(${(hold.x-P.x)*.5}px,${(P.y-hold.y)*.5-20}px) rotate(-20deg) scale(.9)`,offset:.5},{transform:`translate(${hold.x-P.x}px,${P.y-hold.y}px) rotate(0deg) scale(1)`}],reduce?1:3600,'cubic-bezier(.3,.5,.3,1)');
+  await go(c,[{transform:`translate(-12px,-10px) rotate(-62deg) scale(${s2})`},{transform:`translate(${(hold.x-P.x)*.5}px,${(P.y-hold.y)*.5-20}px) rotate(-20deg) scale(${s3})`,offset:.5},{transform:`translate(${hold.x-P.x}px,${P.y-hold.y}px) rotate(0deg) scale(1)`}],reduce?1:3600,'cubic-bezier(.3,.5,.3,1)');
   log(`🎯 ${label}: holding at 70 m, lining up with the ${pi===8?'forward docking port':MODS[pi]+' port'}`);
   for(let k=0;k<5;k++){thr(c,k%2?6:-6);c.animate([{transform:`translate(${hold.x-P.x}px,${P.y-hold.y}px) translateY(${k%2?1.5:-1.5}px)`},{transform:`translate(${hold.x-P.x}px,${P.y-hold.y}px)`}],{duration:300,fill:'forwards'});await sleep(reduce?0:320)}
   const pf=setInterval(()=>thr(c,8),300);
@@ -548,8 +550,8 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   c.remove();iss=Math.min(8,iss+1);drawISS();el.animate([{filter:'brightness(2.4)'},{filter:'none'}],600);el.classList.remove('issdk');log(`🏛️ soft capture, hard dock: the ${name} is part of the ISS · ${iss} modules`);
   if(iss>=8){issDone=Date.now();log('🏁 ISS complete: 8 of 8 modules. it will age and retire in about 30 minutes','#22c55e')}}
  // crew rotation: a capsule docks at the forward port, the crew swaps, the old crew comes home under parachutes
- async function crewFlight(P){const el=spc.querySelector('.iss');if(!el){const c=wdEl('wcap',P.x,P.y);await go(c,[{transform:'none'},{transform:'translateY(-40px)',opacity:0}],1200);c.remove();log('🧑‍🚀 no station yet: the crew orbits for a day and comes home');return}
-  const c=await rendezvous(el,8,P,'crew capsule');el.classList.add('issdk');
+ async function crewFlight(P){const el=spc.querySelector('.iss');if(!el){const c=capsule();c.style.left=P.x+'px';c.style.bottom=P.y+'px';await go(c,[{transform:'none'},{transform:'translateY(-40px)',opacity:0}],1200);c.remove();log('🧑‍🚀 no station yet: the crew orbits for a day and comes home');return}
+  const c=await rendezvous(el,8,P,'crew capsule',true);el.classList.add('issdk');
   const T=issPt(el,60,24),astro=(x,y,dx,dy,ms)=>{const b=wdEl('eg','0','0','🧑‍🚀');b.style.cssText+=`;position:absolute;left:${x}px;bottom:${y}px;font-size:${Math.max(7,9*T.u)}px;z-index:8`;return go(b,[{transform:'none',opacity:0},{opacity:1,offset:.15},{transform:`translate(${dx}px,${dy}px)`,opacity:1,offset:.85},{transform:`translate(${dx}px,${dy}px)`,opacity:0}],reduce?1:ms,'ease-in-out').then(()=>b.remove())};
   log('🔗 hard dock. pressure checks… hatch open','#38bdf8');await sleep(reduce?0:1200);
   log('🧑‍🚀 3 astronauts float into the ISS 👋','#38bdf8');for(let k=0;k<3;k++){astro(T.x-4,T.y-10,-10-k*9,-6,1800);await sleep(reduce?0:500)}await sleep(reduce?0:1600);
@@ -561,10 +563,10 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   log('🔥 deorbit burn');for(let k=0;k<6;k++){thr(c,8);await sleep(reduce?0:250)}
   const L=lotEl?Wd.w*.62:Wd.w*.5,gy=lotEl?-60:30;
   log('☄️ re-entry: the heat shield glows');c.style.filter='drop-shadow(0 0 10px #f97316)';
-  await go(c,[{transform:to(q0.x-30,q0.y)},{transform:to(q0.x-30+(L-q0.x)*.35,q0.y-(q0.y-180)*.55,170)},{transform:to(q0.x-30+(L-q0.x)*.7,200,180)}],reduce?1:4200,'ease-in');
-  c.style.filter='none';log('🪂 drogue, then the main parachutes');const ch=document.createElement('i');ch.className='chute';c.appendChild(ch);ch.animate([{transform:'rotate(180deg) translateY(-100%) scale(.2)'},{transform:'rotate(180deg) translateY(-100%) scale(.5)',offset:.3},{transform:'rotate(180deg) translateY(-100%) scale(1)'}],{duration:reduce?1:1600,fill:'forwards'});
-  await go(c,[{transform:to(q0.x-30+(L-q0.x)*.7,200,180)},{transform:to(L-6,gy+30,180),offset:.7},{transform:to(L,gy,180)}],reduce?1:6500,'cubic-bezier(.2,.6,.4,1)');
-  S.clank();ch.animate([{opacity:1},{opacity:0,transform:'rotate(180deg) translate(20px,-80%) scale(.8)'}],{duration:900,fill:'forwards'});for(let k=0;k<4;k++)dust(L,gy+(lotEl?150:0),1,1,'#d6d3d1');
+  await go(c,[{transform:to(q0.x-30,q0.y)},{transform:to(q0.x-30+(L-q0.x)*.35,q0.y-(q0.y-180)*.55,0)},{transform:to(q0.x-30+(L-q0.x)*.7,200,0)}],reduce?1:4200,'ease-in');
+  c.style.filter='drop-shadow(0 0 3px #e0f2fe)';log('🪂 drogue, then the main parachutes');const ch=document.createElement('i');ch.className='cch';c.appendChild(ch);
+  await go(c,[{transform:to(q0.x-30+(L-q0.x)*.7,200,0)},{transform:to(L-6,gy+30+CAPH/2,0),offset:.7},{transform:to(L,gy+CAPH/2,0)}],reduce?1:6500,'cubic-bezier(.2,.6,.4,1)');
+  S.clank();ch.classList.add('dn');for(let k=0;k<4;k++)dust(L,gy+(lotEl?150:0),1,1,'#d6d3d1');
   log('✅ touchdown! recovery team on the way','#22c55e');await sleep(reduce?0:1200);
   for(let k=0;k<3;k++){const p=pedAt(L+k*12);if(lotEl){p.style.bottom='44px';lotEl.appendChild(p)}bubble(p,rnd(['🙌','🧑‍🚀','😄']),1800);move(p,L+90+k*22,70).then(()=>p.remove());await sleep(reduce?0:350)}
   log('🎉 the crew is home, welcome back!');await sleep(2000);c.animate([{opacity:1},{opacity:0}],800).onfinish=()=>c.remove()}
@@ -1150,7 +1152,7 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  // then the first passengers fly on to Mars. After this it can't crash.
  const spport=()=>spc&&spc.querySelector('.spport');let spTold=0;
  // crew flights use the same two-stage rocket as every other mission, with the crew capsule on top instead of a fairing
- function capIn(R){const pl=R.querySelector('.pl');if(pl)pl.innerHTML=`<svg viewBox="${PART[8].v}" aria-hidden="true">${PART[8].g}</svg>`}
+ function capIn(R){const pl=R.querySelector('.pl');if(pl)pl.innerHTML=`<svg viewBox="${CAPSULE.v}" aria-hidden="true">${CAPSULE.g}</svg>`}
  function spBuild(){if(!spc)space(true);let sp=spport();if(!sp){sp=document.createElement('div');sp.className='spport';sp.innerHTML=SPPORT;spc.appendChild(sp)}sp.classList.toggle('lo',MOB());return sp}
  // the five spaceport modules in build order: name, where the robot arm grips it (svg units), what the log says when it is berthed
  const SPM={core:{n:'core module',x:80,y:42,t:'core module docks itself · the robot arm unfolds and the lights come on'},truss:{n:'truss and solar arrays',x:118,y:42,t:'solar arrays unroll · the spaceport has its own power'},
@@ -1175,7 +1177,6 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  // a passenger flight that docks the way real ones do. The two-stage rocket lifts off, the booster flies back to the pad,
  // the upper stage puts the capsule in orbit and the capsule flies on alone: hold point under the port, slow approach,
  // soft capture (the ring catches), hard capture (hooks close, airtight), then the hatch opens. Returns the docked capsule.
- const spU=sp=>rel(sp.querySelector('svg')).w/160/Wd.k;
  async function crewUp(pad,s,board){const x=+pad.dataset.x;await padClear();const R=put('msn eg cr',ROCKET2('crew'),x+11,52);R.style.clipPath='inset(100% 0 0 0)';capIn(R);
   log('🏗 the crew rocket is stacked on the pad','#94a3b8');await stackUp(R,[{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0 0 0 0)'}],1600,'steps(6,end)');
   log('⛽ propellant load · the tanks frost over');R.classList.add('fuel');if(board)await board(R);else await sleep(reduce?0:1600);
@@ -1193,16 +1194,16 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   log(`🧑‍🚀 ${who} ride the tower lift and cross the access arm into the capsule`);for(const p of g){await sleep(reduce?0:260);go(p,[{transform:getComputedStyle(p).transform},{transform:`translateX(${x-6}px) translateY(${-(cy-60)}px)`,opacity:0}],reduce?1:1100,'ease-in').then(()=>p.remove())}
   await sleep(reduce?0:1500);log('🚪 hatch closed · the access arm swings back');S.clank&&S.clank();await go(tw,[{opacity:1},{opacity:0,transform:'translateX(-20px)'}],reduce?1:1000);tw.remove()};
  async function dockFlight(sp,ab,board){const pad=wd.querySelector('.pad');if(!pad||!sp||reduce)return null;const s=spPort(sp).x<X(+pad.dataset.x)?-1:1;
-  const P=await crewUp(pad,s,board);if(!sp.isConnected)return null;const u=spU(sp),c=craft(8,u);c._u=u;c.classList.add('ccap');c.style.left=P.x+'px';c.style.bottom=P.y+'px';
-  const d=spPort(sp),T={x:d.x,y:d.y-6*u},H={x:T.x,y:T.y-32*u},tr=(q,r=0)=>`translate(${q.x-P.x}px,${P.y-q.y}px) rotate(${r}deg)`;c._P=P;c._T=T;c._H=H;c._s=s;c._tr=tr;
+  const P=await crewUp(pad,s,board);if(!sp.isConnected)return null;const c=capsule();c.style.left=P.x+'px';c.style.bottom=P.y+'px';
+  const d=spPort(sp),T={x:d.x,y:d.y-CAPH/2},H={x:T.x,y:T.y-70},tr=(q,r=0)=>`translate(${q.x-P.x}px,${P.y-q.y}px) rotate(${r}deg)`;c._P=P;c._T=T;c._H=H;c._s=s;c._tr=tr;
   await go(c,[{transform:tr(P,s*58)},{transform:tr({x:P.x+s*6,y:P.y+8},s*50)}],1200,'ease-out');
   log('🛰️ the capsule raises its orbit to catch up with the spaceport');thr(c,-6);
   await go(c,[{transform:tr({x:P.x+s*6,y:P.y+8},s*50)},{transform:tr({x:(P.x+H.x)/2,y:Math.min(H.y,(P.y+H.y)/2+10)},s*20),offset:.5},{transform:tr(H)}],3600,'cubic-bezier(.3,.5,.3,1)');
   log('⏸️ hold point · 30 m under the port, crew checks the approach');await go(c,[{transform:tr(H)},{transform:tr({x:H.x,y:H.y-2})},{transform:tr(H)}],1100,'ease-in-out');
-  if(ab){log('🎯 final approach · lined up with the docking port');thr(c,4);const M={x:T.x,y:T.y-14*u};await go(c,[{transform:tr(H)},{transform:tr(M)}],1400,'cubic-bezier(.2,.7,.3,1)');
+  if(ab){log('🎯 final approach · lined up with the docking port');thr(c,4);const M={x:T.x,y:T.y-26};await go(c,[{transform:tr(H)},{transform:tr(M)}],1400,'cubic-bezier(.2,.7,.3,1)');
    S.siren(1);log('⛔ approach aborted · the docking target drifted out of line, the capsule backs away','#f59e0b');thr(c,-4);await go(c,[{transform:tr(M)},{transform:tr({x:H.x,y:H.y-8})},{transform:tr(H)}],2000,'ease-in-out');
    log('🔁 back at the hold point · lasers re-aligned, second try');await sleep(1400)}
-  log('🎯 final approach · lined up with the docking port');thr(c,4);const N={x:T.x,y:T.y-4*u};await go(c,[{transform:tr(H)},{transform:tr(N)}],2000,'cubic-bezier(.2,.7,.3,1)');
+  log('🎯 final approach · lined up with the docking port');thr(c,4);const N={x:T.x,y:T.y-7};await go(c,[{transform:tr(H)},{transform:tr(N)}],2000,'cubic-bezier(.2,.7,.3,1)');
   await sleep(400);await go(c,[{transform:tr(N)},{transform:tr(T)}],700,'ease-in');sp.classList.add('cap');S.clank();log('🔒 soft capture · the docking ring catches the capsule');
   await sleep(900);sp.classList.add('hard');S.chime();log('🔩 hard capture · hooks closed, the seal holds air · hatch open');return c}
  // the capsule comes home: back off, deorbit burn, re-entry glow, parachutes, a soft landing next to the pad
@@ -1210,7 +1211,7 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   if(!c||!c.isConnected||!pad){sp.classList.remove('cap');if(c)c.remove();return}const{_T:T,_H:H,_s:s,_tr:tr}=c;sp.classList.remove('cap');
   thr(c,-4);await go(c,[{transform:tr(T)},{transform:tr(H)}],1600,'ease-out');
   const O={x:H.x-s*40,y:H.y-6};await go(c,[{transform:tr(H)},{transform:tr(O,s*-90)}],1400,'ease-in-out');log('🔥 deorbit burn');for(let k=0;k<5;k++){thr(c,8);await sleep(reduce?0:250)}
-  const L=X(+pad.dataset.x)-46-Math.random()*40,gy=52+6*c._u,E={x:(O.x+L)/2,y:Math.max(gy+120,O.y-(O.y-gy)*.45)};
+  const L=X(+pad.dataset.x)-46-Math.random()*40,gy=52+c._h/2,E={x:(O.x+L)/2,y:Math.max(gy+120,O.y-(O.y-gy)*.45)};
   log('☄️ re-entry: the heat shield glows');c.style.filter='drop-shadow(0 0 10px #f97316)';
   await go(c,[{transform:tr(O,s*-90)},{transform:tr(E,0)}],3200,'ease-in');c.style.filter='drop-shadow(0 0 3px #e0f2fe)';
   log('🪂 drogue, then the main parachutes');const ch=document.createElement('i');ch.className='cch';c.appendChild(ch);
@@ -1328,7 +1329,7 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  // ---------- the spaceport in an alien attack: a target, a small laser turret, a lifeboat for the passengers
  let spEvT=-1e9,spTold2=-1e9;
  function spEvac(){const sp=spport(),pad=wd.querySelector('.pad');if(!sp||!pad||performance.now()-spEvT<60000)return;spEvT=performance.now();log('🧑‍🚀 spaceport: passengers board the lifeboat and head down to the pad','#38bdf8');
-  const a=spPt(sp,80,48),b={x:X(+pad.dataset.x)+24,y:40},e=wdEl('evac',a.x,a.y);go(e,[{transform:'none',opacity:1},{transform:`translate(${b.x-a.x}px,${a.y-b.y}px)`,opacity:1,offset:.92},{transform:`translate(${b.x-a.x}px,${a.y-b.y}px)`,opacity:0}],reduce?1:5200,'cubic-bezier(.4,0,.6,1)').then(()=>{e.remove();if(pad.isConnected){const p=pedAt(b.x);bubble(p,'😮‍💨',1800);walkOff(p)}})}
+  const a=spPt(sp,80,48),b={x:X(+pad.dataset.x)+24,y:52+CAPH/2},e=capsule();e.style.left=a.x+'px';e.style.bottom=a.y+'px';const ch=document.createElement('i');ch.className='cch';e.appendChild(ch);go(e,[{transform:'none',opacity:1},{transform:`translate(${b.x-a.x}px,${a.y-b.y}px)`,opacity:1,offset:.92},{transform:`translate(${b.x-a.x}px,${a.y-b.y}px)`,opacity:0}],reduce?1:5200,'cubic-bezier(.4,0,.6,1)').then(()=>{e.remove();if(pad.isConnected){const p=pedAt(b.x);bubble(p,'😮‍💨',1800);walkOff(p)}})}
  // an alien beam hits one working module of the spaceport
  function spStrike(from,c='#a3e635',n=1){const sp=spport();if(!sp||spBld||!sp.classList.contains('open'))return false;const ks=spOn(sp,Object.keys(SPM));if(!ks.length)return false;const k=rnd(ks),m=SPM[k];beam(from,spPt(sp,m.x,m.y),c,600,6);setTimeout(()=>spHit(k,n,'an alien beam'),300);log(`👽 it fires on the spaceport's ${m.n}`,'#ef4444');setTimeout(spEvac,1600);return true}
  // an alien beam tears a module off the ISS
