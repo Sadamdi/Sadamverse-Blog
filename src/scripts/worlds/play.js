@@ -16,7 +16,7 @@ const WALK = 90, RIDE = 220, REACH = 26;
 
 export default function play(sc, { g = 160, jump = 188, reduce = false, rover = null }) {
   const host = sc.el, l1 = sc.l1, me = sc.me;
-  const st = { x: sc.b - 40, y: 0, vx: 0, vy: 0, dir: 1, ride: null, auto: null, locked: false };
+  const st = { mul: 1, x: sc.b - 40, y: 0, vx: 0, vy: 0, dir: 1, ride: null, auto: null, locked: false };
   const keys = { l: 0, r: 0, j: 0 }, things = [], ticks = [];
   let held = null, holdT = 0, cam = st.x, run = true, vis = true, user = false, raf = 0, last = 0, foot = 0, fps = [];
 
@@ -108,7 +108,7 @@ export default function play(sc, { g = 160, jump = 188, reduce = false, rover = 
     const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
     if (st.auto) { const d = st.auto.x - st.x; st.dir = Math.sign(d) || st.dir; st.vx = Math.sign(d) * Math.min(Math.abs(d) / dt || 0, st.auto.v); if (Math.abs(d) < 2) { const a = st.auto; st.auto = null; st.vx = 0; a.done() } }
     else if (!st.locked) {
-      const want = (keys.r - keys.l) * (st.ride ? RIDE : WALK);
+      const want = (keys.r - keys.l) * (st.ride ? RIDE : WALK) * st.mul;
       if (want) st.dir = Math.sign(want);
       // on the ground you start and stop quickly; in the air you mostly keep the speed you jumped with
       const acc = st.y > 0 && !st.ride ? 1.5 : st.ride ? 3 : 10;

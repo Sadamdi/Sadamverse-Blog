@@ -97,7 +97,7 @@
 .wl-tip s{position:absolute;left:0;bottom:0;height:2px;width:var(--p);background:#2dd4bf;text-decoration:none}
 .wl-say{position:absolute;left:50%;top:52px;z-index:3;max-width:min(90%,460px);transform:translate(-50%,-6px);padding:6px 12px;border-radius:10px;background:#0b0d0de6;border:1px solid #26302e;color:#e2e8f0;font:600 11px/1.35 var(--mono);text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
 .wl-say.on{opacity:1;transform:translate(-50%,0)}
-.wl-snap::after{content:'';position:absolute;inset:0;z-index:4;background:#fff;opacity:0;animation:wlSnap .45s ease-out;pointer-events:none}
+.wl-scn.wl-snap::after{content:'';position:absolute;inset:0;z-index:4;background:#fff;opacity:0;animation:wlSnap .45s ease-out;pointer-events:none}
 @keyframes wlSnap{0%{opacity:.9}100%{opacity:0}}
 .wl-tag .wl-jobs{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}.wl-jobs b{font-weight:600;color:#cbd5e1}.wl-jobs b.wl-ok{color:#5eead4}.wl-jobs b.wl-low{color:#f87171;animation:wlLed 1s steps(2) infinite}
 .wl-mb{padding:1px 6px;border-radius:6px;border:1px solid #2dd4bf66;background:#0f766e33;color:#ccfbf1;font:inherit;cursor:pointer}
@@ -114,4 +114,21 @@
 @media (max-width:860px){.wl-brd{gap:6px;padding:10px 12px;font-size:10px}.wl-brd>b{font-size:11px}.wl-pad button{width:42px;height:42px;font-size:16px}.wl-say{top:58px;font-size:10px}}
 @media (max-width:860px){.wl-cap{padding:0 64px;font-size:10px}.wl-cap.big{font-size:26px}.wl-pan{gap:8px;font-size:9px;padding:3px 8px}.wl-win{height:70%}.wl-tag{padding:4px 8px;font-size:10px}.wl-back{height:28px;padding:0 10px;font-size:11px}}
 .wl-pnl{z-index:0}
-@media (prefers-reduced-motion:reduce){.wl-mk,.wl-drl,.wl-whl,.wl-me svg,.wl-rsh,.wl-scn[data-w=mars] .wl-planet{animation:none}}
+/* events */
+.wl-scn::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s}
+.wl-ev-sun::after{opacity:1;background:radial-gradient(ellipse at 25% 10%,#fde04760,transparent 60%),linear-gradient(#a3e63520,#facc1514);animation:wlSun 1.6s ease-in-out infinite alternate}
+@keyframes wlSun{to{filter:brightness(1.4)}}
+.wl-ev-dust::after{opacity:1;background:linear-gradient(100deg,#c2410c55,#ea580c88 50%,#c2410c55);background-size:200% 100%;animation:wlDust 6s linear infinite}
+@keyframes wlDust{to{background-position:-200% 0}}
+.wl-ev-quake .wl-l1{animation:wlQuake .14s linear infinite}
+@keyframes wlQuake{25%{translate:2px 1px}50%{translate:-1px -1px}75%{translate:-2px 1px}}
+.wl-met{position:absolute;z-index:1;top:30px;left:70%;width:90px;height:2px;background:linear-gradient(90deg,transparent,#fef3c7);transform:rotate(-28deg);animation:wlMet 1s ease-in forwards;pointer-events:none}
+@keyframes wlMet{to{translate:-420px 220px;opacity:0}}
+.wl-o.wl-crate{bottom:60px}.wl-crate .wl-jet{opacity:0}.wl-drop{animation:wlDrop 2.2s cubic-bezier(.2,.7,.4,1)}.wl-drop .wl-jet{animation:wlJet 2.2s steps(1)}
+@keyframes wlDrop{from{translate:0 -260px}}
+@keyframes wlJet{0%{opacity:1}96%{opacity:0}}
+.wl-o.wl-devil{bottom:56px;z-index:2;pointer-events:none}.wl-devil svg{transform-origin:50% 100%;animation:wlDevil .5s ease-in-out infinite alternate}
+@keyframes wlDevil{to{transform:skewX(6deg) scaleX(1.1)}}
+.wl-broke svg{filter:saturate(.3) brightness(.8)}.wl-broke .wl-whl{animation:none}
+.wl-cold svg{filter:hue-rotate(160deg) saturate(.5)}
+@media (prefers-reduced-motion:reduce){.wl-ev-sun::after,.wl-ev-dust::after,.wl-ev-quake .wl-l1,.wl-devil svg,.wl-drop,.wl-drop .wl-jet,.wl-mk,.wl-drl,.wl-whl,.wl-me svg,.wl-rsh,.wl-scn[data-w=mars] .wl-planet{animation:none}}
