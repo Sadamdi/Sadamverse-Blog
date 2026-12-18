@@ -46,10 +46,11 @@ export default function cityGame({ reduce }) {
   hud.className = 'chud';
   hud.innerHTML = `<div class="chud-bar">
 <span class="chip" data-o="stage"></span><span class="chip" data-o="coins" title="coins"><span></span></span><span class="chip" data-o="pop" title="people on the street"></span><span class="chip" data-o="sats" title="satellites" hidden></span><span class="chip cq" data-o="q" title="events waiting their turn" hidden></span><span class="chip" data-o="time" title="city time"></span>
-<button type="button" data-a="shop" aria-expanded="false" title="Shop">🛒</button><button type="button" data-a="ach" aria-expanded="false" title="Achievements"></button><button type="button" data-a="zout" title="Zoom out" aria-label="Zoom out" disabled>－</button><button type="button" data-a="zin" title="Zoom in (or pinch, or ctrl + scroll); drag to look around" aria-label="Zoom in">＋</button><button type="button" data-a="fs" title="Fullscreen">⛶</button>
+<button type="button" data-a="wld" aria-expanded="false" title="Worlds" hidden>🌍</button><button type="button" data-a="shop" aria-expanded="false" title="Shop">🛒</button><button type="button" data-a="ach" aria-expanded="false" title="Achievements"></button><button type="button" data-a="zout" title="Zoom out" aria-label="Zoom out" disabled>－</button><button type="button" data-a="zin" title="Zoom in (or pinch, or ctrl + scroll); drag to look around" aria-label="Zoom in">＋</button><button type="button" data-a="fs" title="Fullscreen">⛶</button>
 </div>
 <div class="chud-cont" hidden><span></span><button type="button" data-a="cont"></button><button type="button" data-a="new">start over</button></div>
 <div class="chud-pop" data-p="shop" hidden><h5>shop</h5>${SHOP.map(([k, i, t, c, n]) => `<button type="button" data-s="${k}"><span>${i} ${t}<small>${n}</small></span><b>🪙 ${c}</b></button>`).join('')}<label class="chud-ev" hidden>event <select></select><button type="button" data-a="evgo">run ▶</button></label></div>
+<div class="chud-pop" data-p="wld" hidden><h5>worlds</h5><div class="chud-w"></div><div class="chud-rm" hidden>ride <button type="button" data-rm="full">full</button><button type="button" data-rm="short">short</button><button type="button" data-rm="skip">skip</button></div></div>
 <div class="chud-pop" data-p="ach" hidden><h5>achievements</h5><ul></ul></div>
 <div class="chud-toast" aria-live="polite"></div>`;
   ft.appendChild(hud);
@@ -80,7 +81,7 @@ export default function cityGame({ reduce }) {
     else if (d.type === 'blocked') { coins(REW.blocked); unlock('dome') }
     else if (d.type === 'launch') { coins(REW.launch); unlock('launch') }
     else if (d.type === 'queue') { const c = o('q'); c.hidden = !d.q; c.textContent = `⏳ ${d.q} queued` }
-    else if (d.type === 'world') { coins(30); unlock(d.w + '1'); if (d.n === 1) toast(`<b>${d.w === 'moon' ? '🌕 Moon' : '🔴 Mars'} world open</b><span>the first crew landed safely</span>`, 3400) }
+    else if (d.type === 'world') { coins(30); unlock(d.w + '1'); paintW(); if (d.n === 1) toast(`<b>${d.w === 'moon' ? '🌕 Moon' : '🔴 Mars'} world open</b><span>fly there with 🌍 worlds</span>`, 3400) }
     else if (d.type === 'bankrupt') { sv.stage = 0; unlock('broke'); save(); paint() }
   });
 
@@ -111,6 +112,7 @@ export default function cityGame({ reduce }) {
   const toggle = k => { pops.forEach(p => { const on = p.dataset.p === k && p.hidden; p.hidden = !on; q(`[data-a=${p.dataset.p}]`).setAttribute('aria-expanded', on) }); paint() };
   q('[data-a=shop]').onclick = () => toggle('shop');
   q('[data-a=ach]').onclick = () => toggle('ach');
+  q('[data-a=wld]').onclick = () => { paintW(); toggle('wld') };
   document.addEventListener('pointerdown', e => { if (!hud.contains(e.target)) pops.forEach(p => { p.hidden = true; q(`[data-a=${p.dataset.p}]`).setAttribute('aria-expanded', false) }) });
   addEventListener('keydown', e => { if (e.key === 'Escape') pops.forEach(p => p.hidden = true) });
   const paintAch = () => { q('[data-p=ach] ul').innerHTML = ACH.map(([id, i, t, n]) => `<li class="${sv.ach[id] ? 'on' : ''}"><span>${sv.ach[id] ? i : '🔒'}</span><b>${t}</b><small>${n}</small></li>`).join('') };
@@ -140,6 +142,31 @@ export default function cityGame({ reduce }) {
     else if (k === 'launch') { if (!(await C.run('rocket launch'))) refund('launch') }
   });
   q('[data-a=evgo]').onclick = async () => { const n = q('.chud-ev select').value; if (!n || !pay('event')) return; q('.chud-ev').hidden = true; toggle(null); C.log(`🎪 you booked: ${n}`, '#22d3ee'); if (!(await C.run(n))) refund('event') };
+
+  // ---------- worlds: once a crew has landed on the Moon or Mars, 🌍 opens a list of worlds. The worlds code
+  // (src/scripts/worlds/) is a separate chunk, downloaded the first time the visitor switches worlds.
+  const WN = { city: ['🏙️', 'Sadamverse', 'the city'], moon: ['🌕', 'Moon', 'luna-1'], mars: ['🔴', 'Mars', 'mars-1'] };
+  const WLOCK = { moon: 'land the first Silver Line crew', mars: 'land the first Red Line crew' };
+  const ws = () => { try { return Object.assign({ moon: 0, mars: 0 }, JSON.parse(localStorage.getItem('city-worlds') || '{}')) } catch { return { moon: 0, mars: 0 } } };
+  const rp = () => { try { return JSON.parse(localStorage.getItem('city-ride') || '{}') } catch { return {} } };
+  let W = null, wcur = 'city', wload = null;
+  function paintW() {
+    const w = ws(), any = w.moon > 0 || w.mars > 0, r = rp();
+    q('[data-a=wld]').hidden = !any;
+    q('.chud-w').innerHTML = Object.keys(WN).map(k => { const [i, t, sub] = WN[k], open = k === 'city' || w[k] > 0, here = k === wcur;
+      return `<button type="button" data-w="${k}"${open && !here ? '' : ' disabled'}><span>${open ? i : '🔒'} ${t}<small>${here ? 'you are here' : open ? (k === 'city' ? sub : `${sub} · ${w[k]} crew${w[k] > 1 ? 's' : ''} landed`) : WLOCK[k]}</small></span><b>${here ? '●' : open ? '▶' : ''}</b></button>` }).join('');
+    const rm = q('.chud-rm'); rm.hidden = !(r.seen && Object.keys(r.seen).length);
+    rm.querySelectorAll('[data-rm]').forEach(b => b.setAttribute('aria-pressed', (r.mode || 'short') === b.dataset.rm));
+  }
+  async function goWorld(k) {
+    if (W && W.busy()) return;
+    toggle(null);
+    if (!W) { wload = wload || import('./worlds/index.js'); try { const m = await wload; W = m.default({ ft, C, reduce, onChange: c => { wcur = c; paintW(); paint() } }) } catch (e) { wload = null; C.log('could not load the worlds, try again', '#f87171'); return } }
+    await W.go(k);
+  }
+  q('.chud-w').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b && !b.disabled) goWorld(b.dataset.w) });
+  q('.chud-rm').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; const r = rp(); r.mode = b.dataset.rm; try { localStorage.setItem('city-ride', JSON.stringify(r)) } catch {} paintW() });
+  paintW();
 
   // ---------- fullscreen
   // ---------- zoom: the city does the work (pinch, ctrl + wheel and drag live in city/index.js); these buttons step it
