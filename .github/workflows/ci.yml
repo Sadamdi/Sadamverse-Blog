@@ -24,6 +24,7 @@ jobs:
       - run: npm ci
       - run: npm run check:css
       - run: npm run build
+      - run: npm run check:size
       - name: Build the live version too, now that main is an Astro site
         run: |
           cd "$RUNNER_TEMP/old"

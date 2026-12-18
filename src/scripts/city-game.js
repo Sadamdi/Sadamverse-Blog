@@ -1,6 +1,9 @@
 // The game layer on top of the footer city (src/scripts/city/index.js).
 // The city module (./city/) keeps the story; this file adds a HUD, coins, a small shop, achievements, a saved stage and fullscreen.
 // It talks to the city only through ft._city and the 'city' events that the city dispatches on the footer.
+import * as book from './events/book.js';
+import * as perf from './events/perf.js';
+import { EVN } from './worlds/evnames.js';
 const KEY = 'city-save';
 const ACH = [
   ['ping1', '🏓', 'First ping', 'ping the rack once'],
@@ -37,6 +40,9 @@ const ACH = [
   ['files', '📁', 'Data archaeologist', 'find 10 project files in the rocks'],
   ['night', '🔦', 'Night shift', 'keep luna-1 powered and lit through a lunar night'],
   ['museum', '🏛️', 'Curator', 'open the Moon rock museum on the plaza'],
+  ['book10', '📖', 'Field notes', 'see 10 different events'],
+  ['book50', '📚', 'Chronicler', 'see 50 different events'],
+  ['book3', '🗺️', 'Three-world diarist', 'see an event on Earth, the Moon and Mars'],
 ];
 const SHOP = [
   ['event', '🎪', 'Host an event', 20, 'pick one that fits the hour'],
@@ -57,12 +63,14 @@ export default function cityGame({ reduce }) {
   hud.className = 'chud';
   hud.innerHTML = `<div class="chud-bar">
 <span class="chip" data-o="stage"></span><span class="chip" data-o="coins" title="coins"><span></span></span><span class="chip" data-o="pop" title="people on the street"></span><span class="chip" data-o="sats" title="satellites" hidden></span><span class="chip cq" data-o="q" title="events waiting their turn" hidden></span><span class="chip" data-o="time" title="city time"></span>
-<button type="button" data-a="wld" aria-expanded="false" title="Worlds" hidden>🌍</button><button type="button" data-a="shop" aria-expanded="false" title="Shop">🛒</button><button type="button" data-a="ach" aria-expanded="false" title="Achievements"></button><button type="button" data-a="zout" title="Zoom out" aria-label="Zoom out" disabled>－</button><button type="button" data-a="zin" title="Zoom in (or pinch, or ctrl + scroll); drag to look around" aria-label="Zoom in">＋</button><button type="button" data-a="fs" title="Fullscreen">⛶</button>
+<button type="button" data-a="wld" aria-expanded="false" title="Worlds" hidden>🌍</button><button type="button" data-a="shop" aria-expanded="false" title="Shop">🛒</button><button type="button" data-a="ach" aria-expanded="false" title="Achievements"></button><button type="button" data-a="book" aria-expanded="false" title="Event Book">📖</button><button type="button" data-a="gfx" aria-expanded="false" title="Graphics">🎚️</button><button type="button" data-a="zout" title="Zoom out" aria-label="Zoom out" disabled>－</button><button type="button" data-a="zin" title="Zoom in (or pinch, or ctrl + scroll); drag to look around" aria-label="Zoom in">＋</button><button type="button" data-a="fs" title="Fullscreen">⛶</button>
 </div>
 <div class="chud-cont" hidden><span></span><button type="button" data-a="cont"></button><button type="button" data-a="new">start over</button></div>
 <div class="chud-pop" data-p="shop" hidden><h5>shop</h5>${SHOP.map(([k, i, t, c, n]) => `<button type="button" data-s="${k}"><span>${i} ${t}<small>${n}</small></span><b>🪙 ${c}</b></button>`).join('')}<label class="chud-ev" hidden>event <select></select><button type="button" data-a="evgo">run ▶</button></label></div>
 <div class="chud-pop" data-p="wld" hidden><h5>worlds</h5><div class="chud-w"></div><div class="chud-rm" hidden>ride <button type="button" data-rm="full">full</button><button type="button" data-rm="short">short</button><button type="button" data-rm="skip">skip</button></div></div>
 <div class="chud-pop" data-p="ach" hidden><h5>achievements</h5><ul></ul></div>
+<div class="chud-pop" data-p="book" hidden><h5>event book</h5><div class="eb"></div></div>
+<div class="chud-pop" data-p="gfx" hidden><h5>graphics</h5><div class="chud-fx" role="group" aria-label="Graphics"><button type="button" data-fx="auto">auto</button><button type="button" data-fx="on">saver</button><button type="button" data-fx="off">full</button></div><p class="chud-fxn"></p></div>
 <div class="chud-toast" aria-live="polite"></div>`;
   ft.appendChild(hud);
   const q = s => hud.querySelector(s), o = k => q(`[data-o=${k}]`);
@@ -87,7 +95,8 @@ export default function cityGame({ reduce }) {
       [1, 2, 3, 5, 7, 9, 10, 11].forEach(k => { if (d.n >= k) unlock('st' + k) });
       save(); paint();
     }
-    else if (d.type === 'event') { sv.events++; coins(REW.event); unlock('ev1'); if (sv.events >= 25) unlock('ev25') }
+    else if (d.type === 'event') { sv.events++; coins(REW.event); unlock('ev1'); if (sv.events >= 25) unlock('ev25'); if (d.name && !/^cheat/.test(d.name)) seenEv('earth', d.name) }
+    else if (d.type === 'wev') seenEv(d.w, d.k);
     else if (d.type === 'shot') { if (d.me) { sv.shots++; coins(3); unlock('shot1'); if (sv.shots >= 25) unlock('shot25') } else coins(1) }
     else if (d.type === 'blocked') { coins(REW.blocked); unlock('dome') }
     else if (d.type === 'launch') { coins(REW.launch); unlock('launch') }
@@ -132,10 +141,38 @@ export default function cityGame({ reduce }) {
   q('[data-a=shop]').onclick = () => toggle('shop');
   q('[data-a=ach]').onclick = () => toggle('ach');
   q('[data-a=wld]').onclick = () => { paintW(); toggle('wld') };
+  q('[data-a=book]').onclick = () => { toggle('book'); paintBook() };
+  q('[data-a=gfx]').onclick = () => { toggle('gfx'); paintFx() };
   document.addEventListener('pointerdown', e => { if (!hud.contains(e.target)) pops.forEach(p => { p.hidden = true; q(`[data-a=${p.dataset.p}]`).setAttribute('aria-expanded', false) }) });
   addEventListener('keydown', e => { if (e.key === 'Escape') pops.forEach(p => p.hidden = true) });
   const paintAch = () => { q('[data-p=ach] ul').innerHTML = ACH.map(([id, i, t, n]) => `<li class="${sv.ach[id] ? 'on' : ''}"><span>${sv.ach[id] ? i : '🔒'}</span><b>${t}</b><small>${n}</small></li>`).join('') };
   paintAch();
+
+  // ---------- the Event Book (events/book.js): every event on every world, seen ones by name
+  const NAMES = { earth: ['🌍', 'Earth'], moon: ['🌕', 'Moon'], mars: ['🔴', 'Mars'] };
+  let bookTab = 'earth';
+  function seenEv(w, k) {
+    if (!book.mark(w, k)) return;
+    const n = book.total(); if (n >= 10) unlock('book10'); if (n >= 50) unlock('book50');
+    const ws = book.worlds(); if (ws.has('earth') && ws.has('moon') && ws.has('mars')) unlock('book3');
+    if (!q('[data-p=book]').hidden) paintBook();
+  }
+  function paintBook() {
+    const el = q('[data-p=book] .eb'), cur = el.querySelector('[aria-selected=true]'); if (cur) bookTab = cur.dataset.eb;
+    const tabs = [{ w: 'earth', icon: NAMES.earth[0], name: NAMES.earth[1], list: C.all().map(([n, t]) => ({ k: n, n, kind: t.startsWith('x:') ? 'city' : t })) }];
+    for (const w of ['moon', 'mars']) tabs.push({ w, icon: NAMES[w][0], name: NAMES[w][1], list: Object.entries(EVN[w]).map(([k, [i, n]]) => ({ k, n, i, kind: w })) });
+    book.render(el, tabs, bookTab);
+  }
+  // events seen before the book existed still count as seen once they run again
+
+  // ---------- graphics: auto picks by device (events/perf.js); saver drops shadows, blur and extra particles
+  function paintFx() {
+    const m = perf.mode(), t = perf.tier();
+    q('.chud-fx').querySelectorAll('[data-fx]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fx === m));
+    q('.chud-fxn').textContent = `now: ${t === 'low' ? 'power saver' : t === 'hp' ? 'phone' : 'full'} · up to ${perf.lim().active} event${perf.lim().active > 1 ? 's' : ''} at once` + (m === 'auto' ? ` · auto picked ${perf.auto() === 'low' ? 'power saver' : perf.auto() === 'hp' ? 'phone' : 'full'} for this device` : '');
+  }
+  q('.chud-fx').addEventListener('click', e => { const b = e.target.closest('[data-fx]'); if (!b) return; perf.set(b.dataset.fx); paintFx() });
+  perf.on(() => { if (!q('[data-p=gfx]').hidden) paintFx() });
 
   // ---------- shop
   const can = k => {

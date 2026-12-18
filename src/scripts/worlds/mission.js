@@ -23,6 +23,7 @@
 import play from './play.js';
 import { ASTRO } from './art.js';
 import { crewOf, crewLine } from '../crew.js';
+import * as eng from '../events/engine.js';
 
 const read = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') } catch { return {} } };
 
@@ -131,10 +132,10 @@ export default function mission(sc, { def: D, ft, worlds, reduce, home }) {
     if (R.ev) { const e = evOf(R.ev.k); if (!e) { R.ev = null; return } e.tick && e.tick(M, dt); if (e.dur && (R.ev.left -= dt) <= 0) evEnd(); return }
     const d = Math.floor(R.t / D.DAY); if (d < 1 || R.ed === d) return; R.ed = d;
     const can = EV.filter(e => !e.ok || e.ok(M)).sort(() => Math.random() - .5);
-    for (const e of can) if (Math.random() < e.p) { evStart(e); break }
+    for (const e of can) if (Math.random() < e.p * Math.min(1.5, eng.factor(sc.w, e.k, e))) { eng.drawn(sc.w, e.k, { ...e, n: EV.length }); evStart(e); break }
   }
   function evStart(e, again) {
-    if (!again) M.R.ev = { k: e.k, left: e.dur || 0 };
+    if (!again) { M.R.ev = { k: e.k, left: e.dur || 0 }; ft.dispatchEvent(new CustomEvent('city', { detail: { type: 'wev', w: sc.w, k: e.k } })) }
     sc.el.classList.add('wl-ev-' + e.k); e.start(M, again); paint(); if (!again) save();
   }
   function evEnd(quiet) {

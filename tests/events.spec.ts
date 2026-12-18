@@ -1,0 +1,25 @@
+// The Event Book lists every event on the three worlds and marks the ones that ran; the graphics menu switches power saver.
+import { test, expect } from '@playwright/test';
+
+test('event book and power saver', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.route(/piped|audius|itunes|lrclib|komarev|github/, (r) => r.abort());
+  await page.goto('http://localhost:4321/#evtest');
+  await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.chud'), null, { timeout: 60_000 });
+  await page.evaluate(() => (document.querySelector('.ft') as any)._city.goTo(6));
+  await page.waitForTimeout(2000);
+  await page.evaluate(() => document.querySelector('.ft')!.scrollIntoView({ block: 'end' }));
+  await page.evaluate(() => (window as any).__ev.run('city bus'));
+  await page.locator('[data-a=book]').click();
+  const earth = page.locator('[data-eb=earth] small');
+  await expect(earth).toHaveText(/^[1-9]\d*\/\d{3,}$/);
+  await expect(page.locator('.eb-list li.on', { hasText: 'city bus' })).toHaveCount(1);
+  await page.locator('[data-eb=moon]').click();
+  await expect(page.locator('.eb-list li')).toHaveCount(6);
+  await page.locator('[data-a=gfx]').click();
+  await page.locator('[data-fx=on]').click();
+  await expect(page.locator('html')).toHaveClass(/fx-low/);
+  await page.locator('[data-fx=off]').click();
+  await expect(page.locator('html')).not.toHaveClass(/fx-low/);
+  await page.locator('[data-fx=auto]').click();
+});
