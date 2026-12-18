@@ -674,8 +674,8 @@ nav ul a[aria-current]{color:var(--tx);text-decoration:underline;text-decoration
 .chud-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:95;display:grid;gap:6px;pointer-events:none}
 .chud-toast .ct{display:grid;gap:2px;padding:10px 14px;border-radius:12px;background:#0b0d0d;border:1px solid #2dd4bf;color:#d6dcda;box-shadow:0 12px 30px -10px #000a;transition:opacity .4s,transform .4s}.chud-toast .ct span{font-weight:400;color:#8b949e}.chud-toast .ct.out{opacity:0;transform:translateY(8px)}
 .ft.fs{overflow:auto;background:var(--bg);padding-top:24px}.ft.fs .chud{position:fixed;top:12px;bottom:auto}.ft.fs .chud-pop,.ft.fs .chud-cont{top:40px;bottom:auto}
-@media (max-width:860px){.chud{left:8px;right:8px;bottom:auto;top:calc(100% - var(--sh,380px) - 84px + 4px)}.chud-bar{max-width:none;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-right:64px}.chud-bar::-webkit-scrollbar{display:none}
- .chud .chip,.chud-bar button{height:34px;min-height:0;padding:0 9px;font-size:11px;flex:none}.chud .sn{display:none}.chud-pop,.chud-cont{left:0;right:auto;bottom:auto;top:36px}}
+@media (max-width:860px){.chud{left:54px;right:8px;top:auto;bottom:58px}.chud-bar{max-width:none;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-right:4px}.chud-bar::-webkit-scrollbar{display:none}
+ .chud .chip,.chud-bar button{height:34px;min-height:0;padding:0 9px;font-size:11px;flex:none}.chud .sn{display:none}.chud-cont{left:0;right:auto;top:auto;bottom:40px;max-width:calc(100vw - 72px);white-space:normal}.chud-pop{left:-46px;right:0;top:auto;bottom:42px;width:auto;max-height:60vh;z-index:90}}
 .chud [hidden]{display:none!important}
 
 /* voxel section art: cubes drop in layer by layer, lit cubes pulse, a slow float while on screen */
