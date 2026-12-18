@@ -95,7 +95,7 @@ export default function cityGame({ reduce }) {
       [1, 2, 3, 5, 7, 9, 10, 11].forEach(k => { if (d.n >= k) unlock('st' + k) });
       save(); paint();
     }
-    else if (d.type === 'story') { if (book.markVar('earth', d.id) && !q('[data-p=book]').hidden) paintBook() }
+    else if (d.type === 'story') { if (book.markVar(d.w || 'earth', d.id) && !q('[data-p=book]').hidden) paintBook() }
     else if (d.type === 'event') { sv.events++; coins(REW.event); unlock('ev1'); if (sv.events >= 25) unlock('ev25'); if (d.name && !/^cheat/.test(d.name)) seenEv('earth', d.name) }
     else if (d.type === 'wev') seenEv(d.w, d.k);
     else if (d.type === 'shot') { if (d.me) { sv.shots++; coins(3); unlock('shot1'); if (sv.shots >= 25) unlock('shot25') } else coins(1) }
@@ -152,6 +152,8 @@ export default function cityGame({ reduce }) {
   // ---------- the Event Book (events/book.js): every event on every world, seen ones by name
   const NAMES = { earth: ['🌍', 'Earth'], moon: ['🌕', 'Moon'], mars: ['🔴', 'Mars'] };
   let bookTab = 'earth', stories = null, stWait = null;
+  // the crew's stories on the Moon and Mars (worlds/stories.js) come from their own packs, downloaded when the book opens
+  const wst = {}, wWait = {};
   function seenEv(w, k) {
     if (!book.mark(w, k)) return;
     const n = book.total(); if (n >= 10) unlock('book10'); if (n >= 50) unlock('book50');
@@ -163,7 +165,12 @@ export default function cityGame({ reduce }) {
     const tabs = [{ w: 'earth', icon: NAMES.earth[0], name: NAMES.earth[1], list: C.all().map(([n, t]) => ({ k: n, n, kind: t.startsWith('x:') ? 'city' : t })) }];
     // the stories come from the event packs: the first paint lists what is loaded, then the book paints again
     if (C.stories) { if (stories) { tabs[0].list.push(...stories.map(x => ({ k: x.k, n: x.k, i: x.i, kind: x.kind }))); tabs[0].vt = stories.reduce((a, x) => a + x.v, 0) } else if (!stWait) stWait = C.stories().then(l => { stories = l; paintBook() }).catch(() => {}) }
-    for (const w of ['moon', 'mars']) tabs.push({ w, icon: NAMES[w][0], name: NAMES[w][1], list: Object.entries(EVN[w]).map(([k, [i, n]]) => ({ k, n, i, kind: w })) });
+    for (const w of ['moon', 'mars']) {
+      const t = { w, icon: NAMES[w][0], name: NAMES[w][1], list: Object.entries(EVN[w]).map(([k, [i, n]]) => ({ k, n, i, kind: w })) }, l = wst[w];
+      if (l) { t.list.push(...l.map(x => ({ k: x.k, n: x.k, i: x.i, kind: w }))); t.vt = l.reduce((a, x) => a + x.v, 0) }
+      else if (C.wstories && !wWait[w]) wWait[w] = C.wstories(w).then(l => { wst[w] = l; paintBook() }).catch(() => {});
+      tabs.push(t);
+    }
     book.render(el, tabs, bookTab);
   }
   // events seen before the book existed still count as seen once they run again

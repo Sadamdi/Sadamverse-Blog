@@ -381,6 +381,7 @@ export default function({$,reduce}){
  const act=new Map(),TAG=n=>STN[n]?'st:'+(STN[n].kd||'city'):/^spaceport:/.test(n)?'sp':/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls|shuttle|Moon mission|Mars mission/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|museum|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
  const canRun=n=>act.size<lim().active&&![...act.values()].includes(TAG(n));
  // ---------- stories (events/story.js): the small scenes from the event packs, loaded once the city has life
+ const WPACKS={moon:()=>import('../events/packs/pack-moon-1.js')};
  const PACKS=[()=>import('../events/packs/pack-earth-1.js'),()=>import('../events/packs/pack-earth-2.js'),()=>import('../events/packs/pack-earth-3.js'),()=>import('../events/packs/pack-earth-4.js')];
  let ST=[],stLoad=null;const loadSt=()=>stLoad||(stLoad=Promise.all(PACKS.map(f=>f().then(m=>m.default.list).catch(()=>[]))).then(ls=>{ST=ls.flat();ST.forEach(s=>STN[s.k]=s);return ST}));
  const LOOK=[[/police|officer/,'#1e3a8a','#1e3a8a'],[/nurse|medic|doctor/,'#f8fafc','#e5e7eb'],[/student|pupil/,'#f8fafc','#7f1d1d'],[/courier|ojol|driver|rider/,'#16a34a'],[/satpam|guard/,'#1e293b','#1e293b'],[/chef|cook|vendor|seller|baker/,'#f8fafc'],[/engineer|worker|builder/,'#f97316'],[/tourist/,'#f472b6'],[/runner|athlete/,'#ef4444']];
@@ -1487,6 +1488,8 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  ft._city={STG,stage:()=>crashes,life:()=>life,sats:()=>sats,time:()=>$('clk')?.textContent||'',busy:()=>busy||evOn,people:()=>wd.querySelectorAll('.ac.ped').length,god:()=>god,
   goTo:n=>goTo(n),log,fit,zoom:z=>z==null?Wd.z:zoomTo(z),zmax,pan:dx=>panBy(dx),
   stories:()=>loadSt().then(l=>l.map(s=>({k:s.k,i:s.i,kind:s.kd||'city',v:variants(s)}))),
+  // the Moon and Mars stories for the Event Book (worlds/stories.js plays them); a world with no pack yet lists none
+  wstories:w=>(WPACKS[w]?WPACKS[w]():Promise.resolve({default:{list:[]}})).then(m=>m.default.list.map(s=>({k:s.k,i:s.i,v:variants(s,w)}))),
   all:()=>EVENTS.filter(e=>!/^cheat|\(old\)/.test(e[0])).map(e=>[e[0],TAG(e[0])]),
   events:()=>EVENTS.filter(e=>!/^cheat|\(old\)/.test(e[0])&&when(e)).map(e=>e[0]),
   run:async n=>{const e=EVENTS.find(x=>x[0]===n);if(!e||!when(e))return false;if(!await waitTurn(n,120000))return false;await runEv(e);return true},
