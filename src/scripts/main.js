@@ -309,3 +309,5 @@ import('./decode.js').then(m=>m.default({reduce})).catch(()=>{});
 import('./sfx.js').then(m=>m.default()).catch(()=>{});
 // ---- the Skills diagram and the project card extras (sections-fx.js) load once the visitor gets near those sections
 {let go=0;const io=new IntersectionObserver(es=>{if(go||!es.some(e=>e.isIntersecting))return;go=1;io.disconnect();import('./sections-fx.js').then(m=>{m.skillMap({SK,reduce});m.projectCards({reduce})}).catch(()=>{})},{rootMargin:'600px 0px'});['skills','work','more'].forEach(i=>{const e=document.getElementById(i);if(e)io.observe(e)})}
+// ---- navbar marker, Resume rail line, stats odometer and chart, playground preview, spinning disc (page-fx.js, after first paint)
+{const go=()=>import('./page-fx.js').then(m=>m.default({reduce})).catch(()=>{});'requestIdleCallback' in window?requestIdleCallback(go,{timeout:2500}):setTimeout(go,1200)}
