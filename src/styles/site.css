@@ -799,3 +799,22 @@ html.fx-low nav,html.fx-low .dk-p,html.fx-low dialog::backdrop{backdrop-filter:n
 .evgo{margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid #14b8a688;background:#0f766e22;color:inherit;font:inherit;font-size:.92em;cursor:pointer}.evgo:hover{background:#0f766e44}
 html.fx-low .whl,html.fx-low .car.walk>svg,html.fx-low .walk .am{animation:none}html.fx-low .wd .kpw{display:none}
 @media (prefers-reduced-motion:reduce){.wd .bgl,.wd .kpw{transform:none}}
+
+/* ---- sky shared by the hero, the contact card and the city (PR: hero follows the city) */
+.hero{isolation:isolate}.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 2s,background 2s;z-index:-1}
+.hero[data-sky^=dawn]::before{opacity:1;background:radial-gradient(120% 60% at 80% 100%,rgba(255,190,140,.18),transparent 70%)}
+.hero[data-sky^=dusk]::before{opacity:1;background:radial-gradient(120% 70% at 75% 100%,rgba(255,140,80,.22),transparent 70%),linear-gradient(180deg,transparent 40%,rgba(255,120,90,.06))}
+.hero[data-sky^=night]::before{opacity:1;background:radial-gradient(1.2px 1.2px at 12% 22%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 34% 12%,rgba(255,255,255,.5),transparent),radial-gradient(1.4px 1.4px at 58% 28%,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 72% 9%,rgba(255,255,255,.55),transparent),radial-gradient(1.2px 1.2px at 88% 30%,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 46% 40%,rgba(255,255,255,.35),transparent),linear-gradient(180deg,rgba(30,45,90,.16),rgba(30,45,90,0) 70%)}
+.hero[data-sky$=rain]::after{content:"";position:absolute;inset:-40px 0 0;pointer-events:none;z-index:-1;opacity:.35;background:repeating-linear-gradient(104deg,transparent 0 22px,rgba(150,180,210,.35) 22px 23px,transparent 23px 47px);animation:hRain .6s linear infinite}
+@keyframes hRain{to{transform:translate(-9px,40px)}}
+.hero h1.m3land{animation:h1Land 1.2s cubic-bezier(.2,.8,.2,1)}
+@keyframes h1Land{0%{text-shadow:0 0 0 rgba(45,212,191,0);transform:scale(1.04)}25%{text-shadow:0 0 24px rgba(45,212,191,.7);transform:scale(1)}100%{text-shadow:0 0 0 rgba(45,212,191,0)}}
+.contact{position:relative;overflow:hidden;isolation:isolate}
+.contact::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 2s,background 2s;z-index:-1}
+html[data-sky^=day] .contact::before{opacity:1;background:radial-gradient(60% 80% at 100% 0%,rgba(250,220,120,.16),transparent 60%)}
+html[data-sky^=dawn] .contact::before{opacity:1;background:radial-gradient(70% 90% at 0% 100%,rgba(255,190,140,.2),transparent 60%)}
+html[data-sky^=dusk] .contact::before{opacity:1;background:linear-gradient(180deg,rgba(80,50,110,.25),rgba(255,130,80,.22))}
+html[data-sky^=night] .contact::before{opacity:1;background:radial-gradient(1.2px 1.2px at 8% 18%,#fff,transparent),radial-gradient(1px 1px at 22% 62%,rgba(255,255,255,.7),transparent),radial-gradient(1.4px 1.4px at 41% 12%,#fff,transparent),radial-gradient(1px 1px at 63% 44%,rgba(255,255,255,.7),transparent),radial-gradient(1.2px 1.2px at 81% 16%,#fff,transparent),radial-gradient(1px 1px at 92% 70%,rgba(255,255,255,.6),transparent),radial-gradient(14px 14px at 88% 14%,rgba(235,240,255,.9) 40%,transparent 60%),linear-gradient(180deg,rgba(20,30,70,.5),transparent)}
+html[data-sky$=rain] .contact::after{content:"";position:absolute;inset:-40px 0 0;pointer-events:none;z-index:-1;opacity:.3;background:repeating-linear-gradient(104deg,transparent 0 18px,rgba(160,190,220,.5) 18px 19px,transparent 19px 40px);animation:hRain .6s linear infinite}
+html.fx-low .hero[data-sky$=rain]::after,html.fx-low[data-sky$=rain] .contact::after{animation:none}
+@media (prefers-reduced-motion:reduce){.hero[data-sky$=rain]::after,html[data-sky$=rain] .contact::after{animation:none}.hero h1.m3land{animation:none}}
