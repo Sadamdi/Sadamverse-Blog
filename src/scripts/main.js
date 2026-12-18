@@ -242,7 +242,7 @@ let rmP=null;const readmes=()=>rmP||(rmP=new Promise(r=>{const t=document.create
 function open_(i){const p=cur=P[i];kf='all';
  $('dk').textContent=p.private?'private repository · overview only':`github.com/Sadamdi/${p.repo}`;$('dt').textContent=p.name;window.__decode?.($('dt'));$('dd').textContent=p.role||p.desc;
  $('dl').innerHTML=(p.demo?`<a class="btn p s" href="${p.demo}" target="_blank" rel="noopener">Live demo ↗</a>`:'')+(p.url?`<a class="btn s" href="${p.url}" target="_blank" rel="noopener">View repository ↗</a>`:'')+'<button type="button" class="btn s sh" id="dsh">Share link</button>';
- $('dsh').onclick=()=>share($('dsh'),{title:p.name+' · Sadamverse',text:p.desc,slug:pslug(p.name)});
+ $('dsh').onclick=()=>share($('dsh'),{title:p.name+' · Sadamverse',text:p.desc,slug:pslug(p.name)});checkShare(pslug(p.name));
  dlg.classList.toggle('nomedia',!p.media.length);
  const kinds=[...new Set(p.media.map(m=>m.kind==='design'?'web':m.kind))];
  $('vk').innerHTML=kinds.length>1?['all',...kinds].map(k=>`<button class="chip" data-k="${k}" aria-pressed="${k==='all'}">${k==='all'?'All':KN[k]} ${k==='all'?p.media.length:p.media.filter(m=>(m.kind==='design'?'web':m.kind)===k).length}</button>`).join(''):'';
