@@ -1,6 +1,8 @@
 /* The Moon and Mars worlds and the cabin ride (src/scripts/worlds/). Loaded with the worlds chunk, only after the
    visitor first switches worlds. Every class starts with wl- and every keyframe with wl, so nothing collides. */
 .wl-w{position:absolute;inset:0;z-index:9;overflow:hidden;pointer-events:auto;background:#05070b;touch-action:pan-y}
+/* the city waits under an opaque world, so it is not painted while a world is open */
+.ft.inw .site>.wd{visibility:hidden}
 /* on phones the city strip is short; a world gets a taller frame so there is room to walk and for the buttons */
 @media (max-width:860px){.ft.inw{--sh:clamp(250px,48vh,330px)!important}}
 .site.wo .wd{visibility:hidden}.site.wo .wd *,.site.wo .wd *::before{animation-play-state:paused!important}
@@ -68,6 +70,8 @@
 .wl-hud>*{pointer-events:auto}
 .wl-tag{display:grid;gap:2px;padding:6px 10px;border-radius:10px;background:#0b0d0dcc;border:1px solid #26302e;color:#e2e8f0}.wl-tag small{font-weight:400;color:#8b949e}
 .wl-back{height:30px;padding:0 12px;border-radius:999px;border:1px solid #2dd4bf;background:#0f766e;color:#fff;font:inherit;cursor:pointer;white-space:nowrap}
+/* the site dock (phones) sits over the right edge of the world, so it steps aside while a world is open */
+html.wl-in .dock{opacity:0;visibility:hidden;pointer-events:none}
 
 /* ---------- walking: the astronaut's legs, the rover, footprints, things to use, the hint over them */
 .wl-me.wl-lft svg{transform:scaleX(-1)}
