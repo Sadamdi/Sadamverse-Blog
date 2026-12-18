@@ -134,7 +134,7 @@ export default function mission(sc, { def: D, ft, worlds, reduce, home }) {
     for (const e of can) if (Math.random() < e.p) { evStart(e); break }
   }
   function evStart(e, again) {
-    if (!again) M.R.ev = { k: e.k, left: e.dur || 0 };
+    if (!again) { M.R.ev = { k: e.k, left: e.dur || 0 }; ft.dispatchEvent(new CustomEvent('city', { detail: { type: 'wev', w: sc.w, k: e.k } })) }
     sc.el.classList.add('wl-ev-' + e.k); e.start(M, again); paint(); if (!again) save();
   }
   function evEnd(quiet) {

@@ -2,6 +2,7 @@
 // Drawings, data tables and small pure helpers live in ./data.js; everything that shares the city's state lives here.
 import {quips,TECH,WK,PERSON,CAR,MOTO,MIXER,DIG,TREE,BIRD,STG,LOGO,MCR,ROLLER,PAVER,TRAIN,FTRUCK,ROCKET,PLANE,HELI,BALLOON,DRONE,PKG,TANK,JET,FLATBED,SCAF,WRK,CRANE,floors,openSign,SKY,mixc,rnd,dress,TRAINC,WEIGHT,FOODT,isDef,MODS,ROCKET2,SPPORT,BOOSTER,PART,CAPSULE,UFO,ALIEN,MET,godQ,BARR,VAN} from './data.js';
 import {newCrew,setCrew,crewLine,flown} from '../crew.js';
+import {lim,measure} from '../events/perf.js';
 export default function({$,reduce}){
 // ---- footer: a tiny server rack that sleeps until you reach the bottom, then boots; tap it to ping
 (()=>{const ft=document.querySelector('.ft'),rk=$('rack'),L2=$('ftL2'),L3=$('ftL3'),up=$('ftUp'),t0=Date.now();let on=false;
@@ -26,7 +27,7 @@ export default function({$,reduce}){
  let crashes=0,god=false,load=0;const site=$('site');
  const tech=(cls='')=>{const t=document.createElement('div');t.className='tech '+cls;t.innerHTML=TECH;ft.appendChild(t);return t};
  // one budget for the small particles (sparks, dust): past it, new ones are skipped, the effect still reads
- let pN=0;const PMAX=()=>innerWidth<760?24:40;
+ let pN=0;const PMAX=()=>Math.max(6,Math.round((innerWidth<760?24:40)*lim().fx));
  const sparkAt=(x,y,n=3)=>{for(let i=0;i<n;i++){if(pN>=PMAX())return;pN++;setTimeout(()=>pN--,380);const a=-Math.random()*3.1,d=14+Math.random()*22;fx('spark',x,y,'',[{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],380)}};
  const rel=el=>{const f=ft.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height}};
  function tgt(){return site.querySelector('.bld.main')||rk}
@@ -369,11 +370,11 @@ export default function({$,reduce}){
  // events: a quick roll every 12 s; ones that ran recently are less likely, ones that never ran get a push
  const seen={},recent=[];
  const act=new Map(),TAG=n=>/^spaceport:/.test(n)?'sp':/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls|shuttle|Moon mission|Mars mission/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|museum|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
- const canRun=n=>act.size<3&&![...act.values()].includes(TAG(n));
+ const canRun=n=>act.size<lim().active&&![...act.values()].includes(TAG(n));
  // an event that has to wait its turn shows up as "queued" in the HUD until it starts
  let qN=0;async function waitTurn(n,ms){if(canRun(n))return true;qN++;emit('queue',{q:qN});const t0=Date.now();try{while(!canRun(n)&&Date.now()-t0<ms)await sleep(400)}finally{qN--;emit('queue',{q:qN})}return canRun(n)}
  async function runEv(e,prep){const n=e[0];act.set(n,TAG(n));busy=evOn=true;try{if(prep)await prepFor(e);await e[2]()}catch(err){if(location.hash==="#evtest")console.error(err)}finally{act.delete(n);busy=evOn=act.size>0;emit('event',{name:n})}}
- setInterval(async()=>{if(!vis||reduce||life<3||document.hidden||act.size>=3)return;if(Math.random()<(act.size?.55:.2))return;const h=hr(),d=day%7,ok=EVENTS.filter(e=>!/^cheat/.test(e[0])&&canRun(e[0])&&e[1](h,d));if(!ok.length)return;
+ setInterval(async()=>{if(!vis||reduce||life<3||document.hidden||act.size>=lim().active)return;measure();if(Math.random()<(act.size?.55:.2))return;const h=hr(),d=day%7,ok=EVENTS.filter(e=>!/^cheat/.test(e[0])&&canRun(e[0])&&e[1](h,d));if(!ok.length)return;
   const W0=WEIGHT;const e=(()=>{const w=ok.map(x=>(W0[x[0]]?W0[x[0]](h,d):1)*(recent.includes(x[0])?.15:1)*(seen[x[0]]?1:2.5)),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i]}return ok[ok.length-1]})();
   seen[e[0]]=1;recent.push(e[0]);if(recent.length>6)recent.shift();runEv(e)},12000);
  // safety net: anything still burning with nobody on it gets a fire truck
@@ -388,7 +389,7 @@ export default function({$,reduce}){
  // a realistic clock for the MRT and the crowds, two-stage rocket missions with a returning booster,
  // an orbit capped at 100 satellites, a modular ISS, a front lot with a shield generator, a railgun Aegis, aliens.
  const MOB=()=>Wd.b<.7,nowT=()=>day*1440+clock,wkend=()=>day%7>=5;
- const crowded=()=>wd.querySelectorAll('.ac').length+(lotEl?lotEl.querySelectorAll('.ac').length:0)>(MOB()?36:64);
+ const crowded=()=>wd.querySelectorAll('.ac').length+(lotEl?lotEl.querySelectorAll('.ac').length:0)>Math.min(MOB()?36:64,lim().people);
  // how busy the city is right now: 0 closed … 3 rush hour
  function demand(h=hr()){const we=wkend();if(h<5||h>=23.5)return 0;if(!we&&((h>=6.5&&h<9)||(h>=16.5&&h<19)))return 3;if(h>=11.5&&h<13.5)return 2;if(h>=19&&h<23.5)return we?2.4:1.2;return we?1.8:1.5}
  // an element placed in world units (x from the left of the world, y from the ground)
@@ -1451,6 +1452,7 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  const when=e=>{try{return !!e[1](hr(),day%7)}catch{return false}};
  ft._city={STG,stage:()=>crashes,life:()=>life,sats:()=>sats,time:()=>$('clk')?.textContent||'',busy:()=>busy||evOn,people:()=>wd.querySelectorAll('.ac.ped').length,god:()=>god,
   goTo:n=>goTo(n),log,fit,zoom:z=>z==null?Wd.z:zoomTo(z),zmax,pan:dx=>panBy(dx),
+  all:()=>EVENTS.filter(e=>!/^cheat|\(old\)/.test(e[0])).map(e=>[e[0],TAG(e[0])]),
   events:()=>EVENTS.filter(e=>!/^cheat|\(old\)/.test(e[0])&&when(e)).map(e=>e[0]),
   run:async n=>{const e=EVENTS.find(x=>x[0]===n);if(!e||!when(e))return false;if(!await waitTurn(n,120000))return false;await runEv(e);return true},
   pause:on=>{wpause=!!on;vis=inV&&!wpause;site.classList.toggle('wo',wpause)},paused:()=>wpause,
