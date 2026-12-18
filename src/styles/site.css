@@ -464,7 +464,7 @@ dialog{width:min(1180px,96vw);max-height:94vh}
 @keyframes hov{to{transform:translateY(-4px)}}
 /* ---- egg9: missions, orbit, ISS, front lot, shield, aliens, food truck */
 .msn{position:absolute;width:26px;height:116px;z-index:2;transform-origin:50% 100%}
-.msn .rku{position:absolute;left:0;top:0;width:26px;height:52px}.msn .rku>svg{position:absolute;inset:0;width:100%;height:100%}
+.msn .rku{position:absolute;left:0;top:0;width:26px;height:52px}.msn .rku>svg:first-child{position:absolute;inset:0;width:100%;height:100%}
 .msn .fr{position:absolute;top:0;width:13px;height:30px;transition:transform 1.2s ease-out,opacity 1.2s}.msn .fr1{left:0;transform-origin:0 100%}.msn .fr2{left:13px;transform-origin:100% 100%}
 .msn.fo .fr1{transform:translate(-14px,-6px) rotate(-50deg);opacity:0}.msn.fo .fr2{transform:translate(14px,-6px) rotate(50deg);opacity:0}
 .msn .pl{position:absolute;left:8px;top:9px;width:10px;height:16px;border-radius:2px;background:#cbd5e1}.msn .pl.p-sats{background:repeating-linear-gradient(#1e3a8a 0 3px,#cbd5e1 3px 5px)}.msn .pl.p-iss{background:#f1f5f9;border-radius:4px}.msn .pl.p-sentinel{background:#1d4ed8;box-shadow:0 0 6px #22d3ee}
@@ -472,7 +472,9 @@ dialog{width:min(1180px,96vw);max-height:94vh}
 .msn .flm,.bstr .flm{position:absolute;left:7px;top:100%;width:12px;height:26px;border-radius:50% 50% 50% 50%/30% 30% 70% 70%;background:linear-gradient(#fef3c7,#f97316 40%,#ef444400);transform-origin:50% 0;opacity:0}
 .msn.burn .rkb .flm,.bstr.burn .flm{opacity:1;animation:flk .12s infinite alternate}@keyframes flk{to{transform:scaleY(1.35) scaleX(.85)}}
 .msn.s2 .rku::after{content:"";position:absolute;left:8px;top:100%;width:10px;height:18px;border-radius:50%;background:linear-gradient(#bfdbfe,#3b82f600);animation:flk .1s infinite alternate}
-.bstr{position:absolute;width:26px;height:64px;z-index:2;transform-origin:50% 50%}.bstr .lgs{transform-origin:13px 48px;transform:scaleY(.15);transition:transform .6s}.bstr.lg .lgs{transform:none}
+.bstr{position:absolute;width:26px;height:64px;z-index:2;transform-origin:50% 50%}
+.msn,.bstr{scale:1.3}.msn .fz,.bstr .fz{opacity:0;transition:opacity 1.6s}.msn.fuel .fz{opacity:1}.bstr .sot{transition:opacity 2.5s}.bstr.soot .sot{opacity:.45}
+.msn .gf,.bstr .gf{transform-origin:13px 3.5px;transform:scaleX(.62);transition:transform .5s}.bstr.gfo .gf{transform:none}.msn .lgs,.bstr:not(.lg) .lgs{opacity:0}.bstr.lg .lgf{opacity:0}.bstr .lgs{transition:transform .6s,opacity .2s}.bstr .lgs{transform-origin:13px 48px;transform:scaleY(.15);transition:transform .6s}.bstr.lg .lgs{transform:none}
 .dsat{position:absolute;width:12px;height:5px;margin-left:-6px;border-radius:1px;background:linear-gradient(90deg,#1e3a8a 0 35%,#e2e8f0 35% 65%,#1e3a8a 65%);box-shadow:0 0 5px #e0f2fe;z-index:6}
 .wcap{position:absolute;width:16px;height:8px;margin-left:-8px;border-radius:3px;background:#f1f5f9;box-shadow:0 0 6px #e0f2fe;z-index:6}.wcap::after{content:"";position:absolute;left:-7px;top:1px;width:6px;height:6px;background:#1d4ed8}
 .puff{position:absolute;width:4px;height:4px;border-radius:50%;background:#f8fafc;z-index:6}
