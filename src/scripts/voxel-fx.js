@@ -1,5 +1,5 @@
 // Voxel layer: one three.js canvas of small cubes, shared by three moments.
-//  - intro: on the first visit of a session the cubes fly in and spell SADAM, then the camera pushes through them (#m3i)
+//  - intro: each time someone arrives from outside the site the cubes fly in and spell SADAM, then the camera pushes through them (#m3i)
 //  - scroll: behind the sections the cubes regroup into each section's shape (stack, desk, crates, doc, rocket)
 //  - leaving for the playground: the cubes burst out from where you clicked; the playground builds a cube from them while it loads
 // It draws only while cubes move or the page scrolls, stops in hidden tabs, and main.js never loads it under reduced motion.
@@ -113,14 +113,21 @@ export default function voxelFx({ reduce }) {
  let peekT = 0;
  const pick = id => { active = id; if (intro || mode !== 'bg' || !bgOK) return; const k = SEC[id] || null;
   if (wide()) { clearTimeout(peekT); canvas.classList.toggle('on', !!k); if (k && k !== key) { key = k; morph(k) } else if (!k) kick(700); return }
-  // no margin: show the new shape for a moment, then let it fade and the loop stop
+  // no margin: show the new shape for a moment, then let it fade and the loop stop. It never covers a title: if one sits
+  // in the corner right now the figure waits for the next section
+  if (k && k !== key && overText()) return;
   if (!k || k === key) { if (!k) { key = null; canvas.classList.remove('on'); kick(700) } return }
   key = k; morph(k); canvas.classList.add('on'); clearTimeout(peekT); peekT = setTimeout(() => { if (mode === 'bg') { canvas.classList.remove('on'); kick(700) } }, 2600) };
+ // the corner the peeking figure uses on phones, and whether any title's text lines are in it
+ const TXT = [...document.querySelectorAll('main h2, section h2, .kicker, .work h3')], rg = document.createRange();
+ const overText = () => { const px = narrow() ? 70 : 96, cx = vw - px * .72 - 12, cy = vh - px * .8 - (narrow() ? 20 : 28), h = px * .62, b = [cx - h, cy - h, cx + h, cy + h];
+  return TXT.some(el => { const r = el.getBoundingClientRect(); if (r.bottom < b[1] || r.top > b[3]) return false; rg.selectNodeContents(el); return [...rg.getClientRects()].some(q => q.right > b[0] && q.left < b[2] && q.bottom > b[1] && q.top < b[3]) }) };
  if (bgOK) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) pick(e.target.id || 'ft') }), { rootMargin: '-50% 0px -50% 0px' });
   ['top', ...Object.keys(SEC)].forEach(id => { const el = document.getElementById(id); if (el) io.observe(el) });
   const ft = document.querySelector('.ft'); if (ft) io.observe(ft);
-  let ly = scrollY; addEventListener('scroll', () => { if (mode !== 'bg' || !canvas.classList.contains('on')) return; const dy = scrollY - ly; ly = scrollY; lean = Math.max(-.25, Math.min(.25, lean + dy * .0015));
+  let ly = scrollY; addEventListener('scroll', () => { if (mode !== 'bg' || !canvas.classList.contains('on')) return;
+   if (!wide() && overText()) { clearTimeout(peekT); canvas.classList.remove('on'); kick(700); return } const dy = scrollY - ly; ly = scrollY; lean = Math.max(-.25, Math.min(.25, lean + dy * .0015));
    if (key === 'rocket') { const pg = document.getElementById('playground'), r = pg && pg.getBoundingClientRect(); prog = active === 'playground' && r ? Math.min(1, Math.max(0, (vh * .5 - r.top) / r.height)) : 0 }
    kick(250) }, { passive: true }) }
 
@@ -139,7 +146,9 @@ export default function voxelFx({ reduce }) {
    else { group.rotation.y = Math.sin(t * 1.3) * .08; group.rotation.x = Math.sin(t * .9) * .05 } };
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => go(true), { once: true, passive: true }));
   kick() }
- if (intro) { if (document.fonts && document.fonts.ready) Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 400))]).then(runIntro); else runIntro() }
+ // start only once the page is on screen (Intro.astro's helper), so a prerendered page or a background tab doesn't play it unseen
+ const start = () => { if (document.fonts && document.fonts.ready) Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 400))]).then(runIntro); else runIntro() };
+ if (intro) (window.__m3shown || (f => f()))(start)
 
  let leaveT = 0;
  // ---- leaving for the playground (nav link, teaser or the monitor dive): the cubes burst out of the click
