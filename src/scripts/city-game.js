@@ -24,6 +24,8 @@ const ACH = [
   ['shop', '🛒', 'Mayor', 'spend coins in the shop'],
   ['broke', '📉', 'Too big to fail?', 'go bankrupt'],
   ['fs', '🖥️', 'Big screen', 'play in fullscreen'],
+  ['moon1', '🌕', 'One small step', 'land the first crew on the Moon'],
+  ['mars1', '🔴', 'Red Line', 'land the first crew on Mars'],
 ];
 const SHOP = [
   ['event', '🎪', 'Host an event', 20, 'pick one that fits the hour'],
@@ -78,6 +80,7 @@ export default function cityGame({ reduce }) {
     else if (d.type === 'blocked') { coins(REW.blocked); unlock('dome') }
     else if (d.type === 'launch') { coins(REW.launch); unlock('launch') }
     else if (d.type === 'queue') { const c = o('q'); c.hidden = !d.q; c.textContent = `⏳ ${d.q} queued` }
+    else if (d.type === 'world') { coins(30); unlock(d.w + '1'); if (d.n === 1) toast(`<b>${d.w === 'moon' ? '🌕 Moon' : '🔴 Mars'} world open</b><span>the first crew landed safely</span>`, 3400) }
     else if (d.type === 'bankrupt') { sv.stage = 0; unlock('broke'); save(); paint() }
   });
 

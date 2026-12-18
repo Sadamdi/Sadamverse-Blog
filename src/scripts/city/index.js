@@ -87,7 +87,7 @@ export default function({$,reduce}){
  // ---------- the clock: one day = 4 minutes (1 hour = 10 s). Sun and moon arc across, the sky shifts, lights come on at dusk.
  let life=0,clock=7*60,day=0,cmt=null,ecl=null,sdec=[];var lastHit={k:'',t:0},spPax=0,eqT=-1e9;const sky=on=>{wd.classList.toggle('day',on);if(on)dayTick(0)};
  const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],hr=()=>clock/60;
- function dayTick(dm){clock+=dm;if(clock>=1440){clock-=1440;day++}const h=hr();let k=0;while(SKY[k+1][0]<=h)k++;const A=SKY[k],B=SKY[k+1],t=(h-A[0])/(B[0]-A[0]);
+ function dayTick(dm){clock+=dm;if(clock>=1440){clock-=1440;day++;depPaint()}const h=hr();let k=0;while(SKY[k+1][0]<=h)k++;const A=SKY[k],B=SKY[k+1],t=(h-A[0])/(B[0]-A[0]);
   wd.style.setProperty('--s1',mixc(A[1],B[1],t));wd.style.setProperty('--s2',mixc(A[2],B[2],t));
   const sun=wd.querySelector('.sun'),moon=wd.querySelector('.moon'),sp=(h-6)/13,mp=((h+24-18.5)%24)/11.5;
   sun.style.left=X(120+sp*860)+'px';sun.style.bottom=(90+Math.sin(Math.max(0,Math.min(1,sp))*Math.PI)*220)+'px';sun.style.opacity=sp>0&&sp<1?1:0;
@@ -248,6 +248,7 @@ export default function({$,reduce}){
   ['spaceport shuttle',()=>life>=11&&spOk()&&!spDown(),()=>spShuttle()],
   ['spaceport shuttle: docking abort',()=>life>=11&&spOk()&&!spDown(),()=>spShuttle(1)],
   ['Mars mission',()=>life>=11&&spOk()&&!spDown()&&day>=marsAt,marsMission,()=>{marsAt=0}],
+  ['Moon mission',()=>life>=11&&spOk()&&!spDown()&&day>=moonAt,moonMission,()=>{moonAt=0}],
   ['spaceport: air leak',()=>life>=11&&spOk(),()=>spRun(spLeak)],
   ['spaceport: solar storm',()=>life>=11&&spOk(),()=>spRun(spStorm)],
   ['spaceport: module fire',()=>life>=11&&spOk(),()=>spRun(spFire)],
@@ -363,7 +364,7 @@ export default function({$,reduce}){
  const EVB={rainbow:async()=>{const r=put('rbow eg','',300,120);log('🌈 a rainbow after the rain');await sleep(7000);done(r)}};
  // events: a quick roll every 12 s; ones that ran recently are less likely, ones that never ran get a push
  const seen={},recent=[];
- const act=new Map(),TAG=n=>/^spaceport:/.test(n)?'sp':/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls|shuttle/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
+ const act=new Map(),TAG=n=>/^spaceport:/.test(n)?'sp':/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls|shuttle|Moon mission|Mars mission/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
  const canRun=n=>act.size<3&&![...act.values()].includes(TAG(n));
  // an event that has to wait its turn shows up as "queued" in the HUD until it starts
  let qN=0;async function waitTurn(n,ms){if(canRun(n))return true;qN++;emit('queue',{q:qN});const t0=Date.now();try{while(!canRun(n)&&Date.now()-t0<ms)await sleep(400)}finally{qN--;emit('queue',{q:qN})}return canRun(n)}
@@ -496,7 +497,7 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   if(n>=8)g+='<rect x="88" y="15" width="10" height="7" rx="2" fill="#fde68a" stroke="#b45309" stroke-width=".6"/>';
   return `<svg viewBox="0 0 120 30" width="120" height="30" aria-hidden="true">${g}</svg><b>ISS · ${n} module${n>1?'s':''}</b>`}
  function drawISS(x){if(!spc)return;let el=spc.querySelector('.iss');if(!iss){if(el)el.remove();orbCnt();return}if(!el){el=document.createElement('div');el.className='iss';spc.appendChild(el);if(x!=null)el.style.animationDelay=-(((x+40)/(Wd.w+80)+1)%1*150)+'s'}el.innerHTML=ISS(iss);orbCnt()}
- function resetSpace(){if(GB)GB.stop=true;GB=null;invOn=false;spPax=0;sdec=[];ecl=null;if(cmt){cmt.el.remove();cmt=null}sats=0;iss=0;launches=0;padBusy=false;marsAt=0;spEv=false;for(const k in spHP)delete spHP[k];site.querySelectorAll('.aur').forEach(e=>e.remove());site.querySelectorAll('.mpan').forEach(e=>e.remove());want.sentinel=false;if(spc)spc.querySelectorAll('.orb,.iss,.issm,.ufo,.sent,.spport,.shtl').forEach(e=>e.remove());wd.querySelectorAll('.aegis,.sent,.dome,.bstr,.msn,.shtl').forEach(e=>e.remove());if(spc)space(false);
+ function resetSpace(){if(GB)GB.stop=true;GB=null;invOn=false;spPax=0;sdec=[];ecl=null;if(cmt){cmt.el.remove();cmt=null}sats=0;iss=0;launches=0;padBusy=false;marsAt=0;moonAt=0;spEv=false;for(const k in spHP)delete spHP[k];site.querySelectorAll('.aur').forEach(e=>e.remove());site.querySelectorAll('.mpan').forEach(e=>e.remove());want.sentinel=false;if(spc)spc.querySelectorAll('.orb,.iss,.issm,.ufo,.sent,.spport,.shtl').forEach(e=>e.remove());wd.querySelectorAll('.aegis,.sent,.dome,.bstr,.msn,.shtl').forEach(e=>e.remove());if(spc)space(false);
   if(lotEl){lotEl.remove();lotEl=null;lotOn=false;fit()}shp=0;lostDef.aegis=lostDef.sent=lostDef.shg=0;wd.querySelectorAll('.bld,.stn,.kantin').forEach(b=>{b._ruin=0;b._aeg=0;b.classList.remove('ruin')});mrt.wait=0;mrt.vis=[];mrt.extra=0;mrt.closed=0;mrt.down=false}
  const wp=el=>{const w=wd.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:(r.left+r.width/2-w.left)/Wd.k,y:(w.bottom-r.top-r.height/2)/Wd.k}};
  function beam(a,b,c='#22d3ee',ms=600,wd2=7){const H=Wd.h,sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','beam');sv.setAttribute('width',Wd.w);sv.setAttribute('height',H);sv.style.overflow='visible';
@@ -1216,7 +1217,7 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  // and leaves when the transfer window opens. Earth and Mars line up about every 26 months, so the next window
  // comes a few city days later. A small panel shows the ~210 day cruise, then the landing next to mars-1.
  const MARS_DAYS=210,MARS_GAP=3;
- function marsPanel(){let p=site.querySelector('.mpan');if(!p){p=document.createElement('div');p.className='mpan';site.appendChild(p)}p.classList.remove('edl');return p}
+ function marsPanel(){let p=site.querySelector('.mpan');if(!p){p=document.createElement('div');p.className='mpan';site.appendChild(p)}p.classList.remove('edl','lun','live');return p}
  // a point on a circle orbit (degrees, counter-clockwise) inside the 64×64 diagram, sun in the middle
  const orbPt=(r,a)=>[32+r*Math.cos(a*Math.PI/180),32-r*Math.sin(a*Math.PI/180)];
  async function marsCruise(p){const R1=15,R2=26,A=(R1+R2)/2,C=(R2-R1)/2,B=Math.sqrt(R1*R2);
@@ -1247,12 +1248,56 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
    log('🛬 the empty capsule undocks and comes home');await undockFlight(sp,sh);
    log('⛽ the Mars ship tanks up from the depot · liquid oxygen and methane');sp.classList.add('fuel','hose');await sleep(reduce?0:3500);sp.classList.remove('fuel','hose');
    log('⏱️ transfer window open · departure burn in 10 seconds','#f59e0b');await sleep(reduce?0:2000);
-   log('🔥 departure burn · Red Line 1 leaves orbit for Mars','#ef4444');S.rumble&&S.rumble(3);
+   log('🔥 departure burn · Red Line 1 leaves orbit for Mars','#ef4444');S.rumble&&S.rumble(3);lineOut.mars=1;depPaint();
    if(p0){p0.classList.add('burn');await go(p0,[{transform:'none'},{transform:'translate(40px,-6px)',offset:.35},{transform:'translate(420px,-70px) scale(.25)',opacity:0}],reduce?1:4200,'ease-in');p0.classList.add('away');p0.classList.remove('burn')}
    const p=marsPanel();await marsCruise(p);await marsLanding(p);
    p.classList.remove('on');setTimeout(()=>{if(!p.classList.contains('on'))p.remove()},800);
-   marsAt=day+MARS_GAP;log(`🗓️ next Mars window in about 26 months (${MARS_GAP} city days) · a new ship is docked for it`,'#94a3b8')}
-  finally{padBusy=false;if(p0){p0.getAnimations().forEach(a=>a.cancel());p0.classList.remove('away','burn')}}}
+   WS.mars++;wsSave();emit('world',{w:'mars',n:WS.mars});
+   marsAt=day+MARS_GAP;depPaint();log(`🗓️ next Mars window in about 26 months (${MARS_GAP} city days) · a new ship is docked for it`,'#94a3b8')}
+  finally{padBusy=false;lineOut.mars=0;depPaint();if(p0){p0.getAnimations().forEach(a=>a.cancel());p0.classList.remove('away','burn')}}}
+ // ---------- Moon line: Silver Line 1 waits at the spaceport. Three crew fly up in the crew rocket, cross over, and the ship
+ // takes three days to the Moon. The landing is powered all the way down (no air, so no parachute) next to luna-1.
+ // Every landing adds a light to the Moon in the city sky, and the first one opens the Moon world.
+ var moonAt=0,lineOut={moon:0,mars:0},WS=(()=>{try{return Object.assign({moon:0,mars:0},JSON.parse(localStorage.getItem('city-worlds')||'{}'))}catch{return{moon:0,mars:0}}})();
+ const MOON_DAYS=3,MOON_GAP=2;
+ function wsSave(){try{localStorage.setItem('city-worlds',JSON.stringify(WS))}catch{}}
+ function moonLights(){const m=wd.querySelector('.sky .moon');if(!m)return;m.querySelectorAll('.lb').forEach(e=>e.remove());const n=Math.min(WS.moon,5);
+  for(let i=0;i<n;i++){const l=document.createElement('i');l.className='lb';l.style.left=(28+i*10)+'%';l.style.top=(48+(i%2)*14)+'%';l.style.animationDelay=i*.4+'s';m.appendChild(l)}}
+ function depPaint(){const sp=spc&&spc.querySelector('.spport'),d=sp&&sp.querySelector('.dep');if(!d)return;const f=(n,k)=>lineOut[k]?'en route':n<=day?'boarding':`in ${n-day}d`;
+  d.innerHTML=`<span><i class="sl"></i>SILVER LINE · MOON <em>${f(moonAt,'moon')}</em></span><span><i class="rl"></i>RED LINE · MARS <em>${f(marsAt,'mars')}</em></span>`}
+ moonLights();
+ async function moonCruise(p){p.innerHTML=`<svg class="orb2" viewBox="0 0 64 64" aria-hidden="true"><path class="tr" d="M18 30C26 10 46 10 50 25"/><circle cx="11" cy="35" r="8" fill="#38bdf8"/><path d="M6 32q5-4 9 1q-2 5-7 3z" fill="#22c55e"/><circle cx="55" cy="30" r="5.5" fill="#cbd5e1"/><circle cx="53.5" cy="28.5" r="1.2" fill="#94a3b8"/><circle cx="57" cy="32" r=".8" fill="#94a3b8"/><circle class="s" r="1.3" fill="#f8fafc"/></svg><div class="mt"><b class="ml">EARTH → MOON</b><span class="d">day 0 of ${MOON_DAYS}</span><i class="bar ml"><i></i></i><small>crew of 3 · Silver Line 1</small></div>`;
+  const tr=p.querySelector('.tr'),sh=p.querySelector('.s'),d=p.querySelector('.d'),bar=p.querySelector('.bar i'),L=tr.getTotalLength(),
+   notes={1:'🛰️ day 1 · small course correction, the Moon grows in the window',2:'🌍 day 2 · the crew photographs the whole Earth from 300,000 km',3:'🌕 day 3 · braking burn into lunar orbit'};
+  p.classList.add('on');const N=reduce?1:60;
+  for(let i=0;i<=N;i++){const t=i/N,q=tr.getPointAtLength(L*t),dd=t*MOON_DAYS;sh.setAttribute('cx',q.x.toFixed(2));sh.setAttribute('cy',q.y.toFixed(2));
+   d.textContent=`day ${Math.floor(dd)} of ${MOON_DAYS}`;bar.style.width=t*100+'%';for(const k in notes)if(+k<=dd+.001&&!notes[k+'x']){notes[k+'x']=1;log(notes[k],'#cbd5e1')}
+   await sleep(reduce?0:200)}}
+ async function moonLanding(p){p.classList.add('edl','lun');
+  p.innerHTML=`<svg class="mls" viewBox="0 0 250 64" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="250" height="64" fill="#020617"/><g fill="#e2e8f0"><circle cx="20" cy="10" r=".5"/><circle cx="70" cy="18" r=".4"/><circle cx="120" cy="8" r=".5"/><circle cx="160" cy="22" r=".4"/><circle cx="230" cy="12" r=".5"/><circle cx="100" cy="26" r=".35"/></g><circle cx="130" cy="16" r="7" fill="#38bdf8"/><path d="M125 14q4-3 8 1q-2 4-6 3z" fill="#22c55e"/><path d="M0 50Q30 44 70 49T150 47T250 49V64H0z" fill="#94a3b8"/><ellipse cx="90" cy="55" rx="14" ry="2.4" fill="#64748b"/><ellipse cx="170" cy="58" rx="9" ry="1.6" fill="#64748b"/><path d="M0 57Q60 53 120 57T250 56V64H0z" fill="#78716c" opacity=".55"/><g transform="translate(196 36)"><path d="M0 14a10 10 0 0 1 20 0z" fill="#f1f5f9" stroke="#94a3b8" stroke-width=".6"/><rect x="22" y="4" width="7" height="10" fill="#16191a" stroke="#cbd5e1" stroke-width=".6"/><circle class="led" cx="25.5" cy="7" r="1.1"/><circle class="led" cx="25.5" cy="10.5" r="1.1"/><path d="M33 14V2M30 2h6" stroke="#94a3b8" stroke-width=".8"/><text x="10" y="11" text-anchor="middle" font-size="4.2" font-weight="700" fill="#475569">luna-1</text></g></svg><div class="cap ll"><i class="ch"></i><i class="cp"></i><i class="fl"></i></div><i class="dst"></i><b class="lbl">MOON · landing</b>`;
+  const c=p.querySelector('.cap'),ds=p.querySelector('.dst'),W=p.clientWidth,H=p.clientHeight,ms=k=>reduce?1:k,T=(x,y)=>`translate(${x}px,${y}px)`,gx=W*.62,gy=H-22;
+  ds.style.left=gx-11+'px';ds.style.top=gy+4+'px';
+  log('🌕 the lander leaves lunar orbit · powered descent, no air here so no parachute','#cbd5e1');c.classList.add('burn');
+  await go(c,[{transform:T(6,-12)},{transform:T(W*.35,H*.2)}],ms(3000),'ease-in-out');
+  log('🔭 pitch-over · the engine keeps braking while the crew picks a flat spot');
+  await go(c,[{transform:T(W*.35,H*.2)},{transform:T(gx-6,H*.45)}],ms(2600),'ease-out');
+  log('🌫️ the engine blows grey dust sideways · 10 metres, 5, contact');S.rumble&&S.rumble(2);ds.classList.add('on');
+  await go(c,[{transform:T(gx-6,H*.45)},{transform:T(gx,gy)}],ms(2600),'cubic-bezier(.3,.6,.4,1)');c.classList.remove('burn');
+  S.chime();log('✅ touchdown on the Moon, a short walk from luna-1','#22c55e');await sleep(reduce?0:1500);p.classList.add('live');
+  log(WS.moon?'📡 luna-1 has a new crew · the base keeps growing':'📡 luna-1 is online · first footprints in the grey dust. The Moon world is open','#22c55e');await sleep(reduce?0:3500)}
+ async function moonMission(){const sp=spport();if(!sp||spBld||!sp.classList.contains('open')||spDown())return;padBusy=true;emit('launch',{kind:'shuttle'});const l0=sp.querySelector('.lsh');
+  try{log('⚪ Silver Line 1 is docked and fuelled · 3 crew walk out to the pad for the Moon','#e2e8f0');const pad=wd.querySelector('.pad'),x=pad?X(+pad.dataset.x):Wd.w*.8;
+   const cr=[0,1,2].map(k=>{const q=pedAt(x-150-k*14);q.style.filter='grayscale(1) brightness(1.6)';return q});await Promise.all(cr.map((q,k)=>move(q,x-12+k*3,90)));
+   const sh=await dockFlight(sp,false,towerBoard(cr,x,'the 3 crew'));cr.forEach(q=>q.isConnected&&q.remove());await sleep(reduce?0:1200);
+   log('🧑‍🚀 the crew floats through the dock into Silver Line 1');await sleep(reduce?0:2200);
+   log('🛬 the empty capsule undocks and comes home');await undockFlight(sp,sh);
+   log('⛽ Silver Line 1 tops up its tanks from the depot');sp.classList.add('fuel','hose');await sleep(reduce?0:3000);sp.classList.remove('fuel','hose');
+   log('🔥 trans-lunar injection · one long burn and Silver Line 1 heads for the Moon','#e2e8f0');S.rumble&&S.rumble(3);lineOut.moon=1;depPaint();
+   if(l0){l0.classList.add('burn');await go(l0,[{transform:'none'},{transform:'translate(30px,-4px)',offset:.35},{transform:'translate(260px,-120px) scale(.25)',opacity:0}],reduce?1:4200,'ease-in');l0.classList.add('away');l0.classList.remove('burn')}
+   const p=marsPanel();await moonCruise(p);await moonLanding(p);p.classList.remove('on');setTimeout(()=>{if(!p.classList.contains('on'))p.remove()},800);
+   WS.moon++;wsSave();moonLights();emit('world',{w:'moon',n:WS.moon});
+   moonAt=day+MOON_GAP;depPaint();log(`🗓️ next Silver Line flight in ${MOON_GAP} city days · a fresh ship docks at the spaceport`,'#94a3b8')}
+  finally{padBusy=false;lineOut.moon=0;depPaint();if(l0){l0.getAnimations().forEach(a=>a.cancel());l0.classList.remove('away','burn')}}}
  // ---------- spaceport events and damage. A module gets damaged and repaired, never destroyed (set SP_DESTROY to true to lose it
  // and rebuild it with a new launch). While any module is damaged the shuttles stay on the ground. The robot arm carries two crew
  // out on a spacewalk to fix it. Only one spaceport event at a time, and none while a shuttle uses the pad.
@@ -1337,7 +1382,7 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   await Promise.all(crew.map((w,i)=>sleep(i*120).then(()=>move(w,X(820+i*16),85))));if(brk)await fix(brk,crew.slice(0,4),['crew: repairing '+name(brk),'crew: refitting the pad for shuttles']);
   space(true);await focus();const sp=spBuild();sp.querySelectorAll('g[data-p]').forEach(g=>g.classList.remove('on'));sp.classList.remove('open');
   await spBuildAll(sp);
-  sp.classList.add('open');log('🪐 Sadamverse Spaceport is open · a passenger hub in orbit, the ISS stays the research lab');marsAt=day;spPax=18;orbCnt();
+  sp.classList.add('open');moonAt=day;depPaint();log('🪐 Sadamverse Spaceport is open · a passenger hub in orbit, the ISS stays the research lab');marsAt=day;spPax=18;orbCnt();
   log('🔴 the first Mars ship is parked at the dock · it leaves when the next transfer window opens','#ef4444');await cheer(crew);crewLeave(crew);life=11}
  // ---------- bankruptcy: only after ~10× the pings, and it cools 10× slower
  async function bankrupt(){busy=true;const bs=[...wd.querySelectorAll('.bld')];bs.forEach(b=>b.classList.add('hot'));
