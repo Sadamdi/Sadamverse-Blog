@@ -53,6 +53,10 @@ export default function cityGame({ reduce }) {
   ft.appendChild(hud);
   const q = s => hud.querySelector(s), o = k => q(`[data-o=${k}]`);
 
+  // on a phone the row scrolls sideways; fade the edge that has more chips behind it so that reads as scrollable
+  { const bar = q('.chud-bar'), edge = () => { const m = bar.scrollWidth - bar.clientWidth; bar.classList.toggle('ml', bar.scrollLeft > 2); bar.classList.toggle('mr', m - bar.scrollLeft > 2) };
+    bar.addEventListener('scroll', edge, { passive: true }); addEventListener('resize', edge, { passive: true }); new ResizeObserver(edge).observe(bar); edge() }
+
   // ---------- toasts: coins float up from the coin chip, achievements slide in
   const toast = (html, ms = 2600) => { const t = document.createElement('div'); t.className = 'ct'; t.innerHTML = html; q('.chud-toast').appendChild(t); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400) }, ms) };
   const coinFx = n => { const c = o('coins'); if (reduce || !c.offsetParent) return; const f = document.createElement('i'); f.className = 'cplus'; f.textContent = (n > 0 ? '+' : '') + n; c.appendChild(f); f.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-22px)', opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = () => f.remove() };
