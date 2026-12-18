@@ -130,5 +130,8 @@
 .wl-o.wl-devil{bottom:56px;z-index:2;pointer-events:none}.wl-devil svg{transform-origin:50% 100%;animation:wlDevil .5s ease-in-out infinite alternate}
 @keyframes wlDevil{to{transform:skewX(6deg) scaleX(1.1)}}
 .wl-broke svg{filter:saturate(.3) brightness(.8)}.wl-broke .wl-whl{animation:none}
+.wl-o.wl-tube{bottom:62px}.wl-pf{color:#ccfbf1;font:inherit;font-size:10px;cursor:pointer;background:#0f766e33;border:1px solid #2dd4bf55;border-radius:999px;padding:1px 7px;margin:2px 0}.wl-brd p .wl-pf{height:auto;background:#0f766e33;color:#ccfbf1;border-color:#2dd4bf55}
+.wl-ev-rise .wl-planet{animation:wlRise 40s ease-out both}
+@keyframes wlRise{from{translate:0 140px}}
 .wl-cold svg{filter:hue-rotate(160deg) saturate(.5)}
-@media (prefers-reduced-motion:reduce){.wl-ev-sun::after,.wl-ev-dust::after,.wl-ev-quake .wl-l1,.wl-devil svg,.wl-drop,.wl-drop .wl-jet,.wl-mk,.wl-drl,.wl-whl,.wl-me svg,.wl-rsh,.wl-scn[data-w=mars] .wl-planet{animation:none}}
+@media (prefers-reduced-motion:reduce){.wl-ev-rise .wl-planet,.wl-ev-sun::after,.wl-ev-dust::after,.wl-ev-quake .wl-l1,.wl-devil svg,.wl-drop,.wl-drop .wl-jet,.wl-mk,.wl-drl,.wl-whl,.wl-me svg,.wl-rsh,.wl-scn[data-w=mars] .wl-planet{animation:none}}
