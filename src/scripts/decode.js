@@ -1,6 +1,6 @@
 // Titles "decode" like terminal output the first time they scroll into view: every letter cycles through
-// random glyphs, then locks, left to right. Slow enough to read the effect (about 1.5 to 2.5 s), with the
-// glyphs changing a few times a second rather than every frame.
+// random glyphs, then locks, left to right. Long enough to see the effect, short enough not to wait for it
+// (about 0.75 to 1.5 s), with the glyphs changing about 18 times a second rather than every frame.
 // Covers section titles and their GET /… kickers, the Selected work titles, the project cards, the resume
 // timeline and the project dialog title (window.__decode). Only text nodes change, so a badge such as
 // AWARD stays as it is. Proportional fonts get look-alike letters (wide for wide, narrow for narrow) and a
@@ -27,7 +27,7 @@ export default function decode({ reduce }) {
   const txts = nodes.map(n => n.data), N = txts.join('').length;
   if (N < 2) return;
   const mono = /mono/i.test(getComputedStyle(el).fontFamily);
-  const dur = opt.dur || Math.min(2600, Math.max(1300, 700 + N * 48)), hold = opt.hold ?? 260, step = 70;
+  const dur = opt.dur || Math.min(1500, Math.max(750, 450 + N * 28)), hold = opt.hold ?? 120, step = 55;
   const tok = el._dec = {}; el.setAttribute('aria-label', el.textContent.trim()); el.classList.add('dec');
   if (el._h0 == null) el._h0 = el.style.height; el.style.height = el._h0; if (!mono && el.offsetHeight) el.style.height = el.offsetHeight + 'px';
   let start = 0, last = 0;
@@ -49,14 +49,14 @@ export default function decode({ reduce }) {
   };
   requestAnimationFrame(tick);
  };
- window.__decode = el => el && run(el, { dur: 1100, hold: 120, force: true });
+ window.__decode = el => el && run(el, { dur: 800, hold: 80, force: true });
  if (!('IntersectionObserver' in window)) return;
  const titles = [...document.querySelectorAll('main h2, section h2, .kicker, .work h3, #grid .card h4, .tc h4')].filter(h => !h.closest('dialog,.md'));
  const io = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   const el = e.target; io.unobserve(el);
   // cards in one row start a little apart so the row doesn't decode in lockstep
-  const d = el.matches('.card h4') ? (+el.closest('.card').dataset.i % 3) * 140 : el.matches('.kicker') ? 0 : 120;
+  const d = el.matches('.card h4') ? (+el.closest('.card').dataset.i % 3) * 110 : el.matches('.kicker') ? 0 : 90;
   setTimeout(() => run(el), d);
  }), { threshold: .6 });
  titles.forEach(h => io.observe(h));
