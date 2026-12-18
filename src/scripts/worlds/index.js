@@ -29,11 +29,11 @@ export default function worlds({ ft, C, reduce, onChange }) {
     let mode = to === 'city' ? (r.mode || 'short') : seen[to] ? (r.mode || 'short') : 'full';
     if (mode === 'skip') mode = 'fade';
     if (!wrap) { wrap = document.createElement('div'); wrap.className = 'wl-w'; site.appendChild(wrap) }
-    if (from === 'city') { if (C.zoom() > 1) C.zoom(1); C.pause(true); ft.classList.add('inw'); keep() }
+    if (from === 'city') { if (C.zoom() > 1) C.zoom(1); C.pause(true); ft.classList.add('inw'); document.documentElement.classList.add('wl-in'); keep() }
     try { await ride(wrap, { from, to, mode, reduce }) } catch (e) { console.warn('ride', e) }
     if (ms) { ms.destroy(); ms = null }
     if (sc) { sc.destroy(); sc = null }
-    if (to === 'city') { wrap.remove(); wrap = null; ft.classList.remove('inw'); keep(); C.pause(false); C.log('🏙️ back in Sadamverse · the crew is home') }
+    if (to === 'city') { wrap.remove(); wrap = null; ft.classList.remove('inw'); document.documentElement.classList.remove('wl-in'); keep(); C.pause(false); C.log('🏙️ back in Sadamverse · the crew is home') }
     else {
       sc = scene(wrap, { w: to, worlds: ws, onBack: () => go('city') });
       // both worlds can be walked: a mission (moon.js: 7 days, mars.js: 10 sols) or a free walk
