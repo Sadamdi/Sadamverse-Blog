@@ -4,6 +4,7 @@
 import './worlds.css';
 import ride from './ride.js';
 import scene from './scene.js';
+import moon from './moon.js';
 
 const RKEY = 'city-ride'; // {seen:{moon:1,mars:1}, mode:'short'|'full'|'skip'}
 export const readWorlds = () => { try { return Object.assign({ moon: 0, mars: 0 }, JSON.parse(localStorage.getItem('city-worlds') || '{}')) } catch { return { moon: 0, mars: 0 } } };
@@ -11,8 +12,11 @@ export const rideMode = (m) => { let r = {}; try { r = JSON.parse(localStorage.g
 
 export default function worlds({ ft, C, reduce, onChange }) {
   const site = ft.querySelector('.site');
-  let cur = 'city', busy = false, wrap = null, sc = null;
+  let cur = 'city', busy = false, wrap = null, sc = null, ms = null;
   const emit = () => onChange && onChange(cur);
+  // phones give a world a taller frame (worlds.css), which moves the page's bottom; keep the frame in view while it grows
+  const keep = () => { if (innerWidth > 860) return; const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 140; if (!atEnd) return;
+    let n = 0; const f = () => { scrollTo({ top: document.documentElement.scrollHeight }); if (++n < 10) setTimeout(f, 100) }; f() };
 
   async function go(to) {
     if (busy || to === cur) return false;
@@ -24,12 +28,15 @@ export default function worlds({ ft, C, reduce, onChange }) {
     let mode = to === 'city' ? (r.mode || 'short') : seen[to] ? (r.mode || 'short') : 'full';
     if (mode === 'skip') mode = 'fade';
     if (!wrap) { wrap = document.createElement('div'); wrap.className = 'wl-w'; site.appendChild(wrap) }
-    if (from === 'city') { if (C.zoom() > 1) C.zoom(1); C.pause(true); ft.classList.add('inw') }
+    if (from === 'city') { if (C.zoom() > 1) C.zoom(1); C.pause(true); ft.classList.add('inw'); keep() }
     try { await ride(wrap, { from, to, mode, reduce }) } catch (e) { console.warn('ride', e) }
+    if (ms) { ms.destroy(); ms = null }
     if (sc) { sc.destroy(); sc = null }
-    if (to === 'city') { wrap.remove(); wrap = null; ft.classList.remove('inw'); C.pause(false); C.log('🏙️ back in Sadamverse · the crew is home') }
+    if (to === 'city') { wrap.remove(); wrap = null; ft.classList.remove('inw'); keep(); C.pause(false); C.log('🏙️ back in Sadamverse · the crew is home') }
     else {
       sc = scene(wrap, { w: to, worlds: ws, onBack: () => go('city') });
+      // the Moon can be walked: a seven-day mission, or a free walk (moon.js)
+      if (to === 'moon') ms = moon(sc, { ft, worlds: ws, reduce, home: () => go('city') });
       if (!seen[to]) { seen[to] = 1; r.seen = seen; try { localStorage.setItem(RKEY, JSON.stringify(r)) } catch {} }
     }
     cur = to; busy = false; emit(); return true;
