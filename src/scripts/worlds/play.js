@@ -121,7 +121,8 @@ export default function play(sc, { g = 160, jump = 188, reduce = false, rover = 
     if (st.y > 0 || st.vy > 0) { st.vy -= g * dt; st.y = Math.max(0, st.y + st.vy * dt); if (st.y === 0) { st.vy = 0; if (!st.ride) print() } }
     foot += Math.abs((st.ride ? st.ride.x : st.x) - was);
     if (st.y === 0 && foot > (st.ride ? 34 : 15)) { foot = 0; print() }
-    if (held) { if (near() !== held || st.locked) useUp(); else { holdT += dt; if (holdT >= held.hold) { const h = held; held = null; holdT = 0; h.act(P, h) } } }
+    // a hold goes on while the thing stays in reach, even if another thing is now a little closer
+    if (held) { if (held.hidden || !held.act || Math.abs(held.x - (st.ride ? st.ride.x : st.x + 9)) >= held.r || st.locked) useUp(); else { holdT += dt; if (holdT >= held.hold) { const h = held; held = null; holdT = 0; h.act(P, h); tipPaint() } } }
     for (const f of ticks) f(dt);
     draw(dt);
     raf = requestAnimationFrame(step);

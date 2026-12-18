@@ -142,3 +142,13 @@ export const DEVIL = `<svg viewBox="0 0 40 120" width="40" height="120" aria-hid
 // the mouth of a lava tube, with ice glinting inside
 export const TUBE = `<svg viewBox="0 0 46 26" width="46" height="26" aria-hidden="true">
 <path d="M0 26q4-20 23-24t23 24z" fill="#8a3f1f"/><path d="M9 26q3-13 14-14t14 14z" fill="#1c0a03"/><path d="M16 24l3-4 3 3 4-5 3 6z" fill="#bae6fd" opacity=".85"/></svg>`;
+
+// lunar night kit at luna-1: a floodlight mast (the lamp head glows once it is switched on) and the base power box
+export const FLOOD = `<svg viewBox="0 0 14 52" width="14" height="52" aria-hidden="true">
+<path d="M7 52V8M3 52h8M4 40l3-6 3 6" stroke="#94a3b8" stroke-width="1.4" fill="none"/>
+<rect x="1" y="2" width="12" height="7" rx="1.5" fill="#475569"/><rect class="wl-lamp" x="2.4" y="3.4" width="9.2" height="4.2" rx="1" fill="#1e293b"/>
+</svg><i class="wl-cone"></i>`;
+export const PBOX = `<svg viewBox="0 0 14 18" width="14" height="18" aria-hidden="true">
+<rect x="1" y="1" width="12" height="16" rx="1.5" fill="#64748b" stroke="#334155"/><rect x="3" y="4" width="8" height="3" rx=".6" fill="#0f172a"/>
+<circle class="wl-led" cx="5" cy="12" r="1.4" fill="#22c55e"/><path d="M8 10.5h3v3H8z" fill="#cbd5e1"/>
+</svg>`;
