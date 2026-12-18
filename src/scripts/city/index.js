@@ -376,6 +376,7 @@ export default function({$,reduce}){
  // how busy the city is right now: 0 closed … 3 rush hour
  function demand(h=hr()){const we=wkend();if(h<5||h>=23.5)return 0;if(!we&&((h>=6.5&&h<9)||(h>=16.5&&h<19)))return 3;if(h>=11.5&&h<13.5)return 2;if(h>=19&&h<23.5)return we?2.4:1.2;return we?1.8:1.5}
  // an element placed in world units (x from the left of the world, y from the ground)
+ const badWx=()=>!!wd.querySelector('.rain.on,.fog.on,.flood.on');
  const wdEl=(cls,x,y,html='')=>{const e=document.createElement('div');e.className=cls;e.style.left=x+'px';e.style.bottom=y+'px';if(html)e.innerHTML=html;wd.appendChild(e);return e};
  const go=(e,kf,ms,ease='linear')=>e.animate(kf,{duration:reduce?1:Math.max(1,+ms||1),easing:ease,fill:'forwards'}).finished.catch(()=>{});
  // ---------- MRT: a timetable, a queue at the gate, longer trains when the platform overflows, closed at night
@@ -492,10 +493,11 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
  // ---------- missions: a two-stage rocket. The booster flips and lands back on the pad; the upper stage opens its fairing in orbit.
  let launches=0,issAt=1+(Math.random()*3|0);var want={sentinel:false};
  const plan=()=>want.sentinel||(launches>=1&&spc&&spc.querySelectorAll('.sent').length<CAPS.sent&&Math.random()<.5)?'sentinel':iss>=2&&Math.random()<.18?'crew':sats>12&&Math.random()<.12?'repair':(launches+1>=issAt&&iss<8&&(!iss||(launches>=4&&Math.random()<.45)))?'iss':'sats';
- async function boostBack(p,x){const b=wdEl('bstr eg',p.x-13,p.y-32,BOOSTER),dx=X(x+11)-(p.x-13),dy=(p.y-32)-52;b.classList.add('burn');setTimeout(()=>b.classList.remove('burn'),900);
-  setTimeout(()=>b.classList.add('burn'),3900);setTimeout(()=>b.classList.add('lg'),3700);
+ async function boostBack(p,x){const b=wdEl('bstr eg',p.x-13,p.y-32,BOOSTER),dx=X(x+11)-(p.x-13),dy=(p.y-32)-52,at=(ms,f)=>setTimeout(()=>b.isConnected&&f(),ms);b.classList.add('burn');at(900,()=>b.classList.remove('burn'));
+  at(500,()=>b.classList.add('gfo'));at(2200,()=>{b.classList.add('burn');log('entry burn · the booster slows down before the thick air')});at(2800,()=>b.classList.remove('burn'));
+  at(3900,()=>{b.classList.add('burn');log('landing burn · legs out')});at(3700,()=>b.classList.add('lg'));
   await go(b,[{transform:'rotate(-12deg)'},{transform:`translate(${dx*.12}px,-40px) rotate(40deg)`,offset:.2},{transform:`translate(${dx*.7}px,${dy*.45}px) rotate(12deg)`,offset:.55},{transform:`translate(${dx}px,${dy-24}px) rotate(0deg)`,offset:.85},{transform:`translate(${dx}px,${dy}px) rotate(0deg)`}],5200,'cubic-bezier(.4,0,.6,1)');
-  b.classList.remove('burn');dust(X(x+24),52,MOB()?4:7,1.2,'#e5e7eb');S.clank();log('🎯 the booster landed back on the pad');setTimeout(()=>b.isConnected&&done(b,900),6000)}
+  b.classList.remove('burn');b.classList.add('soot');dust(X(x+24),52,MOB()?4:7,1.2,'#e5e7eb');S.clank();log('🎯 the booster landed back on the pad, sooty and ready to fly again');setTimeout(()=>b.isConnected&&done(b,900),6000)}
  async function deploySats(P,N,fail){let bad=-1;if(fail)bad=N>>1;let lost=null;
   for(let i=0;i<N;i++){const L=(sats+i)%4,ty=Wd.h-LANES[L]-3,tx=P.x+16+i*13,s=wdEl('dsat',P.x,P.y);
    if(i===bad){lost=s;go(s,[{transform:'none'},{transform:`translate(${(tx-P.x)*.6}px,${(P.y-ty)*.3}px)`}],900,'ease-out');await sleep(150);continue}
@@ -560,23 +562,28 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
  async function launch(kind,pay){const pad=wd.querySelector('.pad');if(!pad||reduce||!spc)return null;emit('launch',{kind});const x=+pad.dataset.x;pad._x=x;pad._w=48;pad._h=120;
   if(!kind){const r=Math.random();kind=r<.78?'ok':r<.86?'padfire':r<.93?'lost':'fall'}pay=pay||plan();if(pay!=='sats')kind=kind==='fall'?'ok':kind;
   padBusy=true;launches++;const N=10+(Math.random()*11|0);
-  log(`🚀 mission ${launches} · ${pay==='sats'?N+' sadamsats':pay==='iss'?'ISS '+MODS[Math.min(iss,7)]+' module':pay==='crew'?'crewed flight, 3 astronauts':pay==='repair'?'satellite servicing tug':'Sentinel defence satellite'} · T-3… 2… 1…`,'#f59e0b');
+  log(`🚀 mission ${launches} · ${pay==='sats'?N+' sadamsats':pay==='iss'?'ISS '+MODS[Math.min(iss,7)]+' module':pay==='crew'?'crewed flight, 3 astronauts':pay==='repair'?'satellite servicing tug':'Sentinel defence satellite'} · rollout to the pad`,'#f59e0b');
   wd.querySelectorAll('.bstr,.msn').forEach(e=>e.remove());const R=put('msn eg',ROCKET2(pay),x+11,52);
   try{log('🏗 assembly: crane stacks the booster, the upper stage, then the '+(pay==='sats'?'satellite fairing':pay==='iss'?'ISS module':'Sentinel'),'#94a3b8');
    const crew=hire(3,4);await Promise.all(crew.map((w,i)=>move(w,X(x)-26+i*16,110)));crew.forEach(w=>w.classList.add('weld'));
    const tw=put('eg',`<svg viewBox="0 0 30 150" width="30" height="150" aria-hidden="true"><path d="M4 150V4h22M4 20h22M4 50h22M4 80h22M4 110h22M4 140h22M26 4v146M4 20l22 30M4 80l22 30" stroke="#f59e0b" stroke-width="2" fill="none"/></svg>`,x-14,52);
    R.animate([{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(66% 0 0 0)',offset:.33},{clipPath:'inset(33% 0 0 0)',offset:.66},{clipPath:'inset(0 0 0 0)'}],{duration:4200,easing:'steps(12,end)',fill:'backwards'});
-   await sleep(reduce?0:4200);crew.forEach(w=>{w.classList.remove('weld');move(w,X(x)-120,90).then(()=>w.remove())});log('✅ rocket stacked, fuelling. tower rolls back');
+   await sleep(reduce?0:4200);crew.forEach(w=>{w.classList.remove('weld');move(w,X(x)-120,90).then(()=>w.remove())});log('✅ rocket stacked on the pad');
+   log('⛽ propellant load · liquid oxygen goes in, the tanks frost over and vent');R.classList.add('fuel');const vt=setInterval(()=>{if(!R.isConnected){clearInterval(vt);return}dust(X(x)+24,140+Math.random()*30,1,.6,'#f1f5f9')},260);await sleep(reduce?0:2600);clearInterval(vt);
+   if(badWx()){log('🌧️ weather hold · rain or fog over the pad, the countdown waits','#f59e0b');for(let t=0;t<30&&badWx();t++)await sleep(1000);
+    if(badWx()){log('❌ launch scrubbed for weather · the tanks are drained, the rocket rolls back','#f59e0b');tw.remove();done(R);launches--;if(pay==='sentinel')want.sentinel=true;return null}log('🌤️ the weather cleared · countdown resumes','#22c55e');await sleep(reduce?0:1500)}
    if(pay==='crew'){log('🧑‍🚀 the crew walks out in their suits and climbs the tower','#38bdf8');const cr=[0,1,2].map(k=>{const p=pedAt(X(x)-160-k*16);p.style.filter='grayscale(1) brightness(1.6)';return p});await Promise.all(cr.map((p,k)=>move(p,X(x)-16+k*4,120)));await Promise.all(cr.map((p,k)=>sleep(reduce?0:k*300).then(()=>go(p,[{transform:'none'},{transform:'translateY(-80px)',opacity:0}],reduce?1:900,'ease-in')).then(()=>p.remove())));log('🧑‍🚀 crew strapped in, hatch closed')}
-   tw.animate([{opacity:1},{opacity:0,transform:'translateX(-30px)'}],{duration:1400,fill:'forwards'});setTimeout(()=>tw.remove(),1500);await sleep(1400);
+   log('🏗 the service tower swings back');tw.animate([{opacity:1},{opacity:0,transform:'translateX(-30px)'}],{duration:1400,fill:'forwards'});setTimeout(()=>tw.remove(),1500);await sleep(1400);
+   log('⏱️ T-10 · range is clear, go for launch','#f59e0b');await sleep(reduce?0:1300);
   if(kind==='padfire'){log('⚠️ fuel leak on the pad, launch scrubbed','#ef4444');pad.classList.add('fire');blaze(pad);S.boom();await sleep(1500);
    for(let i=0;i<5;i++){const p=pedAt(X(x)-40-i*14);bubble(p,rnd(['😱','‼','📸']),1500);move(p,-30,170).then(()=>p.remove())}
    await douse(pad);done(R);const crew=hire(3,4);await Promise.all(crew.map((w,i)=>move(w,X(x)-20+i*18,110)));crew.forEach(w=>w.classList.add('weld'));log('crew: repairing the pad and the fuel lines');
    await sleep(reduce?0:2200);crew.forEach(w=>w.classList.remove('weld'));await crewLeave(crew);if(pay==='sentinel')want.sentinel=true;log('pad repaired. next window in a few hours');return null}
-  log('🚀 lift-off!');S.rumble(5);R.classList.add('burn');const sm=setInterval(()=>{const p=wp(R.querySelector('.rkb'));dust(p.x,Math.max(52,p.y-34),MOB()?1:3,1.1,'#e5e7eb')},120);
+  log('🔥 ignition · water deluge on, the clamps hold the rocket for a second');R.classList.add('burn');S.rumble(5);for(let i=0;i<(MOB()?3:6);i++)setTimeout(()=>{dust(X(x)-6,54,2,1.8,'#f8fafc');dust(X(x)+32,54,2,1.8,'#f8fafc')},i*170);await sleep(reduce?0:1100);
+  log('🚀 lift-off!');R.classList.remove('fuel');const sm=setInterval(()=>{const p=wp(R.querySelector('.rkb'));dust(p.x,Math.max(52,p.y-34),MOB()?1:3,1.1,'#e5e7eb')},120);
   if(kind==='lost'){await go(R,[{transform:'none'},{transform:'translateY(-40px)',offset:.3},{transform:'translate(-20px,-160px) rotate(-35deg)'}],2400,'ease-in');clearInterval(sm);const p=wp(R);R.remove();pop(p);S.boom();log('💥 anomaly! the rocket broke up','#ef4444');
    const b=victim();if(b){await sleep(300);await crashSat(p,b)}if(pay==='sentinel')want.sentinel=true;log('investigation opened. next launch in a few hours');return null}
-  await go(R,[{transform:'none'},{transform:'translateY(-40px)',offset:.3},{transform:'translate(-30px,-250px) rotate(-12deg)'}],3300,'ease-in');clearInterval(sm);
+  setTimeout(()=>R.isConnected&&log('Max-Q · the rocket throttles down through the thickest air'),1900);await go(R,[{transform:'none'},{transform:'translateY(-60px)',offset:.36},{transform:'translate(-6px,-150px) rotate(-4deg)',offset:.7},{transform:'translate(-30px,-250px) rotate(-12deg)'}],3600,'ease-in');clearInterval(sm);
   const bp=wp(R.querySelector('.rkb'));R.querySelector('.rkb').style.visibility='hidden';R.classList.remove('burn');R.classList.add('s2');log('MECO · stage separation · the booster flips for home');boostBack(bp,x);
   await go(R,[{transform:'translate(-30px,-250px) rotate(-12deg)'},{transform:`translate(-150px,-${Wd.h-150}px) rotate(-62deg)`}],2600,'ease-out');
   R.classList.add('fo');log('fairing separation');await sleep(800);const P=wp(R.querySelector('.pl'));R.querySelector('.pl').style.visibility='hidden';
@@ -832,7 +839,7 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
  setInterval(()=>{if(!vis||reduce||!lotEl||crowded()||Math.random()>demand()/3+.1)return;const p=lotPed(Math.random()<.5?-30:Wd.w+10);if(Math.random()<.25)bubble(p,rnd(['📱','🛍️','🍦','🐕','☕']),2000);walkOff(p)},2200);
  // every 4–6 city hours: one mission. It carries satellites, an ISS module or Sentinel; some fail.
  let nextL=0;setInterval(async()=>{if(!vis||reduce||life<9||document.hidden||!spc)return;const T=nowT();
-  if(busy||evOn||padBusy)return;if(!nextL){nextL=T+240;return}if(T<nextL)return;nextL=T+240+Math.random()*120;evOn=busy=true;try{await launch()}catch{}evOn=busy=false},1000);
+  if(busy||evOn||padBusy)return;if(!nextL){nextL=T+240;return}if(T<nextL)return;if(badWx()){nextL=T+30;return}nextL=T+240+Math.random()*120;evOn=busy=true;try{await launch()}catch{}evOn=busy=false},1000);
  // ---------- weather, disasters and festivals added in the 2026 rework
  const wfx=(cls,css)=>{const e=document.createElement('div');e.className=cls;e.style.cssText=css||'';wd.appendChild(e);return e};
  EVENTS.push(
