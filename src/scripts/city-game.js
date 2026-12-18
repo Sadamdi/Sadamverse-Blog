@@ -35,6 +35,8 @@ const ACH = [
   ['storm', '🌪️', 'Weathered it', 'ride out a storm on the Moon or Mars'],
   ['lab', '🔬', 'Lab partners', 'send 20 samples to the ISS'],
   ['files', '📁', 'Data archaeologist', 'find 10 project files in the rocks'],
+  ['night', '🔦', 'Night shift', 'keep luna-1 powered and lit through a lunar night'],
+  ['museum', '🏛️', 'Curator', 'open the Moon rock museum on the plaza'],
 ];
 const SHOP = [
   ['event', '🎪', 'Host an event', 20, 'pick one that fits the hour'],
@@ -96,7 +98,7 @@ export default function cityGame({ reduce }) {
       const lvl = Math.min(5, Math.floor(sv.sci / 10)), c = Math.round(d.coins * (1 + lvl / 10));
       sv.sci += d.sci || 0; const up = Math.min(5, Math.floor(sv.sci / 10)) > lvl;
       if (c > 0) coins(c); unlock(d.w + 'walk'); if (d.full) unlock(d.w + 'all'); if (sv.ach.moonwalk && sv.ach.marswalk) unlock('three'); if (sv.sci >= 20) unlock('lab'); save();
-      toast(`<b>${d.w === 'moon' ? '🌕' : '🔴'} crew home · ${d.done}/${d.total} jobs</b><span>+${c} coins${lvl ? ` (research +${lvl * 10}%)` : ''} · ${d.days} ${d.unit || 'day'}${d.days > 1 ? 's' : ''} on the surface</span>`
+      toast(`<b>${d.w === 'moon' ? '🌕' : '🔴'} ${d.crew && d.crew[0] ? d.crew[0] + '’s crew' : 'crew'} home · ${d.done}/${d.total} jobs</b><span>+${c} coins${lvl ? ` (research +${lvl * 10}%)` : ''} · ${d.days} ${d.unit || 'day'}${d.days > 1 ? 's' : ''} on the surface</span>`
         + (d.sci ? `<span>🔬 ${d.sci} sample${d.sci > 1 ? 's' : ''} to the ISS${up ? ` · research level ${Math.min(5, Math.floor(sv.sci / 10))}` : ''}</span>` : ''), 4200) }
     else if (d.type === 'ach') unlock(d.id);
     else if (d.type === 'bankrupt') { sv.stage = 0; unlock('broke'); save(); paint() }
