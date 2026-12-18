@@ -1,6 +1,6 @@
 // The footer city: a server rack that grows into a small city. Loaded only when the footer comes near (see main.js).
 // Drawings, data tables and small pure helpers live in ./data.js; everything that shares the city's state lives here.
-import {quips,TECH,WK,PERSON,CAR,MOTO,MIXER,DIG,TREE,BIRD,STG,LOGO,MCR,ROLLER,PAVER,TRAIN,FTRUCK,ROCKET,PLANE,HELI,BALLOON,DRONE,PKG,TANK,JET,FLATBED,SCAF,WRK,CRANE,floors,openSign,SKY,mixc,rnd,dress,TRAINC,WEIGHT,FOODT,isDef,MODS,ROCKET2,SPPORT,BOOSTER,PART,CAPSULE,UFO,ALIEN,MET,godQ,BARR,VAN} from './data.js';
+import {quips,TECH,WK,PERSON,BAKSO,MTN,KAMPUNG,CAR,MOTO,MIXER,DIG,TREE,BIRD,STG,LOGO,MCR,ROLLER,PAVER,TRAIN,FTRUCK,ROCKET,PLANE,HELI,BALLOON,DRONE,PKG,TANK,JET,FLATBED,SCAF,WRK,CRANE,floors,openSign,SKY,mixc,rnd,dress,TRAINC,WEIGHT,FOODT,isDef,MODS,ROCKET2,SPPORT,BOOSTER,PART,CAPSULE,UFO,ALIEN,MET,godQ,BARR,VAN} from './data.js';
 import {newCrew,setCrew,crewLine,flown} from '../crew.js';
 import {lim,measure} from '../events/perf.js';
 import * as eng from '../events/engine.js';
@@ -20,7 +20,9 @@ export default function({$,reduce}){
  const smoke=n=>{const s=spot();for(let i=0;i<n;i++)fx('puff',s.x+s.w*(.2+Math.random()*.6),s.y,'',[{transform:'translate(0,0) scale(.6)',opacity:.7},{transform:`translate(${(Math.random()-.5)*40}px,-${50+Math.random()*40}px) scale(2.4)`,opacity:0}],1200+Math.random()*600)};
  const say=(el,t,ms)=>{const b=document.createElement('span');b.className='bub';b.textContent=t;el.appendChild(b);setTimeout(()=>b.remove(),ms)};
  const walkTo=async(t,x,ms)=>{t.classList.add('walk');t.style.transition=`transform ${ms}ms linear`;t.style.transform=`translateX(${x}px)`;await sleep(ms);t.classList.remove('walk')};
- const log=(t,c)=>{L3.innerHTML=c?`<span style="color:${c}">${t}</span>`:t};
+ // 📍 chip: while an event runs, the log line offers a button that zooms the street to the actors it brought in (city settings can turn it off)
+ let evBorn=[];const chipOn=()=>{try{return JSON.parse(localStorage.getItem('city-snd')||'{}').chip!==false}catch{return true}},CHIP='<button type="button" class="evgo" aria-label="Show where it happens">📍 show</button>',chipUp=()=>{if(chipOn()&&evBorn.some(n=>n.isConnected)&&!L3.querySelector('.evgo'))L3.insertAdjacentHTML('beforeend',' '+CHIP)};
+ const log=(t,c)=>{L3.innerHTML=c?`<span style="color:${c}">${t}</span>`:t;chipUp()};
  // the game layer (src/scripts/city-game.js) listens to these: ping, stage, event, shot, blocked, launch, bankrupt
  const emit=(type,d={})=>ft.dispatchEvent(new CustomEvent('city',{detail:{type,...d}}));
  // every crash levels the story up: 1 patch + more units · 2 a server building · 3 three buildings, Sadamverse the company
@@ -34,11 +36,11 @@ export default function({$,reduce}){
  function tgt(){return site.querySelector('.bld.main')||rk}
  const name=b=>{if(b===rk)return'the rack';if(b.classList.contains('stn'))return'the MRT station';if(b.classList.contains('kantin'))return'the kantin';const l=b.querySelector('.logo');return l?[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()||'the building':b.classList.contains('pad')?'the launch pad':'the building'};
  // ---------- the world: a strip of street under the footer, drawn at 1000 units and scaled to fit
- site.innerHTML='<div class="wd" id="wd"><div class="sky"><div class="stars"></div><div class="sun"></div><div class="moon"></div><div class="cloud c1"></div><div class="cloud c2"></div></div><div class="road"></div><div class="side"></div><div class="clk" id="clk"></div></div>';
+ site.innerHTML='<div class="wd" id="wd"><div class="sky"><div class="stars"></div><div class="sun"></div><div class="moon"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="bgl">'+MTN+'<div class="kpw">'+KAMPUNG(innerWidth<760?16:26)+'</div></div></div><div class="road"></div><div class="side"></div><div class="clk" id="clk"></div></div>';
  const wd=$('wd'),Wd={k:1,b:1,z:1,px:0,w:1000,h:380},X=x=>(Wd.w-880)/2+x-120;// the story lives in x 120..1000, centred on any screen
  // Wd.b is the fit-to-width scale, Wd.z the player's zoom (1 up to zmax(): 2.5 at most, less when the street would be much taller than the window) and Wd.k=b*z the scale on screen; Wd.px pans the zoomed street (screen px)
  const zmax=()=>Math.max(1.6,Math.min(2.5,innerHeight*.95/((Wd.h+(lotOn?150:0))*Wd.b))),wdT=()=>`translateX(${-Wd.px}px) scale(${Wd.k})`;
- function fit(){const sw=site.clientWidth||ft.clientWidth;Wd.b=Math.min(1,Math.max(sw/900,.4));Wd.k=Wd.b*Wd.z;Wd.w=sw/Wd.b;Wd.px=Math.max(0,Math.min(Wd.px,sw*(Wd.z-1)));wd.style.width=Wd.w+'px';wd.style.transform=wdT();site.classList.toggle('zm',Wd.z>1);if(spc){const sp=spc.querySelector('.spport');if(sp)sp.classList.toggle('lo',MOB())}Wd.h=wd.classList.contains('sp')?530:380;const LH=lotOn?150:0;ft.style.setProperty('--sh',(Wd.h+LH)*Wd.k+'px');wd.style.bottom=LH*Wd.k+'px';lotFit();wd.style.setProperty('--w',(Wd.w+40)+'px');if(spc)renderOrbit();
+ function fit(){const sw=site.clientWidth||ft.clientWidth;Wd.b=Math.min(1,Math.max(sw/900,.4));Wd.k=Wd.b*Wd.z;Wd.w=sw/Wd.b;Wd.px=Math.max(0,Math.min(Wd.px,sw*(Wd.z-1)));wd.style.width=Wd.w+'px';wd.style.transform=wdT();wd.style.setProperty('--plx',(Wd.px/Wd.k).toFixed(1));site.classList.toggle('zm',Wd.z>1);if(spc){const sp=spc.querySelector('.spport');if(sp)sp.classList.toggle('lo',MOB())}Wd.h=wd.classList.contains('sp')?530:380;const LH=lotOn?150:0;ft.style.setProperty('--sh',(Wd.h+LH)*Wd.k+'px');wd.style.bottom=LH*Wd.k+'px';lotFit();wd.style.setProperty('--w',(Wd.w+40)+'px');if(spc)renderOrbit();
   wd.querySelectorAll('[data-x]').forEach(e=>e.style.left=X(+e.dataset.x)+'px')}
  fit();addEventListener('resize',()=>{if(Wd.z>1)Wd.z=Math.min(Wd.z,zmax());fit()});
  // ---------- zoom and pan: buttons in the HUD (city-game.js), ctrl/⌘ + wheel, two-finger pinch, drag or shift + wheel to pan
@@ -171,6 +173,7 @@ export default function({$,reduce}){
    <label class="row"><input type="checkbox" data-k="bgm"> bgm <input type="range" min="0" max="100" data-v="bgm"></label>
    <label class="row"><input type="checkbox" data-k="sfx"> sfx <input type="range" min="0" max="100" data-v="sfx"></label>
    <label class="row"><input type="checkbox" data-k="amb"> ambience <input type="range" min="0" max="100" data-v="amb"></label>
+   <label class="row"><input type="checkbox" data-k="chip"> 📍 show button in the log</label>
    <label class="row">plays <select data-k="scope"><option value="city">only at the city</option><option value="all">on the whole page</option></select></label>
    <h5>cheats</h5>
    <label class="row">time <input type="range" min="0" max="1430" step="10" data-c="time"> <b data-o="time"></b></label>
@@ -179,14 +182,14 @@ export default function({$,reduce}){
    <label class="row">event <select data-c="ev"></select> <button type="button" data-c="run">run ▶</button></label>
    <p class="hint" data-o="hint"></p></div>`;ft.appendChild(ui);
   const q=x=>ui.querySelector(x),card=q('.ccard');
-  const paintUi=()=>{q('[data-k=on]').checked=!st.mute;['bgm','sfx','amb'].forEach(k=>{q(`[data-k=${k}]`).checked=st[k]!==false;q(`[data-v=${k}]`).value=Math.round((st['v'+k]??(k==='bgm'?.22:k==='sfx'?.6:.5))*100)});q('[data-k=scope]').value=st.scope;
+  const paintUi=()=>{q('[data-k=on]').checked=!st.mute;['bgm','sfx','amb'].forEach(k=>{q(`[data-k=${k}]`).checked=st[k]!==false;q(`[data-v=${k}]`).value=Math.round((st['v'+k]??(k==='bgm'?.22:k==='sfx'?.6:.5))*100)});q('[data-k=scope]').value=st.scope;q('[data-k=chip]').checked=st.chip!==false;
    q('[data-c=time]').value=clock;q('[data-o=time]').textContent=$('clk').textContent||'';q('[data-c=day]').value=day%7;q('[data-c=speed]').value=String(speed);
    const ev=q('[data-c=ev]');if(!ev.options.length)ev.innerHTML=EVENTS.map(e=>`<option>${e[0]}</option>`).join('');q('[data-o=hint]').textContent=life<3?'// most events need the company (3 crashes)':busy?'// busy: wait for the current scene':''};
   const gains=()=>{if(!C)return;['bgm','sfx','amb'].forEach(k=>G[k].gain.setTargetAtTime(st[k]===false?0:(st['v'+k]??(k==='bgm'?.22:k==='sfx'?.6:.5)),C.currentTime,.1))};
   document.addEventListener('pointerdown',e=>{if(!card.hidden&&!ui.contains(e.target)){card.hidden=true;q('.cbtn').setAttribute('aria-expanded',false)}});addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden){card.hidden=true;q('.cbtn').focus()}});
   q('.cbtn').onclick=()=>{card.hidden=!card.hidden;q('.cbtn').setAttribute('aria-expanded',!card.hidden);if(!card.hidden)paintUi();boot();C&&C.resume();gains()};
   card.oninput=e=>{const t=e.target,k=t.dataset.k,v=t.dataset.v,c=t.dataset.c;
-   if(k==='on')st.mute=!t.checked;else if(k==='scope')st.scope=t.value;else if(k)st[k]=t.checked;if(v)st['v'+v]=t.value/100;
+   if(k==='on')st.mute=!t.checked;else if(k==='scope')st.scope=t.value;else if(k)st[k]=t.checked;if(k==='chip'&&!t.checked)L3.querySelector('.evgo')?.remove();if(v)st['v'+v]=t.value/100;
    if(c==='time'){clock=+t.value;dayTick(0);q('[data-o=time]').textContent=$('clk').textContent}if(c==='day'){day=day-day%7+ +t.value;dayTick(0)}if(c==='speed')speed=+t.value;
    save();gains()};
   q('[data-c=run]').onclick=async()=>{const n=q('[data-c=ev]').value,e=EVENTS.find(x=>x[0]===n);if(!e)return;card.hidden=true;
@@ -303,7 +306,7 @@ export default function({$,reduce}){
    const crew=hire(3,0);await Promise.all(crew.map((w,i)=>move(w,X(B._x)-60+i*16,120)));await Promise.all(crew.map(async(w,i)=>{await sleep(reduce?0:i*450);for(let k=0;k<2;k++){w.classList.add('c-box');await move(w,doorX(B),90);w.classList.remove('c-box');await move(w,X(B._x)-60+i*16,90)}}))
    log('ops: racks installed, capacity up');await crewLeave(crew);await move(t,Wd.w+20,150);t.remove()}],
   ['stray dog',()=>1,async()=>{const d=emo('🐕',-30,10,18);log('🐕 a stray dog trots down the street');const p=pedAt(-80);bubble(p,'🦴 here, boy!',2500);await Promise.all([move(d,Wd.w+20,110),move(p,Wd.w+10,90)]);d.remove();p.remove()}],
-  ['bakso cart',h=>h>=15&&h<22,async()=>{const c=emo('🍜',-30,14,22);bubble(c,'🔔 bakso!',4000);log('🍜 the bakso cart rings its bell');await move(c,X(560),60);const q=[];for(let i=0;i<3;i++){const p=pedAt(Math.random()<.5?-30:Wd.w+10);q.push(p);move(p,X(540)+i*14,60)}await sleep(5000);q.forEach(walkOff);await move(c,Wd.w+20,60);c.remove()}],
+  ['bakso cart',h=>h>=15&&h<22,async()=>{const c=actor('baks',BAKSO,-80,30);bubble(c,'🔔 bakso!',4000);log('🍜 the bakso cart rings its bell');await move(c,X(560),40);const q=[];for(let i=0;i<3;i++){const p=pedAt(Math.random()<.5?-30:Wd.w+10);q.push(p);move(p,X(642)+i*16,60)}await sleep(5000);q.forEach(walkOff);await move(c,Wd.w+20,40);c.remove()}],
   ['press conference',h=>life>=5&&h>=10&&h<15,async()=>{log('🎙️ press conference outside HQ');const g=crowd(8,600,700);const ceo=dress(actor('ped vip',PERSON,X(650),40));ceo.style.setProperty('--c','#111827');bubble(ceo,'🎙️ uptime is our promise',2600);await talk(g,['📸','🎙️','✍️'],5,1600);ceo.remove();await bye(g)}],
   ['open house',(h,d)=>life>=6&&d>=5&&h>=9&&h<14,async()=>{const C=wd.querySelector('.campus');if(!C)return;log('🏫 open house at Sadamverse Academy');const g=crowd(10,540,640);await talk(g,['🎒','❓','🤩','📝'],5,2000);await Promise.all(g.filter(p=>p.isConnected).map(p=>goIn(p,C)))}],
   ['late night coders',h=>life>=3&&(h>=22||h<2),async()=>{const bs=doors();if(!bs.length)return;log('💻 the night shift heads home');for(let i=0;i<4;i++){const p=pedAt(doorX(rnd(bs)));bubble(p,rnd(['💻','😴','☕']),2000);walkOff(p);await sleep(900)}}],
@@ -374,7 +377,10 @@ export default function({$,reduce}){
  const canRun=n=>act.size<lim().active&&![...act.values()].includes(TAG(n));
  // an event that has to wait its turn shows up as "queued" in the HUD until it starts
  let qN=0;async function waitTurn(n,ms){if(canRun(n))return true;qN++;emit('queue',{q:qN});const t0=Date.now();try{while(!canRun(n)&&Date.now()-t0<ms)await sleep(400)}finally{qN--;emit('queue',{q:qN})}return canRun(n)}
- async function runEv(e,prep){const n=e[0];act.set(n,TAG(n));busy=evOn=true;try{if(prep)await prepFor(e);await e[2]()}catch(err){if(location.hash==="#evtest")console.error(err)}finally{act.delete(n);busy=evOn=act.size>0;emit('event',{name:n})}}
+ const evMo=new MutationObserver(ms=>{if(!act.size)return;for(const m of ms)for(const x of m.addedNodes)if(x.nodeType===1&&(x.classList.contains('ac')||x.classList.contains('tech')))evBorn.push(x);if(evBorn.length>40)evBorn=evBorn.filter(x=>x.isConnected);chipUp()});evMo.observe(wd,{childList:true});evMo.observe(ft,{childList:true});
+ async function showEv(){const ns=evBorn.filter(x=>x.isConnected&&x.getBoundingClientRect().width);if(!ns.length)return;if(!ft.classList.contains('big'))await focus();const t=[...ns].reverse().find(x=>x.getBoundingClientRect().width>=24)||ns[ns.length-1],mid=()=>{const q=t.getBoundingClientRect(),r=site.getBoundingClientRect();return q.left+q.width/2-(r.left+r.width/2)};zoomTo(Math.max(Wd.z,Math.min(1.8,zmax())),t.getBoundingClientRect().left+t.getBoundingClientRect().width/2);await new Promise(f=>setTimeout(f,340));if(t.isConnected)panBy(mid());const sw=site.clientWidth||ft.clientWidth;emit('evshow',{n:ns.length,off:Math.round(mid()),edge:Wd.px<1||Wd.px>sw*(Wd.z-1)-1})}
+ L3.addEventListener('click',e=>{if(e.target.closest('.evgo'))showEv()});
+ async function runEv(e,prep){const n=e[0];act.set(n,TAG(n));busy=evOn=true;if(act.size===1)evBorn=[];try{if(prep)await prepFor(e);await e[2]()}catch(err){if(location.hash==="#evtest")console.error(err)}finally{act.delete(n);busy=evOn=act.size>0;if(!act.size){evBorn=[];L3.querySelector('.evgo')?.remove()}emit('event',{name:n})}}
  setInterval(async()=>{if(!vis||reduce||life<3||document.hidden||act.size>=lim().active)return;measure();if(Math.random()<(act.size?.55:.2))return;const h=hr(),d=day%7,ok=EVENTS.filter(e=>!/^cheat/.test(e[0])&&canRun(e[0])&&e[1](h,d));if(!ok.length)return;
   const W0=WEIGHT;const e=(()=>{const w=ok.map(x=>(W0[x[0]]?W0[x[0]](h,d):1)*(recent.includes(x[0])?.15:1)*eng.factor('earth',x[0])),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i]}return ok[ok.length-1]})();
   seen[e[0]]=1;eng.drawn('earth',e[0],{n:EVENTS.length-7});recent.push(e[0]);if(recent.length>6)recent.shift();runEv(e)},12000);
