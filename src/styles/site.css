@@ -731,3 +731,9 @@ html.m3i-on{overflow:hidden}
 .van .lb{animation:vanLb .5s steps(1) infinite}.van .lb.b{animation-delay:.25s}.barr .lb{animation:vanLb .9s steps(1) infinite}@keyframes vanLb{50%{opacity:.25}}
 .evac{position:absolute;width:12px;height:7px;margin-left:-6px;border-radius:4px 4px 2px 2px;background:#fb923c;box-shadow:0 0 6px #fdba74;z-index:6}.evac::before{content:"";position:absolute;left:-4px;top:-9px;width:20px;height:10px;border-radius:10px 10px 0 0;background:#f8fafc;opacity:.9;animation:evacB 1s ease-in-out infinite alternate}@keyframes evacB{to{transform:scaleX(.85)}}
 @media (prefers-reduced-motion:reduce){.van .lb,.barr .lb,.evac::before{animation:none}}
+/* realism pass: comet, sandbags, shuttle access arm, cargo tug */
+.cmt{position:absolute;top:46px;left:0;width:58px;height:3px;margin-left:-29px;border-radius:2px;opacity:0;pointer-events:none;background:linear-gradient(90deg,#e0f2fe00,#e0f2fe99 70%,#fff);filter:drop-shadow(0 0 4px #bae6fd);transform:rotate(var(--ct,16deg));transition:opacity 2s,left 1s linear;z-index:1}
+.sbag{position:absolute;width:14px;height:6px;border-radius:3px;background:#a16207;box-shadow:0 -4px 0 -1px #ca8a04;z-index:8;pointer-events:none}
+.sarm{position:absolute;width:30px;height:72px;z-index:3;line-height:0;pointer-events:none}
+.tug{position:absolute;width:7px;height:4px;margin:-2px -3px;border-radius:2px;background:#e2e8f0;box-shadow:0 0 5px #7dd3fc;z-index:4;pointer-events:none}.tug.tnk{width:12px;background:#fbbf24;box-shadow:0 0 5px #f59e0b}
+@media (max-width:760px){.cmt{width:40px;margin-left:-20px}}
