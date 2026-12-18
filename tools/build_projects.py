@@ -10,7 +10,7 @@ repos=json.loads(gh('api',f'users/{USER}/repos?per_page=100&type=owner&sort=upda
 # local screenshots win over README images; curated category, featured order and blurbs
 LOCAL={'smart':'assets/smart.webp','SekitarKampus':'assets/sekitarkampus.webp','TalentHub':'assets/talenthub.jpg','APK-Resep-AI':'assets/resepai.webp',
  'smartcook':'assets/smartcook.svg','GDGOC-Ecommerce':'assets/gdgoc-ecommerce.svg','BGN':'assets/bgn.svg','DOT_Challenge':'assets/bengkel-api.svg',
- 'image-organize':'assets/photo-organizer.svg','hmps':'assets/himatif.jpg'}
+ 'image-organize':'assets/photo-organizer.svg','hmps':'assets/himatif-2.jpg'}
 CAT={'hmps':'web ai','smart':'ai mobile web','smartcook':'mobile backend ai','kaneo-mcp':'ai backend','GDGOC-Ecommerce':'backend web','BGN':'backend web',
  'TalentHub':'backend mobile','DOT_Challenge':'backend','SekitarKampus':'web','APK-Resep-AI':'mobile ai','deep-notes':'ai web','SKAKMAT':'web',
  'moltbook-agentic-ai':'ai','image-organize':'ai','SahabatBuku':'web','smartcook-backend':'backend','smartcook-frontend':'mobile','deepseek-chat':'ai web',
