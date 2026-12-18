@@ -18,7 +18,7 @@ export default function scene(host, { w, worlds, onBack }) {
   el.innerHTML = `<div class="wl-v">
 <div class="wl-sk"><i class="wl-sun"></i><i class="wl-planet"></i></div>
 <div class="wl-ly wl-l3">${L.l3}</div><div class="wl-ly wl-l2">${L.l2}</div>
-<div class="wl-ly wl-l1">${L.l1}${base}<div class="wl-me" style="left:${b - 40}px">${ASTRO}</div></div>
+<div class="wl-ly wl-l1">${L.l1}${base}<div class="wl-me" style="transform:translateX(${b - 40}px)">${ASTRO}</div></div>
 </div>
 <div class="wl-hud"><span class="wl-tag">${w === 'moon' ? '🌕 Moon · luna-1' : '🔴 Mars · mars-1'}<small>${n} crew${n > 1 ? 's' : ''} landed</small></span>
 <button type="button" class="wl-back">🏙️ back to the city</button></div>`;
@@ -37,6 +37,8 @@ export default function scene(host, { w, worlds, onBack }) {
   }
   const ro = new ResizeObserver(fit); ro.observe(host); fit();
   el.querySelector('.wl-back').onclick = () => onBack && onBack();
-  return { el, look, cam: () => cam, k: () => k, vw: () => vw, destroy() { ro.disconnect(); el.remove() } };
+  // l1 is the ground layer that objects stand on (world units, left = x); me is the astronaut
+  return { el, look, cam: () => cam, k: () => k, vw: () => vw, l1: el.querySelector('.wl-l1'), me: el.querySelector('.wl-me'), b, w,
+    destroy() { ro.disconnect(); el.remove() } };
 }
 export { GY };
