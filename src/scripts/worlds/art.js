@@ -139,3 +139,6 @@ export const CRATE = `<svg viewBox="0 0 30 40" width="30" height="40" aria-hidde
 export const DEVIL = `<svg viewBox="0 0 40 120" width="40" height="120" aria-hidden="true">
 <path d="M2 4q18 6 36 0Q30 40 26 70q-3 30-4 50h-4q-1-20-4-50Q10 40 2 4z" fill="#c2410c" opacity=".35"/>
 <path d="M6 14q14 5 28 0M10 34q10 4 20 0M13 56q7 3 14 0M15 80q5 2 10 0" stroke="#fdba74" stroke-width="1.5" fill="none" opacity=".6"/></svg>`;
+// the mouth of a lava tube, with ice glinting inside
+export const TUBE = `<svg viewBox="0 0 46 26" width="46" height="26" aria-hidden="true">
+<path d="M0 26q4-20 23-24t23 24z" fill="#8a3f1f"/><path d="M9 26q3-13 14-14t14 14z" fill="#1c0a03"/><path d="M16 24l3-4 3 3 4-5 3 6z" fill="#bae6fd" opacity=".85"/></svg>`;
