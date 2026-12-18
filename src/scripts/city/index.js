@@ -323,7 +323,11 @@ export default function({$,reduce}){
   ['morning fog',h=>h>=5&&h<8,async()=>{const f=document.createElement('div');f.className='fog';wd.appendChild(f);await sleep(30);f.classList.add('on');log('🌫️ morning fog');await sleep(12000);f.classList.remove('on');await sleep(1500);f.remove()}],
   ['maintenance',()=>life>=3,async()=>{const b=rnd(anyB());if(!b)return;log('🛠️ scheduled maintenance on '+name(b));const w=hire(2,3);await Promise.all(w.map((x,i)=>move(x,doorX(b)+i*14,90)));w.forEach(x=>x.classList.add('weld'));
    const sp=setInterval(()=>{const q=rel(b);sparkAt(q.x+Math.random()*q.w,q.y+5,2)},250);await sleep(5000);clearInterval(sp);w.forEach(x=>x.classList.remove('weld'));log('maintenance done, uptime unaffected');await crewLeave(w)}],
-  ['window cleaner',h=>life>=5&&h>=9&&h<15,async()=>{const A=tgt();if(A===rk)return;const g=put('gond eg','',A._x+A._w/2-14,46+A._h-10);log('🧽 window cleaners on HQ');g.animate([{transform:'translateY(0)'},{transform:`translateY(${A._h-40}px)`}],{duration:9000,fill:'forwards'});await sleep(9500);g.remove()}],
+  ['window cleaner',h=>life>=5&&h>=9&&h<15,async()=>{const A=tgt();if(A===rk)return;const top=46+A._h,x=A._x+A._w/2-14,dn=Math.max(20,A._h-40),ms=reduce?1:9000;
+   // the ropes hang from a davit on the roof and pay out as the cradle goes down, so they never reach above the building
+   const rp=put('grope eg','',x,top-dn,`height:${dn}px`),g=put('gond eg','',x,top-10);log('🧽 window cleaners on HQ');
+   rp.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:ms,fill:'forwards'});g.animate([{transform:'translateY(0)'},{transform:`translateY(${dn}px)`}],{duration:ms,fill:'forwards'});
+   await sleep(reduce?0:9500);go(rp,[{opacity:1},{opacity:0}],400);await go(g,[{opacity:1},{opacity:0}],400);rp.remove();g.remove()}],
   ['vip convoy',()=>life>=4,async()=>{log('🚘 VIP convoy to HQ');for(let i=0;i<3;i++){const c=actor('car',CAR,-110-i*100,16);c.style.setProperty('--c','#111827');move(c,Wd.w+20,200).then(()=>c.remove())}await sleep(7000)}],
   ['job fair',(h,d)=>life>=6&&h>=9&&h<15&&d<5,async()=>{log('💼 job fair at Sadamverse Academy');const g=crowd(10,560,640);await talk(g,['💼','📄','🤝','🎓'],5,2200);g.forEach(p=>p.isConnected&&(p.classList.add('in'),setTimeout(()=>p.remove(),600)))}],
   ['hackathon',h=>life>=6&&(h>=19||h<2),async()=>{log('💻 overnight hackathon at the academy');const g=crowd(8,570,640);await talk(g,['💻','☕','🐛','🚀','🍕'],6,2000);await bye(g);log('hackathon: 12 projects shipped')}],
