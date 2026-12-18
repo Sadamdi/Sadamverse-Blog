@@ -141,8 +141,14 @@ export default function voxelFx({ reduce }) {
    setMode('top'); canvas.classList.add('on'); group.position.set(0, 0, 0); group.rotation.set(0, 0, 0);
    const s = Math.min(visW * .8 / 58, visH * .3 / 14); group.scale.setScalar(s);
    ov.classList.add('m3go'); morph('text', { delay: .05, wave: .55 }) };
-  const finish = () => { if (done) return; done = true; onFrame = null; ov.remove(); document.documentElement.classList.remove('m3i-on'); cam.position.z = 60; for (let i = 0; i < N; i++)S[i] = ST[i] = 0;
-   intro = false; canvas.classList.remove('on'); setMode('bg'); dispatchEvent(new Event('m3-intro')); if (active) pick(active); kick() };
+  const finish = () => { if (done) return; done = true; onFrame = null; ov.remove(); document.documentElement.classList.remove('m3i-on'); cam.position.z = 60;
+   const h1 = document.getElementById('h1'), r = h1 && h1.getBoundingClientRect(), land = !(push && push.skip) && r && r.width && r.bottom > 0 && r.top < vh;
+   const end = () => { for (let i = 0; i < N; i++)S[i] = ST[i] = 0; intro = false; canvas.classList.remove('on'); setMode('bg'); dispatchEvent(new Event('m3-intro')); if (active) pick(active); kick() };
+   if (!land) return end();
+   // the letters land on the name: the cubes burst out of the heading as it lights up
+   h1.classList.add('m3land'); setTimeout(() => h1.classList.remove('m3land'), 1300);
+   const x = r.left + r.width / 2, y = r.top + r.height / 2, wx = (x / vw - .5) * visW, wy = (.5 - y / vh) * visH;
+   group.position.set(0, 0, 0); group.rotation.set(0, 0, 0); group.scale.setScalar(1); jump(wx, wy, 0, .2); morph(null, { burst: { x: wx, y: wy }, rate: .55 }); kick(); setTimeout(end, 520) };
   // a tap during the log skips straight to the page; a tap once the cubes are up flies through them fast
   const go = (fast) => { if (push) return; ov.classList.add('out'); if (!started) { push = { skip: 1 }; setTimeout(finish, 460); return } push = { t: performance.now() / 1000, d: fast ? .45 : .8 } };
   onFrame = now => { if (push && push.skip) return;

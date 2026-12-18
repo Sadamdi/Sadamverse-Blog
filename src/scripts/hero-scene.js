@@ -18,6 +18,10 @@ const key=new THREE.DirectionalLight(0xffffff,1.7);key.position.set(4,9,7);key.c
 key.shadow.camera.left=key.shadow.camera.bottom=-6;key.shadow.camera.right=key.shadow.camera.top=6;scene.add(key);
 const rim=new THREE.DirectionalLight(0x8b5cf6,1.4);rim.position.set(-6,4,-6);scene.add(rim);
 const rim2=new THREE.DirectionalLight(0x2dd4bf,.9);rim2.position.set(6,2,-5);scene.add(rim2);
+// the desk is lit like the city in the footer: day, dusk, night, rain. Before the city runs it follows the visitor's own clock.
+const SKY={day:[0xffffff,1.7,1.4,1],dawn:[0xffd6b0,1.25,1.5,1.1],dusk:[0xffb27a,1.2,1.8,1.25],night:[0xa9bcff,.5,2.2,1.5]},skyOf=h=>h<5||h>=20?'night':h<7?'dawn':h>=17.5?'dusk':'day';
+const hero=canvas.closest('.hero'),kt=new THREE.Color();let skyK='day',skyW=0,lampX=1;
+function setSky(h,w){const k=skyOf(((h%24)+24)%24);skyK=k;skyW=w?1:0;const v=k+(w?' rain':'');if(hero)hero.dataset.sky=v;document.documentElement.dataset.sky=v;lastIn=performance.now();kick()}
 const GY=-.6,TEAL=0x2dd4bf,ADD=THREE.AdditiveBlending;
 const mat=(col,o={})=>new THREE.MeshStandardMaterial({color:col,roughness:.45,metalness:.2,...o});
 const glow=(col,op=1)=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,blending:ADD,depthWrite:false,toneMapped:false});
@@ -172,7 +176,8 @@ function frame(){running=false;if(!reduce&&sceneVis&&!document.hidden&&!pace.dra
  hsl.setHSL((t*.08+.3)%1,.9,.55);strip.material.color.copy(hsl);strip.material.opacity=rgb;pcLight.intensity=rgb*6;pcLight.color.copy(hsl);
  spk.forEach((r,j)=>{hsl.setHSL((t*.08+j*.5)%1,.85,.6);r.material.color.copy(hsl);r.material.opacity=rgb*(.6+.4*Math.sin(t*3+j))});
  ugT.offset.x=(ugT.offset.x+dt*.08)%1;const kbOn=st(3);ug.material.opacity=.55*kbOn;keyGlow.material.opacity=.35*kbOn;padEdge.material.opacity=.8*st(4);mLed.material.opacity=st(4);
- const lampOn=st(5);bulb.material.opacity=lampOn;pool.material.opacity=lampOn*.09;lampL.intensity=lampOn*(lite?14:18);
+ const sk=SKY[skyK],sr=Math.min(1,dt*2.5);kt.setHex(sk[0]);key.color.lerp(kt,sr);key.intensity+=(sk[1]*(skyW?.7:1)-key.intensity)*sr;rim.intensity+=(sk[2]-rim.intensity)*sr;lampX+=(sk[3]-lampX)*sr;
+ const lampOn=st(5);bulb.material.opacity=lampOn;pool.material.opacity=lampOn*.09*lampX;lampL.intensity=lampOn*(lite?14:18)*lampX;
  cam.position.copy(camPath.getPoint(ease(a)));
  yaw+=(tyaw-yaw)*.08;rig.rotation.y=-.42+yaw+(reduce?0:mx*.3+Math.sin(t*.22)*.12);rig.rotation.x=reduce?0:my*.08;
  lk0.set(rig.position.x-(rig.userData.lx??2.6),rig.position.y+.1,0);
@@ -181,5 +186,6 @@ function frame(){running=false;if(!reduce&&sceneVis&&!document.hidden&&!pace.dra
  if(!reduce&&sceneVis&&!document.hidden){running=true;requestAnimationFrame(frame)}}
 addEventListener('scroll',()=>{if(reduce)frame()},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sceneVis)kick()});
+{const d=new Date();setSky(window.__svSky?window.__svSky.h:d.getHours()+d.getMinutes()/60,window.__svSky&&window.__svSky.wx);document.addEventListener('svsky',e=>setSky(e.detail.h,e.detail.wx))}
 frame();window.__ready=true;
 }

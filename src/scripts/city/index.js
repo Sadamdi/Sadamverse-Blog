@@ -93,7 +93,9 @@ export default function({$,reduce}){
  // ---------- the clock: one day = 4 minutes (1 hour = 10 s). Sun and moon arc across, the sky shifts, lights come on at dusk.
  let life=0,clock=7*60,day=0,cmt=null,ecl=null,sdec=[];var lastHit={k:'',t:0},spPax=0,eqT=-1e9;const sky=on=>{wd.classList.toggle('day',on);if(on)dayTick(0)};
  const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],hr=()=>clock/60;
- function dayTick(dm){clock+=dm;if(clock>=1440){clock-=1440;day++;depPaint()}const h=hr();let k=0;while(SKY[k+1][0]<=h)k++;const A=SKY[k],B=SKY[k+1],t=(h-A[0])/(B[0]-A[0]);
+ // the hero desk and the contact card take their light from here: every half hour of city time and whenever rain starts or stops
+ let skyHk=-1;function pubSky(w){const d={h:clock/60,wx:w??!!wd.querySelector('.rain.on')};window.__svSky=d;document.dispatchEvent(new CustomEvent('svsky',{detail:d}))}
+ function dayTick(dm){clock+=dm;if(clock>=1440){clock-=1440;day++;depPaint()}const h=hr();if(Math.floor(h*2)!==skyHk){skyHk=Math.floor(h*2);pubSky()}let k=0;while(SKY[k+1][0]<=h)k++;const A=SKY[k],B=SKY[k+1],t=(h-A[0])/(B[0]-A[0]);
   wd.style.setProperty('--s1',mixc(A[1],B[1],t));wd.style.setProperty('--s2',mixc(A[2],B[2],t));
   const sun=wd.querySelector('.sun'),moon=wd.querySelector('.moon'),sp=(h-6)/13,mp=((h+24-18.5)%24)/11.5;
   sun.style.left=X(120+sp*860)+'px';sun.style.bottom=(90+Math.sin(Math.max(0,Math.min(1,sp))*Math.PI)*220)+'px';sun.style.opacity=sp>0&&sp<1?1:0;
@@ -197,7 +199,7 @@ export default function({$,reduce}){
    runEv(e,true).then(paintUi)};
   q('[data-c=go]').onclick=async()=>{if(busy||evOn){q('[data-o=hint]').textContent='// busy: wait for the current scene';return}const v=q('[data-c=stg]').value;card.hidden=true;await goTo(v==='b'?'b':+v)};
   addEventListener('pointerdown',e=>{if(!card.hidden&&!ui.contains(e.target)){card.hidden=true;q('.cbtn').setAttribute('aria-expanded','false')}});
-  return{boot,rain:v=>{rain=v},
+  return{boot,rain:v=>{rain=v;pubSky(!!v)},
    boom:fx(t=>{burst(1.2,{f:120,type:'lowpass',vol:.9});tone(90,t,.8,{to:30,vol:.5})}),
    siren:fx((t,d=4)=>{for(let i=0;i<d*2;i++)tone(i%2?960:720,t+i*.5,.48,{type:'square',vol:.05,a:.05})}),
    water:fx((t,d=4)=>burst(d,{f:2500,type:'highpass',vol:.18})),
