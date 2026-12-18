@@ -29,6 +29,9 @@ export const ROLES = ['a', 'b', 'c', 'd'];
 const SPOT = { a: 0, b: 28, c: -28, d: 56 };
 export const FX = ['rain', 'dark', 'flash', 'shake', 'siren', 'cheer', 'chime', 'horn', 'bell', 'boom', 'confetti'];
 export const VEH = ['police', 'ambulance', 'taxi', 'ojol', 'van', 'firetruck', 'bus'];
+// what else a world has: vehicles and effects that only make sense there (the city treats them as nothing)
+export const WVEH = { moon: ['rover', 'hopper'], mars: ['rover', 'drone'] };
+export const WFX = { moon: ['dust', 'quake'], mars: ['dust', 'quake', 'wind'] };
 // the kinds the Event Book knows (events/book.js KIND)
 export const KINDS = ['city', 'crowd', 'mrt', 'sky', 'sp', 'pad', 'moon', 'mars', 'wx', 'road', 'help', 'cal', 'food', 'work', 'kids', 'pets'];
 // where things happen, in world units, and from which city stage the place exists
@@ -36,8 +39,22 @@ export const PLACES = {
   earth: {
     street: [500, 0], crossing: [420, 0], HQ: [640, 0], 'food stalls': [150, 3], 'MRT station': [175, 4],
     'bus stop': [300, 5], fountain: [588, 8], park: [630, 8], bench: [560, 8],
+    'ground station': [360, 9], 'launch pad': [905, 10],
+  },
+  // the Moon and Mars bases (worlds/scene.js, the base at 1080); a place is there from the first crew on
+  moon: {
+    lander: [980, 1], dome: [1060, 1], 'solar panels': [1190, 1], flag: [1290, 1], 'rover tracks': [1400, 1], depot: [890, 1],
+    'sample field': [620, 1], crater: [1880, 1], 'east rim': [2290, 1], 'west plain': [300, 1],
+  },
+  mars: {
+    'ascent vehicle': [1000, 1], hab: [1060, 1], dish: [1194, 1], flag: [1230, 1], greenhouse: [1320, 1], 'oxygen plant': [860, 1],
+    'rock field': [470, 1], 'dune ridge': [1820, 1], 'lava tube': [2300, 1], 'west outcrop': [220, 1],
   },
 };
+// the calendar flags a story may ask for (events/engine.js cal()); '!flag' means the flag is off
+export const CAL = ['ramadan', 'takbiran', 'mudik', 'lebaran', 'adha', 'imlek', 'merdeka', 'sumpah', 'kartini', 'natal', 'newyear',
+  'geminid', 'perseid', 'rainy', 'dry', 'school', 'holiday', 'payday', 'jumat', 'senin', 'ibu', 'guru', 'pahlawan', 'batik', 'anak',
+  'valentine', 'harbolnas', 'graduation', 'newterm', 'exams', 'durian', 'mango'];
 // words a story may never use: injuries are fine, deaths are not
 export const BANNED = /\b(die|dies|died|dying|dead|death|deaths|kill|kills|killed|killing|corpse|murder\w*|suicide|blood\w*|fatal\w*)\b/i;
 
@@ -73,6 +90,8 @@ export function check(s, w = 'earth') {
   const bad = [], rs = roles(s);
   if (!s.k || typeof s.k !== 'string') bad.push('no key');
   if (!Array.isArray(s.s) || !s.s.length) bad.push('no steps');
+  if (s.cal && !CAL.includes(s.cal.replace(/^!/, ''))) bad.push('unknown calendar flag ' + s.cal);
+  if (s.kd && !KINDS.includes(s.kd)) bad.push('unknown kind ' + s.kd);
   for (const p of places(s, w)) if (PLACES[w] && !PLACES[w][p]) bad.push('unknown place ' + p);
   const all = [...(s.s || []), ...ends(s).flat()];
   for (const t of all) {
@@ -81,8 +100,8 @@ export function check(s, w = 'earth') {
     if (r && !rs.includes(r[1])) bad.push('role ' + r[1] + ' not in the cast: ' + t);
     if (to && !rs.includes(to[1])) bad.push('role ' + to[1] + ' not in the cast: ' + t);
     for (const m of t.matchAll(/\{(\w+)\}/g)) if (!(m[1] === 'at' || m[1] === 'A' || rs.includes(m[1]))) bad.push('unknown {' + m[1] + '} in ' + t);
-    if (t.startsWith('fx:') && !FX.includes(t.slice(3))) bad.push('unknown effect ' + t);
-    if (t.startsWith('v:') && !t.startsWith('v: ') && !VEH.includes(t.slice(2))) bad.push('unknown vehicle ' + t);
+    if (t.startsWith('fx:') && !FX.includes(t.slice(3)) && !(WFX[w] || []).includes(t.slice(3))) bad.push('unknown effect ' + t);
+    if (t.startsWith('v:') && !t.startsWith('v: ') && !(w === 'earth' ? VEH : WVEH[w] || []).includes(t.slice(2))) bad.push('unknown vehicle ' + t);
   }
   for (const r of rs) if (!all.some(t => t[0] === r && /^[abcd][+=>:]/.test(t) || t.includes('{' + r + '}') || (r === 'a' && t.includes('{A}')) || new RegExp('^[abcd]>' + r + '$').test(t))) bad.push('role ' + r + ' is cast but never used');
   const text = [s.n, ...all, ...rs.flatMap(r => s.c[r])].join(' ');

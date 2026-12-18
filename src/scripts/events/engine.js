@@ -70,5 +70,21 @@ export function cal(t = Date.now()) {
   c.rainy = m >= 11 || m <= 3;
   c.dry = m >= 6 && m <= 9;
   c.school = !(m === 7 && d <= 14) && !(m === 12 && d >= 20) && !c.lebaran;
+  c.holiday = !c.school; // school break
+  c.payday = d >= 25 || d <= 2; // gajian
+  c.jumat = c.dow === 5;
+  c.senin = c.dow === 1;
+  c.ibu = s === '12-22'; // Hari Ibu
+  c.guru = s === '11-25'; // Hari Guru
+  c.pahlawan = s === '11-10'; // Hari Pahlawan
+  c.batik = s === '10-02'; // Hari Batik
+  c.anak = s === '07-23'; // Hari Anak
+  c.valentine = s === '02-14';
+  c.harbolnas = s === '12-12' || s === '11-11'; // big online sale days
+  c.graduation = m === 6;
+  c.newterm = m === 7 && d >= 13;
+  c.exams = (m === 6 || m === 12) && d <= 14;
+  c.durian = m === 12 || m <= 2;
+  c.mango = m >= 9 && m <= 11;
   return c;
 }
