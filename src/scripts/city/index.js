@@ -572,16 +572,20 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   const t=document.createElement('div');t.className='sent dep';t._slot=slot;t.style.left=slot*100+'%';t.innerHTML=`<i></i><b>SENTINEL${used.length?'-'+(used.length+1):''}</b>`;spc.appendChild(t);
   const sx=Wd.w*slot+17,sy=Wd.h-126;await t.animate([{transform:`translate(${P.x-sx}px,${sy-P.y}px) scale(.4)`},{transform:'none'}],{duration:reduce?1:2400,easing:'cubic-bezier(.2,.7,.3,1)'}).finished.catch(()=>{});
   log('🛰️🛡️ Sentinel in its slot, panels out, weapons free');return t}
+ // the pad is cleared before a new rocket: a landed booster is lifted away, never just popped out of view
+ async function padClear(){const old=[...wd.querySelectorAll('.bstr,.msn')];if(!old.length)return;if(old.some(e=>e.classList.contains('bstr')))log('🏗 the landed booster is lifted off the pad and taken for refurbishing','#94a3b8');
+  await Promise.all(old.map(e=>e.animate([{opacity:1},{opacity:0,translate:'0 -14px'}],{duration:reduce?1:900,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{})));old.forEach(e=>e.remove())}
+ // a new rocket starts hidden and grows section by section, so it never shows whole before the crane stacks it
+ async function stackUp(R,kf,ms,ez){const a=R.animate(kf,{duration:reduce?1:ms,easing:ez,fill:'forwards'});await a.finished.catch(()=>{});if(R.isConnected){R.style.clipPath='';a.cancel()}}
  async function launch(kind,pay){const pad=wd.querySelector('.pad');if(!pad||reduce||!spc||(spBld&&pay!=='spport'))return null;emit('launch',{kind});const x=+pad.dataset.x;pad._x=x;pad._w=48;pad._h=120;
   if(!kind){const r=Math.random();kind=r<.78?'ok':r<.86?'padfire':r<.93?'lost':'fall'}pay=pay||plan();if(pay!=='sats')kind=kind==='fall'?'ok':kind;
   padBusy=true;launches++;const N=10+(Math.random()*11|0);
   log(`🚀 mission ${launches} · ${pay==='spport'?'spaceport '+SPM[spK].n:pay==='sats'?N+' sadamsats':pay==='iss'?'ISS '+MODS[Math.min(iss,7)]+' module':pay==='crew'?'crewed flight, 3 astronauts':pay==='repair'?'satellite servicing tug':'Sentinel defence satellite'} · rollout to the pad`,'#f59e0b');
-  wd.querySelectorAll('.bstr,.msn').forEach(e=>e.remove());const R=put('msn eg'+(pay==='crew'?' cr':''),ROCKET2(pay),x+11,52);if(pay==='crew')capIn(R);
+  await padClear();const R=put('msn eg'+(pay==='crew'?' cr':''),ROCKET2(pay),x+11,52);R.style.clipPath='inset(100% 0 0 0)';if(pay==='crew')capIn(R);
   try{log('🏗 assembly: crane stacks the booster, the upper stage, then the '+(pay==='spport'?SPM[spK].n:pay==='sats'?'satellite fairing':pay==='iss'?'ISS module':'Sentinel'),'#94a3b8');
    const crew=hire(3,4);await Promise.all(crew.map((w,i)=>move(w,X(x)-26+i*16,110)));crew.forEach(w=>w.classList.add('weld'));
    const tw=put('eg',`<svg viewBox="0 0 30 150" width="30" height="150" aria-hidden="true"><path d="M4 150V4h22M4 20h22M4 50h22M4 80h22M4 110h22M4 140h22M26 4v146M4 20l22 30M4 80l22 30" stroke="#f59e0b" stroke-width="2" fill="none"/></svg>`,x-14,52);
-   R.animate([{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(66% 0 0 0)',offset:.33},{clipPath:'inset(33% 0 0 0)',offset:.66},{clipPath:'inset(0 0 0 0)'}],{duration:4200,easing:'steps(12,end)',fill:'backwards'});
-   await sleep(reduce?0:4200);crew.forEach(w=>{w.classList.remove('weld');move(w,X(x)-120,90).then(()=>w.remove())});log('✅ rocket stacked on the pad');
+   await stackUp(R,[{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(66% 0 0 0)',offset:.33},{clipPath:'inset(33% 0 0 0)',offset:.66},{clipPath:'inset(0 0 0 0)'}],4200,'steps(12,end)');crew.forEach(w=>{w.classList.remove('weld');move(w,X(x)-120,90).then(()=>w.remove())});log('✅ rocket stacked on the pad');
    log('⛽ propellant load · liquid oxygen goes in, the tanks frost over and vent');R.classList.add('fuel');const vt=setInterval(()=>{if(!R.isConnected){clearInterval(vt);return}dust(X(x)+24,140+Math.random()*30,1,.6,'#f1f5f9')},260);await sleep(reduce?0:2600);clearInterval(vt);
    if(Date.now()-eqT<6e4){log('📳 countdown on hold · the pad is checked after the earthquake','#f59e0b');while(Date.now()-eqT<6e4)await sleep(1000);log('✅ pad checked, no damage · countdown resumes','#22c55e');await sleep(reduce?0:1200)}
    if(badWx()){log('🌧️ weather hold · rain or fog over the pad, the countdown waits','#f59e0b');for(let t=0;t<30&&badWx();t++)await sleep(1000);
@@ -1167,8 +1171,8 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  // the upper stage puts the capsule in orbit and the capsule flies on alone: hold point under the port, slow approach,
  // soft capture (the ring catches), hard capture (hooks close, airtight), then the hatch opens. Returns the docked capsule.
  const spU=sp=>rel(sp.querySelector('svg')).w/160/Wd.k;
- async function crewUp(pad,s,board){const x=+pad.dataset.x;wd.querySelectorAll('.bstr,.msn').forEach(e=>e.remove());const R=put('msn eg cr',ROCKET2('crew'),x+11,52);capIn(R);
-  R.animate([{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:reduce?1:1600,easing:'steps(6,end)',fill:'backwards'});await sleep(reduce?0:1600);
+ async function crewUp(pad,s,board){const x=+pad.dataset.x;await padClear();const R=put('msn eg cr',ROCKET2('crew'),x+11,52);R.style.clipPath='inset(100% 0 0 0)';capIn(R);
+  log('🏗 the crew rocket is stacked on the pad','#94a3b8');await stackUp(R,[{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0 0 0 0)'}],1600,'steps(6,end)');
   log('⛽ propellant load · the tanks frost over');R.classList.add('fuel');if(board)await board(R);else await sleep(reduce?0:1600);
   log('⏱️ T-10 · crew strapped in, go for launch','#f59e0b');await sleep(reduce?0:1300);
   log('🔥 ignition · lift-off with the crew!');R.classList.add('burn');S.rumble(4);for(let i=0;i<(MOB()?3:6);i++)setTimeout(()=>{dust(X(x)-6,54,2,1.8,'#f8fafc');dust(X(x)+32,54,2,1.8,'#f8fafc')},i*170);await sleep(reduce?0:900);
