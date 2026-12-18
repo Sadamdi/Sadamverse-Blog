@@ -84,6 +84,7 @@ export function check(s, w = 'earth') {
     if (t.startsWith('fx:') && !FX.includes(t.slice(3))) bad.push('unknown effect ' + t);
     if (t.startsWith('v:') && !t.startsWith('v: ') && !VEH.includes(t.slice(2))) bad.push('unknown vehicle ' + t);
   }
+  for (const r of rs) if (!all.some(t => t[0] === r && /^[abcd][+=>:]/.test(t) || t.includes('{' + r + '}') || (r === 'a' && t.includes('{A}')) || new RegExp('^[abcd]>' + r + '$').test(t))) bad.push('role ' + r + ' is cast but never used');
   const text = [s.n, ...all, ...rs.flatMap(r => s.c[r])].join(' ');
   if (BANNED.test(text)) bad.push('uses a word about dying: ' + text.match(BANNED)[0]);
   return bad;
