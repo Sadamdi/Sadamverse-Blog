@@ -7,6 +7,8 @@ const OLD = process.env.OLD_DIR ? 'http://localhost:8130/' : '';
 const SECTIONS = ['top', 'skills', 'work', 'more', 'resume', 'contact', 'playground'];
 
 // Things the scripts build after load. If a script broke in the move, its count drops to 0.
+// MOVING counts only whether any are there: the skills carousel adds and drops logos as they scroll past,
+// so its exact count depends on the moment it is read, on the old build as much as the new one.
 const COUNTS: Record<string, string> = {
   skillFilters: '#skf > *',
   skillLogos: '#skb *',
@@ -15,6 +17,7 @@ const COUNTS: Record<string, string> = {
   heroSteps: '#steps > *',
   playlist: '#mpList > *',
 };
+const MOVING = new Set(['skillLogos']);
 
 async function open(page: Page, url: string) {
   const errors: string[] = [];
@@ -39,7 +42,10 @@ async function scrollThrough(page: Page) {
 
 async function counts(page: Page) {
   const out: Record<string, number> = {};
-  for (const [k, sel] of Object.entries(COUNTS)) out[k] = await page.locator(sel).count();
+  for (const [k, sel] of Object.entries(COUNTS)) {
+    const n = await page.locator(sel).count();
+    out[k] = MOVING.has(k) ? Math.min(n, 1) : n;
+  }
   return out;
 }
 
