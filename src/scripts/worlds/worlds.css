@@ -1,0 +1,70 @@
+/* The Moon and Mars worlds and the cabin ride (src/scripts/worlds/). Loaded with the worlds chunk, only after the
+   visitor first switches worlds. Every class starts with wl- and every keyframe with wl, so nothing collides. */
+.wl-w{position:absolute;inset:0;z-index:9;overflow:hidden;pointer-events:auto;background:#05070b;touch-action:pan-y}
+.site.wo .wd{visibility:hidden}.site.wo .wd *,.site.wo .wd *::before{animation-play-state:paused!important}
+.ft.inw .chud [data-o],.ft.inw .chud [data-a=shop],.ft.inw .chud [data-a=zin],.ft.inw .chud [data-a=zout],.ft.inw .chud-cont,.ft.inw .mpan{display:none!important}
+
+/* ---------- the ride: the outside view, the capsule window over it, the cabin panel, a caption */
+.wl-ride{position:absolute;inset:0;z-index:3;overflow:hidden;background:#05070b;color:#e2e8f0;font:600 11px/1.3 var(--mono);container-type:size}
+.wl-rsh{position:absolute;inset:0;--sk:0;animation:wlShake .09s linear infinite}
+@keyframes wlShake{0%,100%{transform:translate(0,0)}25%{transform:translate(calc(var(--sk)*1px),calc(var(--sk)*-.6px))}50%{transform:translate(calc(var(--sk)*-.8px),calc(var(--sk)*.5px))}75%{transform:translate(calc(var(--sk)*.5px),calc(var(--sk)*.8px))}}
+.wl-out{position:absolute;inset:-12px}
+.wl-sky,.wl-pl{position:absolute;inset:0}
+.wl-st{position:absolute;left:-15%;top:-15%}
+.wl-ride[data-from=city] .wl-st,.wl-ride[data-from=mars] .wl-st{opacity:0}
+.wl-cl{position:absolute;inset:0;transform:translateY(-110%)}
+.wl-cl i{position:absolute;width:calc(110px*var(--cs));height:calc(30px*var(--cs));border-radius:999px;background:#fff;opacity:.9;box-shadow:calc(28px*var(--cs)) calc(-12px*var(--cs)) 0 calc(5px*var(--cs)) #fff,calc(-24px*var(--cs)) calc(-7px*var(--cs)) 0 calc(3px*var(--cs)) #f1f5f9}
+.wl-b{position:absolute;width:34cqh;height:34cqh;left:calc(50% - 17cqh);top:calc(50% - 17cqh);border-radius:50%;opacity:0}
+.wl-e{background:radial-gradient(40% 18% at 40% 34%,#fff9 30%,transparent 70%),radial-gradient(30% 14% at 62% 62%,#fff8 30%,transparent 70%),radial-gradient(28% 22% at 30% 60%,#16a34a 40%,transparent 72%),radial-gradient(circle at 35% 30%,#93c5fd,#2563eb 42%,#1e3a8a 72%,#0b1533);box-shadow:0 0 18px 3px #60a5fa66,inset -14px -6px 18px #000a}
+.wl-d[data-w=moon]{background:radial-gradient(14% 14% at 30% 40%,#6b7280 40%,transparent 70%),radial-gradient(10% 10% at 62% 30%,#6b7280 40%,transparent 70%),radial-gradient(18% 16% at 58% 66%,#71717a 40%,transparent 70%),radial-gradient(circle at 35% 30%,#f1f5f9,#a1a1aa 45%,#52525b 80%,#27272a);box-shadow:inset -14px -6px 18px #000b}
+.wl-d[data-w=mars]{background:radial-gradient(26% 10% at 50% 6%,#fff 40%,transparent 70%),radial-gradient(30% 12% at 40% 52%,#7c2d12 40%,transparent 72%),radial-gradient(circle at 35% 30%,#fdba74,#c2410c 45%,#7c2d12 80%,#2a0f06);box-shadow:0 0 14px 2px #fb923c44,inset -14px -6px 18px #000b}
+.wl-gnd{position:absolute;left:-8%;right:-8%;bottom:0;height:34%;border-radius:50% 50% 0 0/22% 22% 0 0}
+.wl-gnd[data-w=city]{border-radius:0;background:linear-gradient(#94a3b8 0 5%,#64748b 5% 26%,#3f6212 26% 60%,#365314);box-shadow:0 -1px 0 #cbd5e1}
+.wl-gnd[data-w=city]::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:58%;background:linear-gradient(to top,#334155 62%,transparent 62%) 0 100%/13% 100% repeat-x,linear-gradient(to top,#475569 88%,transparent 88%) 6% 100%/9% 100% repeat-x,linear-gradient(to top,#1e293b 45%,transparent 45%) 3% 100%/7% 100% repeat-x}
+.wl-gnd[data-w=moon]{background:radial-gradient(12% 8% at 24% 40%,#6b7078 40%,transparent 70%),radial-gradient(9% 6% at 70% 62%,#6b7078 40%,transparent 70%),linear-gradient(#a1a6ae,#62676f)}
+.wl-gnd[data-w=mars]{background:radial-gradient(10% 6% at 30% 50%,#7c3f22 40%,transparent 70%),radial-gradient(7% 5% at 72% 40%,#7c3f22 40%,transparent 70%),linear-gradient(#d0804c,#8f4a28)}
+.wl-fl{position:absolute;left:0;right:0;bottom:0;height:55%;background:radial-gradient(55% 80% at 50% 100%,#fef3c7ee,#f97316aa 38%,transparent 72%);opacity:0;mix-blend-mode:screen}
+.wl-pl{opacity:0;background:radial-gradient(transparent 38%,#fb923c66 60%,#dc2626aa);box-shadow:inset 0 0 90px 48px #f97316,inset 0 0 30px 10px #fde68a}
+.wl-du{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,#d6d3d1dd);opacity:0}
+.wl-ride[data-to=mars] .wl-du,.wl-ride[data-from=mars] .wl-du{background:linear-gradient(transparent,#e0a274dd)}
+.wl-win{position:absolute;left:50%;top:44%;height:74%;aspect-ratio:1.5;max-width:88%;transform:translate(-50%,-50%);border-radius:46%/50%;box-shadow:0 0 0 3000px #121820,inset 0 0 0 6px #2b3440,inset 0 0 0 8px #0b0f14,inset 0 0 28px 8px #000c;pointer-events:none}
+.wl-win::before{content:'';position:absolute;inset:-12px;border-radius:inherit;border:2px dotted #4b5563}
+.wl-win::after{content:'';position:absolute;right:-30px;top:30%;width:8px;height:40%;border-radius:4px;background:#334155;box-shadow:inset 0 0 0 1px #475569}
+.wl-pan{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:4px 10px;border-radius:6px;background:#0b0f14;border:1px solid #1f2937;color:#7dd3fc;white-space:nowrap;font-size:10px}
+.wl-pan b{color:#e0f2fe;font-variant-numeric:tabular-nums}
+.wl-pan i{width:6px;height:6px;border-radius:50%;background:#22c55e;animation:wlLed 1.2s steps(2) infinite}.wl-pan i+i{background:#f59e0b;animation-delay:.6s}
+.wl-cap{position:absolute;left:0;right:0;top:10px;text-align:center;text-shadow:0 1px 3px #000;letter-spacing:.04em;padding:0 70px}
+.wl-cap.big{top:24%;font:700 34px/1 var(--mono)}
+.wl-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}.wl-flash.on{opacity:.75;transition:none}.wl-flash.out{background:#000;opacity:1}
+.wl-skip{position:absolute;right:10px;top:8px;z-index:4;height:28px;padding:0 12px;border-radius:999px;border:1px solid #334155;background:#0b0f14cc;color:#e2e8f0;font:inherit;cursor:pointer}
+.wl-skip:hover{border-color:#2dd4bf}
+.wl-still .wl-rsh{animation:none}.wl-still .wl-st{opacity:1!important}.wl-still .wl-cl,.wl-still .wl-gnd{display:none}
+.wl-still[data-to=moon] .wl-d,.wl-still[data-to=mars] .wl-d,.wl-still[data-to=city] .wl-e{opacity:1;transform:scale(1.5)}
+.wl-still .wl-cap{top:auto;bottom:34px}
+
+/* ---------- a world: sky, three ground layers, the base, the astronaut, a small HUD */
+.wl-scn{position:absolute;inset:0;z-index:1;overflow:hidden;background:#000}
+.wl-v{position:absolute;left:0;bottom:0;height:380px;transform-origin:0 100%}
+.wl-sk{position:absolute;inset:0}
+.wl-scn[data-w=moon] .wl-sk{background:radial-gradient(1px 1px at 14px 22px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 74px 96px,#cbd5e1 50%,transparent 51%),radial-gradient(1.6px 1.6px at 132px 40px,#fde68a 50%,transparent 51%),radial-gradient(1px 1px at 186px 138px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 46px 170px,#e2e8f0 50%,transparent 51%) #000;background-size:210px 190px}
+.wl-scn[data-w=mars] .wl-sk{background:linear-gradient(#a8704e,#d39d70 58%,#ebc193)}
+.wl-planet,.wl-sun{position:absolute;border-radius:50%}
+.wl-scn[data-w=moon] .wl-planet{right:18%;top:46px;width:44px;height:44px;background:radial-gradient(30% 14% at 40% 34%,#fff9 30%,transparent 70%),radial-gradient(26% 20% at 30% 62%,#16a34a 40%,transparent 72%),radial-gradient(circle at 35% 30%,#93c5fd,#2563eb 45%,#1e3a8a 78%);box-shadow:0 0 16px 3px #60a5fa55,inset -13px -5px 12px #000c}
+.wl-scn[data-w=moon] .wl-sun{display:none}
+.wl-scn[data-w=mars] .wl-sun{left:22%;top:40px;width:18px;height:18px;background:#fff7ed;box-shadow:0 0 22px 10px #fde68a88}
+.wl-scn[data-w=mars] .wl-planet{left:64%;top:70px;width:13px;height:10px;border-radius:46% 54% 50% 44%;background:radial-gradient(circle at 35% 35%,#a8a29e,#57534e);animation:wlPhobos 140s linear infinite}
+@keyframes wlPhobos{from{transform:translateX(-40vw)}to{transform:translateX(40vw)}}
+.wl-ly{position:absolute;left:0;bottom:0;will-change:transform}.wl-ly svg{display:block}
+.wl-l3{bottom:44px}.wl-l2{bottom:22px}
+.wl-o{position:absolute;bottom:66px;line-height:0}.wl-o svg{display:block}
+.wl-o.wl-pnl{bottom:64px}
+.wl-me{position:absolute;bottom:65px;line-height:0;animation:wlBob 2.6s ease-in-out infinite}
+@keyframes wlBob{50%{transform:translateY(-1px)}}
+.wl-led{animation:wlLed 1.6s steps(2) infinite}
+@keyframes wlLed{50%{opacity:.25}}
+.wl-hud{position:absolute;left:10px;right:10px;top:8px;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font:600 11px/1.25 var(--mono);pointer-events:none}
+.wl-hud>*{pointer-events:auto}
+.wl-tag{display:grid;gap:2px;padding:6px 10px;border-radius:10px;background:#0b0d0dcc;border:1px solid #26302e;color:#e2e8f0}.wl-tag small{font-weight:400;color:#8b949e}
+.wl-back{height:30px;padding:0 12px;border-radius:999px;border:1px solid #2dd4bf;background:#0f766e;color:#fff;font:inherit;cursor:pointer;white-space:nowrap}
+@media (max-width:860px){.wl-cap{padding:0 64px;font-size:10px}.wl-cap.big{font-size:26px}.wl-pan{gap:8px;font-size:9px;padding:3px 8px}.wl-win{height:70%}.wl-tag{padding:4px 8px;font-size:10px}.wl-back{height:28px;padding:0 10px;font-size:11px}}
+@media (prefers-reduced-motion:reduce){.wl-rsh,.wl-me,.wl-scn[data-w=mars] .wl-planet{animation:none}}
