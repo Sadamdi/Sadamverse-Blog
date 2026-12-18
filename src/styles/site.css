@@ -818,3 +818,24 @@ html[data-sky^=night] .contact::before{opacity:1;background:radial-gradient(1.2p
 html[data-sky$=rain] .contact::after{content:"";position:absolute;inset:-40px 0 0;pointer-events:none;z-index:-1;opacity:.3;background:repeating-linear-gradient(104deg,transparent 0 18px,rgba(160,190,220,.5) 18px 19px,transparent 19px 40px);animation:hRain .6s linear infinite}
 html.fx-low .hero[data-sky$=rain]::after,html.fx-low[data-sky$=rain] .contact::after{animation:none}
 @media (prefers-reduced-motion:reduce){.hero[data-sky$=rain]::after,html[data-sky$=rain] .contact::after{animation:none}.hero h1.m3land{animation:none}}
+
+/* ---- Skills as a system diagram (sections-fx.js): parts of the stack, packets flowing between them, tap a part to filter the logos */
+.smap{margin:8px 0 6px;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:10px}
+.smap svg{display:block;width:100%;height:auto;overflow:visible}
+.smap .se{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:6 6}
+.smap.live .se{animation:smDash 1.2s linear infinite}@keyframes smDash{to{stroke-dashoffset:-12}}
+.smap .sp{fill:var(--ac);opacity:0}.smap.live .sp{opacity:.9}
+.smap .sn{cursor:pointer;outline:none}.smap .sn rect{fill:var(--bg);stroke:var(--line);stroke-width:1.5;transition:stroke .25s,fill .25s}
+.smap .sn:hover rect,.smap .sn:focus-visible rect{stroke:var(--ac)}
+.smap .sn.on rect{stroke:var(--ac);stroke-width:2.5;fill:rgba(45,212,191,.12)}
+.smap .sn-t{font:600 16px var(--mono);fill:var(--tx)}.smap .sn-s{font:12px var(--mono);fill:var(--mu)}.smap .sn-c{font:700 14px var(--mono);fill:var(--ac)}
+.smap-out{min-height:1.4em;margin:0 0 10px;font:13px var(--mono);color:var(--mu)}
+/* ---- project cards as small windows: accent colour per project, the screenshot drifts while on screen (mouse devices) */
+#grid .card,#work .work{--acc:var(--ac)}
+#grid .card .shot,#work .work .vis{box-shadow:inset 0 3px 0 var(--acc)}
+#grid .card:hover,#work .work:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+#grid .card .badge{background:color-mix(in srgb,var(--acc) 30%,rgba(20,20,19,.85))}
+#grid .card.pan .shot img,#work .work.pan .vis img{animation:shotPan 16s ease-in-out infinite alternate}
+@keyframes shotPan{from{object-position:50% 0%}to{object-position:50% 100%}}
+html.fx-low #grid .card.pan .shot img,html.fx-low #work .work.pan .vis img,html.fx-low .smap.live .se{animation:none}
+@media (prefers-reduced-motion:reduce){#grid .card.pan .shot img,#work .work.pan .vis img,.smap.live .se{animation:none}}
