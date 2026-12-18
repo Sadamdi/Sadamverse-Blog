@@ -1,6 +1,6 @@
 // The footer city: a server rack that grows into a small city. Loaded only when the footer comes near (see main.js).
 // Drawings, data tables and small pure helpers live in ./data.js; everything that shares the city's state lives here.
-import {quips,TECH,WK,PERSON,CAR,MOTO,MIXER,DIG,TREE,BIRD,STG,LOGO,MCR,ROLLER,PAVER,TRAIN,FTRUCK,ROCKET,PLANE,HELI,BALLOON,DRONE,PKG,TANK,JET,FLATBED,SCAF,WRK,CRANE,floors,openSign,SKY,mixc,rnd,dress,TRAINC,WEIGHT,FOODT,isDef,MODS,ROCKET2,SPPORT,SHUTTLE,BOOSTER,PART,UFO,ALIEN,MET,godQ,BARR,VAN} from './data.js';
+import {quips,TECH,WK,PERSON,CAR,MOTO,MIXER,DIG,TREE,BIRD,STG,LOGO,MCR,ROLLER,PAVER,TRAIN,FTRUCK,ROCKET,PLANE,HELI,BALLOON,DRONE,PKG,TANK,JET,FLATBED,SCAF,WRK,CRANE,floors,openSign,SKY,mixc,rnd,dress,TRAINC,WEIGHT,FOODT,isDef,MODS,ROCKET2,SPPORT,BOOSTER,PART,UFO,ALIEN,MET,godQ,BARR,VAN} from './data.js';
 export default function({$,reduce}){
 // ---- footer: a tiny server rack that sleeps until you reach the bottom, then boots; tap it to ping
 (()=>{const ft=document.querySelector('.ft'),rk=$('rack'),L2=$('ftL2'),L3=$('ftL3'),up=$('ftUp'),t0=Date.now();let on=false;
@@ -390,6 +390,8 @@ export default function({$,reduce}){
  const badWx=()=>!!wd.querySelector('.rain.on,.fog.on,.flood.on');
  const wdEl=(cls,x,y,html='')=>{const e=document.createElement('div');e.className=cls;e.style.left=x+'px';e.style.bottom=y+'px';if(html)e.innerHTML=html;wd.appendChild(e);return e};
  const go=(e,kf,ms,ease='linear')=>e.animate(kf,{duration:reduce?1:Math.max(1,+ms||1),easing:ease,fill:'forwards'}).finished.catch(()=>{});
+ // the rocket and the booster are drawn at scale 1.3 (css), and css applies that scale to the transform too, so moves are divided by it
+ const SC=1.3,tf=(x,y,r=0)=>`translate(${x/SC}px,${y/SC}px) rotate(${r}deg)`;
  // ---------- MRT: a timetable, a queue at the gate, longer trains when the platform overflows, closed at night
  const mrt={wait:0,vis:[],extra:0,next:0,running:false,closed:0,down:false};
  const carsFor=h=>{const d=demand(h);return Math.min(8,(d>=3?6:d>=2?4:3)+mrt.extra)};
@@ -504,10 +506,10 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
  // ---------- missions: a two-stage rocket. The booster flips and lands back on the pad; the upper stage opens its fairing in orbit.
  let launches=0,issAt=1+(Math.random()*3|0);var want={sentinel:false};
  const plan=()=>want.sentinel||(launches>=1&&spc&&spc.querySelectorAll('.sent').length<CAPS.sent&&Math.random()<.5)?'sentinel':iss>=2&&Math.random()<.18?'crew':sats>12&&Math.random()<.12?'repair':(launches+1>=issAt&&iss<8&&(!iss||(launches>=4&&Math.random()<.45)))?'iss':'sats';
- async function boostBack(p,x){const b=wdEl('bstr eg',p.x-13,p.y-32,BOOSTER),dx=X(x+11)-(p.x-13),dy=(p.y-32)-52,at=(ms,f)=>setTimeout(()=>b.isConnected&&f(),ms);b.classList.add('burn');at(900,()=>b.classList.remove('burn'));
+ async function boostBack(p,x){const b=wdEl('bstr eg',p.x-13,p.y-32,BOOSTER),dx=(X(x+11)-(p.x-13))/SC,dy=((p.y-32)-(52+32*(SC-1)))/SC,at=(ms,f)=>setTimeout(()=>b.isConnected&&f(),ms);b.classList.add('burn');at(900,()=>b.classList.remove('burn'));
   at(500,()=>b.classList.add('gfo'));at(2200,()=>{b.classList.add('burn');log('entry burn · the booster slows down before the thick air')});at(2800,()=>b.classList.remove('burn'));
   at(3900,()=>{b.classList.add('burn');log('landing burn · legs out')});at(3700,()=>b.classList.add('lg'));
-  await go(b,[{transform:'rotate(-12deg)'},{transform:`translate(${dx*.12}px,-40px) rotate(40deg)`,offset:.2},{transform:`translate(${dx*.7}px,${dy*.45}px) rotate(12deg)`,offset:.55},{transform:`translate(${dx}px,${dy-24}px) rotate(0deg)`,offset:.85},{transform:`translate(${dx}px,${dy}px) rotate(0deg)`}],5200,'cubic-bezier(.4,0,.6,1)');
+  await go(b,[{transform:'rotate(-12deg)'},{transform:`translate(${dx*.12}px,${-40/SC}px) rotate(40deg)`,offset:.2},{transform:`translate(${dx*.7}px,${dy*.45}px) rotate(12deg)`,offset:.55},{transform:`translate(${dx}px,${dy-24/SC}px) rotate(0deg)`,offset:.85},{transform:`translate(${dx}px,${dy}px) rotate(0deg)`}],5200,'cubic-bezier(.4,0,.6,1)');
   b.classList.remove('burn');b.classList.add('soot');dust(X(x+24),52,MOB()?4:7,1.2,'#e5e7eb');S.clank();log('🎯 the booster landed back on the pad, sooty and ready to fly again');setTimeout(()=>b.isConnected&&done(b,900),6000)}
  async function deploySats(P,N,fail){let bad=-1;if(fail)bad=N>>1;let lost=null;
   for(let i=0;i<N;i++){const L=(sats+i)%4,ty=Wd.h-LANES[L]-3,tx=P.x+16+i*13,s=wdEl('dsat',P.x,P.y);
@@ -574,7 +576,7 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
   if(!kind){const r=Math.random();kind=r<.78?'ok':r<.86?'padfire':r<.93?'lost':'fall'}pay=pay||plan();if(pay!=='sats')kind=kind==='fall'?'ok':kind;
   padBusy=true;launches++;const N=10+(Math.random()*11|0);
   log(`🚀 mission ${launches} · ${pay==='spport'?'spaceport '+SPM[spK].n:pay==='sats'?N+' sadamsats':pay==='iss'?'ISS '+MODS[Math.min(iss,7)]+' module':pay==='crew'?'crewed flight, 3 astronauts':pay==='repair'?'satellite servicing tug':'Sentinel defence satellite'} · rollout to the pad`,'#f59e0b');
-  wd.querySelectorAll('.bstr,.msn').forEach(e=>e.remove());const R=put('msn eg',ROCKET2(pay),x+11,52);
+  wd.querySelectorAll('.bstr,.msn').forEach(e=>e.remove());const R=put('msn eg'+(pay==='crew'?' cr':''),ROCKET2(pay),x+11,52);if(pay==='crew')capIn(R);
   try{log('🏗 assembly: crane stacks the booster, the upper stage, then the '+(pay==='spport'?SPM[spK].n:pay==='sats'?'satellite fairing':pay==='iss'?'ISS module':'Sentinel'),'#94a3b8');
    const crew=hire(3,4);await Promise.all(crew.map((w,i)=>move(w,X(x)-26+i*16,110)));crew.forEach(w=>w.classList.add('weld'));
    const tw=put('eg',`<svg viewBox="0 0 30 150" width="30" height="150" aria-hidden="true"><path d="M4 150V4h22M4 20h22M4 50h22M4 80h22M4 110h22M4 140h22M26 4v146M4 20l22 30M4 80l22 30" stroke="#f59e0b" stroke-width="2" fill="none"/></svg>`,x-14,52);
@@ -593,15 +595,15 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
    await sleep(reduce?0:2200);crew.forEach(w=>w.classList.remove('weld'));await crewLeave(crew);if(pay==='sentinel')want.sentinel=true;log('pad repaired. next window in a few hours');return null}
   log('🔥 ignition · water deluge on, the clamps hold the rocket for a second');R.classList.add('burn');S.rumble(5);for(let i=0;i<(MOB()?3:6);i++)setTimeout(()=>{dust(X(x)-6,54,2,1.8,'#f8fafc');dust(X(x)+32,54,2,1.8,'#f8fafc')},i*170);await sleep(reduce?0:1100);
   log('🚀 lift-off!');R.classList.remove('fuel');const sm=setInterval(()=>{const p=wp(R.querySelector('.rkb'));dust(p.x,Math.max(52,p.y-34),MOB()?1:3,1.1,'#e5e7eb')},120);
-  if(kind==='lost'){await go(R,[{transform:'none'},{transform:'translateY(-60px)',offset:.3},{transform:'translate(-40px,-200px) rotate(-38deg)'}],2600,'ease-in');log('⚠️ the rocket veers off course · range safety sends the destruct command over the sea','#ef4444');await sleep(reduce?0:500);clearInterval(sm);const p=wp(R);R.remove();pop(p);S.boom();
+  if(kind==='lost'){await go(R,[{transform:'none'},{transform:tf(0,-60),offset:.3},{transform:tf(-40,-200,-38)}],2600,'ease-in');log('⚠️ the rocket veers off course · range safety sends the destruct command over the sea','#ef4444');await sleep(reduce?0:500);clearInterval(sm);const p=wp(R);R.remove();pop(p);S.boom();
    for(let i=0;i<(MOB()?4:7);i++){const e=wdEl('reent',p.x+(Math.random()-.5)*20,p.y);go(e,[{transform:'none',opacity:1},{transform:`translate(${-p.x-60-Math.random()*120}px,${p.y-20-Math.random()*40}px) scale(.4)`,opacity:.2}],2400+Math.random()*900,'ease-in').then(()=>e.remove())}
    log('💥 flight terminated · the debris falls into the sea, far from the city','#ef4444');if(lotEl&&Math.random()<.12){await sleep(reduce?0:2600);const c=lput('crt eg','',380+Math.random()*300,48);c.style.scale='.6';S.boom();log('⚠️ one small piece lands in the empty front lot field · fenced off, nobody hurt','#f59e0b')}
    if(pay==='sentinel')want.sentinel=true;log('investigation opened. next launch in a few hours');return null}
-  setTimeout(()=>R.isConnected&&log('Max-Q · the rocket throttles down through the thickest air'),1900);await go(R,[{transform:'none'},{transform:'translateY(-60px)',offset:.36},{transform:'translate(-6px,-150px) rotate(-4deg)',offset:.7},{transform:'translate(-30px,-250px) rotate(-12deg)'}],3600,'ease-in');clearInterval(sm);
+  setTimeout(()=>R.isConnected&&log('Max-Q · the rocket throttles down through the thickest air'),1900);await go(R,[{transform:'none'},{transform:tf(0,-60),offset:.36},{transform:tf(-6,-150,-4),offset:.7},{transform:tf(-30,-230,-12)}],3600,'ease-in');clearInterval(sm);
   const bp=wp(R.querySelector('.rkb'));R.querySelector('.rkb').style.visibility='hidden';R.classList.remove('burn');R.classList.add('s2');log('MECO · stage separation · the booster flips for home');boostBack(bp,x);
-  await go(R,[{transform:'translate(-30px,-250px) rotate(-12deg)'},{transform:`translate(-150px,-${Wd.h-150}px) rotate(-62deg)`}],2600,'ease-out');
-  R.classList.add('fo');log('fairing separation');await sleep(800);const P=wp(R.querySelector('.pl'));R.querySelector('.pl').style.visibility='hidden';
-  const away=()=>{if(!R.isConnected)return;R.classList.remove('s2');go(R,[{opacity:1},{opacity:0,transform:`translate(-280px,-${Wd.h-140}px) rotate(-85deg)`}],2400).then(()=>R.remove())};if(pay!=='sats')setTimeout(away,reduce?0:1500);
+  await go(R,[{transform:tf(-30,-230,-12)},{transform:tf(-130,-(Wd.h-185),-62)}],2600,'ease-out');
+  R.classList.add('fo');log(pay==='crew'?'the capsule separates from the upper stage':'fairing separation');await sleep(800);const P=wp(R.querySelector('.pl'));R.querySelector('.pl').style.visibility='hidden';
+  const away=()=>{if(!R.isConnected)return;R.classList.remove('s2');go(R,[{opacity:1},{opacity:0,transform:tf(-300,-(Wd.h-175),-85)}],2400).then(()=>R.remove())};if(pay!=='sats')setTimeout(away,reduce?0:1500);
   let lost=null;if(pay==='sats')lost=await deploySats(P,N,kind==='fall');else if(pay==='iss')await dockModule(P);else if(pay==='crew')await crewFlight(P);else if(pay==='repair')await repairFlight(P);else if(pay==='spport')await spInstall(P);else{want.sentinel=false;await deploySentinel(P)}
   if(pay==='sats')away();
   await trimOrbit();
@@ -1138,10 +1140,8 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  // ---------- stage 11: the street is full, so the next region goes up. Four shuttle flights from the pad build a spaceport in orbit,
  // then the first passengers fly on to Mars. After this it can't crash.
  const spport=()=>spc&&spc.querySelector('.spport');let spTold=0;
- // same vehicle as every other mission: it lifts off on a booster, which drops away and flies itself back to the pad
- const STK=36;
- function stack(e,pad,ms){e.classList.add('stk','burn');const x=+pad.dataset.x,sm=setInterval(()=>{if(!e.isConnected||!e.classList.contains('stk')){clearInterval(sm);return}const p=wp(e);dust(p.x,Math.max(52,p.y-70),MOB()?1:2,1,'#e5e7eb')},140);
-  setTimeout(()=>{const s=e.querySelector('.stg');clearInterval(sm);if(!e.isConnected||!s)return;const p=wp(s);e.classList.remove('stk');wd.querySelectorAll('.bstr').forEach(b=>b.remove());log('MECO · stage separation · the booster flips for home');boostBack(p,x)},ms)}
+ // crew flights use the same two-stage rocket as every other mission, with the crew capsule on top instead of a fairing
+ function capIn(R){const pl=R.querySelector('.pl');if(pl)pl.innerHTML=`<svg viewBox="${PART[8].v}" aria-hidden="true">${PART[8].g}</svg>`}
  function spBuild(){if(!spc)space(true);let sp=spport();if(!sp){sp=document.createElement('div');sp.className='spport';sp.innerHTML=SPPORT;spc.appendChild(sp)}sp.classList.toggle('lo',MOB());return sp}
  // the five spaceport modules in build order: name, where the robot arm grips it (svg units), what the log says when it is berthed
  const SPM={core:{n:'core module',x:80,y:42,t:'core module docks itself · the robot arm unfolds and the lights come on'},truss:{n:'truss and solar arrays',x:118,y:42,t:'solar arrays unroll · the spaceport has its own power'},
@@ -1163,30 +1163,51 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  function spDock(sp){const w=rel(wd),r=rel(sp);return{x:(r.x-w.x+r.w/2)/Wd.k,y:(w.y+w.h-(r.y+r.h*.55))/Wd.k}}
  // the docking port under the hub, in world units (left, bottom)
  function spPort(sp){const w=rel(wd),r=rel(sp);return{x:(r.x-w.x+r.w/2)/Wd.k,y:(w.y+w.h-(r.y+r.h*85/100))/Wd.k}}
- // a passenger flight that docks the way real ones do: climb, stop at a hold point under the port, creep in,
- // soft capture (the ring catches), hard capture (hooks close, airtight), then the hatch opens. Returns the docked shuttle.
- async function dockFlight(sp,ab,board){const pad=wd.querySelector('.pad');if(!pad||!sp||reduce)return null;const px=X(+pad.dataset.x)+16,py=60+STK,d=spPort(sp),tx=d.x-px-8,ty=d.y-py-22.4,s=tx<0?-1:1;
-  const P=y=>`translate(${tx}px,${-y}px) scale(.6)`,e=wdEl('shtl',px,py,SHUTTLE);e._P=P;e._ty=ty;e._tx=tx;if(board)await board(e);
-  stack(e,pad,1500);S.rumble(3);await go(e,[{transform:'none'},{transform:'translate(0,-110px)',offset:.32},{transform:`translate(${tx*.62}px,${-(ty-70)}px) rotate(${s*32}deg) scale(.72)`,offset:.72},{transform:P(ty-36)}],3600,'ease-in-out');
-  e.classList.remove('burn');log('⏸️ hold point · 30 m under the port, crew checks the approach');await go(e,[{transform:P(ty-36)},{transform:P(ty-38)},{transform:P(ty-36)}],1100,'ease-in-out');
-  if(ab){log('🎯 final approach · lined up with the docking port');e.classList.add('burn');setTimeout(()=>e.classList.remove('burn'),260);await go(e,[{transform:P(ty-36)},{transform:P(ty-20)}],1400,'cubic-bezier(.2,.7,.3,1)');
-   S.siren(1);log('⛔ approach aborted · the docking target drifted out of line, the shuttle backs away','#f59e0b');e.classList.add('burn');await go(e,[{transform:P(ty-20)},{transform:P(ty-40)},{transform:P(ty-36)}],2000,'ease-in-out');e.classList.remove('burn');
+ // a passenger flight that docks the way real ones do. The two-stage rocket lifts off, the booster flies back to the pad,
+ // the upper stage puts the capsule in orbit and the capsule flies on alone: hold point under the port, slow approach,
+ // soft capture (the ring catches), hard capture (hooks close, airtight), then the hatch opens. Returns the docked capsule.
+ const spU=sp=>rel(sp.querySelector('svg')).w/160/Wd.k;
+ async function crewUp(pad,s,board){const x=+pad.dataset.x;wd.querySelectorAll('.bstr,.msn').forEach(e=>e.remove());const R=put('msn eg cr',ROCKET2('crew'),x+11,52);capIn(R);
+  R.animate([{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:reduce?1:1600,easing:'steps(6,end)',fill:'backwards'});await sleep(reduce?0:1600);
+  log('⛽ propellant load · the tanks frost over');R.classList.add('fuel');if(board)await board(R);else await sleep(reduce?0:1600);
+  log('⏱️ T-10 · crew strapped in, go for launch','#f59e0b');await sleep(reduce?0:1300);
+  log('🔥 ignition · lift-off with the crew!');R.classList.add('burn');S.rumble(4);for(let i=0;i<(MOB()?3:6);i++)setTimeout(()=>{dust(X(x)-6,54,2,1.8,'#f8fafc');dust(X(x)+32,54,2,1.8,'#f8fafc')},i*170);await sleep(reduce?0:900);
+  R.classList.remove('fuel');const sm=setInterval(()=>{if(!R.isConnected){clearInterval(sm);return}const p=wp(R.querySelector('.rkb'));dust(p.x,Math.max(52,p.y-34),MOB()?1:3,1.1,'#e5e7eb')},120);
+  setTimeout(()=>R.isConnected&&log('Max-Q · the rocket throttles down through the thickest air'),1900);
+  await go(R,[{transform:'none'},{transform:tf(0,-60),offset:.36},{transform:tf(s*6,-150,s*4),offset:.7},{transform:tf(s*30,-230,s*12)}],3600,'ease-in');clearInterval(sm);
+  const bp=wp(R.querySelector('.rkb'));R.querySelector('.rkb').style.visibility='hidden';R.classList.remove('burn');R.classList.add('s2');log('MECO · stage separation · the booster flips for home');boostBack(bp,x);
+  await go(R,[{transform:tf(s*30,-230,s*12)},{transform:tf(s*120,-(Wd.h-185),s*58)}],2600,'ease-out');
+  const P=wp(R.querySelector('.pl'));R.querySelector('.pl').style.visibility='hidden';R.classList.remove('s2');log('the capsule separates · the upper stage burns back down into the sea');
+  go(R,[{opacity:1},{opacity:0,transform:tf(s*210,-(Wd.h-215),s*95)}],2400,'ease-in').then(()=>R.remove());return P}
+ // the crew rides the tower lift and crosses the access arm into the capsule on top of the rocket
+ const towerBoard=(g,x,who)=>async R=>{const cy=wp(R.querySelector('.pl')).y,H=Math.round(cy-52+8),tw=wdEl('sarm eg',x-16,52,`<svg viewBox="0 0 30 ${H}" width="30" height="${H}" aria-hidden="true"><path d="M4 ${H}V4h22M26 4V${H}${Array.from({length:H/22|0},(_,i)=>`M4 ${H-i*22}h22M4 ${H-i*22}l22 -22`).join('')}M26 10h12" stroke="#94a3b8" stroke-width="2" fill="none"/></svg>`);tw.style.height=H+'px';
+  log(`🧑‍🚀 ${who} ride the tower lift and cross the access arm into the capsule`);for(const p of g){await sleep(reduce?0:260);go(p,[{transform:getComputedStyle(p).transform},{transform:`translateX(${x-6}px) translateY(${-(cy-60)}px)`,opacity:0}],reduce?1:1100,'ease-in').then(()=>p.remove())}
+  await sleep(reduce?0:1500);log('🚪 hatch closed · the access arm swings back');S.clank&&S.clank();await go(tw,[{opacity:1},{opacity:0,transform:'translateX(-20px)'}],reduce?1:1000);tw.remove()};
+ async function dockFlight(sp,ab,board){const pad=wd.querySelector('.pad');if(!pad||!sp||reduce)return null;const s=spPort(sp).x<X(+pad.dataset.x)?-1:1;
+  const P=await crewUp(pad,s,board);if(!sp.isConnected)return null;const u=spU(sp),c=craft(8,u);c._u=u;c.classList.add('ccap');c.style.left=P.x+'px';c.style.bottom=P.y+'px';
+  const d=spPort(sp),T={x:d.x,y:d.y-6*u},H={x:T.x,y:T.y-32*u},tr=(q,r=0)=>`translate(${q.x-P.x}px,${P.y-q.y}px) rotate(${r}deg)`;c._P=P;c._T=T;c._H=H;c._s=s;c._tr=tr;
+  await go(c,[{transform:tr(P,s*58)},{transform:tr({x:P.x+s*6,y:P.y+8},s*50)}],1200,'ease-out');
+  log('🛰️ the capsule raises its orbit to catch up with the spaceport');thr(c,-6);
+  await go(c,[{transform:tr({x:P.x+s*6,y:P.y+8},s*50)},{transform:tr({x:(P.x+H.x)/2,y:Math.min(H.y,(P.y+H.y)/2+10)},s*20),offset:.5},{transform:tr(H)}],3600,'cubic-bezier(.3,.5,.3,1)');
+  log('⏸️ hold point · 30 m under the port, crew checks the approach');await go(c,[{transform:tr(H)},{transform:tr({x:H.x,y:H.y-2})},{transform:tr(H)}],1100,'ease-in-out');
+  if(ab){log('🎯 final approach · lined up with the docking port');thr(c,4);const M={x:T.x,y:T.y-14*u};await go(c,[{transform:tr(H)},{transform:tr(M)}],1400,'cubic-bezier(.2,.7,.3,1)');
+   S.siren(1);log('⛔ approach aborted · the docking target drifted out of line, the capsule backs away','#f59e0b');thr(c,-4);await go(c,[{transform:tr(M)},{transform:tr({x:H.x,y:H.y-8})},{transform:tr(H)}],2000,'ease-in-out');
    log('🔁 back at the hold point · lasers re-aligned, second try');await sleep(1400)}
-  log('🎯 final approach · lined up with the docking port');e.classList.add('burn');setTimeout(()=>e.classList.remove('burn'),260);await go(e,[{transform:P(ty-36)},{transform:P(ty-7)}],2000,'cubic-bezier(.2,.7,.3,1)');
-  await sleep(400);await go(e,[{transform:P(ty-7)},{transform:P(ty)}],700,'ease-in');sp.classList.add('cap');S.clank();log('🔒 soft capture · the docking ring catches the shuttle');
-  await sleep(900);sp.classList.add('hard');S.chime();log('🔩 hard capture · hooks closed, the seal holds air · hatch open');return e}
- async function undockFlight(sp,e){const pad=wd.querySelector('.pad');if(!sp||reduce){if(e)e.remove();return}if(sp)sp.classList.remove('hard');log('🚪 hatch closed · hooks open');await sleep(700);
-  if(!e||!e.isConnected||!pad){sp.classList.remove('cap');if(e)e.remove();return}const P=e._P,ty=e._ty,tx=e._tx,s=tx<0?-1:1;sp.classList.remove('cap');
-  await go(e,[{transform:P(ty)},{transform:P(ty-36)}],1600,'ease-out');setTimeout(()=>e.isConnected&&e.classList.add('burn'),2200);
-  await go(e,[{transform:P(ty-36)},{transform:`translate(${tx*.62}px,${-(ty-70)}px) rotate(${s*32}deg) scale(.72)`,offset:.28},{transform:'translate(0,-110px)',offset:.68},{transform:`translate(0,${STK}px)`}],3600,'ease-in-out');e.remove()}
- // one shuttle flight between the pad and the spaceport; 'up' docks there, 'down' lands back on the pad
- async function shuttle(sp,dir='up'){const pad=wd.querySelector('.pad');if(!pad||!sp)return;const px=X(+pad.dataset.x)+16,py=60+STK,d=spDock(sp),dx=d.x-px,dy=d.y-py-14,s=dx<0?-1:1;
-  if(reduce)return;const e=wdEl('shtl',px,py,SHUTTLE);
-  const kf=[{transform:'none'},{transform:'translate(0,-130px)',offset:.35},{transform:`translate(${dx*.55}px,${-dy*.82}px) rotate(${s*55}deg)`,offset:.7},{transform:`translate(${dx}px,${-dy}px) rotate(${s*90}deg) scale(.6)`}];
-  if(dir==='up'){stack(e,pad,1450);S.rumble(3);await go(e,kf,3400,'ease-in-out');S.chime();await go(e,[{opacity:1},{opacity:0}],400)}
-  else{const k=kf.map(f=>f.transform).reverse();e.style.transform=k[0];await go(e,[{transform:k[0],opacity:0},{transform:k[0],opacity:1}],400);
-   setTimeout(()=>e.isConnected&&e.classList.add('burn'),2300);await go(e,[{transform:k[0]},{transform:k[1],offset:.3},{transform:k[2],offset:.65},{transform:k[3]}],3400,'ease-in-out')}
-  e.remove()}
+  log('🎯 final approach · lined up with the docking port');thr(c,4);const N={x:T.x,y:T.y-4*u};await go(c,[{transform:tr(H)},{transform:tr(N)}],2000,'cubic-bezier(.2,.7,.3,1)');
+  await sleep(400);await go(c,[{transform:tr(N)},{transform:tr(T)}],700,'ease-in');sp.classList.add('cap');S.clank();log('🔒 soft capture · the docking ring catches the capsule');
+  await sleep(900);sp.classList.add('hard');S.chime();log('🔩 hard capture · hooks closed, the seal holds air · hatch open');return c}
+ // the capsule comes home: back off, deorbit burn, re-entry glow, parachutes, a soft landing next to the pad
+ async function undockFlight(sp,c){const pad=wd.querySelector('.pad');if(!sp||reduce){if(c)c.remove();return}sp.classList.remove('hard');log('🚪 hatch closed · hooks open');await sleep(700);
+  if(!c||!c.isConnected||!pad){sp.classList.remove('cap');if(c)c.remove();return}const{_T:T,_H:H,_s:s,_tr:tr}=c;sp.classList.remove('cap');
+  thr(c,-4);await go(c,[{transform:tr(T)},{transform:tr(H)}],1600,'ease-out');
+  const O={x:H.x-s*40,y:H.y-6};await go(c,[{transform:tr(H)},{transform:tr(O,s*-90)}],1400,'ease-in-out');log('🔥 deorbit burn');for(let k=0;k<5;k++){thr(c,8);await sleep(reduce?0:250)}
+  const L=X(+pad.dataset.x)-46-Math.random()*40,gy=52+6*c._u,E={x:(O.x+L)/2,y:Math.max(gy+120,O.y-(O.y-gy)*.45)};
+  log('☄️ re-entry: the heat shield glows');c.style.filter='drop-shadow(0 0 10px #f97316)';
+  await go(c,[{transform:tr(O,s*-90)},{transform:tr(E,0)}],3200,'ease-in');c.style.filter='drop-shadow(0 0 3px #e0f2fe)';
+  log('🪂 drogue, then the main parachutes');const ch=document.createElement('i');ch.className='cch';c.appendChild(ch);
+  await go(c,[{transform:tr(E,0)},{transform:tr({x:L,y:gy+18},0),offset:.8},{transform:tr({x:L,y:gy},0)}],4600,'cubic-bezier(.2,.6,.4,1)');
+  S.clank();dust(L,52,MOB()?3:5,1,'#d6d3d1');ch.classList.add('dn');log('✅ touchdown next to the pad · the recovery crew opens the hatch','#22c55e');
+  await sleep(reduce?0:2600);await go(c,[{opacity:1},{opacity:0}],900);c.remove()}
  // ---------- Mars mission: a crew flies up to the spaceport, boards the parked Mars ship, it tanks up at the depot
  // and leaves when the transfer window opens. Earth and Mars line up about every 26 months, so the next window
  // comes a few city days later. A small panel shows the ~210 day cruise, then the landing next to mars-1.
@@ -1217,9 +1238,9 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
   await sleep(reduce?0:1800);p.classList.add('live');log('📡 mars-1 is online · a ping takes about 12 minutes each way','#22c55e');await sleep(reduce?0:3500)}
  async function marsMission(){const sp=spport();if(!sp||spBld||!sp.classList.contains('open')||spDown())return;padBusy=true;emit('launch',{kind:'shuttle'});const p0=sp.querySelector('.msh');
   try{log('🔴 the Mars transfer window opens in a few hours · 4 crew walk out to the pad','#ef4444');const pad=wd.querySelector('.pad'),x=pad?X(+pad.dataset.x):Wd.w*.8;
-   const cr=[0,1,2,3].map(k=>{const q=pedAt(x-150-k*14);q.style.filter='grayscale(1) brightness(1.6)';return q});await Promise.all(cr.map((q,k)=>move(q,x-10+k*3,90)));cr.forEach(q=>q.remove());
-   const sh=await dockFlight(sp);await sleep(reduce?0:1200);log('🧑‍🚀 the crew floats through the dock into the Mars ship');await sleep(reduce?0:2500);
-   log('🛬 the empty shuttle undocks and flies home');await undockFlight(sp,sh);
+   const cr=[0,1,2,3].map(k=>{const q=pedAt(x-150-k*14);q.style.filter='grayscale(1) brightness(1.6)';return q});await Promise.all(cr.map((q,k)=>move(q,x-12+k*3,90)));
+   const sh=await dockFlight(sp,false,towerBoard(cr,x,'the 4 crew'));cr.forEach(q=>q.isConnected&&q.remove());await sleep(reduce?0:1200);log('🧑‍🚀 the crew floats through the dock into the Mars ship');await sleep(reduce?0:2500);
+   log('🛬 the empty capsule undocks and comes home');await undockFlight(sp,sh);
    log('⛽ the Mars ship tanks up from the depot · liquid oxygen and methane');sp.classList.add('fuel','hose');await sleep(reduce?0:3500);sp.classList.remove('fuel','hose');
    log('⏱️ transfer window open · departure burn in 10 seconds','#f59e0b');await sleep(reduce?0:2000);
    log('🔥 departure burn · Red Line 1 leaves orbit for Mars','#ef4444');S.rumble&&S.rumble(3);
@@ -1268,11 +1289,9 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  async function spShuttle(ab){const sp=spport();if(!sp||spDown())return;padBusy=true;emit('launch',{kind:'shuttle'});try{log('🧑‍🚀 spaceport shuttle · 6 passengers walk out to the pad','#38bdf8');const pad=wd.querySelector('.pad'),x=pad?X(+pad.dataset.x):Wd.w*.8;
    if(!spTold){spTold=1;log('ℹ️ the spaceport is a passenger hub: shuttles dock here and people change to the Mars line. The ISS is the research lab','#7dd3fc')}
    const g=[0,1,2,3,4,5].map(k=>pedAt(x-150-k*14));await Promise.all(g.map((p,k)=>move(p,x-12+k*2,90)));
-   const sh=await dockFlight(sp,ab,async()=>{const tw=wdEl('sarm eg',x-14,52,'<svg viewBox="0 0 30 72" width="30" height="72" aria-hidden="true"><path d="M4 72V4h22M4 20h22M4 40h22M4 60h22M26 4v68M4 20l22 20M4 40l22 20M26 44h10" stroke="#94a3b8" stroke-width="2" fill="none"/></svg>');
-    log('🧑‍🚀 passengers ride the tower lift and cross the access arm into the shuttle');for(const [k,p] of g.entries()){await sleep(reduce?0:260);go(p,[{transform:getComputedStyle(p).transform},{transform:`translateX(${x-6}px) translateY(-46px)`,opacity:0}],reduce?1:900,'ease-in').then(()=>p.remove())}
-    await sleep(reduce?0:1200);log('🚪 hatch closed · the access arm swings back');S.clank&&S.clank();await go(tw,[{opacity:1},{opacity:0,transform:'translateX(-20px)'}],reduce?1:1000);tw.remove()});g.forEach(p=>p.remove());
+   const sh=await dockFlight(sp,ab,towerBoard(g,x,'passengers'));g.forEach(p=>p.remove());
    spPax=Math.min(240,spPax+6);orbCnt();log('🪐 passengers walk into the ring · next stop Mars');await sleep(3500);
-   log('🛬 undocking · the shuttle flies back to the pad');await undockFlight(sp,sh)}finally{padBusy=false}}
+   log('🛬 undocking · the capsule comes home');await undockFlight(sp,sh)}finally{padBusy=false}}
  // a micrometeoroid punches a hole: alarm, crew moves to a safe module, the hatches close, then a spacewalk patch
  async function spLeak(sp){const k=rnd(spOn(sp,['ring','core','dock']));if(!k)return;const m=SPM[k],q=spScr(sp,m.x,m.y);
   fx('mmet',q.x-90,q.y-30,'',[{transform:'translate(0,0) rotate(18deg)'},{transform:'translate(90px,30px) rotate(18deg)'}],reduce?1:450);await sleep(reduce?0:450);

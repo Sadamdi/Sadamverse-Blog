@@ -232,7 +232,7 @@ function overview(p){return `${p.private&&p.facts?.length?`<div class="facts">${
 // the READMEs live in their own file (most of the project data's weight); it loads the first time a dialog with one opens
 let rmP=null;const readmes=()=>rmP||(rmP=new Promise(r=>{const t=document.createElement('script');t.src='assets/readmes.js?v='+(window.RMV||'');t.onload=t.onerror=()=>{if(!window.READMES)rmP=null;r()};document.head.appendChild(t)}));
 function open_(i){const p=cur=P[i];kf='all';
- $('dk').textContent=p.private?'private repository · overview only':`github.com/Sadamdi/${p.repo}`;$('dt').textContent=p.name;$('dd').textContent=p.role||p.desc;
+ $('dk').textContent=p.private?'private repository · overview only':`github.com/Sadamdi/${p.repo}`;$('dt').textContent=p.name;window.__decode?.($('dt'));$('dd').textContent=p.role||p.desc;
  $('dl').innerHTML=(p.demo?`<a class="btn p s" href="${p.demo}" target="_blank" rel="noopener">Live demo ↗</a>`:'')+(p.url?`<a class="btn s" href="${p.url}" target="_blank" rel="noopener">View repository ↗</a>`:'');
  dlg.classList.toggle('nomedia',!p.media.length);
  const kinds=[...new Set(p.media.map(m=>m.kind==='design'?'web':m.kind))];
