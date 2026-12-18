@@ -11,12 +11,18 @@
 //   reward(M, why)  coins for what got done
 //   leave(M)        null if the crew can fly home now, or a line saying why not yet
 //   late(M)         at the end of the last day: a line, and whether the crew still flies (Mars waits if the tank is low)
-//   events          [{k, p, dur, ok(M), start(M, again), tick(M, dt), end(M)}]: from the second day on, each new day may
-//                   bring one event (chance p); only one runs at a time, it is saved, and dur 0 means it ends itself
+//   events          [{k, p, dur, ok(M), start(M, again), tick(M, dt), end(M), hud(M)}]: from the second day on, each new
+//                   day may bring one event (chance p); only one runs at a time, it is saved, and dur 0 means it ends
+//                   itself; hud(M) adds a bit to the HUD while it runs
+//
+// The crew is the one the city flew up (crew.js): you play the commander, M.cs(i, text) puts crew member i's name in
+// front of a line, M.crew() lists the names.
 //
 // The crew is always safe: an empty suit battery walks the astronaut back to the door (half a day is lost and the
 // reward shrinks), and when time runs out the crew comes home with the reward for the jobs done so far.
 import play from './play.js';
+import { ASTRO } from './art.js';
+import { crewOf, crewLine } from '../crew.js';
 
 const read = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') } catch { return {} } };
 
@@ -26,18 +32,24 @@ export default function mission(sc, { def: D, ft, worlds, reduce, home }) {
   const hud = sc.el.querySelector('.wl-tag');
   const M = { S, P, sc, R: S.run || null, worlds, reduce, save, paint, say: P.say, done: () => M.jobs().every(j => j.ok), jobs: () => M.R ? D.jobs(M) : [],
     ft, ach: id => ft.dispatchEvent(new CustomEvent('city', { detail: { type: 'ach', id } })), note,
-    drain: 1, evk: () => M.R && M.R.ev ? M.R.ev.k : '', end: evEnd, bonus: n => { if (M.R) M.R.bonus = (M.R.bonus || 0) + n } };
+    drain: 1, chg: 1, crew: () => (M.R && M.R.crew) || crewOf(sc.w), cs: (i, t) => `🧑‍🚀 ${M.crew()[i] || 'crew'}: ${t}`, evk: () => M.R && M.R.ev ? M.R.ev.k : '', end: evEnd, bonus: n => { if (M.R) M.R.bonus = (M.R.bonus || 0) + n } };
   const EV = D.events || [], evOf = k => EV.find(e => e.k === k);
   let warned = false, hudT = 0, saveT = 0, ending = false, leaveT = 0, homeAsk = 0;
   D.setup(M);
+  // the rest of the crew stands around the base; walk up to one to hear what they think you should do next
+  const mates = (D.mates || []).map((x, i) => P.add({ x, w: 18, h: 30, cls: 'wl-mate' + (i % 2 ? '' : ' wl-lft'), html: ASTRO + '<span class="wl-nm"></span>',
+    label: 'talk', act: () => M.say(M.cs(i + 1, (D.talk && D.talk(M, i + 1)) || hint()), 3400) }));
+  function hint() { const j = M.R && M.jobs().find(j => !j.ok); return !M.R ? 'press 📋 for the mission board when you are ready' : j ? `next up: ${j.text}` : 'all jobs done, let’s fly home' }
+  function paintMates() { const c = M.crew(); mates.forEach((t, i) => { t.el.querySelector('.wl-nm').textContent = c[i + 1] || ''; t.label = `talk to ${c[i + 1]}` }) }
 
   const day = () => Math.min(D.DAYS, Math.floor(M.R.t / D.DAY) + 1), U = D.unit;
   function save() { if (M.R) M.R.x = Math.round(P.x()); S.run = M.R; try { localStorage.setItem(D.key, JSON.stringify(S)) } catch {} }
-  function paint() { D.paint(M); paintHud() }
+  function paint() { D.paint(M); paintMates(); paintHud() }
   function paintHud() {
     if (!M.R) { hud.innerHTML = `${D.tag}<small>free walk · <button type="button" class="wl-mb">📋 mission</button></small>`; return }
+    const e = M.R.ev && evOf(M.R.ev.k);
     hud.innerHTML = `${D.tag} · ${U} ${day()} of ${D.DAYS}<small class="wl-jobs"><b class="${M.R.bat <= 25 ? 'wl-low' : ''}">🔋 ${Math.ceil(M.R.bat)}%</b>`
-      + M.jobs().map(j => `<b class="${j.ok ? 'wl-ok' : ''}">${j.hud}</b>`).join('') + ` <button type="button" class="wl-mb" aria-label="mission jobs">📋</button></small>`;
+      + (e && e.hud ? e.hud(M) : '') + M.jobs().map(j => `<b class="${j.ok ? 'wl-ok' : ''}">${j.hud}</b>`).join('') + ` <button type="button" class="wl-mb" aria-label="mission jobs">📋</button></small>`;
   }
 
   // project files: each sample brought in carries a short note on one of the portfolio projects (window.PROJECTS)
@@ -56,6 +68,7 @@ export default function mission(sc, { def: D, ft, worlds, reduce, home }) {
     const js = M.R ? M.jobs() : D.jobs(Object.assign({}, M, { R: Object.assign({ t: 0, bat: 100, rescues: 0 }, D.fresh(M)) }));
     brd.innerHTML = `<b>${D.title} · ${D.DAYS} ${U}s</b><ul>${js.map(j => `<li class="${M.R && j.ok ? 'wl-ok' : ''}">${M.R && j.ok ? '✅' : '◻️'} ${j.text}</li>`).join('')}</ul>`
       + `<p>A ${U} lasts ${D.DAY >= 90 ? 'a minute and a half' : 'a minute'}. ${D.notes} Your suit battery lasts about ${D.SUIT} s outside and charges at the door. The rover has its own battery.</p>`
+      + `<p>🧑‍🚀 ${M.R ? 'crew' : 'the crew that flew up'}: you are commander ${M.crew()[0]}, with ${crewLine(sc.w, M.crew(), true).split(', ').slice(1).join(', ').replace(/^and /, '')}.</p>`
       + files()
       + `<div>${M.R ? `<button type="button" data-b="go">▶ carry on (${U} ${day()})</button><button type="button" data-b="quit">end the mission</button>` : `<button type="button" data-b="start">▶ start the mission</button><button type="button" data-b="free">just walk around</button>`}</div>`;
     brd.hidden = false; P.pause(true);
@@ -67,7 +80,7 @@ export default function mission(sc, { def: D, ft, worlds, reduce, home }) {
   brd.onclick = e => {
     const pf = e.target.closest('[data-p]'); if (pf && window.__open) { window.__open(+pf.dataset.p); return }
     const el = e.target.closest('[data-b]'), k = el && el.dataset.b; if (!k) return;
-    if (k === 'start') { M.R = Object.assign({ t: 0, bat: 100, x: D.door, rescues: 0 }, D.fresh(M)); S.runs++; P.place(D.door); warned = false; save(); P.say(`${D.tag.split(' ')[0]} ${U} 1 of ${D.DAYS} · the jobs are marked ◆`, 2600) }
+    if (k === 'start') { M.R = Object.assign({ t: 0, bat: 100, x: D.door, rescues: 0, crew: crewOf(sc.w) }, D.fresh(M)); S.runs++; P.place(D.door); warned = false; save(); P.say(`${D.tag.split(' ')[0]} ${U} 1 of ${D.DAYS} · the jobs are marked ◆`, 2600) }
     if (k === 'quit') { if (brd.dataset.q) { delete brd.dataset.q; brd.hidden = true; P.pause(false); finish('quit'); return } brd.dataset.q = 1; el.textContent = 'press again to end it'; return }
     brd.hidden = true; delete brd.dataset.q; paint(); P.pause(false);
   };
@@ -83,13 +96,13 @@ export default function mission(sc, { def: D, ft, worlds, reduce, home }) {
   };
   function finish(why, line) {
     if (!M.R || ending) return; ending = true; P.lock(true);
-    const js = M.jobs(), all = js.every(j => j.ok), done = js.filter(j => j.ok).length, days = day();
+    const js = M.jobs(), all = js.every(j => j.ok), done = js.filter(j => j.ok).length, days = day(), crew = M.crew();
     if (M.R.ev) evEnd(true);
     const sci = why === 'quit' ? 0 : (D.sci ? D.sci(M) : 0);
     const c = why === 'quit' ? 0 : Math.round((D.reward(M, why, all) + (M.R.bonus || 0)) * Math.max(.5, 1 - .1 * M.R.rescues));
     S.best = Math.max(S.best, done); M.R = null; S.run = null; try { localStorage.setItem(D.key, JSON.stringify(S)) } catch {}
     P.say(line || (why === 'quit' ? 'mission ended · the crew flies home' : all ? '🚀 all jobs done · lifting off' : '🚀 lifting off early'), 2600);
-    if (why !== 'quit') ft.dispatchEvent(new CustomEvent('city', { detail: { type: 'mission', w: sc.w, coins: c, done, total: js.length, full: all && why === 'home', days, unit: U, sci } }));
+    if (why !== 'quit') ft.dispatchEvent(new CustomEvent('city', { detail: { type: 'mission', w: sc.w, coins: c, done, total: js.length, full: all && why === 'home', days, unit: U, sci, crew } }));
     setTimeout(() => { ending = false; home() }, reduce ? 900 : 2200);
   }
 
@@ -99,11 +112,11 @@ export default function mission(sc, { def: D, ft, worlds, reduce, home }) {
     R.t += dt;
     if (R.t >= D.DAYS * D.DAY) { const l = D.late(M); if (l.fly) finish('time', l.line); else { R.t = D.DAYS * D.DAY - D.DAY / 2; P.say(l.line, 3600) } return }
     const x = P.x(), atDoor = Math.abs(x - D.door) < 40 && !P.ride();
-    if (atDoor) { R.bat = Math.min(100, R.bat + 30 * dt); if (R.bat > 40) warned = false }
+    if (atDoor) { R.bat = Math.min(100, R.bat + 30 * M.chg * dt); if (R.bat > 40) warned = false }
     else if (!P.ride() && !P.st.auto) R.bat = Math.max(0, R.bat - 100 / D.SUIT * M.drain * dt);
     if (R.bat <= 25 && !warned) { warned = true; P.say('🔋 suit battery at 25% · head back to the door', 3200) }
     if (R.bat <= 0 && !P.st.auto) {
-      R.rescues++; P.say('🔋 suit battery empty · walking back on reserve', 3400);
+      R.rescues++; P.say(M.cs(1, 'your suit battery is empty, walk back slowly on reserve, I have the door open'), 3400);
       P.walkTo(D.door, 80).then(() => { if (!M.R) return; M.R.t = Math.min(D.DAYS * D.DAY - 1, M.R.t + D.DAY / 2); M.R.bat = 100; warned = false; P.say(`safe inside · half a ${U} lost`, 2400); save() });
     }
     D.tick(M, dt, x);
@@ -127,7 +140,7 @@ export default function mission(sc, { def: D, ft, worlds, reduce, home }) {
   function evEnd(quiet) {
     const R = M.R; if (!R || !R.ev) return; const e = evOf(R.ev.k); R.ev = null;
     if (e) { sc.el.classList.remove('wl-ev-' + e.k); e.end && e.end(M, quiet); if (!quiet && e.storm) M.ach('storm') }
-    M.drain = 1; P.st.mul = 1; if (!quiet) { paint(); save() }
+    M.drain = 1; M.chg = 1; P.st.mul = 1; if (!quiet) { paint(); save() }
   }
 
   // leaving during a mission: the back button asks once; progress is kept either way

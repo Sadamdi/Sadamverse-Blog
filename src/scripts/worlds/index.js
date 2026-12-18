@@ -6,6 +6,7 @@ import ride from './ride.js';
 import scene from './scene.js';
 import moon from './moon.js';
 import mars from './mars.js';
+import { crewOf } from '../crew.js';
 
 const RKEY = 'city-ride'; // {seen:{moon:1,mars:1}, mode:'short'|'full'|'skip'}
 export const readWorlds = () => { try { return Object.assign({ moon: 0, mars: 0 }, JSON.parse(localStorage.getItem('city-worlds') || '{}')) } catch { return { moon: 0, mars: 0 } } };
@@ -33,7 +34,7 @@ export default function worlds({ ft, C, reduce, onChange }) {
     try { await ride(wrap, { from, to, mode, reduce }) } catch (e) { console.warn('ride', e) }
     if (ms) { ms.destroy(); ms = null }
     if (sc) { sc.destroy(); sc = null }
-    if (to === 'city') { wrap.remove(); wrap = null; ft.classList.remove('inw'); document.documentElement.classList.remove('wl-in'); keep(); C.pause(false); C.log('🏙️ back in Sadamverse · the crew is home') }
+    if (to === 'city') { wrap.remove(); wrap = null; ft.classList.remove('inw'); document.documentElement.classList.remove('wl-in'); keep(); C.pause(false); C.log(from === 'city' ? '🏙️ back in Sadamverse' : `🏙️ back in Sadamverse · ${crewOf(from).join(', ')} are home`) }
     else {
       sc = scene(wrap, { w: to, worlds: ws, onBack: () => go('city') });
       // both worlds can be walked: a mission (moon.js: 7 days, mars.js: 10 sols) or a free walk

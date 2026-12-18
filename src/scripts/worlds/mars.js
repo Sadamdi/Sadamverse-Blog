@@ -6,6 +6,7 @@
 // home on a partial mission. Saved in localStorage 'city-mars'; the greenhouse and the oxygen machine stay built.
 import mission from './mission.js';
 import { CORE, GREEN, OXY, DEVIL, TUBE } from './art.js';
+import { W } from './scene.js';
 
 const SPOTS = [200, 470, 720, 1560, 1820, 2080, 2300]; // rock outcrops; each mission drills four of them
 const MSG = [
@@ -22,7 +23,7 @@ export default function mars(sc, o) {
   let T = {};
   const def = {
     key: 'city-mars', tag: '🔴 mars-1', title: '🔴 Mission mars-1', DAY: 90, DAYS: 10, unit: 'sol', SUIT: 120, g: 360, jump: 230,
-    rover: { x: b + 340, body: '#f1f5f9', dust: '#c2410c' }, door: b + 28,
+    rover: { x: b + 340, body: '#f1f5f9', dust: '#c2410c' }, door: b + 28, mates: [b - 160, b + 188],
     notes: 'Fill the ascent vehicle (the MAV) and board it to fly home; it only lifts off with a full tank.',
     setup(M) {
       const { P, S } = M;
@@ -77,25 +78,25 @@ export default function mars(sc, o) {
     events: [
       // a regional dust storm: the sky goes orange, walking is slow, the suit works harder, and the oxygen machine,
       // short of solar power, makes fuel at half speed
-      { k: 'dust', p: .2, dur: 45, storm: 1, start(M, again) { M.drain = 1.6; M.P.st.mul = .6; if (!again) M.say('🌪️ dust storm · slow going outside, the MAV fills at half speed', 3600) },
+      { k: 'dust', p: .2, dur: 45, storm: 1, start(M, again) { M.drain = 1.6; M.P.st.mul = .6; if (!again) M.say(M.cs(1, '🌪️ dust storm coming · slow going outside, and the MAV fills at half speed'), 3600) },
         end(M, quiet) { if (!quiet) M.say('🌤️ the dust storm is over', 2000) } },
       // a dust devil crosses the plain; if it passes over you, it blows the dust off your suit and its panel
       { k: 'devil', p: .2, dur: 16, start(M, again) {
         const R = M.R, from = R.ev.from || (R.ev.from = Math.random() < .5 ? 'w' : 'e');
-        dv.x = R.ev.dx || (from === 'w' ? 60 : sc.w - 60); dv.v = from === 'w' ? 140 : -140; dv.hit = !!R.ev.hit; dv.el.hidden = false; dv.paint();
+        dv.x = R.ev.dx || (from === 'w' ? 60 : W - 60); dv.v = from === 'w' ? 140 : -140; dv.hit = !!R.ev.hit; dv.el.hidden = false; dv.paint();
         if (!again) M.say(`🌀 a dust devil is crossing from the ${from === 'w' ? 'west' : 'east'}`, 2600) },
         tick(M, dt) { const R = M.R; dv.x += dv.v * dt; R.ev.dx = dv.x; dv.paint();
           if (!R.ev.hit && Math.abs(dv.x - M.P.x()) < 30) { R.ev.hit = 1; R.bat = Math.min(100, R.bat + 20); M.bonus(5); M.say('🌀 the dust devil cleaned your suit\'s solar panel · +20% battery (+5)', 2800) }
-          if (dv.x < -80 || dv.x > sc.w + 80) M.end() },
+          if (dv.x < -80 || dv.x > W + 80) M.end() },
         end() { dv.el.hidden = true } },
       // a wheel motor fails: the rover needs a repair before it drives again
       { k: 'rover', p: .15, ok: M => !!M.P.rover, start(M, again) {
         const rv = M.P.rover; if (M.P.ride()) rv.act(); rv.act1 = rv.act1 || rv.act; rv.label = 'fix the rover wheel'; rv.hold = 2; rv.mk(true); rv.el.classList.add('wl-broke');
         rv.act = () => { M.say('🔧 rover fixed · ready to drive', 2200); M.end() };
-        if (!again) M.say('🔧 a rover wheel motor failed · fix it before you drive', 3200) },
+        if (!again) M.say(M.cs(3, '🔧 a rover wheel motor failed · fix it before you drive'), 3200) },
         end(M) { const rv = M.P.rover; rv.act = rv.act1; rv.label = 'drive the rover'; rv.hold = 0; rv.mk(false); rv.el.classList.remove('wl-broke') } },
       // the greenhouse heater trips at night: the job is open again until someone fixes it
-      { k: 'heat', p: .15, ok: M => !!M.R.gh, start(M, again) { M.R.fault = 1; if (!again) M.say('🌡️ the greenhouse heater tripped · fix it before the plants freeze', 3200) },
+      { k: 'heat', p: .15, ok: M => !!M.R.gh, start(M, again) { M.R.fault = 1; if (!again) M.say(M.cs(2, '🌡️ the greenhouse heater tripped · fix it before my plants freeze'), 3200) },
         end(M) { M.R && (M.R.fault = 0) } },
       // orbital radar finds ice in a lava tube in the east hills: a sample of it goes to the ISS
       { k: 'cave', p: .15, dur: 150, ok: M => !M.R.cave, start(M, again) { T.cave.show(true); T.cave.mk(true); if (!again) M.say('🧊 radar found ice in a lava tube far to the east · take a sample', 3400) },
