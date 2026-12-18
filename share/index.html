@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}} | Sadamverse</title>
+<!-- Share link for Sadamverse. The site's host turns away link-preview bots, so this page carries the
+     preview tags and sends people on to the site. share/build.mjs fills it in, .github/workflows/pages.yml publishes it. -->
+<meta name="description" content="{{DESC}}">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#0f766e">
+<meta property="og:type" content="{{TYPE}}">
+<meta property="og:site_name" content="Sadamverse">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:image" content="{{SHARE}}/og-sadamverse-2.jpg">
+<meta property="og:image:secure_url" content="{{SHARE}}/og-sadamverse-2.jpg">
+<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SADAM spelled in teal voxel cubes above the name Sulthan Adam Rahmadi, Backend Engineer">
+<meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="id_ID">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{TITLE}}">
+<meta name="twitter:description" content="{{DESC}}">
+<meta name="twitter:image" content="{{SHARE}}/og-sadamverse-2.jpg">
+<meta name="twitter:image:alt" content="SADAM spelled in teal voxel cubes above the name Sulthan Adam Rahmadi, Backend Engineer">
+<link rel="icon" href="{{SITE}}/assets/foto.png">
+<!-- Script only, no meta refresh: preview bots don't run scripts, so they stay here and read the tags
+     above, while people go straight on. A #section added to the share link wins over the page's own. -->
+<script>location.replace('{{SITE}}/'+(location.hash.length>1?location.hash:'{{HASH}}'))</script>
+<style>
+  html,body{height:100%;margin:0}
+  body{display:grid;place-items:center;background:#0b1211;color:#cfe9e4;font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  main{padding:24px;max-width:34rem}
+  p{margin:0 0 .4em}
+  .p,a{color:#5eead4}
+  .c{display:inline-block;width:.6em;height:1.1em;vertical-align:text-bottom;background:#5eead4;animation:b 1s steps(1) infinite}
+  @keyframes b{50%{opacity:0}}
+</style>
+</head>
+<body>
+<main>
+  <p><span class="p">$</span> open {{CMD}}</p>
+  <p>Opening <a href="{{SITE}}/{{HASH}}">{{LINK}}</a><span class="c"></span></p>
+</main>
+</body>
+</html>
