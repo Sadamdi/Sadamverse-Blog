@@ -30,6 +30,11 @@ const ACH = [
   ['moonall', '🧊', 'Ice to spare', 'do every job on one Moon mission'],
   ['marswalk', '🥔', 'The Martian', 'fly home from a Mars mission'],
   ['marsall', '📡', 'Mission control', 'do every job on one Mars mission'],
+  ['three', '🪐', 'Three worlds', 'fly home from both the Moon and Mars'],
+  ['rise', '🌍', 'Earthrise', 'photograph the Earth rising over the Moon'],
+  ['storm', '🌪️', 'Weathered it', 'ride out a storm on the Moon or Mars'],
+  ['lab', '🔬', 'Lab partners', 'send 20 samples to the ISS'],
+  ['files', '📁', 'Data archaeologist', 'find 10 project files in the rocks'],
 ];
 const SHOP = [
   ['event', '🎪', 'Host an event', 20, 'pick one that fits the hour'],
@@ -43,7 +48,7 @@ export default function cityGame({ reduce }) {
   if (!C || ft.querySelector('.chud')) return;
   const TOP = C.STG.length - 1; // the last stage (11, the spaceport)
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } };
-  const sv = Object.assign({ stage: 0, best: 0, coins: 0, earned: 0, pings: 0, events: 0, shots: 0, ach: {} }, load());
+  const sv = Object.assign({ stage: 0, best: 0, coins: 0, earned: 0, pings: 0, events: 0, shots: 0, sci: 0, ach: {} }, load());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(sv)) } catch {} };
 
   const hud = document.createElement('div');
@@ -86,9 +91,14 @@ export default function cityGame({ reduce }) {
     else if (d.type === 'launch') { coins(REW.launch); unlock('launch') }
     else if (d.type === 'queue') { const c = o('q'); c.hidden = !d.q; c.textContent = `⏳ ${d.q} queued` }
     else if (d.type === 'world') { coins(30); unlock(d.w + '1'); paintW(); if (d.n === 1) toast(`<b>${d.w === 'moon' ? '🌕 Moon' : '🔴 Mars'} world open</b><span>fly there with 🌍 worlds</span>`, 3400) }
-    else if (d.type === 'mission') { // a walk on the Moon or Mars ended with the crew home (worlds/moon.js)
-      if (d.coins > 0) coins(d.coins); unlock(d.w + 'walk'); if (d.full) unlock(d.w + 'all');
-      toast(`<b>${d.w === 'moon' ? '🌕' : '🔴'} crew home · ${d.done}/${d.total} jobs</b><span>+${d.coins} coins · ${d.days} ${d.unit || 'day'}${d.days > 1 ? 's' : ''} on the surface</span>`, 3800) }
+    else if (d.type === 'mission') { // a walk on the Moon or Mars ended with the crew home (worlds/mission.js)
+      // the samples go up to the ISS; every 10 of them is a research level, worth +10% on later missions (up to +50%)
+      const lvl = Math.min(5, Math.floor(sv.sci / 10)), c = Math.round(d.coins * (1 + lvl / 10));
+      sv.sci += d.sci || 0; const up = Math.min(5, Math.floor(sv.sci / 10)) > lvl;
+      if (c > 0) coins(c); unlock(d.w + 'walk'); if (d.full) unlock(d.w + 'all'); if (sv.ach.moonwalk && sv.ach.marswalk) unlock('three'); if (sv.sci >= 20) unlock('lab'); save();
+      toast(`<b>${d.w === 'moon' ? '🌕' : '🔴'} crew home · ${d.done}/${d.total} jobs</b><span>+${c} coins${lvl ? ` (research +${lvl * 10}%)` : ''} · ${d.days} ${d.unit || 'day'}${d.days > 1 ? 's' : ''} on the surface</span>`
+        + (d.sci ? `<span>🔬 ${d.sci} sample${d.sci > 1 ? 's' : ''} to the ISS${up ? ` · research level ${Math.min(5, Math.floor(sv.sci / 10))}` : ''}</span>` : ''), 4200) }
+    else if (d.type === 'ach') unlock(d.id);
     else if (d.type === 'bankrupt') { sv.stage = 0; unlock('broke'); save(); paint() }
   });
 

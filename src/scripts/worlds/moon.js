@@ -58,15 +58,15 @@ export default function moon(sc, o) {
     tick(M, dt, x) {
       const R = M.R, S = M.S;
       if (!R.carry || !(Math.abs(x - LANDER) < 44 || (S.built.depot && Math.abs(x - T.depot.x) < 40))) return;
-      R.stored += R.carry; R.carry = 0;
-      if (R.stored >= 5 && !S.built.depot) { S.built.depot = 1; M.say('📦 5 samples in · the crew builds a sample depot', 2800) }
-      else M.say(`📦 samples stored: ${R.stored} of 5`, 1800);
+      const n = R.carry; R.stored += n; R.carry = 0; let f = ''; for (let i = 0; i < n; i++) f = M.note() || f;
+      if (R.stored >= 5 && !S.built.depot) { S.built.depot = 1; M.say('📦 5 samples in · the crew builds a sample depot' + f, 4200) }
+      else M.say(`📦 samples stored: ${R.stored} of 5` + f, f ? 4200 : 1800);
       M.paint(); M.save();
     },
     reward(M, why, all) { const R = M.R; return R.stored * 8 + Math.round(20 * R.pan.filter(Boolean).length / nPan) + R.ice * 40 + R.photo * 20 + (all && why === 'home' ? 40 : 0) },
     events: [
       // no air, so nothing blocks the Sun's particles: the crew waits inside until it passes
-      { k: 'sun', p: .2, dur: 24, start(M, again) { M.drain = 4; if (!again) M.say('☀️ solar storm warning · get inside the base, the suit drains 4× faster', 3600) },
+      { k: 'sun', p: .2, dur: 24, storm: 1, start(M, again) { M.drain = 4; if (!again) M.say('☀️ solar storm warning · get inside the base, the suit drains 4× faster', 3600) },
         end(M, quiet) { if (!quiet) M.say('☀️ the solar storm has passed', 2000) } },
       // a speck of dust at many km/s: it pits a panel, which needs a wipe again
       { k: 'met', p: .15, start(M) {
@@ -80,7 +80,10 @@ export default function moon(sc, o) {
         T.crate.move(x); T.crate.show(true); T.crate.mk(true); T.crate.el.classList.toggle('wl-drop', !again && !M.reduce);
         if (!again) M.say(`📦 a cargo lander dropped supplies ${x < b ? 'west' : 'east'} of the base`, 3000) },
         end(M) { T.crate.show(false) } },
+      // the Earth rises over the hills (the camera's slow trip around the Moon, sped up): a photo from the rim is a bonus
+      { k: 'rise', p: .15, dur: 40, ok: M => !M.R.rose, start(M, again) { if (!again) M.say('🌍 earthrise · photograph it from the east rim', 3200) } },
     ],
+    sci: M => M.R.stored + M.R.ice,
     leave: () => null,
     late: () => ({ fly: true, line: 'day 7 is over · the crew flies home' }),
   };
@@ -88,7 +91,8 @@ export default function moon(sc, o) {
   function ice(M) { if (!M.R) return; M.R.ice = 1; M.paint(); M.say('🧊 a tank of ice for water and oxygen', 2200); M.save() }
   function photo(M) {
     if (!M.R) { M.say('📷 nice view of the Earth', 1600); return }
-    if (M.R.photo) { M.say('📷 already got that one', 1400); return }
+    if (M.R.photo && M.evk() !== 'rise') { M.say('📷 already got that one', 1400); return }
+    if (M.evk() === 'rise') { M.R.rose = 1; M.bonus(20); M.ach('rise'); M.say('📷 earthrise from the east rim · sent to the city (+20)', 3000); if (!M.R.photo) M.R.photo = 1; sc.el.classList.add('wl-snap'); setTimeout(() => sc.el.classList.remove('wl-snap'), 450); M.paint(); M.save(); return }
     M.R.photo = 1; sc.el.classList.add('wl-snap'); setTimeout(() => sc.el.classList.remove('wl-snap'), 450);
     M.say('📷 the Earth from the east rim · photo sent to the city', 2400); M.paint(); M.save();
   }
