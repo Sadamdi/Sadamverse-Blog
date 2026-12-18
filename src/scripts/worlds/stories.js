@@ -15,7 +15,7 @@ const sleep = ms => new Promise(f => setTimeout(f, ms));
 
 export default function stories(sc, { ft, reduce, n = 1 }) {
   const w = sc.w, P = PLACES[w] || {}, el = sc.el;
-  let list = [], on = false, gone = false, p0 = sc.b;
+  let list = [], on = false, held = false, gone = false, p0 = sc.b;
   const byK = {};
   const log = document.createElement('div'); log.className = 'wl-rlog'; log.setAttribute('aria-live', 'polite'); el.appendChild(log);
   const line = (t, k) => {
@@ -55,7 +55,7 @@ export default function stories(sc, { ft, reduce, n = 1 }) {
     fx: k => { if (reduce) return; if (k === 'dark') fxOn('wl-sdark', 2600); else if (k === 'flash') el.animate([{ filter: 'brightness(1.8)' }, { filter: 'none' }], 300);
       else if (k === 'quake' || k === 'shake' || k === 'boom') sc.l1.animate([{ translate: '0 0' }, { translate: '3px 0' }, { translate: '-3px 0' }, { translate: '0 0' }], { duration: 380, iterations: 2, composite: 'add' });
       else if (k === 'dust' || k === 'wind' || k === 'rain') fxOn('wl-sdust', 3500); else if (k === 'confetti' || k === 'cheer') line('🎉', 'good') },
-    chain: k => { const s = byK[k]; if (s) setTimeout(() => { if (!gone && !on && fits(s, ctx(), w)) run(s) }, 15000) },
+    chain: k => { const s = byK[k]; if (s) setTimeout(() => { if (!gone && !on && !held && fits(s, ctx(), w)) run(s) }, 15000) },
   };
   const ctx = () => { const c = eng.cal(); return { h: c.h, d: (c.dow + 6) % 7, life: n, cal: c } };
   async function run(s) {
@@ -64,12 +64,13 @@ export default function stories(sc, { ft, reduce, n = 1 }) {
   }
   load(w).then(l => { list = l; l.forEach(s => byK[s.k] = s) });
   const tick = setInterval(() => {
-    if (gone || on || reduce || document.hidden || !list.length || Math.random() < .45) return;
+    if (gone || on || held || reduce || document.hidden || !list.length || Math.random() < .45) return;
     const cx = ctx(), c = list.filter(s => fits(s, cx, w)); if (!c.length) return;
     const it = eng.pick(w + '-st', c.map(s => ({ k: s.k, w: s.w, kind: s.kd, cool: s.cool, rare: s.rare, s }))); if (!it) return;
     eng.drawn(w + '-st', it.k, { n: list.length }); run(it.s);
   }, 9000);
-  const api = { run: k => (byK[k] && !on ? run(byK[k]) : null), ready: () => list.length > 0, destroy() { gone = true; clearInterval(tick); log.remove(); sc.l1.querySelectorAll('.wl-np').forEach(e => e.remove()) } };
+  // run, hold and busy serve the tests (#evtest): hold stops the base from starting stories of its own
+  const api = { hold: b => { held = !!b }, busy: () => on, run: k => (byK[k] && !on ? run(byK[k]) : null), ready: () => list.length > 0, destroy() { gone = true; clearInterval(tick); log.remove(); sc.l1.querySelectorAll('.wl-np').forEach(e => e.remove()) } };
   if (location.hash === '#evtest') window.__wst = api;
   return api;
 }

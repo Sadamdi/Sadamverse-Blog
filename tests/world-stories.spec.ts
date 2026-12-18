@@ -18,6 +18,10 @@ test('a Moon story plays at the base and lands in the book', async ({ page }) =>
   await page.locator('[data-w=moon]').click();
   await expect(page.locator('.wl-scn[data-w=moon]')).toBeVisible({ timeout: 30_000 });
   await page.waitForFunction(() => (window as any).__wst?.ready(), null, { timeout: 30_000 });
+  // keep the base from starting a story of its own, and let any that already started finish
+  await page.evaluate(() => (window as any).__wst.hold(true));
+  await page.waitForFunction(() => !(window as any).__wst.busy(), null, { timeout: 60_000 });
+  await expect(page.locator('.wl-np')).toHaveCount(0, { timeout: 10_000 });
   const run = page.evaluate(() => (window as any).__wst.run('first steps of a rookie'));
   await expect(page.locator('.wl-rlog p').first()).toBeVisible({ timeout: 30_000 });
   await run;
