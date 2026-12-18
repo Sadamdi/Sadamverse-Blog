@@ -381,7 +381,7 @@ export default function({$,reduce}){
  const act=new Map(),TAG=n=>STN[n]?'st:'+(STN[n].kd||'city'):/^spaceport:/.test(n)?'sp':/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls|shuttle|Moon mission|Mars mission/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|museum|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
  const canRun=n=>act.size<lim().active&&![...act.values()].includes(TAG(n));
  // ---------- stories (events/story.js): the small scenes from the event packs, loaded once the city has life
- const PACKS=[()=>import('../events/packs/pack-earth-1.js')];
+ const PACKS=[()=>import('../events/packs/pack-earth-1.js'),()=>import('../events/packs/pack-earth-2.js')];
  let ST=[],stLoad=null;const loadSt=()=>stLoad||(stLoad=Promise.all(PACKS.map(f=>f().then(m=>m.default.list).catch(()=>[]))).then(ls=>{ST=ls.flat();ST.forEach(s=>STN[s.k]=s);return ST}));
  const LOOK=[[/police|officer/,'#1e3a8a','#1e3a8a'],[/nurse|medic|doctor/,'#f8fafc','#e5e7eb'],[/student|pupil/,'#f8fafc','#7f1d1d'],[/courier|ojol|driver|rider/,'#16a34a'],[/satpam|guard/,'#1e293b','#1e293b'],[/chef|cook|vendor|seller|baker/,'#f8fafc'],[/engineer|worker|builder/,'#f97316'],[/tourist/,'#f472b6'],[/runner|athlete/,'#ef4444']];
  const toneC={warn:'#f59e0b',good:'#22c55e',bad:'#ef4444'};
