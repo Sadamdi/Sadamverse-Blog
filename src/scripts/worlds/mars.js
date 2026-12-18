@@ -5,7 +5,7 @@
 // late, like real radio from Mars. If the tank is not full when sol 10 ends, the crew waits for it safely and comes
 // home on a partial mission. Saved in localStorage 'city-mars'; the greenhouse and the oxygen machine stay built.
 import mission from './mission.js';
-import { CORE, GREEN, OXY } from './art.js';
+import { CORE, GREEN, OXY, DEVIL } from './art.js';
 
 const SPOTS = [200, 470, 720, 1560, 1820, 2080, 2300]; // rock outcrops; each mission drills four of them
 const MSG = [
@@ -32,6 +32,7 @@ export default function mars(sc, o) {
           if (!S.built.oxy) { S.built.oxy = 1; M.say('💨 oxygen machine running · it also makes fuel for the MAV', 2800) } else M.say('💨 oxygen machine checked · all good', 2000);
           M.R.oxy = 1; M.paint(); M.save() } }),
         gh: P.add({ x: GH, w: 70, html: GREEN(!!S.built.gh), h: 40, hold: 3, label: 'set up the greenhouse', act: () => {
+          if (M.R && M.R.fault) { M.R.fault = 0; M.say('🌡️ heater fixed · the plants are warm again', 2400); M.end(); return }
           if (!S.built.gh) { S.built.gh = 1; T.gh.el.firstElementChild.outerHTML = GREEN(true); M.say('🌱 greenhouse up · potatoes planted', 2600) } else M.say('🥔 harvest in · fresh food for the crew', 2200);
           M.R.gh = 1; M.paint(); M.save() } }),
         dish: P.add({ x: DISH, w: 36, html: '', h: 50, label: 'read the message', hidden: true, act: () => read(M) }),
@@ -49,7 +50,7 @@ export default function mars(sc, o) {
       const R = M.R, S = M.S;
       return [
         { ok: R.stored >= 4, hud: `🧪 ${R.stored}/4${R.carry ? ` (+${R.carry})` : ''}`, text: 'drill 4 rock cores (hold) and bring them to the MAV' },
-        { ok: !!R.gh, hud: `🌱 ${R.gh}/1`, text: S.built.gh ? 'harvest the greenhouse (hold)' : 'set up the greenhouse east of the hab (hold)' },
+        { ok: !!R.gh && !R.fault, hud: `🌱 ${R.gh && !R.fault ? 1 : 0}/1`, text: R.fault ? 'fix the greenhouse heater (hold)' : S.built.gh ? 'harvest the greenhouse (hold)' : 'set up the greenhouse east of the hab (hold)' },
         { ok: !!R.oxy, hud: `💨 ${R.oxy}/1`, text: S.built.oxy ? 'check the oxygen machine (hold)' : 'start the oxygen machine west of the MAV (hold)' },
         { ok: R.fuel >= 100, hud: `⛽ ${Math.floor(R.fuel)}%`, text: 'fill the MAV tank (the oxygen machine does it over about 4 sols)' },
       ];
@@ -58,21 +59,50 @@ export default function mars(sc, o) {
       const R = M.R, S = M.S;
       T.cores.forEach((t, i) => { const on = !!R && R.cores.includes(i) && !R.got.includes(i); t.mk(on); t.act = on ? t.act0 : null; t.el.classList.toggle('wl-drilled', !!R && R.got.includes(i)) });
       T.oxy.label = S.built.oxy ? 'check the oxygen machine' : 'start the oxygen machine'; T.oxy.hold = S.built.oxy ? 1 : 3; T.oxy.mk(!!R && !R.oxy); T.oxy.el.classList.toggle('wl-off', !S.built.oxy && !(R && R.oxy));
-      T.gh.label = S.built.gh ? 'harvest the greenhouse' : 'set up the greenhouse'; T.gh.hold = S.built.gh ? 2 : 3; T.gh.mk(!!R && !R.gh);
+      const flt = !!R && !!R.fault;
+      T.gh.label = flt ? 'fix the greenhouse heater' : S.built.gh ? 'harvest the greenhouse' : 'set up the greenhouse'; T.gh.hold = flt ? 2 : S.built.gh ? 2 : 3; T.gh.mk(!!R && (!R.gh || flt)); T.gh.el.classList.toggle('wl-cold', flt);
       T.mav.show(!!R); T.mav.mk(!!R && M.done());
       const mail = !!R && R.msg > R.read; T.dish.show(mail); T.dish.mk(mail);
     },
     tick(M, dt, x) {
       const R = M.R;
-      if (R.oxy && R.fuel < 100) { R.fuel = Math.min(100, R.fuel + 100 / (4 * 90) * dt); if (R.fuel >= 100) { M.say('⛽ the MAV tank is full', 2400); M.paint() } }
+      if (R.oxy && R.fuel < 100) { R.fuel = Math.min(100, R.fuel + 100 / (4 * 90) * dt * (M.evk() === 'dust' ? .5 : 1)); if (R.fuel >= 100) { M.say('⛽ the MAV tank is full', 2400); M.paint() } }
       // a message every two sols, as long as there are messages left
       const due = Math.min(MSG.length, Math.floor(R.t / 180)); if (due > R.msg) { R.msg = due; M.say('📡 a message from the city reached the dish', 2400); M.paint() }
       if (R.carry && Math.abs(x - MAV) < 44) { R.stored += R.carry; R.carry = 0; M.say(`📦 cores in the MAV: ${R.stored} of 4`, 1800); M.paint(); M.save() }
     },
     reward(M, why, all) { const R = M.R; return (R.stored * 10 + R.gh * 30 + R.oxy * 30 + Math.round(R.fuel / 100 * 30) + R.read * 5 + (all && why === 'home' ? 60 : 0)) * (R.fuel >= 100 ? 1 : .5) },
+    events: [
+      // a regional dust storm: the sky goes orange, walking is slow, the suit works harder, and the oxygen machine,
+      // short of solar power, makes fuel at half speed
+      { k: 'dust', p: .2, dur: 45, start(M, again) { M.drain = 1.6; M.P.st.mul = .6; if (!again) M.say('🌪️ dust storm · slow going outside, the MAV fills at half speed', 3600) },
+        end(M, quiet) { if (!quiet) M.say('🌤️ the dust storm is over', 2000) } },
+      // a dust devil crosses the plain; if it passes over you, it blows the dust off your suit and its panel
+      { k: 'devil', p: .2, dur: 16, start(M, again) {
+        const R = M.R, from = R.ev.from || (R.ev.from = Math.random() < .5 ? 'w' : 'e');
+        dv.x = R.ev.dx || (from === 'w' ? 60 : sc.w - 60); dv.v = from === 'w' ? 140 : -140; dv.hit = !!R.ev.hit; dv.el.hidden = false; dv.paint();
+        if (!again) M.say(`🌀 a dust devil is crossing from the ${from === 'w' ? 'west' : 'east'}`, 2600) },
+        tick(M, dt) { const R = M.R; dv.x += dv.v * dt; R.ev.dx = dv.x; dv.paint();
+          if (!R.ev.hit && Math.abs(dv.x - M.P.x()) < 30) { R.ev.hit = 1; R.bat = Math.min(100, R.bat + 20); M.bonus(5); M.say('🌀 the dust devil cleaned your suit\'s solar panel · +20% battery (+5)', 2800) }
+          if (dv.x < -80 || dv.x > sc.w + 80) M.end() },
+        end() { dv.el.hidden = true } },
+      // a wheel motor fails: the rover needs a repair before it drives again
+      { k: 'rover', p: .15, ok: M => !!M.P.rover, start(M, again) {
+        const rv = M.P.rover; if (M.P.ride()) rv.act(); rv.act1 = rv.act1 || rv.act; rv.label = 'fix the rover wheel'; rv.hold = 2; rv.mk(true); rv.el.classList.add('wl-broke');
+        rv.act = () => { M.say('🔧 rover fixed · ready to drive', 2200); M.end() };
+        if (!again) M.say('🔧 a rover wheel motor failed · fix it before you drive', 3200) },
+        end(M) { const rv = M.P.rover; rv.act = rv.act1; rv.label = 'drive the rover'; rv.hold = 0; rv.mk(false); rv.el.classList.remove('wl-broke') } },
+      // the greenhouse heater trips at night: the job is open again until someone fixes it
+      { k: 'heat', p: .15, ok: M => !!M.R.gh, start(M, again) { M.R.fault = 1; if (!again) M.say('🌡️ the greenhouse heater tripped · fix it before the plants freeze', 3200) },
+        end(M) { M.R && (M.R.fault = 0) } },
+    ],
     leave: M => M.R.fuel >= 100 ? null : M.R.oxy ? `⛽ the MAV only lifts off with a full tank (now ${Math.floor(M.R.fuel)}%)` : '⛽ the MAV tank is empty · start the oxygen machine to make fuel',
     late: M => ({ fly: true, line: M.R.fuel >= 100 ? 'sol 10 is over · the crew flies home' : 'sol 10 is over · the crew waited safely for a full tank, then flew home (partial mission)' }),
   };
+  // the dust devil lives on the ground layer and moves with the world
+  const dv = { x: 0, v: 0, el: document.createElement('div') };
+  dv.el.className = 'wl-o wl-devil'; dv.el.hidden = true; dv.el.innerHTML = DEVIL; sc.l1.appendChild(dv.el);
+  dv.paint = () => { dv.el.style.left = (dv.x - 20) + 'px' };
   function read(M) {
     const R = M.R; if (!R || R.read >= R.msg) return;
     const m = MSG[R.read], late = 4 + ((R.read * 7 + M.S.runs * 5) % 19);
