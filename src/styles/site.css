@@ -727,3 +727,7 @@ html.m3i-on{overflow:hidden}
 .m3i-s{color:#7d8a87;font-size:12px;opacity:0;animation:m3Fade .4s .9s forwards}
 @keyframes m3Type{to{width:17ch}}@keyframes m3Caret{50%{border-color:transparent}}@keyframes m3Fade{to{opacity:1}}
 @media print{.m3-vx,.m3i{display:none}}
+.van{width:92px;height:39px;z-index:6}.barr{width:30px;height:14px;z-index:5}
+.van .lb{animation:vanLb .5s steps(1) infinite}.van .lb.b{animation-delay:.25s}.barr .lb{animation:vanLb .9s steps(1) infinite}@keyframes vanLb{50%{opacity:.25}}
+.evac{position:absolute;width:12px;height:7px;margin-left:-6px;border-radius:4px 4px 2px 2px;background:#fb923c;box-shadow:0 0 6px #fdba74;z-index:6}.evac::before{content:"";position:absolute;left:-4px;top:-9px;width:20px;height:10px;border-radius:10px 10px 0 0;background:#f8fafc;opacity:.9;animation:evacB 1s ease-in-out infinite alternate}@keyframes evacB{to{transform:scaleX(.85)}}
+@media (prefers-reduced-motion:reduce){.van .lb,.barr .lb,.evac::before{animation:none}}
