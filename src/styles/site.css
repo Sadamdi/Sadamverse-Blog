@@ -781,3 +781,21 @@ html.m3i-on{overflow:hidden}
 .chud-fxn{margin:8px 0 0;font-size:12px;color:#8b949e}
 html.fx-low .ft *,html.fx-low .ft *::before,html.fx-low .ft *::after{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important}
 html.fx-low nav,html.fx-low .dk-p,html.fx-low dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* city life: arms swing, wheels turn, far hills and kampung move slower than the street */
+.ped .am,.baks .lg{transform-box:fill-box;transform-origin:50% 8%}.walk .a1{animation:swg .34s infinite alternate}.walk .a2{animation:swg .34s infinite alternate-reverse}@keyframes swg{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.ped.sit .am{transform:rotate(-30deg)}
+.whl{transform-box:fill-box;transform-origin:center}.car.walk .whl,.moto.walk .whl,.baks.walk .whl{animation:spin .42s linear infinite}
+.car.walk>svg{animation:cbn .3s ease-in-out infinite alternate}@keyframes cbn{to{translate:0 -.7px}}
+.baks{width:74px;height:46px;z-index:5}.baks .baksm{animation:bkst 1.6s ease-in-out infinite}@keyframes bkst{50%{opacity:.2}}
+.wd .bgl{position:absolute;left:-35%;width:170%;bottom:0;height:150px;pointer-events:none;transform:translateX(calc(var(--plx,0) * .55px))}
+.wd .bgl .mtn{position:absolute;left:0;bottom:0;width:100%;height:120px;display:block;transition:filter 1.2s}
+.wd .kpw{position:absolute;left:0;right:0;bottom:0;height:50px;overflow:hidden;opacity:.55;transform:translateX(calc(var(--plx,0) * -.25px))}.wd .kpw .kpg{height:50px;width:auto;display:block}
+.wd.dusk .bgl{--m1:#8b7fb0;--m2:#6d5f96;--m3:#fbcfe8;--kw:#fde68a}.wd.night .bgl{--m1:#1e2a44;--m2:#151d33;--m3:#475569;--k1:#1f2a3d;--k2:#18202f;--kw:#fde68a}
+.wd.night .kpw{opacity:.85}
+.wd .bld .body i{transition:background 1.6s,box-shadow 1.6s}.wd.dusk .bld.door-on .body i.on{background:#fde68aaa;box-shadow:0 0 5px #fde68a55}
+.wd.dusk .lamp::after{opacity:.6}
+.wd:has(.rain.on) .road::before{content:"";position:absolute;left:0;right:0;top:3px;height:10px;background:repeating-linear-gradient(90deg,#0000 0 70px,#93c5fd2e 70px 130px,#0000 130px 190px,#fde68a22 190px 215px,#0000 215px 260px);filter:blur(1.5px)}
+.evgo{margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid #14b8a688;background:#0f766e22;color:inherit;font:inherit;font-size:.92em;cursor:pointer}.evgo:hover{background:#0f766e44}
+html.fx-low .whl,html.fx-low .car.walk>svg,html.fx-low .walk .am{animation:none}html.fx-low .wd .kpw{display:none}
+@media (prefers-reduced-motion:reduce){.wd .bgl,.wd .kpw{transform:none}}
