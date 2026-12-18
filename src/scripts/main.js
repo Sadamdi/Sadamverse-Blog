@@ -307,3 +307,5 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
 {const sb=document.querySelector('.sbar');if(sb&&(reduce||!CSS.supports('animation-timeline','scroll()'))){let q=0;const u=()=>{q=0;const h=document.documentElement.scrollHeight-innerHeight;sb.style.scale=(h>0?Math.min(1,Math.max(0,scrollY/h)):0)+' 1'};addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(u)},{passive:true});addEventListener('resize',u);u()}}
 import('./decode.js').then(m=>m.default({reduce})).catch(()=>{});
 import('./sfx.js').then(m=>m.default()).catch(()=>{});
+// ---- the Skills diagram and the project card extras (sections-fx.js) load once the visitor gets near those sections
+{let go=0;const io=new IntersectionObserver(es=>{if(go||!es.some(e=>e.isIntersecting))return;go=1;io.disconnect();import('./sections-fx.js').then(m=>{m.skillMap({SK,reduce});m.projectCards({reduce})}).catch(()=>{})},{rootMargin:'600px 0px'});['skills','work','more'].forEach(i=>{const e=document.getElementById(i);if(e)io.observe(e)})}
