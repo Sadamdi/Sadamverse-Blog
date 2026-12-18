@@ -5,6 +5,7 @@ import './worlds.css';
 import ride from './ride.js';
 import scene from './scene.js';
 import moon from './moon.js';
+import mars from './mars.js';
 
 const RKEY = 'city-ride'; // {seen:{moon:1,mars:1}, mode:'short'|'full'|'skip'}
 export const readWorlds = () => { try { return Object.assign({ moon: 0, mars: 0 }, JSON.parse(localStorage.getItem('city-worlds') || '{}')) } catch { return { moon: 0, mars: 0 } } };
@@ -35,8 +36,8 @@ export default function worlds({ ft, C, reduce, onChange }) {
     if (to === 'city') { wrap.remove(); wrap = null; ft.classList.remove('inw'); keep(); C.pause(false); C.log('🏙️ back in Sadamverse · the crew is home') }
     else {
       sc = scene(wrap, { w: to, worlds: ws, onBack: () => go('city') });
-      // the Moon can be walked: a seven-day mission, or a free walk (moon.js)
-      if (to === 'moon') ms = moon(sc, { ft, worlds: ws, reduce, home: () => go('city') });
+      // both worlds can be walked: a mission (moon.js: 7 days, mars.js: 10 sols) or a free walk
+      ms = (to === 'moon' ? moon : mars)(sc, { ft, worlds: ws, reduce, home: () => go('city') });
       if (!seen[to]) { seen[to] = 1; r.seen = seen; try { localStorage.setItem(RKEY, JSON.stringify(r)) } catch {} }
     }
     cur = to; busy = false; emit(); return true;

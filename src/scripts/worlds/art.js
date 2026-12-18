@@ -118,3 +118,16 @@ export const DEPOT = `<svg viewBox="0 0 54 34" width="54" height="34" aria-hidde
 export const LOOK = `<svg viewBox="0 0 20 40" width="20" height="40" aria-hidden="true">
 <path d="M10 14v26M4 40h12" stroke="#94a3b8" stroke-width="1.6"/><rect x="3" y="6" width="14" height="9" rx="2" fill="#334155" stroke="#94a3b8" stroke-width=".8"/>
 <circle cx="10" cy="10.5" r="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/><rect x="5" y="3" width="4" height="3" rx="1" fill="#475569"/></svg>`;
+
+// ---------- Mars: an outcrop to drill, the greenhouse, the oxygen machine
+export const CORE = `<svg viewBox="0 0 34 20" width="34" height="20" aria-hidden="true">
+<path d="M1 20 4 9l7-6 9 1 7 5 6 11z" fill="#9a4a26" stroke="#5a250f" stroke-width=".8"/><path d="M8 11l6-3 5 4 6-2M6 16h20" stroke="#c2703f" stroke-width=".8" fill="none"/>
+<circle cx="21" cy="7" r="1" fill="#fde68a" opacity=".8"/></svg>`;
+export const GREEN = (grown = false) => `<svg viewBox="0 0 70 40" width="70" height="40" aria-hidden="true">
+<path d="M3 38a32 30 0 0 1 64 0z" fill="#bae6fd55" stroke="#e0f2fe" stroke-width="1"/><path d="M35 8v30M17 14q-6 10-5 24M53 14q6 10 5 24M5 28h60" stroke="#e0f2fe99" stroke-width=".7" fill="none"/>
+${grown ? '<g fill="#22c55e"><path d="M14 38q2-10 4 0M22 38q2-14 4 0M30 38q2-11 4 0M38 38q2-15 4 0M46 38q2-10 4 0M54 38q2-12 4 0"/><circle cx="24" cy="26" r="1.6" fill="#ef4444"/><circle cx="40" cy="24" r="1.6" fill="#ef4444"/></g>' : '<path d="M14 37h42" stroke="#78350f" stroke-width="2"/>'}
+<rect x="0" y="37" width="70" height="3" rx="1" fill="#7c4a2d"/></svg>`;
+export const OXY = `<svg viewBox="0 0 48 34" width="48" height="34" aria-hidden="true">
+<rect x="4" y="8" width="26" height="24" rx="2" fill="#e7e5e4" stroke="#78716c" stroke-width=".8"/><rect x="8" y="12" width="18" height="6" fill="#0f172a"/><path d="M9 15h4" stroke="#22c55e" stroke-width="2" class="wl-led"/>
+<circle cx="38" cy="22" r="8" fill="#e0f2fe" stroke="#0ea5e9" stroke-width=".8"/><path d="M34 22h8M38 18v8" stroke="#38bdf8" stroke-width="1"/>
+<path d="M30 20h2M17 8V3h-6" stroke="#a8a29e" stroke-width="1.4" fill="none"/><rect x="0" y="31" width="48" height="3" rx="1" fill="#7c4a2d"/></svg>`;
