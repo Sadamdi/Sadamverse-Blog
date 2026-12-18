@@ -28,6 +28,8 @@ const ACH = [
   ['mars1', '🔴', 'Red Line', 'land the first crew on Mars'],
   ['moonwalk', '👣', 'Moonwalker', 'fly home from a Moon mission'],
   ['moonall', '🧊', 'Ice to spare', 'do every job on one Moon mission'],
+  ['marswalk', '🥔', 'The Martian', 'fly home from a Mars mission'],
+  ['marsall', '📡', 'Mission control', 'do every job on one Mars mission'],
 ];
 const SHOP = [
   ['event', '🎪', 'Host an event', 20, 'pick one that fits the hour'],
@@ -86,7 +88,7 @@ export default function cityGame({ reduce }) {
     else if (d.type === 'world') { coins(30); unlock(d.w + '1'); paintW(); if (d.n === 1) toast(`<b>${d.w === 'moon' ? '🌕 Moon' : '🔴 Mars'} world open</b><span>fly there with 🌍 worlds</span>`, 3400) }
     else if (d.type === 'mission') { // a walk on the Moon or Mars ended with the crew home (worlds/moon.js)
       if (d.coins > 0) coins(d.coins); unlock(d.w + 'walk'); if (d.full) unlock(d.w + 'all');
-      toast(`<b>${d.w === 'moon' ? '🌕' : '🔴'} crew home · ${d.done}/${d.total} jobs</b><span>+${d.coins} coins · ${d.days} day${d.days > 1 ? 's' : ''} on the surface</span>`, 3800) }
+      toast(`<b>${d.w === 'moon' ? '🌕' : '🔴'} crew home · ${d.done}/${d.total} jobs</b><span>+${d.coins} coins · ${d.days} ${d.unit || 'day'}${d.days > 1 ? 's' : ''} on the surface</span>`, 3800) }
     else if (d.type === 'bankrupt') { sv.stage = 0; unlock('broke'); save(); paint() }
   });
 
