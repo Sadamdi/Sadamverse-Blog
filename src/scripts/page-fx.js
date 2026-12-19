@@ -15,7 +15,7 @@ nav ul.has-ind a[aria-current]{text-decoration:none}
 .mrt-tr{position:absolute;inset:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}.mrt-tr svg{display:block;width:100%;height:100%}
 .mrt-tr .hl{animation:pfHl 1.4s ease-in-out infinite alternate}@keyframes pfHl{to{opacity:.35}}
 .tl.mrt .ti:before{border-width:3px}.tl.mrt .ti.in:before{background:var(--bg);border-width:4px}
-.tl.mrt .st{display:inline-block;margin-right:8px;padding:0 6px;border-radius:5px;background:var(--ac);color:#fff;font:700 10.5px/18px var(--mono);letter-spacing:.04em;vertical-align:1px}
+.tl.mrt .st{display:inline-block;margin-right:8px;padding:0 6px;border-radius:5px;background:var(--ac);color:var(--on-ac,#fff);font:700 10.5px/18px var(--mono);letter-spacing:.04em;vertical-align:1px}
 .tl.mrt .tl-g span:before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
 .fx-low .mrt-tr,.tl.mrt.still .mrt-tr{display:none}
 .term .tr{position:relative}.term .num.odo-src{color:transparent}

@@ -67,7 +67,7 @@ export default function cityGame({ reduce }) {
   hud.className = 'chud';
   hud.innerHTML = `<div class="chud-bar">
 <span class="chip" data-o="stage"></span><span class="chip" data-o="coins" title="coins"><span></span></span><span class="chip" data-o="pop" title="people on the street"></span><span class="chip" data-o="sats" title="satellites" hidden></span><span class="chip cq" data-o="q" title="events waiting their turn" hidden></span><span class="chip" data-o="time" title="city time"></span>
-<button type="button" data-a="wld" aria-expanded="false" title="Worlds" hidden>🌍</button><button type="button" data-a="shop" aria-expanded="false" title="Shop">🛒</button><button type="button" data-a="ach" aria-expanded="false" title="Achievements"></button><button type="button" data-a="book" aria-expanded="false" title="Event Book">📖</button><button type="button" data-a="gfx" aria-expanded="false" title="Graphics">🎚️</button><button type="button" data-a="zout" title="Zoom out" aria-label="Zoom out" disabled>－</button><button type="button" data-a="zin" title="Zoom in (or pinch, or ctrl + scroll); drag to look around" aria-label="Zoom in">＋</button><button type="button" data-a="fs" title="Fullscreen">⛶</button>
+<button type="button" data-a="wld" aria-expanded="false" title="Worlds" hidden>🌍</button><button type="button" data-a="shop" aria-expanded="false" title="Shop">🛒</button><button type="button" data-a="ach" aria-expanded="false" title="Achievements"></button><button type="button" data-a="book" aria-expanded="false" title="Event Book">📖</button><button type="button" data-a="act" title="Give someone in the street something to do" aria-label="Give a passer-by something to do">👆</button><button type="button" data-a="gfx" aria-expanded="false" title="Graphics">🎚️</button><button type="button" data-a="zout" title="Zoom out" aria-label="Zoom out" disabled>－</button><button type="button" data-a="zin" title="Zoom in (or pinch, or ctrl + scroll); drag to look around" aria-label="Zoom in">＋</button><button type="button" data-a="fs" title="Fullscreen">⛶</button>
 </div>
 <div class="chud-cont" hidden><span></span><button type="button" data-a="cont"></button><button type="button" data-a="new">start over</button></div>
 <div class="chud-pop" data-p="shop" hidden><h5>shop</h5>${SHOP.map(([k, i, t, c, n]) => `<button type="button" data-s="${k}"><span>${i} ${t}<small>${n}</small></span><b>🪙 ${c}</b></button>`).join('')}<label class="chud-ev" hidden>event <select></select><button type="button" data-a="evgo">run ▶</button></label></div>
@@ -147,6 +147,8 @@ export default function cityGame({ reduce }) {
   q('[data-a=ach]').onclick = () => toggle('ach');
   q('[data-a=wld]').onclick = () => { paintW(); toggle('wld') };
   q('[data-a=book]').onclick = () => { toggle('book'); paintBook() };
+  // the same as tapping a person in the street, for keyboards and for anyone who has not found that yet
+  q('[data-a=act]').onclick = () => { if (!(C.acTap && C.acTap())) toast('<b>👆 nobody is walking by right now</b><span>try again in a moment</span>') };
   q('[data-a=gfx]').onclick = () => { toggle('gfx'); paintFx() };
   document.addEventListener('pointerdown', e => { if (!hud.contains(e.target)) pops.forEach(p => { p.hidden = true; q(`[data-a=${p.dataset.p}]`).setAttribute('aria-expanded', false) }) });
   addEventListener('keydown', e => { if (e.key === 'Escape') pops.forEach(p => p.hidden = true) });
