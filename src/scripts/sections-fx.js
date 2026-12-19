@@ -22,8 +22,7 @@ export function skillMap({ SK, reduce }) {
  const skf = document.getElementById('skf'), host = document.getElementById('skills');
  if (!skf || !host || host.querySelector('.smap')) return;
  const box = document.createElement('div'); box.className = 'smap'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Skills by part of the system');
- const out = document.createElement('p'); out.className = 'smap-out'; out.setAttribute('aria-live', 'polite');
- skf.before(box); skf.before(out);
+ skf.before(box);
  let pick = null, L = null, svg = null, vis = false;
  const names = k => SK.filter(s => s[2] === k).map(s => s[0]);
  const draw = () => {
@@ -41,13 +40,11 @@ export function skillMap({ SK, reduce }) {
  const mark = id => { box.querySelectorAll('.sn').forEach(g => { const on = g.dataset.n === id; g.classList.toggle('on', on); g.setAttribute('aria-pressed', on) }) };
  const choose = g => {
   const id = g.dataset.n, k = g.dataset.k, again = pick === id; pick = again ? null : id; mark(pick);
-  const chip = skf.querySelector(`[data-k="${again ? 'all' : k}"]`); if (chip) chip.click();
-  const n = NODES.find(x => x.id === id);
-  out.textContent = again ? '' : `${n.name}: ${names(k).join(', ')}` };
+  const chip = skf.querySelector(`[data-k="${again ? 'all' : k}"]`); if (chip) chip.click(); };
  box.addEventListener('click', e => { const g = e.target.closest('.sn'); if (g) choose(g) });
  box.addEventListener('keydown', e => { const g = e.target.closest('.sn'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(g) } });
  // a chip pressed by hand clears the diagram's pick
- skf.addEventListener('click', e => { if (!e.isTrusted) return; const b = e.target.closest('.chip'); if (!b) return; pick = null; mark(null); out.textContent = '' });
+ skf.addEventListener('click', e => { if (!e.isTrusted) return; const b = e.target.closest('.chip'); if (!b) return; pick = null; mark(null) });
  new IntersectionObserver(([e]) => { vis = e.isIntersecting; sync() }).observe(box);
  new ResizeObserver(draw).observe(box);
  new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });

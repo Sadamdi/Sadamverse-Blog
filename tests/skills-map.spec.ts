@@ -12,7 +12,7 @@ test('skills map filters and cards get an accent', async ({ page }) => {
   await page.locator('.smap .sn[data-n="db"]').click();
   await expect(page.locator('#skf .chip[data-k="data"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.smap .sn[data-n="db"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.smap-out')).toContainText('Database:');
+  await expect(page.locator('.smap-out')).toHaveCount(0);
   await page.locator('.smap .sn[data-n="db"]').click();
   await expect(page.locator('#skf .chip[data-k="all"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#grid').scrollIntoViewIfNeeded();
