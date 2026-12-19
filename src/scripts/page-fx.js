@@ -1,5 +1,5 @@
 // Page extras loaded after the first paint (main.js, on idle): the navbar's sliding marker, the Resume line as an MRT line
-// with a small train, odometer numbers and a voxel chart in the stats terminal, the playground preview that only runs on
+// with a small train, odometer numbers in the stats terminal, the playground preview that only runs on
 // screen, and a spinning disc on the music player. Styles ride along here so the first page load stays the same size.
 const lowFx = () => document.documentElement.classList.contains('fx-low');
 const CSS = `
@@ -22,10 +22,6 @@ nav ul.has-ind a[aria-current]{text-decoration:none}
 .term .odo{position:absolute;grid-column:2;grid-row:1;left:0;top:0;display:flex;color:#fbbf24;font-weight:700;pointer-events:none}
 .term .odo>span{display:block;font-style:normal;color:#fbbf24}.term .odo .od{height:1.7em;overflow:hidden}.term .odo .od>span{display:block;line-height:1.7em;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
 .term .odo .od>span>span{display:block}
-.tvx{margin:6px 0 4px;padding:10px 0 0 14px;border-left:2px solid #26302e}.tvx svg{display:block;width:100%;max-width:560px;height:auto}
-.tvx .t{fill:#5eead4}.tvx .l{fill:#0f766e}.tvx .r{fill:#115e59}.tvx text{fill:#7d8b88;font:10px var(--mono)}.tvx .v{fill:#fbbf24;font-weight:700}
-.tvx .cb{opacity:0;transform:translateY(-16px);transition:opacity .3s,transform .45s cubic-bezier(.3,1.5,.5,1);transition-delay:var(--d)}
-.term.on .tvx .cb{opacity:1;transform:none}
 .pgv:before{content:"";position:absolute;top:12px;left:14px;width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 3px #ef444433;animation:pfLive 1.2s steps(2) infinite}
 .pgv:after{content:"live preview";position:absolute;top:7px;left:28px;font:700 11px var(--mono);color:var(--mu)}
 .pgv.off:before{animation:none;background:var(--mu);box-shadow:none}@keyframes pfLive{50%{opacity:.25}}
@@ -36,7 +32,7 @@ nav ul.has-ind a[aria-current]{text-decoration:none}
 .mp-pill.on~.mp .mp-now img{border-radius:50%;animation:pfSpin 7s linear infinite;box-shadow:0 0 0 3px #0b0d0d,0 0 0 4px #2a3331;-webkit-mask:radial-gradient(circle,transparent 0 4px,#000 4.5px);mask:radial-gradient(circle,transparent 0 4px,#000 4.5px)}
 @keyframes pfSpin{to{transform:rotate(1turn)}}
 .fx-low .mp-pill.on #mpPc,.fx-low .mp-pill.on~.mp .mp-now img,.fx-low .pgv .room,.fx-low .pgv .room *{animation:none}
-@media (prefers-reduced-motion:reduce){.mp-pill.on #mpPc,.mp-pill.on~.mp .mp-now img,.pgv:before,.pgv.walk .room .me,.pgv.walk .room .mon,.dk-p a svg{animation:none!important}.term .odo .od>span,.tvx .cb,nav ul .nv-ind{transition:none}.mrt-tr{display:none}}
+@media (prefers-reduced-motion:reduce){.mp-pill.on #mpPc,.mp-pill.on~.mp .mp-now img,.pgv:before,.pgv.walk .room .me,.pgv.walk .room .mon,.dk-p a svg{animation:none!important}.term .odo .od>span,nav ul .nv-ind{transition:none}.mrt-tr{display:none}}
 `;
 
 // ---- navbar: one marker slides to the section on screen instead of an underline jumping between links
@@ -65,7 +61,7 @@ function mrtLine({ reduce }) {
  });
 }
 
-// ---- stats terminal: numbers roll on digit wheels, and a small voxel chart rises under the rows (log scale, live values)
+// ---- stats terminal: numbers roll on digit wheels
 function odometer(el) {
  const w = document.createElement('span'); w.className = 'odo'; w.setAttribute('aria-hidden', 'true'); el.after(w); el.classList.add('odo-src');
  let cols = [];
@@ -80,28 +76,9 @@ function odometer(el) {
  sync();
 }
 function statsFx() {
- const tm = document.querySelector('.term'); if (!tm || tm.querySelector('.tvx')) return;
+ const tm = document.querySelector('.term'); if (!tm || tm.querySelector(".odo")) return;
  const rows = [...tm.querySelectorAll('.tr')].filter(r => r.querySelector('.num[data-n]'));
  rows.forEach(r => odometer(r.querySelector('.num[data-n]')));
- const box = document.createElement('div'); box.className = 'tvx'; box.setAttribute('role', 'img');
- const out = tm.querySelector('.tout'); if (!out) return; out.after(box);
- const cube = (x, y) => `<path class="t" d="M${x} ${y}l10 -5 10 5 -10 5z"/><path class="l" d="M${x} ${y}l10 5v10l-10 -5z"/><path class="r" d="M${x + 20} ${y}l-10 5v10l10 -5z"/>`;
- let last = '';
- const draw = () => {
-  const d = rows.map(r => ({ k: r.querySelector('.k').textContent.replace(/"/g, '').split('_')[0], v: +r.querySelector('.num').dataset.n || 0 }));
-  const sig = d.map(x => x.v).join(','); if (sig === last) return; last = sig;
-  const top = Math.max(...d.map(x => Math.log10(x.v + 1))) || 1, H = 150, W = 40 + d.length * 92;
-  let g = '';
-  d.forEach((x, i) => {
-   const n = Math.max(1, Math.round(Math.log10(x.v + 1) / top * 8)), cx = 30 + i * 92, base = H - 30;
-   for (let j = 0; j < n; j++) g += `<g class="cb" style="--d:${i * 90 + j * 55}ms">${cube(cx, base - j * 10)}</g>`;
-   g += `<text class="v" x="${cx + 10}" y="${base - n * 10 - 8}" text-anchor="middle">${x.v.toLocaleString('en')}</text><text x="${cx + 10}" y="${H - 4}" text-anchor="middle">${x.k}</text>`;
-  });
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`;
-  box.setAttribute('aria-label', 'Chart of the numbers above: ' + d.map(x => x.k + ' ' + x.v).join(', '));
- };
- rows.forEach(r => new MutationObserver(draw).observe(r.querySelector('.num'), { attributes: true, attributeFilter: ['data-n'] }));
- draw();
 }
 
 // ---- playground teaser: the little room only moves while it is on screen; I walk between the desk, the shelf and the rack
