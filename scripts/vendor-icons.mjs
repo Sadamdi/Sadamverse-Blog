@@ -48,6 +48,15 @@ const ICONS = {
   cursor: brand('cursor'), claude: brand('claude'), androidstudio: dev('androidstudio/androidstudio-original.svg'),
   postman: dev('postman/postman-original.svg'), figma: dev('figma/figma-original.svg'), pnpm: dev('pnpm/pnpm-original.svg'),
   netbeans: dev('netbeans/netbeans-original.svg'), replit: dev('replit/replit-original.svg'),
+  bash: dev('bash/bash-original.svg'), hono: v11('hono'), mongoose: dev('mongoose/mongoose-original.svg'), drizzle: v11('drizzle'),
+  rust: v11('rust'), playwright: dev('playwright/playwright-original.svg'), tanstackquery: brand('reactquery'), maplibre: brand('maplibre'),
+  zustand: dev('zustand/zustand-original.svg'), storybook: dev('storybook/storybook-original.svg'), supabase: dev('supabase/supabase-original.svg'),
+  aws: dev('amazonwebservices/amazonwebservices-original.svg'), vue: dev('vuejs/vuejs-original.svg'),
+  nextjs: dev('nextjs/nextjs-original.svg'), pinia: brand('pinia'), astro: v11('astro'), leaflet: v11('leaflet'),
+  scikitlearn: dev('scikitlearn/scikitlearn-original.svg'), huggingface: brand('huggingface'), opencv: dev('opencv/opencv-original.svg'),
+  pm2: v11('pm2'), prometheus: dev('prometheus/prometheus-original.svg'), tailscale: v11('tailscale'), cisco: v11('cisco'),
+  glitch: dev('glitch/glitch-original.svg'), jetbrains: dev('jetbrains/jetbrains-original.svg'), arduino: dev('arduino/arduino-original.svg'),
+  // flowgorithm.webp and nmap.webp come from the projects' own sites, lightgbm.svg from the LightGBM repo
   // the hero's social row (single colour, used as CSS masks)
   'social-github': v11('github'), 'social-linkedin': v11('linkedin'),
   'social-instagram': v11('instagram'), 'social-gmail': v11('gmail'),
