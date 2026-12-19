@@ -5,7 +5,8 @@ import {newCrew,setCrew,crewLine,flown} from '../crew.js';
 import {lim,measure} from '../events/perf.js';
 import * as eng from '../events/engine.js';
 import {play,fits,randVar,varId,variants,PLACES} from '../events/story.js';
-import {varSeen} from '../events/book.js';
+import {varSeen,seen as bkSeen} from '../events/book.js';
+import {PROP} from './props.js';
 export default function({$,reduce}){
 // ---- footer: a tiny server rack that sleeps until you reach the bottom, then boots; tap it to ping
 (()=>{const ft=document.querySelector('.ft'),rk=$('rack'),L2=$('ftL2'),L3=$('ftL3'),up=$('ftUp'),t0=Date.now();let on=false;
@@ -109,6 +110,8 @@ export default function({$,reduce}){
  let speed=1;setInterval(()=>{if(vis&&speed&&wd.classList.contains('day'))dayTick(6*speed)},1000);
  const doors=()=>[...wd.querySelectorAll('.bld.door-on:not(.fire):not(.far)')],doorX=b=>X(b._x)+b._w/2-9;
  const pedAt=(x,cls='')=>dress(actor('ped'+(Math.random()<.4?' brief':'')+cls,PERSON,x,30));
+ // people who walk by on their own can be tapped (an action, below); the ones in a scene cannot
+ let tip=0;const ambPed=x=>{const p=pedAt(x);p.classList.add('tp');if(!tip){tip=1;try{if(!localStorage.getItem('sv-tap')){localStorage.setItem('sv-tap','1');setTimeout(()=>log('👆 tip: tap anyone walking down the street and pick what they do','#5eead4'),2000)}}catch{}}return p};
  const goIn=(p,b)=>move(p,doorX(b),34).then(()=>{p.classList.add('in');setTimeout(()=>p.remove(),600)});
  const walkOff=p=>move(p,Math.random()<.5?-30:Wd.w+10,32).then(()=>p.remove());
  // who is on the street depends on the hour: commuters in the morning, lunch at the canteen, home time, quiet nights
@@ -116,18 +119,18 @@ export default function({$,reduce}){
   for(const [a,b] of gaps){const n=1+(Math.random()*2|0);for(let i=0;i<n;i++){const x=a+10+Math.random()*(b-a-50);if(used.some(u=>Math.abs(u-x)<34))continue;used.push(x);
     const k=Math.random();put((k<.5?'sbench':k<.8?'plant':'brack')+' eg','',x,32)}}}
  // someone takes a free bench for a while
- function sitDown(){const bs=[...wd.querySelectorAll('.sbench')].filter(b=>!b._taken);if(!bs.length)return;const b=rnd(bs);b._taken=1;const p=pedAt(Math.random()<.5?-30:Wd.w+10);
+ function sitDown(){const bs=[...wd.querySelectorAll('.sbench')].filter(b=>!b._taken);if(!bs.length)return;const b=rnd(bs);b._taken=1;const p=ambPed(Math.random()<.5?-30:Wd.w+10);
   move(p,X(+b.dataset.x)+6,36).then(async()=>{p.style.bottom='36px';p.classList.add('sit');bubble(p,rnd(['📱','☕','📖','🥪','😌','🎧']),2500);await sleep(6000+Math.random()*6000);p.classList.remove('sit');p.style.bottom='30px';b._taken=0;walkOff(p)})}
  setInterval(()=>{if(vis&&!reduce&&life>=3&&hr()>=7&&hr()<21&&Math.random()<.6)sitDown()},7000);
  function spawn(){if(!vis||reduce||life<3||crowded())return;const h=hr(),r=Math.random(),night=h<5.5||h>=21,bs=doors(),kt=wd.querySelector('.kantin'),stn=wd.querySelector('.stn');
   if(r<(night?.12:demand(h)>=3?.55:wkend()?.3:.4)){const d=Math.random()<.5,c=actor('car'+(d?'':' fl'),CAR,d?-110:Wd.w+10,d?16:3);c.style.setProperty('--c',rnd(['#ef4444','#3b82f6','#f8fafc','#111827','#eab308','#0f766e','#a855f7']));move(c,d?Wd.w+10:-110,150+Math.random()*80).then(()=>c.remove());return}
   if(life>=4&&r<.55&&!night){const d=Math.random()<.5,m=actor('moto'+(d?'':' fl'),MOTO,d?-80:Wd.w+10,d?16:3);m.style.setProperty('--c',rnd(['#0f766e','#dc2626','#2563eb','#111827']));m.style.setProperty('--h',rnd(['#ef4444','#f8fafc','#facc15','#111827']));move(m,d?Wd.w+10:-80,210).then(()=>m.remove());return}
-  if(night){if(r<.4)walkOff(pedAt(Math.random()<.5?-30:Wd.w+10));return}
+  if(night){if(r<.4)walkOff(ambPed(Math.random()<.5?-30:Wd.w+10));return}
   if(!bs.length)return;
-  if(h>=6.5&&h<9.5){goIn(pedAt(stn&&Math.random()<.5?X(+stn.dataset.x)+40:Math.random()<.5?-30:Wd.w+10),rnd(bs));return}
-  if(h>=11.8&&h<13.3&&kt){const b=rnd(bs),p=pedAt(doorX(b));move(p,X(+kt.dataset.x)+10+Math.random()*50,30).then(async()=>{bubble(p,rnd(['🍜','🍛','🧋','🍢']),2200);await sleep(2600);await goIn(p,b)});return}
-  if(h>=16.5&&h<19){const b=rnd(bs),p=pedAt(doorX(b));if(stn&&Math.random()<.6)move(p,X(+stn.dataset.x)+40,34).then(()=>{p.classList.add('in');setTimeout(()=>p.remove(),600)});else walkOff(p);return}
-  if(r<.8){const p=pedAt(Math.random()<.5?-30:Wd.w+10);Math.random()<.4?goIn(p,rnd(bs)):walkOff(p);return}
+  if(h>=6.5&&h<9.5){goIn(ambPed(stn&&Math.random()<.5?X(+stn.dataset.x)+40:Math.random()<.5?-30:Wd.w+10),rnd(bs));return}
+  if(h>=11.8&&h<13.3&&kt){const b=rnd(bs),p=ambPed(doorX(b));move(p,X(+kt.dataset.x)+10+Math.random()*50,30).then(async()=>{bubble(p,rnd(['🍜','🍛','🧋','🍢']),2200);await sleep(2600);await goIn(p,b)});return}
+  if(h>=16.5&&h<19){const b=rnd(bs),p=ambPed(doorX(b));if(stn&&Math.random()<.6)move(p,X(+stn.dataset.x)+40,34).then(()=>{p.classList.add('in');setTimeout(()=>p.remove(),600)});else walkOff(p);return}
+  if(r<.8){const p=ambPed(Math.random()<.5?-30:Wd.w+10);Math.random()<.4?goIn(p,rnd(bs)):walkOff(p);return}
   if(life>=4&&h>7&&h<18){const b=actor('bird',BIRD,-30,170+Math.random()*60);move(b,Wd.w+30,90).then(()=>b.remove())}}
  // the MRT: every half minute a train calls at the station; in the morning workers get off and walk to the offices
  // the MRT: riders get off and on at every stop. Mornings bring workers in, evenings take them home, nights are quiet
@@ -381,8 +384,8 @@ export default function({$,reduce}){
  const act=new Map(),TAG=n=>STN[n]?'st:'+(STN[n].kd||'city'):/^spaceport:/.test(n)?'sp':/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls|shuttle|Moon mission|Mars mission/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|museum|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
  const canRun=n=>act.size<lim().active&&![...act.values()].includes(TAG(n));
  // ---------- stories (events/story.js): the small scenes from the event packs, loaded once the city has life
- const WPACKS={moon:()=>import('../events/packs/pack-moon-1.js'),mars:()=>import('../events/packs/pack-mars-1.js')};
- const PACKS=[()=>import('../events/packs/pack-earth-1.js'),()=>import('../events/packs/pack-earth-2.js'),()=>import('../events/packs/pack-earth-3.js'),()=>import('../events/packs/pack-earth-4.js')];
+ const WPACKS={moon:[()=>import('../events/packs/pack-moon-1.js'),()=>import('../events/packs/pack-moon-2.js')],mars:[()=>import('../events/packs/pack-mars-1.js'),()=>import('../events/packs/pack-mars-2.js')]};
+ const PACKS=[()=>import('../events/packs/pack-earth-1.js'),()=>import('../events/packs/pack-earth-2.js'),()=>import('../events/packs/pack-earth-3.js'),()=>import('../events/packs/pack-earth-4.js'),()=>import('../events/packs/pack-earth-5.js')];
  let ST=[],stLoad=null;const loadSt=()=>stLoad||(stLoad=Promise.all(PACKS.map(f=>f().then(m=>m.default.list).catch(()=>[]))).then(ls=>{ST=ls.flat();ST.forEach(s=>STN[s.k]=s);return ST}));
  const LOOK=[[/police|officer/,'#1e3a8a','#1e3a8a'],[/nurse|medic|doctor/,'#f8fafc','#e5e7eb'],[/student|pupil/,'#f8fafc','#7f1d1d'],[/courier|ojol|driver|rider/,'#16a34a'],[/satpam|guard/,'#1e293b','#1e293b'],[/chef|cook|vendor|seller|baker/,'#f8fafc'],[/engineer|worker|builder/,'#f97316'],[/tourist/,'#f472b6'],[/runner|athlete/,'#ef4444']];
  const toneC={warn:'#f59e0b',good:'#22c55e',bad:'#ef4444'};
@@ -399,11 +402,37 @@ export default function({$,reduce}){
    else if(k==='dark'){wd.classList.add('dark');setTimeout(()=>wd.classList.remove('dark'),2500)}else if(k==='flash')wd.animate([{filter:'brightness(2)'},{filter:'none'}],260);
    else if(k==='shake'){wd.animate([{translate:'0 0'},{translate:'3px 0'},{translate:'-3px 0'},{translate:'0 0'}],{duration:420,iterations:2});S.rumble(1)}else if(k==='confetti'){dust(Wd.w/2,60,8,1.4,'#f472b6');S.cheer()}
    else if(k==='siren')S.siren(2);else if(S[k])S[k]()}catch{}},
-  chain:k=>{const s=STN[k];if(s)setTimeout(()=>{if(vis&&canRun(k)&&fits(s,stCtx()))runSt(s)},15000)}};
+  chain:k=>{const s=STN[k];if(s)setTimeout(()=>{if(vis&&canRun(k)&&fits(s,stCtx()))runSt(s)},15000)},
+  // a pose for a moment (site.css .po-*), and props that stories and actions put down (city/props.js)
+  pose:(e,k,ms)=>{if(!e||!e.isConnected||e.classList.contains('walk'))return sleep(reduce?0:ms);const c=k==='sit'?'sit':'po-'+k;e.classList.add(c);if(k==='photo')setTimeout(()=>{if(e.isConnected)e.animate([{filter:'brightness(2.4)'},{filter:'none'}],220)},ms*.6);return sleep(reduce?0:ms).then(()=>e.classList.remove(c))},
+  prop:(k,x)=>{const p=PROP[k];if(!p)return null;const [w,h,b,svg]=p,e=actor('prop pr-'+k,svg,x-w/2,b);e.style.width=w+'px';e.style.height=h+'px';return e}};
  const stCtx=()=>({h:hr(),d:day%7,life,cal:eng.cal()});
  // each kind of story opens with its own short sound (S stays quiet unless the city's sound is on and in view)
  const KSND={cal:()=>S.bell(),crowd:()=>S.cheer(),road:()=>S.horn(),help:()=>S.siren(1),wx:()=>S.thunder(),pad:()=>S.rumble(2),sp:()=>S.clank(),sky:()=>S.chime(),mrt:()=>S.chime(),food:()=>S.clank(),work:()=>S.clank(),kids:()=>S.pop(),pets:()=>S.pop()};
  function runSt(s,v){v=v||randVar(s,'earth',id=>varSeen('earth',id));const id=varId(s,v);return runEv([s.k,()=>1,async()=>{try{KSND[s.kd]&&KSND[s.kd]()}catch{}await play(s,v,SH);emit('story',{k:s.k,id})}])}
+ // ---------- tap a person: anyone walking by on their own (.ped.tp) stops, and you pick one of three actions for them
+ // (events/packs/pack-acts-*.js, loaded on the first tap). They play role a, right where they stand; the rest walk in.
+ const APACKS=[()=>import('../events/packs/pack-acts-1.js'),()=>import('../events/packs/pack-acts-2.js'),()=>import('../events/packs/pack-acts-3.js')];
+ let AC=[],acLoad=null;const loadAc=()=>acLoad||(acLoad=Promise.all(APACKS.map(f=>f().then(m=>m.default.list).catch(()=>[]))).then(ls=>AC=ls.flat()));
+ const acPick=(n=3,not=[])=>{const cx=stCtx(),ok=AC.filter(s=>!not.includes(s.k)&&fits(s,cx)).sort(()=>Math.random()-.5);return [...ok.filter(s=>!bkSeen('acts',s.k)),...ok.filter(s=>bkSeen('acts',s.k))].slice(0,n)};
+ function acRun(s,p){const x=Math.max(60,Math.min(Wd.w-90,p._x)),H=Object.assign(Object.create(SH),{place:()=>x}),v=randVar(s,'earth',id=>varSeen('acts',id)),id=varId(s,v);
+  return waitTurn('act:'+s.k,90000).then(ok=>!ok?log('⏳ the street stayed busy, maybe next time','#94a3b8'):runEv(['act:'+s.k,()=>1,async()=>{try{KSND[s.kd]&&KSND[s.kd]()}catch{}log(`👆 ${s.i} ${s.n}`);await play(s,v,H,'earth',{a:p});emit('wev',{w:'acts',k:s.k});emit('story',{w:'acts',id})}])).finally(()=>{if(p.isConnected){p.classList.remove('tapd');walkOff(p)}})}
+ function acClose(keep){const pan=site.querySelector('.acpan');if(!pan)return;const p=pan._p;pan.remove();if(p&&p.isConnected){p.classList.remove('tapd');if(!keep)walkOff(p)}}
+ async function acMenu(p0){acClose();
+  // stop them where they are: a fresh copy stands at the spot the walk had reached
+  const x=new DOMMatrix(getComputedStyle(p0).transform).m41||p0._x||0,p=p0.cloneNode(true);p0.getAnimations().forEach(a=>a.cancel());p0.remove();
+  p.querySelectorAll('.bub').forEach(b=>b.remove());p.classList.remove('walk','in','tp','sit');p.style.bottom='30px';p.classList.add('tapd');p._x=x;p.style.transform=`translateX(${x}px)`;wd.appendChild(p);
+  await loadAc();if(!p.isConnected)return;let shown=[];
+  const pan=document.createElement('div');pan.className='mupan acpan';pan._p=p;pan.setAttribute('role','dialog');pan.setAttribute('aria-label','pick an action');site.appendChild(pan);
+  const paint=()=>{shown=acPick(3,shown.map(s=>s.k));if(!shown.length)shown=acPick(3);
+   pan.innerHTML=`<b>👤 a passer-by stops. what now?</b><button type="button" class="mux" aria-label="close">✕</button><div class="acl">${shown.map((s,i)=>`<button type="button" class="acb" data-i="${i}">${s.i} ${s.n}${bkSeen('acts',s.k)?'':' <i>new</i>'}</button>`).join('')}</div><button type="button" class="acm">🔀 other ideas</button>`;
+   pan.querySelector('.acb')?.focus({preventScroll:true})};
+  paint();
+  pan.onclick=e=>{if(e.target.closest('.mux')){acClose();return}if(e.target.closest('.acm')){paint();return}const b=e.target.closest('.acb');if(!b)return;const s=shown[+b.dataset.i];acClose(true);
+   if(!s||!p.isConnected)return;if(!canRun('act:'+s.k)){p.classList.add('tapd');log(`⏳ ${s.i} ${s.n} starts when the street is free`,'#94a3b8')}acRun(s,p)};
+  pan.onkeydown=e=>{if(e.key==='Escape')acClose()};
+  setTimeout(()=>{if(site.querySelector('.acpan')===pan)acClose()},20000)}
+ site.addEventListener('click',e=>{const p=e.target.closest('.ped.tp');if(p)acMenu(p)});
  // an event that has to wait its turn shows up as "queued" in the HUD until it starts
  let qN=0;async function waitTurn(n,ms){if(canRun(n))return true;qN++;emit('queue',{q:qN});const t0=Date.now();try{while(!canRun(n)&&Date.now()-t0<ms)await sleep(400)}finally{qN--;emit('queue',{q:qN})}return canRun(n)}
  const evMo=new MutationObserver(ms=>{if(!act.size)return;for(const m of ms)for(const x of m.addedNodes)if(x.nodeType===1&&(x.classList.contains('ac')||x.classList.contains('tech')))evBorn.push(x);if(evBorn.length>40)evBorn=evBorn.filter(x=>x.isConnected);chipUp()});evMo.observe(wd,{childList:true});evMo.observe(ft,{childList:true});
@@ -1489,9 +1518,10 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  const when=e=>{try{return !!e[1](hr(),day%7)}catch{return false}};
  ft._city={STG,stage:()=>crashes,life:()=>life,sats:()=>sats,time:()=>$('clk')?.textContent||'',busy:()=>busy||evOn,people:()=>wd.querySelectorAll('.ac.ped').length,god:()=>god,
   goTo:n=>goTo(n),log,fit,zoom:z=>z==null?Wd.z:zoomTo(z),zmax,pan:dx=>panBy(dx),
+  acts:()=>loadAc().then(l=>l.map(s=>({k:s.k,n:s.n,i:s.i,kind:s.kd||'city',v:variants(s)}))),acTap:()=>{const p=[...wd.querySelectorAll('.ped.tp')].find(x=>x.getBoundingClientRect().width);if(p)acMenu(p);return !!p},acRun:async k=>{await loadAc();const s=AC.find(x=>x.k===k);if(!s)return false;const p=pedAt(X(500));await acRun(s,p);return true},
   stories:()=>loadSt().then(l=>l.map(s=>({k:s.k,i:s.i,kind:s.kd||'city',v:variants(s)}))),
   // the Moon and Mars stories for the Event Book (worlds/stories.js plays them); a world with no pack yet lists none
-  wstories:w=>(WPACKS[w]?WPACKS[w]():Promise.resolve({default:{list:[]}})).then(m=>m.default.list.map(s=>({k:s.k,i:s.i,v:variants(s,w)}))),
+  wstories:w=>Promise.all((WPACKS[w]||[]).map(f=>f().then(m=>m.default.list).catch(()=>[]))).then(l=>l.flat().map(s=>({k:s.k,i:s.i,v:variants(s,w)}))),
   all:()=>EVENTS.filter(e=>!/^cheat|\(old\)/.test(e[0])).map(e=>[e[0],TAG(e[0])]),
   events:()=>EVENTS.filter(e=>!/^cheat|\(old\)/.test(e[0])&&when(e)).map(e=>e[0]),
   run:async n=>{const e=EVENTS.find(x=>x[0]===n);if(!e||!when(e))return false;if(!await waitTurn(n,120000))return false;await runEv(e);return true},

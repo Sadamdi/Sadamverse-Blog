@@ -18,11 +18,14 @@ test('event book and power saver', async ({ page }) => {
   await expect(page.locator('.eb-cp')).toHaveCount(3);
   await expect(page.locator('.eb-cp').first()).toHaveText(/Road to the stars · 0\/8 · next chapter on Earth/);
   await page.locator('[data-eb=moon]').click();
-  // the Moon's 6 events, then its crew stories (worlds/stories.js) once their pack has loaded
-  await expect.poll(() => page.locator('.eb-list li').count()).toBe(56);
+  // the Moon's 6 events, then its crew stories of packs moon-1 and moon-2 (worlds/stories.js) once loaded
+  await expect(page.locator('[data-eb=moon] small')).toHaveText(/\/68$/);
   await page.locator('[data-eb=mars]').click();
-  // Mars: its 5 world events, then the 49 crew stories of pack-mars-1
-  await expect.poll(() => page.locator('.eb-list li').count()).toBe(54);
+  // Mars: its 5 world events, then the crew stories of packs mars-1 and mars-2
+  await expect(page.locator('[data-eb=mars] small')).toHaveText(/\/66$/);
+  // the actions you can give a passer-by have a tab of their own
+  await page.locator('[data-eb=acts]').click();
+  await expect(page.locator('[data-eb=acts] small')).toHaveText(/^0\/1\d\d$/);
   await page.locator('[data-a=gfx]').click();
   await page.locator('[data-fx=on]').click();
   await expect(page.locator('html')).toHaveClass(/fx-low/);
