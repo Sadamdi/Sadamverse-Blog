@@ -2,7 +2,8 @@
 // Drawings, data tables and small pure helpers live in ./data.js; everything that shares the city's state lives here.
 import {quips,TECH,WK,PERSON,BAKSO,MTN,KAMPUNG,CAR,MOTO,MIXER,DIG,TREE,BIRD,STG,LOGO,MCR,ROLLER,PAVER,TRAIN,FTRUCK,ROCKET,PLANE,HELI,BALLOON,DRONE,PKG,TANK,JET,FLATBED,SCAF,WRK,CRANE,floors,openSign,SKY,mixc,rnd,dress,TRAINC,WEIGHT,FOODT,isDef,MODS,ROCKET2,SPPORT,BOOSTER,PART,CAPSULE,UFO,ALIEN,MET,godQ,BARR,VAN} from './data.js';
 import {newCrew,setCrew,crewLine,flown} from '../crew.js';
-import {lim,measure} from '../events/perf.js';
+import * as perf from '../events/perf.js';
+const {lim,measure}=perf;
 import * as eng from '../events/engine.js';
 import {play,fits,randVar,varId,variants,PLACES} from '../events/story.js';
 import {varSeen,seen as bkSeen} from '../events/book.js';
@@ -17,7 +18,12 @@ export default function({$,reduce}){
  const warmQ=['pong · 240ms · fans getting loud','pong · 410ms · that’s a lot of pings','pong · 690ms · please, I have a family'],hotQ=['pong · 1200ms · CPU 98%','pong · 2900ms · smells like toast'];
  let heat=0,busy=false;setInterval(()=>{if(!busy&&heat>0){heat--;paint()}},4000);
  const paint=()=>{const t=typeof hit!=='undefined'&&hit&&hit.isConnected?hit:tgt();site.querySelectorAll('.bld.warm,.bld.hot').forEach(b=>b!==t&&b.classList.remove('warm','hot'));if(t!==rk)rk.classList.remove('warm','hot');t.classList.toggle('warm',heat>=4&&heat<6);t.classList.toggle('hot',heat>=6)};
- let turbo=false,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;const sleep=ms=>new Promise(r=>setTimeout(r,turbo?0:ms));
+ let turbo=false,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;// every wait in the city goes through sleep(), so a stage jump can stop the scenes that are playing: their waits reject
+// with STOP and their finally blocks tidy up
+ const STOP=Symbol('stop'),naps=new Set();let epoch=0,jumping=false,jumpNext=null;
+ const sleep=ms=>new Promise((ok,no)=>{const n={no};n.t=setTimeout(()=>{naps.delete(n);ok()},turbo?0:ms);naps.add(n)});
+ function stopScenes(){epoch++;const all=[...naps];naps.clear();all.forEach(n=>{clearTimeout(n.t);n.no(STOP)})}
+ addEventListener('unhandledrejection',e=>{if(e.reason===STOP)e.preventDefault()});
  const fx=(cls,x,y,html,anim,dur)=>{const e=document.createElement('div');e.className=cls;e.style.left=x+'px';e.style.top=y+'px';if(html)e.innerHTML=html;ft.appendChild(e);e.animate(anim,{duration:dur,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove()};
  const spot=()=>{const f=ft.getBoundingClientRect(),r=rk.getBoundingClientRect();return{x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height,W:f.width,b:f.bottom-r.bottom}};
  const smoke=n=>{const s=spot();for(let i=0;i<n;i++)fx('puff',s.x+s.w*(.2+Math.random()*.6),s.y,'',[{transform:'translate(0,0) scale(.6)',opacity:.7},{transform:`translate(${(Math.random()-.5)*40}px,-${50+Math.random()*40}px) scale(2.4)`,opacity:0}],1200+Math.random()*600)};
@@ -62,10 +68,10 @@ export default function({$,reduce}){
  // moving things keep their x in world units and glide with transforms
  const actor=(cls,html,x,y,css='')=>{const e=document.createElement('div');e.className='ac '+cls;e.innerHTML=html;e.style.cssText=`bottom:${y}px;`+css;e._x=x;e.style.transform=`translateX(${x}px)`;wd.appendChild(e);return e};
  // vehicles speed up and slow down at the ends of a drive; people walk at an even pace
- async function move(e,x,speed=70){if(!isFinite(e._x))e._x=x;const d=Math.abs(x-e._x);if(!(d>=1))return;speed=Math.abs(speed)||70;if(d>400&&e.classList.contains('wk'))speed*=1.3;e.classList.toggle('fl',x<e._x);e.classList.add('walk');
+ async function move(e,x,speed=70){if(!isFinite(e._x))e._x=x;const d=Math.abs(x-e._x);if(!(d>=1))return;const ep=epoch;speed=Math.abs(speed)||70;if(d>400&&e.classList.contains('wk'))speed*=1.3;e.classList.toggle('fl',x<e._x);e.classList.add('walk');
   const veh=!e.matches('.wk,.ped,.tech,.bird,.walkr'),ease=veh?(d>160?'cubic-bezier(.4,0,.6,1)':'ease-in-out'):'linear';
   const a=e.animate([{transform:`translateX(${e._x}px)`},{transform:`translateX(${x}px)`}],{duration:reduce?1:d/speed*1000*(veh?1.08:1),easing:ease,fill:'forwards'});e._x=x;
-  try{await a.finished}catch{}e.style.transform=`translateX(${x}px)`;a.cancel();e.classList.remove('walk')}
+  try{await a.finished}catch{}e.style.transform=`translateX(${x}px)`;a.cancel();e.classList.remove('walk');if(ep!==epoch)throw STOP}
  const dust=(x,y,n=4,big=1,col)=>{if(reduce)return;for(let i=0;i<n;i++){if(pN>=PMAX())return;pN++;const d=document.createElement('i');d.className='dust';if(col)d.style.setProperty('--dc',col);d.style.left=x+'px';d.style.bottom=y+'px';wd.appendChild(d);
   d.animate([{transform:'scale(.5)',opacity:.75},{transform:`translate(${(Math.random()-.5)*50*big}px,${-20-Math.random()*40*big}px) scale(${2+big})`,opacity:0}],{duration:900+Math.random()*700,easing:'ease-out'}).onfinish=()=>{pN--;d.remove()}}};
  const bubble=(e,t,ms)=>{const b=document.createElement('span');b.className='bub';b.textContent=t;e.appendChild(b);if(ms)setTimeout(()=>b.remove(),ms);return b};
@@ -182,27 +188,37 @@ export default function({$,reduce}){
    <label class="row"><input type="checkbox" data-k="amb"> ambience <input type="range" min="0" max="100" data-v="amb"></label>
    <label class="row"><input type="checkbox" data-k="chip"> 📍 show button in the log</label>
    <label class="row">plays <select data-k="scope"><option value="city">only at the city</option><option value="all">on the whole page</option></select></label>
+   <h5>graphics</h5>
+   <label class="row"><input type="range" min="1" max="${perf.LEVELS.length}" step="1" data-c="gfx" aria-label="graphics level"> <button type="button" data-c="auto">auto</button></label>
+   <p class="hint" data-o="gfx"></p>
    <h5>cheats</h5>
    <label class="row">time <input type="range" min="0" max="1430" step="10" data-c="time"> <b data-o="time"></b></label>
    <label class="row">day <select data-c="day">${DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select> speed <select data-c="speed"><option value="0">pause</option><option value="1" selected>1×</option><option value="4">4×</option><option value="12">12×</option></select></label>
+   <label class="row"><input type="search" data-f="stg" placeholder="🔍 find a stage" aria-label="find a stage"></label>
    <label class="row">stage <select data-c="stg">${STG.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}<option value="b">💸 bankrupt</option></select> <button type="button" data-c="go">go ▶</button></label>
+   <label class="row"><input type="search" data-f="ev" placeholder="🔍 find an event" aria-label="find an event"></label>
    <label class="row">event <select data-c="ev"></select> <button type="button" data-c="run">run ▶</button></label>
    <p class="hint" data-o="hint"></p></div>`;ft.appendChild(ui);
   const q=x=>ui.querySelector(x),card=q('.ccard');
+  const paintGfx=()=>{q('[data-c=gfx]').value=perf.level();q('[data-o=gfx]').textContent=perf.label()};perf.on(paintGfx);paintGfx();
+  // the search boxes cut their list down to the matching options
+  const lists={};function find(k,v){const s=q(`[data-c=${k}]`),all=lists[k]||(lists[k]=[...s.options]),keep=s.value,hit=all.filter(o=>o.text.toLowerCase().includes(v.trim().toLowerCase()));s.replaceChildren(...hit);if(hit.some(o=>o.value===keep))s.value=keep;q('[data-o=hint]').textContent=hit.length?'':'// nothing matches'}
+  q('[data-c=auto]').onclick=()=>{perf.set('auto');paintGfx()};
   const paintUi=()=>{q('[data-k=on]').checked=!st.mute;['bgm','sfx','amb'].forEach(k=>{q(`[data-k=${k}]`).checked=st[k]!==false;q(`[data-v=${k}]`).value=Math.round((st['v'+k]??(k==='bgm'?.22:k==='sfx'?.6:.5))*100)});q('[data-k=scope]').value=st.scope;q('[data-k=chip]').checked=st.chip!==false;
    q('[data-c=time]').value=clock;q('[data-o=time]').textContent=$('clk').textContent||'';q('[data-c=day]').value=day%7;q('[data-c=speed]').value=String(speed);
-   const ev=q('[data-c=ev]');if(!ev.options.length)ev.innerHTML=EVENTS.map(e=>`<option>${e[0]}</option>`).join('');q('[data-o=hint]').textContent=life<3?'// most events need the company (3 crashes)':busy?'// busy: wait for the current scene':''};
+   const ev=q('[data-c=ev]');if(!ev.options.length&&!lists.ev)ev.innerHTML=EVENTS.map(e=>`<option>${e[0]}</option>`).join('');paintGfx();q('[data-o=hint]').textContent=life<3?'// most events need the company (3 crashes)':''};
   const gains=()=>{if(!C)return;['bgm','sfx','amb'].forEach(k=>G[k].gain.setTargetAtTime(st[k]===false?0:(st['v'+k]??(k==='bgm'?.22:k==='sfx'?.6:.5)),C.currentTime,.1))};
   document.addEventListener('pointerdown',e=>{if(!card.hidden&&!ui.contains(e.target)){card.hidden=true;q('.cbtn').setAttribute('aria-expanded',false)}});addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden){card.hidden=true;q('.cbtn').focus()}});
   q('.cbtn').onclick=()=>{card.hidden=!card.hidden;q('.cbtn').setAttribute('aria-expanded',!card.hidden);if(!card.hidden)paintUi();boot();C&&C.resume();gains()};
   card.oninput=e=>{const t=e.target,k=t.dataset.k,v=t.dataset.v,c=t.dataset.c;
+   if(t.dataset.f){find(t.dataset.f,t.value);return}if(c==='gfx'){perf.set(t.value);paintGfx();return}
    if(k==='on')st.mute=!t.checked;else if(k==='scope')st.scope=t.value;else if(k)st[k]=t.checked;if(k==='chip'&&!t.checked)L3.querySelector('.evgo')?.remove();if(v)st['v'+v]=t.value/100;
    if(c==='time'){clock=+t.value;dayTick(0);q('[data-o=time]').textContent=$('clk').textContent}if(c==='day'){day=day-day%7+ +t.value;dayTick(0)}if(c==='speed')speed=+t.value;
    save();gains()};
   q('[data-c=run]').onclick=async()=>{const n=q('[data-c=ev]').value,e=EVENTS.find(x=>x[0]===n);if(!e)return;card.hidden=true;
-   if(!canRun(n)){log('⏳ queued: '+n+', it waits for a scene that uses the same place','#94a3b8');if(!await waitTurn(n,180000))return}
+   if(!canRun(n,true)){log('⏳ queued: '+n+', it waits for a scene that uses the same place','#94a3b8');if(!await waitTurn(n,180000))return}
    runEv(e,true).then(paintUi)};
-  q('[data-c=go]').onclick=async()=>{if(busy||evOn){q('[data-o=hint]').textContent='// busy: wait for the current scene';return}const v=q('[data-c=stg]').value;card.hidden=true;await goTo(v==='b'?'b':+v)};
+  q('[data-c=go]').onclick=async()=>{const v=q('[data-c=stg]').value;if(v==='')return;card.hidden=true;await goTo(v==='b'?'b':+v)};
   addEventListener('pointerdown',e=>{if(!card.hidden&&!ui.contains(e.target)){card.hidden=true;q('.cbtn').setAttribute('aria-expanded','false')}});
   return{boot,rain:v=>{rain=v;pubSky(!!v)},
    boom:fx(t=>{burst(1.2,{f:120,type:'lowpass',vol:.9});tone(90,t,.8,{to:30,vol:.5})}),
@@ -376,13 +392,16 @@ export default function({$,reduce}){
    for(let i=0;i<2;i++){walkOff(pedAt(x+30));await sleep(300)}log('🚌 the city bus stops by the data hall');await move(b,Wd.w+20,150);b.remove()}],
   ['home time',h=>life>=4&&h>=17&&h<18.5,async()=>{const bs=anyB();if(!bs.length)return;log('🏠 office hours over, everyone heads home');for(let i=0;i<10;i++){const p=pedAt(doorX(rnd(bs)));walkOff(p);await sleep(300)}}]];
  {const i=EVENTS.findIndex(e=>e[0]==='ISS hacked (old)');if(i>=0){issHackFn=EVENTS[i][2];EVENTS.splice(i,1)}}
- if(location.hash==='#evtest')window.__ev={stories:()=>loadSt().then(l=>l.map(s=>s.k)),story:async(k,v,fast)=>{await loadSt();const s=STN[k];if(!s)return;const r0=reduce;turbo=!!fast;if(fast)reduce=true;try{await runSt(s,v)}finally{turbo=false;reduce=r0}},st:()=>({c:crashes,b:busy,l:life}),list:()=>EVENTS.map(e=>e[0]),run:async n=>{const e=EVENTS.find(x=>x[0]===n);await runEv(e,true)},set:(l,h)=>{life=l;clock=h*60;dayTick(0)},adv:m=>{for(let i=0;i<m;i+=30)dayTick(Math.min(30,m-i))},d:()=>({day,h:hr()}),fast:on=>{turbo=!!on;reduce=!!on}};
+ if(location.hash==='#evtest')window.__ev={stories:()=>loadSt().then(l=>l.map(s=>s.k)),story:async(k,v,fast)=>{await loadSt();const s=STN[k];if(!s)return;const r0=reduce;turbo=!!fast;if(fast)reduce=true;try{await runSt(s,v)}finally{turbo=false;reduce=r0}},st:()=>({c:crashes,b:busy,l:life,a:act.size}),list:()=>EVENTS.map(e=>e[0]),run:async n=>{const e=EVENTS.find(x=>x[0]===n);await runEv(e,true)},set:(l,h)=>{life=l;clock=h*60;dayTick(0)},adv:m=>{for(let i=0;i<m;i+=30)dayTick(Math.min(30,m-i))},d:()=>({day,h:hr()}),fast:on=>{turbo=!!on;reduce=!!on}};
  const EVB={rainbow:async()=>{const r=put('rbow eg','',300,120);log('🌈 a rainbow after the rain');await sleep(7000);done(r)}};
  // events: a quick roll every 12 s; ones that ran recently are less likely, ones that never ran get a push
  const seen={},recent=[];
  const STN={};
  const act=new Map(),TAG=n=>STN[n]?'st:'+(STN[n].kd||'city'):/^spaceport:/.test(n)?'sp':/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls|shuttle|Moon mission|Mars mission/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|museum|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
- const canRun=n=>act.size<lim().active&&![...act.values()].includes(TAG(n));
+ // how many scenes of one place may play together; `man` is a visitor's own pick, which skips the level's limit and
+ // goes ahead of the scheduler for its place
+ const capOf=t=>t==='crowd'?lim().crowd:/^st:(?!pad|sp|mrt|sky)/.test(t)?lim().same:1,wanted=[];
+ const canRun=(n,man)=>{const t=TAG(n);if(act.has(n)||[...act.values()].filter(v=>v===t).length>=capOf(t))return false;return !!man||(act.size<lim().active&&!wanted.includes(t))};
  // ---------- stories (events/story.js): the small scenes from the event packs, loaded once the city has life
  const WPACKS={moon:[()=>import('../events/packs/pack-moon-1.js'),()=>import('../events/packs/pack-moon-2.js')],mars:[()=>import('../events/packs/pack-mars-1.js'),()=>import('../events/packs/pack-mars-2.js')]};
  const PACKS=[()=>import('../events/packs/pack-earth-1.js'),()=>import('../events/packs/pack-earth-2.js'),()=>import('../events/packs/pack-earth-3.js'),()=>import('../events/packs/pack-earth-4.js'),()=>import('../events/packs/pack-earth-5.js')];
@@ -429,20 +448,20 @@ export default function({$,reduce}){
    pan.querySelector('.acb')?.focus({preventScroll:true})};
   paint();
   pan.onclick=e=>{if(e.target.closest('.mux')){acClose();return}if(e.target.closest('.acm')){paint();return}const b=e.target.closest('.acb');if(!b)return;const s=shown[+b.dataset.i];acClose(true);
-   if(!s||!p.isConnected)return;if(!canRun('act:'+s.k)){p.classList.add('tapd');log(`⏳ ${s.i} ${s.n} starts when the street is free`,'#94a3b8')}acRun(s,p)};
+   if(!s||!p.isConnected)return;if(!canRun('act:'+s.k,true)){p.classList.add('tapd');log(`⏳ ${s.i} ${s.n} starts when the street is free`,'#94a3b8')}acRun(s,p)};
   pan.onkeydown=e=>{if(e.key==='Escape')acClose()};
   setTimeout(()=>{if(site.querySelector('.acpan')===pan)acClose()},20000)}
  site.addEventListener('click',e=>{const p=e.target.closest('.ped.tp');if(p)acMenu(p)});
  // an event that has to wait its turn shows up as "queued" in the HUD until it starts
- let qN=0;async function waitTurn(n,ms){if(canRun(n))return true;qN++;emit('queue',{q:qN});const t0=Date.now();try{while(!canRun(n)&&Date.now()-t0<ms)await sleep(400)}finally{qN--;emit('queue',{q:qN})}return canRun(n)}
+ let qN=0;async function waitTurn(n,ms){if(canRun(n,true))return true;const t=TAG(n),ep=epoch;wanted.push(t);qN++;emit('queue',{q:qN});const t0=Date.now();try{while(!canRun(n,true)&&Date.now()-t0<ms)await sleep(400)}catch{return false}finally{wanted.splice(wanted.indexOf(t),1);qN--;emit('queue',{q:qN})}return ep===epoch&&canRun(n,true)}
  const evMo=new MutationObserver(ms=>{if(!act.size)return;for(const m of ms)for(const x of m.addedNodes)if(x.nodeType===1&&(x.classList.contains('ac')||x.classList.contains('tech')))evBorn.push(x);if(evBorn.length>40)evBorn=evBorn.filter(x=>x.isConnected);chipUp()});evMo.observe(wd,{childList:true});evMo.observe(ft,{childList:true});
  async function showEv(){const ns=evBorn.filter(x=>x.isConnected&&x.getBoundingClientRect().width);if(!ns.length)return;if(!ft.classList.contains('big'))await focus();const t=[...ns].reverse().find(x=>x.getBoundingClientRect().width>=24)||ns[ns.length-1],mid=()=>{const q=t.getBoundingClientRect(),r=site.getBoundingClientRect();return q.left+q.width/2-(r.left+r.width/2)};zoomTo(Math.max(Wd.z,Math.min(1.8,zmax())),t.getBoundingClientRect().left+t.getBoundingClientRect().width/2);await new Promise(f=>setTimeout(f,340));if(t.isConnected)panBy(mid());const sw=site.clientWidth||ft.clientWidth;emit('evshow',{n:ns.length,off:Math.round(mid()),edge:Wd.px<1||Wd.px>sw*(Wd.z-1)-1})}
  L3.addEventListener('click',e=>{if(e.target.closest('.evgo'))showEv()});
- async function runEv(e,prep){const n=e[0];act.set(n,TAG(n));busy=evOn=true;if(act.size===1)evBorn=[];try{if(prep)await prepFor(e);await e[2]()}catch(err){if(location.hash==="#evtest")console.error(err)}finally{act.delete(n);busy=evOn=act.size>0;if(!act.size){evBorn=[];L3.querySelector('.evgo')?.remove()}emit('event',{name:n})}}
- setInterval(async()=>{if(!vis||reduce||life<3||document.hidden||act.size>=lim().active)return;measure();if(Math.random()<(act.size?.55:.2))return;if(!stLoad)loadSt();if(ST.length&&Math.random()<.55){const cx=stCtx(),c=ST.filter(s=>canRun(s.k)&&fits(s,cx));if(c.length){const it=eng.pick('earth-st',c.map(s=>({k:s.k,w:s.w,kind:s.kd,cool:s.cool,rare:s.rare,s})));if(it){eng.drawn('earth-st',it.k,{n:ST.length,kind:it.kind,cool:it.cool});runSt(it.s);return}}}
+ async function runEv(e,prep){const n=e[0];act.set(n,TAG(n));busy=evOn=true;if(act.size===1)evBorn=[];try{if(prep)await prepFor(e);await e[2]()}catch(err){if(err!==STOP&&location.hash==="#evtest")console.error(err)}finally{act.delete(n);busy=evOn=act.size>0;if(!act.size){evBorn=[];L3.querySelector('.evgo')?.remove()}emit('event',{name:n})}}
+ let nextEv=Date.now()+12000;setInterval(async()=>{if(!vis||reduce||life<3||document.hidden||jumping||busy&&!evOn||act.size>=lim().active||Date.now()<nextEv)return;nextEv=Date.now()+lim().every*1000;measure();if(lim().active<=3&&Math.random()<(act.size?.55:.2))return;if(!stLoad)loadSt();if(ST.length&&Math.random()<.55){const cx=stCtx(),c=ST.filter(s=>canRun(s.k)&&fits(s,cx));if(c.length){const it=eng.pick('earth-st',c.map(s=>({k:s.k,w:s.w,kind:s.kd,cool:s.cool,rare:s.rare,s})));if(it){eng.drawn('earth-st',it.k,{n:ST.length,kind:it.kind,cool:it.cool});runSt(it.s);return}}}
   const h=hr(),d=day%7,ok=EVENTS.filter(e=>!/^cheat/.test(e[0])&&canRun(e[0])&&e[1](h,d));if(!ok.length)return;
   const W0=WEIGHT;const e=(()=>{const w=ok.map(x=>(W0[x[0]]?W0[x[0]](h,d):1)*(recent.includes(x[0])?.15:1)*eng.factor('earth',x[0])),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i]}return ok[ok.length-1]})();
-  seen[e[0]]=1;eng.drawn('earth',e[0],{n:EVENTS.length-7});recent.push(e[0]);if(recent.length>6)recent.shift();runEv(e)},12000);
+  seen[e[0]]=1;eng.drawn('earth',e[0],{n:EVENTS.length-7});recent.push(e[0]);if(recent.length>6)recent.shift();runEv(e)},500);
  // safety net: anything still burning with nobody on it gets a fire truck
  setInterval(()=>{if(document.hidden||life<3)return;wd.querySelectorAll('.bld.fire,.stn.fire,.kantin.fire').forEach(b=>{if(b._dz||!isFinite(b._x))return;b._ft=(b._ft||0)+1;if(b._ft>=2){b._ft=0;douse(b)}})},5000);
  // the city bus calls at the stop now and then: people get off and on
@@ -455,7 +474,7 @@ export default function({$,reduce}){
  // a realistic clock for the MRT and the crowds, two-stage rocket missions with a returning booster,
  // an orbit capped at 100 satellites, a modular ISS, a front lot with a shield generator, a railgun Aegis, aliens.
  const MOB=()=>Wd.b<.7,nowT=()=>day*1440+clock,wkend=()=>day%7>=5;
- const crowded=()=>wd.querySelectorAll('.ac').length+(lotEl?lotEl.querySelectorAll('.ac').length:0)>Math.min(MOB()?36:64,lim().people);
+ const crowded=()=>wd.querySelectorAll('.ac').length+(lotEl?lotEl.querySelectorAll('.ac').length:0)>Math.min(MOB()&&lim().active<=3?36:999,lim().people);
  // how busy the city is right now: 0 closed … 3 rush hour
  function demand(h=hr()){const we=wkend();if(h<5||h>=23.5)return 0;if(!we&&((h>=6.5&&h<9)||(h>=16.5&&h<19)))return 3;if(h>=11.5&&h<13.5)return 2;if(h>=19&&h<23.5)return we?2.4:1.2;return we?1.8:1.5}
  // an element placed in world units (x from the left of the world, y from the ground)
@@ -1467,10 +1486,12 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  // cheat: jump to any stage. The world is wiped, then every crash replays at full speed.
  function wipe(){wd.querySelectorAll('.bld,.eg,.tree,.ac,.jet,.rain').forEach(e=>e.remove());clock=7*60;life=0;sky(false);wd.classList.remove('night','dusk','dark');wd.style.setProperty('--r',0);resetSpace();
   ft.classList.remove('big');rk.classList.remove('big','dead','hot','warm');rk.querySelectorAll('.ux').forEach(u=>u.classList.remove('in'));crashes=0;god=false;load=0;heat=0;hit=null;brk=null}
- async function goTo(n){if(busy)return;const r0=reduce;busy=true;reduce=true;turbo=true;log('⏩ skipping ahead…','#f59e0b');
+ // a jump asked for while another is still replaying runs right after it
+ async function goTo(n){if(jumping){jumpNext=n;log('⏳ queued: stage jump','#94a3b8');return}jumping=true;stopScenes();await new Promise(r=>setTimeout(r,60));act.clear();evOn=false;evBorn=[];L3.querySelector('.evgo')?.remove();spBld=false;mrt.running=false;
+  const r0=reduce;busy=true;reduce=true;turbo=true;log('⏩ skipping ahead…','#f59e0b');
   try{wipe();const k=n==='b'?11:n;for(let i=0;i<k;i++){hit=null;busy=false;await explode()}if(n==='b'){reduce=r0;turbo=false;await focus();await bankrupt()}}
-  finally{reduce=r0;turbo=false;busy=false}
-  if(n===0)online('active (running), one small rack');if(crashes>=2){await focus();clock=9*60;dayTick(0)}emit('stage',{n:crashes,jump:true})}
+  finally{reduce=r0;turbo=false;busy=false;jumping=false}
+  if(n===0)online('active (running), one small rack');if(crashes>=2){await focus();clock=9*60;dayTick(0)}emit('stage',{n:crashes,jump:true});if(jumpNext!==null){const m=jumpNext;jumpNext=null;await goTo(m)}}
  function godPing(){rk.classList.remove('ping');void rk.offsetWidth;rk.classList.add('ping');load++;
   emit('ping');if(load>=80){bankrupt();return}const p=Math.round(load/80*100);
   log(`$ ping sadamverse → ${godQ[load%godQ.length]} · load ${p}%`,p>75?'#ef4444':p>45?'#f59e0b':null)}

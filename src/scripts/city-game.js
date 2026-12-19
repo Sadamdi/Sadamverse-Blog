@@ -74,7 +74,7 @@ export default function cityGame({ reduce }) {
 <div class="chud-pop" data-p="wld" hidden><h5>worlds</h5><div class="chud-w"></div><div class="chud-rm" hidden>ride <button type="button" data-rm="full">full</button><button type="button" data-rm="short">short</button><button type="button" data-rm="skip">skip</button></div></div>
 <div class="chud-pop" data-p="ach" hidden><h5>achievements</h5><ul></ul></div>
 <div class="chud-pop" data-p="book" hidden><h5>event book</h5><div class="eb"></div></div>
-<div class="chud-pop" data-p="gfx" hidden><h5>graphics</h5><div class="chud-fx" role="group" aria-label="Graphics"><button type="button" data-fx="auto">auto</button><button type="button" data-fx="on">saver</button><button type="button" data-fx="off">full</button></div><p class="chud-fxn"></p></div>
+<div class="chud-pop" data-p="gfx" hidden><h5>graphics</h5><div class="chud-fx" role="group" aria-label="Graphics"><input type="range" min="1" max="${perf.LEVELS.length}" step="1" data-fxr aria-label="graphics level"><button type="button" data-fx="auto">auto</button></div><p class="chud-fxn"></p></div>
 <div class="chud-toast" aria-live="polite"></div>`;
   ft.appendChild(hud);
   const q = s => hud.querySelector(s), o = k => q(`[data-o=${k}]`);
@@ -192,12 +192,13 @@ export default function cityGame({ reduce }) {
   }
   // events seen before the book existed still count as seen once they run again
 
-  // ---------- graphics: auto picks by device (events/perf.js); saver drops shadows, blur and extra particles
+  // ---------- graphics: auto picks by device, or a level on the slider (events/perf.js)
   function paintFx() {
-    const m = perf.mode(), t = perf.tier();
-    q('.chud-fx').querySelectorAll('[data-fx]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fx === m));
-    q('.chud-fxn').textContent = `now: ${t === 'low' ? 'power saver' : t === 'hp' ? 'phone' : 'full'} · up to ${perf.lim().active} event${perf.lim().active > 1 ? 's' : ''} at once` + (m === 'auto' ? ` · auto picked ${perf.auto() === 'low' ? 'power saver' : perf.auto() === 'hp' ? 'phone' : 'full'} for this device` : '');
+    q('[data-fx]').setAttribute('aria-pressed', perf.mode() === 'auto');
+    q('[data-fxr]').value = perf.level();
+    q('.chud-fxn').textContent = perf.label();
   }
+  q('[data-fxr]').addEventListener('input', e => { perf.set(e.target.value); paintFx() });
   q('.chud-fx').addEventListener('click', e => { const b = e.target.closest('[data-fx]'); if (!b) return; perf.set(b.dataset.fx); paintFx() });
   perf.on(() => { if (!q('[data-p=gfx]').hidden) paintFx() });
 
