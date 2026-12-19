@@ -190,3 +190,5 @@ html.wl-in .dock{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes wlGrow{from{scale:1 0}to{scale:1 1}}
 @media (prefers-reduced-motion:reduce){.wl-o.wl-prop,.wl-o.wl-prop *,.wl-np[class*=wl-po-] *{animation:none!important}}
 html.fx-low .wl-o.wl-prop *,html.fx-low .wl-np[class*=wl-po-] svg{animation:none!important}
+/* power saver on the Moon, on Mars and on the way there: no glows, no clouds */
+html.fx-low .wl-scn *,html.fx-low .wl-ride *{box-shadow:none!important;text-shadow:none!important}html.fx-low .wl-cl{display:none}

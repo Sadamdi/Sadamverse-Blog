@@ -194,31 +194,44 @@ export default function({$,reduce}){
    <h5>cheats</h5>
    <label class="row">time <input type="range" min="0" max="1430" step="10" data-c="time"> <b data-o="time"></b></label>
    <label class="row">day <select data-c="day">${DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select> speed <select data-c="speed"><option value="0">pause</option><option value="1" selected>1×</option><option value="4">4×</option><option value="12">12×</option></select></label>
-   <label class="row"><input type="search" data-f="stg" placeholder="🔍 find a stage" aria-label="find a stage"></label>
-   <label class="row">stage <select data-c="stg">${STG.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}<option value="b">💸 bankrupt</option></select> <button type="button" data-c="go">go ▶</button></label>
-   <label class="row"><input type="search" data-f="ev" placeholder="🔍 find an event" aria-label="find an event"></label>
-   <label class="row">event <select data-c="ev"></select> <button type="button" data-c="run">run ▶</button></label>
+  <div class="row">stage <span class="cbx"><input data-c="stg" role="combobox" aria-label="stage" aria-expanded="false" autocomplete="off" spellcheck="false"><ul role="listbox" hidden></ul></span> <button type="button" data-c="go">go ▶</button></div>
+  <div class="row">event <span class="cbx"><input data-c="ev" role="combobox" aria-label="event" aria-expanded="false" autocomplete="off" spellcheck="false"><ul role="listbox" hidden></ul></span> <button type="button" data-c="run">run ▶</button></div>
    <p class="hint" data-o="hint"></p></div>`;ft.appendChild(ui);
   const q=x=>ui.querySelector(x),card=q('.ccard');
   const paintGfx=()=>{q('[data-c=gfx]').value=perf.level();q('[data-o=gfx]').textContent=perf.label()};perf.on(paintGfx);paintGfx();
-  // the search boxes cut their list down to the matching options
-  const lists={};function find(k,v){const s=q(`[data-c=${k}]`),all=lists[k]||(lists[k]=[...s.options]),keep=s.value,hit=all.filter(o=>o.text.toLowerCase().includes(v.trim().toLowerCase()));s.replaceChildren(...hit);if(hit.some(o=>o.value===keep))s.value=keep;q('[data-o=hint]').textContent=hit.length?'':'// nothing matches'}
+  // one box for both: tap it to see the whole list, type to narrow it, tap (or Enter) to pick
+  function combo(k,items,first){const i=q(`input[data-c=${k}]`),ul=i.nextElementSibling;let hit=[],at=0,typed=false;
+   const label=v=>items().find(x=>x[0]===v)?.[1]??'',set=v=>{i.dataset.v=v;i.value=label(v)};
+   const draw=()=>{const w=typed?i.value.trim().toLowerCase():'';hit=items().filter(x=>x[1].toLowerCase().includes(w));at=Math.max(0,typed?0:hit.findIndex(x=>x[0]===i.dataset.v));
+    ul.replaceChildren(...(hit.length?hit:[['','// nothing matches']]).map(([v,t],n)=>{const li=document.createElement('li');li.setAttribute('role','option');li.dataset.v=v;li.textContent=t;li.setAttribute('aria-selected',n===at&&!!hit.length);return li}));
+    ul.hidden=false;i.setAttribute('aria-expanded',true);ul.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'})};
+   const shut=v=>{ul.hidden=true;i.setAttribute('aria-expanded',false);typed=false;set(v??i.dataset.v)};
+   const open=()=>{if(!ul.hidden)return;i.value='';i.placeholder=label(i.dataset.v)||'type to search';draw()};
+   i.onfocus=i.onclick=open;i.oninput=()=>{typed=true;draw()};
+   // leaving the box with words typed takes the first match
+   i.onblur=()=>{if(!ul.hidden)shut(typed&&i.value.trim()?hit[0]?.[0]:undefined)};
+   ul.onmousedown=e=>e.preventDefault();ul.onclick=e=>{const v=e.target.closest('li')?.dataset.v;if(v){shut(v);i.blur()}};
+   i.onkeydown=e=>{if(ul.hidden){if(e.key==='ArrowDown'||e.key==='Enter'){e.preventDefault();open()}return}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();at=(at+(e.key==='ArrowDown'?1:hit.length-1))%(hit.length||1);[...ul.children].forEach((li,n)=>li.setAttribute('aria-selected',n===at));ul.children[at]?.scrollIntoView({block:'nearest'})}
+    else if(e.key==='Enter'){e.preventDefault();shut(hit[at]?.[0])}else if(e.key==='Escape'){e.stopPropagation();shut()}};
+   return ()=>{if(ul.hidden)set(i.dataset.v||first())}}
+  const stgBox=combo('stg',()=>[...STG.map((t,n)=>[String(n),t]),['b','💸 bankrupt']],()=>String(Math.min(crashes,STG.length-1))),evBox=combo('ev',()=>EVENTS.map(e=>[e[0],e[0]]),()=>EVENTS[0][0]);
   q('[data-c=auto]').onclick=()=>{perf.set('auto');paintGfx()};
   const paintUi=()=>{q('[data-k=on]').checked=!st.mute;['bgm','sfx','amb'].forEach(k=>{q(`[data-k=${k}]`).checked=st[k]!==false;q(`[data-v=${k}]`).value=Math.round((st['v'+k]??(k==='bgm'?.22:k==='sfx'?.6:.5))*100)});q('[data-k=scope]').value=st.scope;q('[data-k=chip]').checked=st.chip!==false;
    q('[data-c=time]').value=clock;q('[data-o=time]').textContent=$('clk').textContent||'';q('[data-c=day]').value=day%7;q('[data-c=speed]').value=String(speed);
-   const ev=q('[data-c=ev]');if(!ev.options.length&&!lists.ev)ev.innerHTML=EVENTS.map(e=>`<option>${e[0]}</option>`).join('');paintGfx();q('[data-o=hint]').textContent=life<3?'// most events need the company (3 crashes)':''};
+   stgBox();evBox();paintGfx();q('[data-o=hint]').textContent=life<3?'// most events need the company (3 crashes)':''};
   const gains=()=>{if(!C)return;['bgm','sfx','amb'].forEach(k=>G[k].gain.setTargetAtTime(st[k]===false?0:(st['v'+k]??(k==='bgm'?.22:k==='sfx'?.6:.5)),C.currentTime,.1))};
   document.addEventListener('pointerdown',e=>{if(!card.hidden&&!ui.contains(e.target)){card.hidden=true;q('.cbtn').setAttribute('aria-expanded',false)}});addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden){card.hidden=true;q('.cbtn').focus()}});
   q('.cbtn').onclick=()=>{card.hidden=!card.hidden;q('.cbtn').setAttribute('aria-expanded',!card.hidden);if(!card.hidden)paintUi();boot();C&&C.resume();gains()};
   card.oninput=e=>{const t=e.target,k=t.dataset.k,v=t.dataset.v,c=t.dataset.c;
-   if(t.dataset.f){find(t.dataset.f,t.value);return}if(c==='gfx'){perf.set(t.value);paintGfx();return}
+   if(t.matches('[role=combobox]'))return;if(c==='gfx'){perf.set(t.value);paintGfx();return}
    if(k==='on')st.mute=!t.checked;else if(k==='scope')st.scope=t.value;else if(k)st[k]=t.checked;if(k==='chip'&&!t.checked)L3.querySelector('.evgo')?.remove();if(v)st['v'+v]=t.value/100;
    if(c==='time'){clock=+t.value;dayTick(0);q('[data-o=time]').textContent=$('clk').textContent}if(c==='day'){day=day-day%7+ +t.value;dayTick(0)}if(c==='speed')speed=+t.value;
    save();gains()};
-  q('[data-c=run]').onclick=async()=>{const n=q('[data-c=ev]').value,e=EVENTS.find(x=>x[0]===n);if(!e)return;card.hidden=true;
+  q('[data-c=run]').onclick=async()=>{const n=q('[data-c=ev]').dataset.v,e=EVENTS.find(x=>x[0]===n);if(!e)return;card.hidden=true;
    if(!canRun(n,true)){log('⏳ queued: '+n+', it waits for a scene that uses the same place','#94a3b8');if(!await waitTurn(n,180000))return}
    runEv(e,true).then(paintUi)};
-  q('[data-c=go]').onclick=async()=>{const v=q('[data-c=stg]').value;if(v==='')return;card.hidden=true;await goTo(v==='b'?'b':+v)};
+  q('[data-c=go]').onclick=async()=>{const v=q('[data-c=stg]').dataset.v;if(!v)return;card.hidden=true;await goTo(v==='b'?'b':+v)};
   addEventListener('pointerdown',e=>{if(!card.hidden&&!ui.contains(e.target)){card.hidden=true;q('.cbtn').setAttribute('aria-expanded','false')}});
   return{boot,rain:v=>{rain=v;pubSky(!!v)},
    boom:fx(t=>{burst(1.2,{f:120,type:'lowpass',vol:.9});tone(90,t,.8,{to:30,vol:.5})}),
@@ -397,11 +410,11 @@ export default function({$,reduce}){
  // events: a quick roll every 12 s; ones that ran recently are less likely, ones that never ran get a push
  const seen={},recent=[];
  const STN={};
- const act=new Map(),TAG=n=>STN[n]?'st:'+(STN[n].kd||'city'):/^spaceport:/.test(n)?'sp':/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls|shuttle|Moon mission|Mars mission/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|museum|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
+ const act=new Map(),TAG=n=>STN[n]?(/^(pad|sp|mrt|sky|crowd)$/.test(STN[n].kd)?STN[n].kd:'st:'+(STN[n].kd||'city')):/^spaceport:/.test(n)?'sp':/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls|shuttle|Moon mission|Mars mission/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|museum|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
  // how many scenes of one place may play together; `man` is a visitor's own pick, which skips the level's limit and
  // goes ahead of the scheduler for its place
- const capOf=t=>t==='crowd'?lim().crowd:/^st:(?!pad|sp|mrt|sky)/.test(t)?lim().same:1,wanted=[];
- const canRun=(n,man)=>{const t=TAG(n);if(act.has(n)||[...act.values()].filter(v=>v===t).length>=capOf(t))return false;return !!man||(act.size<lim().active&&!wanted.includes(t))};
+ const wanted=[];
+ const canRun=(n,man)=>{const t=TAG(n);if(act.has(n)||[...act.values()].includes(t))return false;return !!man||(act.size<lim().active&&!wanted.includes(t))};
  // ---------- stories (events/story.js): the small scenes from the event packs, loaded once the city has life
  const WPACKS={moon:[()=>import('../events/packs/pack-moon-1.js'),()=>import('../events/packs/pack-moon-2.js')],mars:[()=>import('../events/packs/pack-mars-1.js'),()=>import('../events/packs/pack-mars-2.js')]};
  const PACKS=[()=>import('../events/packs/pack-earth-1.js'),()=>import('../events/packs/pack-earth-2.js'),()=>import('../events/packs/pack-earth-3.js'),()=>import('../events/packs/pack-earth-4.js'),()=>import('../events/packs/pack-earth-5.js')];

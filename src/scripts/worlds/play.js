@@ -47,7 +47,7 @@ export default function play(sc, { g = 160, jump = 188, reduce = false, rover = 
   // ---------- footprints, the oldest go first
   function print() {
     const f = document.createElement('i'); f.className = st.ride ? 'wl-fp wl-trk' : 'wl-fp'; f.style.left = (st.ride ? st.ride.x - 26 : st.x + 6) + 'px';
-    l1.insertBefore(f, l1.firstChild.nextSibling); fps.push(f); if (fps.length > 60) fps.shift().remove();
+    l1.insertBefore(f, l1.firstChild.nextSibling); fps.push(f); while (fps.length > Math.round(60 * perfLim().fx)) fps.shift().remove();
   }
 
   // ---------- keys and touch buttons
