@@ -166,3 +166,27 @@ html.wl-in .dock{opacity:0;visibility:hidden;pointer-events:none}
 .wl-sdust .wl-v{filter:sepia(.35) contrast(.92) brightness(.92);transition:filter 1s}
 @media (max-width:640px){.wl-rlog{font-size:9px;max-width:72%}}
 @media (prefers-reduced-motion:reduce){.wl-np.wl-wk .wl-lg1,.wl-np.wl-wk .wl-lg2{animation:none}}
+/* crew poses and props (events/story.js a~pose and p:prop): low gravity makes a jump high and slow */
+.wl-np[class*=wl-po-] svg{animation:none}
+.wl-np.wl-po-jump svg{animation:wlHop 1.4s cubic-bezier(.3,.7,.4,1) infinite}
+.wl-np.wl-po-cheer svg,.wl-np.wl-po-clap svg{animation:wlHop 1s cubic-bezier(.3,.7,.4,1) infinite;--hy:-10px}
+.wl-np.wl-po-dance svg{animation:wlSway .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+.wl-np.wl-po-wave .wl-arm,.wl-np.wl-po-cheer .wl-arm{animation:wlWave .4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 10%}
+.wl-np.wl-po-point .wl-arm,.wl-np.wl-po-photo .wl-arm,.wl-np.wl-po-phone .wl-arm,.wl-np.wl-po-eat .wl-arm{transform:rotate(-100deg);transform-box:fill-box;transform-origin:50% 10%}
+.wl-np.wl-po-bow svg{rotate:18deg;transform-origin:50% 90%}.wl-np.wl-po-shrug svg{translate:0 1px}.wl-np.wl-po-sit svg{scale:1 .82;transform-origin:50% 100%}
+@keyframes wlHop{0%,100%{translate:0 0}45%{translate:0 var(--hy,-26px)}}
+@keyframes wlSway{from{rotate:-7deg}to{rotate:7deg}}
+@keyframes wlWave{from{transform:rotate(-170deg)}to{transform:rotate(-120deg)}}
+.wl-o.wl-prop{bottom:65px;line-height:0;z-index:1;animation:wlPropIn .5s cubic-bezier(.3,1.5,.5,1) both;transform-origin:50% 100%}
+@keyframes wlPropIn{from{scale:.4;opacity:0}to{scale:1;opacity:1}}
+.wl-pr-flag .wl-wave{animation:wlFlag 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 50%}.wl-pr-telescope .wl-tilt{animation:wlTilt 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 80%}
+.wl-pr-sample .wl-glow,.wl-pr-antenna .wl-glow{animation:wlGlow 1.4s ease-in-out infinite alternate}.wl-pr-antenna .wl-spin{animation:wlTilt 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.wl-pr-cake .wl-flame{animation:wlGlow .3s ease-in-out infinite alternate}.wl-pr-ball .wl-lowb{animation:wlLowB 1.8s cubic-bezier(.3,.7,.4,1) infinite}
+.wl-pr-plant .wl-grow{animation:wlGrow 2.4s ease-out both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes wlFlag{from{transform:skewY(-4deg) scaleX(.94)}to{transform:skewY(4deg)}}
+@keyframes wlTilt{from{rotate:-8deg}to{rotate:8deg}}
+@keyframes wlGlow{from{opacity:.4}to{opacity:1}}
+@keyframes wlLowB{0%,100%{translate:0 0}50%{translate:0 -24px}}
+@keyframes wlGrow{from{scale:1 0}to{scale:1 1}}
+@media (prefers-reduced-motion:reduce){.wl-o.wl-prop,.wl-o.wl-prop *,.wl-np[class*=wl-po-] *{animation:none!important}}
+html.fx-low .wl-o.wl-prop *,html.fx-low .wl-np[class*=wl-po-] svg{animation:none!important}

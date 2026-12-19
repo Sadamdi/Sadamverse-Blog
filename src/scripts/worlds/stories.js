@@ -7,9 +7,21 @@ import { varSeen } from '../events/book.js';
 import { ASTRO, ROVER, CRATE } from './art.js';
 import { W } from './scene.js';
 
-const PACKS = { moon: () => import('../events/packs/pack-moon-1.js'), mars: () => import('../events/packs/pack-mars-1.js') };
+// props a crew story can put down (events/story.js PROPS.moon / PROPS.mars), in the worlds' flat style
+const SV = (w, h, b) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${b}</svg>`;
+const WPROP = {
+  flag: SV(22, 34, '<rect x="2" y="2" width="1.6" height="32" fill="#cbd5e1"/><g class="wl-wave"><path d="M3.6 3h16v10h-16z" fill="#ef4444"/><path d="M3.6 8h16v5h-16z" fill="#f8fafc"/></g>'),
+  telescope: SV(28, 30, '<path d="M8 30 14 16 20 30M14 16v14" stroke="#94a3b8" stroke-width="1.4" fill="none"/><g class="wl-tilt"><rect x="4" y="8" width="20" height="6" rx="2" fill="#e2e8f0" transform="rotate(-24 14 11)"/><circle cx="23" cy="5" r="2.4" fill="#38bdf8" opacity=".8"/></g>'),
+  sample: SV(20, 14, '<rect x="1" y="4" width="18" height="10" rx="1.5" fill="#64748b"/><rect x="1" y="4" width="18" height="3" fill="#94a3b8"/><circle class="wl-glow" cx="10" cy="3" r="3" fill="#a78bfa"/>'),
+  antenna: SV(26, 34, '<rect x="12" y="14" width="2" height="20" fill="#94a3b8"/><g class="wl-spin"><path d="M3 10 Q13 22 23 10" fill="#e2e8f0" stroke="#94a3b8"/><rect x="12.4" y="4" width="1.2" height="9" fill="#94a3b8"/></g><circle class="wl-glow" cx="13" cy="3" r="1.8" fill="#ef4444"/>'),
+  cake: SV(18, 20, '<rect x="2" y="10" width="14" height="10" rx="1.5" fill="#f8fafc"/><rect x="2" y="13" width="14" height="2" fill="#f472b6"/><rect x="8.4" y="4" width="1.2" height="6" fill="#facc15"/><ellipse class="wl-flame" cx="9" cy="3" rx="1.4" ry="2.2" fill="#f97316"/>'),
+  ball: SV(14, 40, '<g class="wl-lowb"><circle cx="7" cy="33" r="6" fill="#f97316"/><path d="M1 33h12M7 27v12" stroke="#7c2d12" stroke-width=".8"/></g>'),
+  plant: SV(16, 22, '<path d="M3 16h10l-1.5 6h-7z" fill="#a16207"/><g class="wl-grow"><path d="M8 16V7" stroke="#16a34a" stroke-width="1.6"/><path d="M8 10 Q3 9 3 5 Q7 5 8 10 M8 8 Q13 7 13 3 Q9 3 8 8" fill="#22c55e"/></g>'),
+};
+
+const PACKS = { moon: [() => import('../events/packs/pack-moon-1.js'), () => import('../events/packs/pack-moon-2.js')], mars: [() => import('../events/packs/pack-mars-1.js'), () => import('../events/packs/pack-mars-2.js')] };
 const cache = {};
-export const load = w => cache[w] || (cache[w] = (PACKS[w] ? PACKS[w]() : Promise.reject()).then(m => m.default.list).catch(() => []));
+export const load = w => cache[w] || (cache[w] = Promise.all((PACKS[w] || []).map(f => f().then(m => m.default.list).catch(() => []))).then(l => l.flat()));
 const DRONE = '<svg viewBox="0 0 30 12" width="30" height="12" aria-hidden="true"><rect x="9" y="5" width="12" height="5" rx="2" fill="#e5e7eb"/><path d="M3 3h10M17 3h10" stroke="#94a3b8" stroke-width="1.6"/><path d="M15 5V2" stroke="#94a3b8"/></svg>';
 const sleep = ms => new Promise(f => setTimeout(f, ms));
 // sounds: a radio click with each log line, a low rumble for a quake, wind for dust; only when the site's sounds are on
@@ -69,6 +81,9 @@ export default function stories(sc, { ft, reduce, n = 1 }) {
       else if (k === 'quake' || k === 'shake' || k === 'boom') noise(1400, 90, 'lowpass', .25), sc.l1.animate([{ translate: '0 0' }, { translate: '3px 0' }, { translate: '-3px 0' }, { translate: '0 0' }], { duration: 380, iterations: 2, composite: 'add' });
       else if (k === 'dust' || k === 'wind' || k === 'rain') { fxOn('wl-sdust', 3500); if (w === 'mars') noise(3000, 500, 'bandpass', .06) } else if (k === 'confetti' || k === 'cheer') line('🎉', 'good') },
     chain: k => { const s = byK[k]; if (s) setTimeout(() => { if (!gone && !on && !held && fits(s, ctx(), w)) run(s) }, 15000) },
+    // a pose for a moment (worlds.css .wl-po-*: in low gravity a jump goes high and slow), and props (WPROP)
+    pose: (e, k, ms) => { if (!e || !e.isConnected || reduce || e.classList.contains('wl-wk')) return sleep(reduce ? 0 : ms); e.classList.add('wl-po-' + k); if (k === 'photo') setTimeout(() => e.isConnected && e.animate([{ filter: 'brightness(2.2)' }, { filter: 'none' }], 240), ms * .6); return sleep(ms).then(() => e.classList.remove('wl-po-' + k)) },
+    prop: (k, x) => WPROP[k] ? put(x, WPROP[k], 'wl-prop wl-pr-' + k) : null,
   };
   const ctx = () => { const c = eng.cal(); return { h: c.h, d: (c.dow + 6) % 7, life: n, cal: c } };
   async function run(s) {

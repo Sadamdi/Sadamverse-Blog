@@ -100,7 +100,7 @@ export default function cityGame({ reduce }) {
       save(); paint();
     }
     else if (d.type === 'story') { if (book.markVar(d.w || 'earth', d.id) && !q('[data-p=book]').hidden) paintBook() }
-    else if (d.type === 'event') { sv.events++; coins(REW.event); unlock('ev1'); if (sv.events >= 25) unlock('ev25'); if (d.name && !/^cheat/.test(d.name)) seenEv('earth', d.name) }
+    else if (d.type === 'event') { sv.events++; coins(REW.event); unlock('ev1'); if (sv.events >= 25) unlock('ev25'); if (d.name && !/^cheat|^act:/.test(d.name)) seenEv('earth', d.name) }
     else if (d.type === 'wev') seenEv(d.w, d.k);
     else if (d.type === 'shot') { if (d.me) { sv.shots++; coins(3); unlock('shot1'); if (sv.shots >= 25) unlock('shot25') } else coins(1) }
     else if (d.type === 'blocked') { coins(REW.blocked); unlock('dome') }
@@ -158,6 +158,8 @@ export default function cityGame({ reduce }) {
   let bookTab = 'earth', stories = null, stWait = null;
   // the crew's stories on the Moon and Mars (worlds/stories.js) come from their own packs, downloaded when the book opens
   const wst = {}, wWait = {};
+  // the actions you can give a passer-by (tap someone in the street): their own tab, counted apart from the events
+  let acts = null, acWait = null;
   function seenEv(w, k) {
     if (!book.mark(w, k)) return;
     const n = book.total(); if (n >= 10) unlock('book10'); if (n >= 50) unlock('book50');
@@ -174,6 +176,12 @@ export default function cityGame({ reduce }) {
       const t = { w, icon: NAMES[w][0], name: NAMES[w][1], list: Object.entries(EVN[w]).map(([k, [i, n]]) => ({ k, n, i, kind: w })) }, l = wst[w];
       if (l) { t.list.push(...l.map(x => ({ k: x.k, n: x.k, i: x.i, kind: w }))); t.vt = l.reduce((a, x) => a + x.v, 0) }
       else if (C.wstories && !wWait[w]) wWait[w] = C.wstories(w).then(l => { wst[w] = l; paintBook() }).catch(() => {});
+      tabs.push(t);
+    }
+    if (C.acts) {
+      const t = { w: 'acts', icon: '👆', name: 'Actions', list: [] };
+      if (acts) { t.list = acts.map(x => ({ k: x.k, n: x.n, i: x.i, kind: x.kind })); t.vt = acts.reduce((a, x) => a + x.v, 0) }
+      else if (!acWait) acWait = C.acts().then(l => { acts = l; paintBook() }).catch(() => {});
       tabs.push(t);
     }
     // the campaigns sit over the list, one bar each, with the world of the next chapter as the only hint
