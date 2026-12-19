@@ -18,7 +18,7 @@ const roles=['Backend Engineer','System Architect','AI Agent Builder','Technolog
 import('./hero-scene.js').then(m=>m.default({$,reduce})).catch(()=>{document.querySelector('.hero').classList.add('no3d');window.__ready=true});
 const cl=v=>Math.min(1,Math.max(0,v));
 let flipSrc=null,flipPend=null,flipAt=0,flipAn=null;// project panel flip (see flipIn)
-// ---- voxel layer (voxel-fx.js, shares the three.js chunk): the intro on the first page of a visit (Intro.astro has the rules), cube shapes behind the sections, the burst on the way to the playground
+// ---- voxel layer (voxel-fx.js, shares the three.js chunk): the intro on the first page of a visit (Intro.astro has the rules), the burst on the way to the playground
 {const ov=$('m3i'),drop=()=>{if(!ov||!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>{ov.remove();document.documentElement.classList.remove('m3i-on')},550)};
  if(reduce)drop();else import('./voxel-fx.js').then(m=>{if(!m.default({reduce}))drop()}).catch(drop)}
 

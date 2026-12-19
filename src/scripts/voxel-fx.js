@@ -1,6 +1,7 @@
 // Voxel layer: one three.js canvas of small cubes, shared by three moments.
 //  - intro: on the first page of a visit, after the boot log, the cubes fly in and spell SADAM, then the camera pushes through them (#m3i)
-//  - scroll: behind the sections the cubes regroup into each section's shape (stack, desk, crates, doc, rocket)
+//  - scroll: (off) the cubes used to regroup into each section's shape behind the sections; the sections now have
+//    their own pixel objects (Pixel.astro), so this layer stays off
 //  - leaving for the playground: the cubes burst out from where you clicked; the playground builds a cube from them while it loads
 // It draws only while cubes move or the page scrolls, stops in hidden tabs, and main.js never loads it under reduced motion.
 import * as THREE from 'three';
@@ -36,9 +37,9 @@ const cache = {}; const shape = k => cache[k] || (cache[k] = SHAPES[k]());
 
 export default function voxelFx({ reduce }) {
  if (reduce) return null;
- const coarse = matchMedia('(pointer:coarse)').matches, mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
- // data saver and very small devices skip the scroll layer (the CSS voxel art stays); the intro and the burst still run there
- const bgOK = !(navigator.connection && navigator.connection.saveData) && !(coarse && (mem <= 2 || cores <= 2));
+ const coarse = matchMedia('(pointer:coarse)').matches;
+ // the scroll layer is off: each section has its own pixel object now. The intro and the burst still run
+ const bgOK = false;
  const canvas = document.createElement('canvas'); canvas.className = 'm3-vx'; canvas.setAttribute('aria-hidden', 'true'); document.body.prepend(canvas);
  let renderer;
  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2, alpha: true, powerPreference: 'low-power' }) } catch { canvas.remove(); return null }
