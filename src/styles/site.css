@@ -912,3 +912,7 @@ html.fx-low .wd .ped.tapd::after{animation:none}@media (prefers-reduced-motion:r
 .dk-b{cursor:pointer}
 .p-empty{margin:18px 0 0;padding:18px 16px;border:1px dashed var(--line);border-radius:10px;font:14px/1.6 var(--mono);color:var(--mu)}.p-empty b{color:var(--tx);font-weight:600;margin:0 8px}
 .p-empty button{font:600 13px var(--mono);color:var(--ac);background:none;border:1px solid var(--line);border-radius:6px;padding:6px 10px;min-height:36px;cursor:pointer}
+/* the handle over the floating scroll object (voxel-fx.js): drag it to spin the object; it sits under the dock,
+   the music pill and the player so it never takes their taps */
+.vx-grab{position:fixed;z-index:57;border-radius:50%;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}.vx-grab.dg{cursor:grabbing}.vx-grab[hidden]{display:none}
+@media print{.vx-grab{display:none}}
