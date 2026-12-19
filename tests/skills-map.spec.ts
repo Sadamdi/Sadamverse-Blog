@@ -1,4 +1,4 @@
-// The Skills section shows the stack as a small system diagram; tapping a part filters the chips, and project cards get their own accent.
+// The Skills section lists the stack as a folder tree; tapping a folder filters the chips, and project cards get their own accent.
 import { test, expect } from '@playwright/test';
 
 test('skills map filters and cards get an accent', async ({ page }) => {
