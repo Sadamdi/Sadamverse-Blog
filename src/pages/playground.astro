@@ -39,7 +39,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .ttl{font:600 15px var(--mono);color:var(--tx)}.ttl b{color:var(--ac);font-weight:600}
 .top .r{margin-left:auto;display:flex;gap:8px}
 .ib{height:38px;min-width:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:600 13px var(--sans);cursor:pointer}
-.ib[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.ib[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}.ib.mood{white-space:nowrap}
 #labels{position:fixed;inset:0;pointer-events:none;z-index:2}
 .lb{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform;font:600 12px var(--mono);padding:5px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--tx);opacity:.82;transition:opacity .25s,background .25s,color .25s;pointer-events:auto;cursor:pointer}
 .lb.near{background:var(--ac);border-color:var(--ac);color:#fff;opacity:1}
@@ -89,7 +89,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 <body class="pg" data-mp-lay="sv-mp-lay-pg">
 <div class="ld" id="ld"><div><p id="ldA">$ cd ./playground</p><p class="mu" id="ldB">building the room…</p><i id="ldI"></i></div></div>
 <header class="top"><a class="back" href="./#playground">← Portfolio</a><span class="ttl">sadamverse <b>/playground</b></span>
-<div class="r"><button class="ib" id="nightBtn" aria-pressed="false" title="Toggle night">🌙</button><button class="ib" id="sndBtn" aria-pressed="true" title="Footstep sound (same setting as the city)">🔊</button><button class="ib" id="helpBtn" title="Controls">?</button></div></header>
+<div class="r"><button class="ib mood" id="nightBtn" type="button" title="Room mood: Auto follows your clock (dark 18:00 to 06:00), or pick Light or Dark">🕒 Auto</button><button class="ib" id="sndBtn" aria-pressed="true" title="Footstep sound (same setting as the city)">🔊</button><button class="ib" id="helpBtn" title="Controls">?</button></div></header>
 <canvas id="c" tabindex="0" aria-label="3D room. Use the buttons at the bottom to visit each corner."></canvas>
 <div id="labels"></div>
 <button class="prompt" id="prompt" type="button"><kbd>E</kbd><span id="promptTxt"></span></button>
@@ -408,13 +408,21 @@ $('cardX').onclick=close;
 
 // ---------- day / night
 let night=false;const fairyOn=new THREE.Color(0xffd27a),fairyOff=new THREE.Color(0x5c5040);
-function setNight(on){night=on;document.body.classList.toggle('night',on);$('nightBtn').setAttribute('aria-pressed',on);$('nightBtn').textContent=on?'☀️':'🌙';
+function setNight(on){night=on;document.body.classList.toggle('night',on);
  S.background=new THREE.Color(on?0x0d1117:0xf3efe6);hemi.color.set(on?0x8fa6d8:0xfff4e0);hemi.groundColor.set(on?0x1a1410:0x8a6f55);hemi.intensity=on?.75:1.2;fill.intensity=on?7:0;
  sun.intensity=on?0:2.2;windowLight.intensity=on?6:0;windowLight.color.set(on?0x8fb3ff:0xbfe3ff);skyM.color.set(on?0x0f1d3a:0xbfe3ff);stars.visible=moon.visible=on;
  lampL.intensity=on?9:0;lampBulb.material.color.set(on?0xffe4a8:0xb5aa94);kbGlow.material.opacity=on?.5:.15;pcL.intensity=on?4:1;
  fairy.forEach(f=>f.material.color.copy(on?fairyOn:fairyOff));R.shadowMap.needsUpdate=true}
-$('nightBtn').onclick=()=>setNight(!night);
-const hr=new Date().getHours();setNight(hr>=18||hr<6);
+// mood: auto (default, follows the visitor's clock), light or dark; saved in localStorage 'pg-mood'
+const MOODS=['auto','light','dark'],MOOD_TXT={auto:'🕒 Auto',light:'☀️ Light',dark:'🌙 Dark'},MOOD_SAY={auto:'follows your clock, dark from 18:00 to 06:00',light:'always light',dark:'always dark'};
+const clockNight=()=>{const h=new Date().getHours();return h>=18||h<6};
+let mood=(()=>{try{const m=localStorage.getItem('pg-mood');return MOODS.includes(m)?m:'auto'}catch{return 'auto'}})(),autoWas=null;
+function paintMood(){const b=$('nightBtn');b.textContent=MOOD_TXT[mood];b.setAttribute('aria-label','Room mood: '+mood+', '+MOOD_SAY[mood]+'. Press to change.');b.dataset.mood=mood}
+function applyMood(){if(mood==='auto'){autoWas=clockNight();setNight(autoWas)}else setNight(mood==='dark');paintMood()}
+$('nightBtn').onclick=()=>{mood=MOODS[(MOODS.indexOf(mood)+1)%MOODS.length];try{localStorage.setItem('pg-mood',mood)}catch{}applyMood()};
+applyMood();
+// in auto mode, switch when the clock crosses 18:00 or 06:00 (a manual toggle on the bed or the lamp card stays until then)
+setInterval(()=>{if(mood!=='auto')return;const n=clockNight();if(n!==autoWas){autoWas=n;setNight(n)}},60000);
 
 // ---------- help
 const help=$('help');if(!localStorage.getItem('pg-help')){help.hidden=false}
