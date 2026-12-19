@@ -2,23 +2,23 @@
 // laptop runs fewer events at once, with fewer people and sparks, and the city never drops below a smooth frame rate.
 //
 // Eight levels, picked with the graphics slider (saved in localStorage 'sv-saver' as '1'…'8', or 'auto'):
-//   active  events the city runs on its own at once      every  seconds between two new ones
-//   crowd   gathering events that may share the plaza    same   stories of one kind that may run together
-// Places that only fit one scene (launch pad, railway, spaceport, sky) stay one at a time on every level.
-// Level 1 is the power saver (no blur, shadows or parallax), 2 is what phones get, 3 what computers get.
+//   fps     frame cap of the walking loop on the Moon and Mars     fx      sparks, stars, footprints (multiplier)
+//   active  events the city runs on its own at once              every   seconds between two new ones
+//   people  how many can be on the street                        els     scene objects allowed
+// No two events ever share a place, on any level. Level 1 is the power saver (no blur, shadows or parallax), 2 is what phones get, 3 what computers get.
 // Auto takes 1 on a device with 2 GB of memory or less, on a phone with 4 GB or less or 4 cores or less, with reduced
 // motion on, or when the frames measured while the city is on screen average more than 25 ms over two seconds.
 const KEY = 'sv-saver';
-const L = (name, fps, active, every, crowd, same, fx, people, els) => ({ name, fps, active, every, crowd, same, fx, people, els });
+const L = (name, fps, active, every, fx, people, els) => ({ name, fps, active, every, fx, people, els });
 export const LEVELS = [
-  L('safest', 30, 1, 12, 1, 1, .25, 20, 30),
-  L('phone', 30, 2, 12, 1, 1, .6, 36, 60),
-  L('normal', 60, 3, 12, 1, 1, 1, 64, 120),
-  L('lively', 60, 5, 7, 2, 2, 1.1, 80, 150),
-  L('busy', 60, 9, 4, 3, 2, 1.25, 110, 180),
-  L('packed', 60, 15, 2, 4, 3, 1.4, 150, 220),
-  L('wild', 60, 25, 1, 5, 4, 1.6, 200, 260),
-  L('max', 60, 40, .5, 8, 7, 1.8, 260, 320),
+  L('safest', 24, 1, 12, .25, 20, 30),
+  L('phone', 30, 2, 12, .6, 36, 60),
+  L('normal', 60, 3, 12, 1, 64, 120),
+  L('lively', 60, 4, 8, 1.1, 80, 150),
+  L('busy', 60, 5, 6, 1.25, 110, 180),
+  L('packed', 60, 6, 5, 1.4, 150, 220),
+  L('wild', 60, 8, 4, 1.6, 200, 260),
+  L('max', 60, 10, 3, 1.8, 260, 320),
 ];
 const subs = new Set();
 let slow = false, measuring = false;
@@ -39,7 +39,7 @@ export function level() {
 }
 export function tier() { const n = level(); return n === 1 ? 'low' : n === 2 ? 'hp' : 'pc' }
 export const lim = () => LEVELS[level() - 1];
-export const label = () => { const n = level(), l = LEVELS[n - 1]; return `${n}/${LEVELS.length} ${l.name} · up to ${l.active} event${l.active > 1 ? 's' : ''} at once${mode() === 'auto' ? ' · auto' : ''}` };
+export const label = () => { const n = level(), l = LEVELS[n - 1]; return `${n}/${LEVELS.length} ${l.name} · up to ${l.active} event${l.active > 1 ? 's' : ''} at once · ${l.fps} fps${mode() === 'auto' ? ' · auto' : ''}` };
 export function set(m) { try { localStorage.setItem(KEY, m) } catch {} paint() }
 export function on(fn) { subs.add(fn); return () => subs.delete(fn) }
 let last = '';

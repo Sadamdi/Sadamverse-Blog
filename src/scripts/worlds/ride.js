@@ -25,10 +25,12 @@ function klak() {
   g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .14); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .16);
 }
 
+import { lim as perfLim } from '../events/perf.js';
+
 // the stars outside: drawn once on a canvas a bit larger than the window, then moved with transforms
 function stars(cv) {
   const w = cv.width = Math.round(cv.parentNode.clientWidth * 1.3), h = cv.height = Math.round(cv.parentNode.clientHeight * 1.3), x = cv.getContext('2d');
-  const n = Math.round(w * h / (innerWidth < 860 ? 2600 : 1600));
+  const n = Math.round(w * h / (innerWidth < 860 ? 2600 : 1600) * perfLim().fx);
   for (let i = 0; i < n; i++) { const r = Math.random(); x.fillStyle = r > .92 ? '#fde68a' : r > .84 ? '#bfdbfe' : '#f8fafc'; x.globalAlpha = .35 + Math.random() * .65; x.fillRect(Math.random() * w, Math.random() * h, r > .96 ? 2 : 1, r > .96 ? 2 : 1) }
 }
 
