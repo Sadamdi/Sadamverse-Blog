@@ -27,9 +27,9 @@ test('event book and power saver', async ({ page }) => {
   await page.locator('[data-eb=acts]').click();
   await expect(page.locator('[data-eb=acts] small')).toHaveText(/^0\/1\d\d$/);
   await page.locator('[data-a=gfx]').click();
-  await page.locator('[data-fx=on]').click();
+  await page.locator('[data-fxr]').fill('1');
   await expect(page.locator('html')).toHaveClass(/fx-low/);
-  await page.locator('[data-fx=off]').click();
+  await page.locator('[data-fxr]').fill('8');
   await expect(page.locator('html')).not.toHaveClass(/fx-low/);
   await page.locator('[data-fx=auto]').click();
 });

@@ -60,8 +60,9 @@ The server rack in the footer grows into a small city: 11 stages, from one rack 
   - Weights live in `WEIGHT`.
   - An event that ran in the last 6 rolls gets ×0.15; one that has never run gets ×2.5.
   - Names starting with `cheat:` only appear in the ⚙ menu.
-  - The ⚙ "run" button queues an event if a scene is still busy.
-- **Running together:** `runEv(e)` claims a tag from `TAG(name)`: `pad`, `mrt`, `sky`, `crowd`, or a tag of its own. Up to 3 events run at once, and never two with the same tag (`canRun`). The ⚙ queue waits only for a clashing tag.
+  - The ⚙ "run" button queues an event if its place is busy.
+  - The ⚙ stage jump stops what is playing: every wait goes through `sleep()`, and `stopScenes()` rejects the pending ones so `finally` blocks tidy up. Use `sleep()` for waits inside a scene, and reset any new "busy" flag in a `finally`.
+- **Running together:** `runEv(e)` claims a tag from `TAG(name)`: `pad`, `mrt`, `sky`, `crowd`, or a tag of its own. How many events run at once comes from the graphics level (`LEVELS` in `src/scripts/events/perf.js`: 8 levels, 1 to 40 events, one every 12 s down to 0.5 s). Places that fit one scene stay at one per tag; crowd events and stories of one kind may share on higher levels (`capOf`). A visitor's own pick (⚙ run, tapping a passer-by) skips the level's limit and, when its place is taken, queues ahead of the scheduler.
 - **Interception:** everything that flies at the city goes through `threat(el, to, {hp, ms, nodome})`: shots (`zap`), meteors and their fragments, falling satellites, rogue ISS modules, the mothership's charge shot. `guard()` fires the next cooled-down gun each tick. The dome stops a threat when it crosses `domeY`. `anyTarget({orbit})` can pick buildings, Aegis, shield generators and (in orbit) Sentinels.
 - **War:** `invasion()` downs saucers and the mothership through `fallShip()`, then `groundBattle(points)`: aliens roam, then the army arrives (infantry, `TANK`, `JET` strafing runs). Civilian deaths are capped, and a crane clears the wrecks afterwards.
 - **Space:**
