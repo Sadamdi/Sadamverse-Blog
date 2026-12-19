@@ -18,7 +18,7 @@ const roles=['Backend Engineer','System Architect','AI Agent Builder','Technolog
 import('./hero-scene.js').then(m=>m.default({$,reduce})).catch(()=>{document.querySelector('.hero').classList.add('no3d');window.__ready=true});
 const cl=v=>Math.min(1,Math.max(0,v));
 let flipSrc=null,flipPend=null,flipAt=0,flipAn=null;// project panel flip (see flipIn)
-// ---- voxel layer (voxel-fx.js, shares the three.js chunk): the intro on the first page of a visit (Intro.astro has the rules), the burst on the way to the playground
+// ---- voxel layer (voxel-fx.js, shares the three.js chunk): the intro on the first page of a visit (Intro.astro has the rules), the object that follows the scroll, the burst on the way to the playground
 {const ov=$('m3i'),drop=()=>{if(!ov||!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>{ov.remove();document.documentElement.classList.remove('m3i-on')},550)};
  if(reduce)drop();else import('./voxel-fx.js').then(m=>{if(!m.default({reduce}))drop()}).catch(drop)}
 
@@ -151,7 +151,10 @@ if(!reduce){const sd=CSS.supports('animation-timeline','view()'),cio=sd?null:win
  grid.querySelectorAll('.card').forEach((c,i)=>{c.style.setProperty('--ry',(i%3-1)*-18+'deg');if(sd){c.style.setProperty('--r0',(i%3)*12+'%');c.style.setProperty('--r1',(i%3)*12+70+'%')}else{c.classList.add('pre');c.style.setProperty('--d',(i%3)*90+'ms');cio.observe(c)}})}
 let f='all',q='';const cnt=$('count');
 function apply(){let n=0;grid.querySelectorAll('.card').forEach(c=>{const p=P[c.dataset.i];const hay=(p.name+' '+p.desc+' '+p.langs.join(' ')+' '+(p.fe||'')+' '+(p.be||'')+' '+(p.topics||[]).join(' ')).toLowerCase();
- const ok=(f==='all'||p.cat.split(' ').includes(f))&&(!q||hay.includes(q));c.classList.toggle('hide',!ok);n+=ok});cnt.textContent=`${n} of ${P.length} projects`}
+ const ok=(f==='all'||p.cat.split(' ').includes(f))&&(!q||hay.includes(q));c.classList.toggle('hide',!ok);n+=ok});cnt.textContent=`${n} of ${P.length} projects`;
+ // nothing matches: say so where the cards were, with a way back to the full list
+ let em=$('pEmpty');if(n){em?.remove();return}if(!em){em=document.createElement('p');em.id='pEmpty';em.className='p-empty';grid.after(em)}
+ em.innerHTML=`$ grep "${esc(q||f)}" ~/projects <b>no match</b> <button type="button">show all 18</button>`.replace('18',P.length);em.querySelector('button').onclick=()=>{q='';f='all';$('q').value='';document.querySelectorAll('#more .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'));apply();$('q').focus()}}
 document.querySelectorAll('#more .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#more .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));f=b.dataset.f;apply()});
 $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();apply()};apply();
 
