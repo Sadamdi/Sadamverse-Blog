@@ -1,7 +1,8 @@
 // Voxel layer: one three.js canvas of small cubes, shared by three moments.
 //  - intro: on the first page of a visit, after the boot log, the cubes fly in and spell SADAM, then the camera pushes through them (#m3i)
 //  - scroll: the cubes regroup into each section's object while you scroll: the same objects as the pixel sprites
-//    in the sections (Pixel.astro), built from cubes in the same palette and seen from one fixed isometric angle
+//    in the sections (Pixel.astro), built from cubes in the same palette. The object turns as the page scrolls, and
+//    a drag on it (mouse or finger) spins it any way you like, all the way round, with a little momentum
 //  - leaving for the playground: the cubes burst out from where you clicked; the playground builds a cube from them while it loads
 // It draws only while cubes move or the page scrolls, stops in hidden tabs, and main.js never loads it under reduced motion.
 import * as THREE from 'three';
@@ -81,6 +82,10 @@ export default function voxelFx({ reduce }) {
  const size = () => { vw = innerWidth; vh = innerHeight; renderer.setSize(vw, vh, false); cam.aspect = vw / vh; cam.updateProjectionMatrix(); visH = 2 * 60 * Math.tan(THREE.MathUtils.degToRad(17.5)); visW = visH * cam.aspect; place(); kick() };
  const narrow = () => vw <= 860;
  let key = null, prog = 0, lean = 0;
+ // hand spin: uy/ux are the turns added by dragging, vy/vx their speed after the finger lets go (radians per second)
+ let uy = 0, ux = 0, vy = 0, vx = 0, drag = false;
+ // the object sits under a fixed canvas that lets clicks through, so a small handle over it takes the drag
+ const grab = document.createElement('div'); grab.className = 'vx-grab'; grab.setAttribute('aria-hidden', 'true'); grab.hidden = true; document.body.appendChild(grab);
  // the shape stands in the free margin beside the content on wide screens. Without a margin (phones, narrow windows)
  // the same figure peeks in at the bottom-right corner when a new section arrives, then fades out (see pick)
  const wide = () => (vw - Math.min(1200, vw - 48)) / 2 >= 150;
@@ -91,10 +96,12 @@ export default function voxelFx({ reduce }) {
   if (wide()) { px = Math.min(210, gut * .72); cx = vw - gut / 2; cy = Math.max(84 + px * .75, vh * .6 - (key === 'rocket' ? prog * vh * .8 : 0)) }
   else { px = narrow() ? 70 : 96; cx = vw - px * .72 - 12; cy = vh - px * .8 - (narrow() ? 20 : 28) }
   group.visible = true;
-  group.scale.setScalar(px * k / 14); group.position.set((cx - vw / 2) * k, (vh / 2 - cy) * k, 0) }
- // one fixed isometric view for every object (the scroll only tilts it a little), like the pixel sprites' three-quarter view
+  group.scale.setScalar(px * k / 14); group.position.set((cx - vw / 2) * k, (vh / 2 - cy) * k, 0);
+  const on = canvas.classList.contains('on') && mode === 'bg'; if (grab.hidden === on) grab.hidden = !on;
+  if (on) { const g = px * 1.25; grab.style.cssText = `left:${cx - g / 2}px;top:${cy - g / 2}px;width:${g}px;height:${g}px` } }
+ // every object starts from the pixel sprites' three-quarter view; the scroll and the hand turn it from there
  const ISO_X = .52, ISO_Y = -.72;
- const setMode = m => { mode = m; group.visible = true; canvas.classList.toggle('top', m === 'top'); if (m === 'bg') { group.rotation.set(ISO_X, ISO_Y, 0); place() } };
+ const setMode = m => { mode = m; group.visible = true; canvas.classList.toggle('top', m === 'top'); if (m === 'top') grab.hidden = true; if (m === 'bg') { group.rotation.set(ISO_X, ISO_Y, 0); place() } };
 
  // ---- frame loop: runs only while something moves
  let running = false, last = 0, moving = true, until = 0, onFrame = null;
@@ -109,7 +116,9 @@ export default function voxelFx({ reduce }) {
    q.setFromAxisAngle(AX[i], Math.min(dist, 40) * .12); v3.set(P[o], P[o + 1], P[o + 2]); sc.setScalar(Math.max(S[i], 0)); m4.compose(v3, q, sc); mesh.setMatrixAt(i, m4) }
   mesh.instanceMatrix.needsUpdate = true;
   if (onFrame) onFrame(now, dt);
-  if (mode === 'bg') { lean += (0 - lean) * (1 - Math.exp(-dt * 4)); group.rotation.y = ISO_Y + lean * .4; group.rotation.x = ISO_X + lean * .3; place() }
+  if (mode === 'bg') { lean += (0 - lean) * (1 - Math.exp(-dt * 4));
+   if (!drag && (Math.abs(vy) + Math.abs(vx)) > .02) { uy += vy * dt; ux += vx * dt; const f = Math.exp(-dt * 2.2); vy *= f; vx *= f; moving = true }
+   group.rotation.y = ISO_Y + scrollY * .0022 + uy + (key === 'rocket' ? prog * 2 : 0); group.rotation.x = ISO_X + lean + ux; place() }
   renderer.render(scene, cam);
   if (moving || onFrame || nowMs < until) requestAnimationFrame(frame); else running = false }
  addEventListener('resize', size); size();
@@ -138,6 +147,19 @@ export default function voxelFx({ reduce }) {
    if (!wide() && overText()) { clearTimeout(peekT); canvas.classList.remove('on'); kick(700); return } const dy = scrollY - ly; ly = scrollY; lean = Math.max(-.25, Math.min(.25, lean + dy * .0015));
    if (key === 'rocket') { const pg = document.getElementById('playground'), r = pg && pg.getBoundingClientRect(); prog = active === 'playground' && r ? Math.min(1, Math.max(0, (vh * .5 - r.top) / r.height)) : 0 }
    kick(250) }, { passive: true }) }
+
+ // ---- hand spin: drag the object to turn it round any axis; it keeps turning a moment after you let go
+ if (bgOK) {
+  let lx = 0, lyp = 0, lt = 0;
+  grab.addEventListener('pointerdown', e => { if (mode !== 'bg') return; drag = true; vy = vx = 0; lx = e.clientX; lyp = e.clientY; lt = performance.now(); clearTimeout(peekT); grab.classList.add('dg'); try { grab.setPointerCapture(e.pointerId) } catch {} e.preventDefault(); kick() });
+  grab.addEventListener('pointermove', e => { if (!drag) return; const now = performance.now(), dt = Math.max(8, now - lt) / 1000, dx = (e.clientX - lx) * .014, dy = (e.clientY - lyp) * .014;
+   uy += dx; ux += dy; vy = vy * .5 + dx / dt * .5; vx = vx * .5 + dy / dt * .5; lx = e.clientX; lyp = e.clientY; lt = now; kick(120) });
+  const up = () => { if (!drag) return; drag = false; grab.classList.remove('dg'); if (performance.now() - lt > 90) vy = vx = 0;
+   vy = Math.max(-14, Math.min(14, vy)); vx = Math.max(-14, Math.min(14, vx)); kick(300);
+   // phones: the figure in the corner goes away a little after the hand lets go, like after a section change
+   if (!wide()) { clearTimeout(peekT); peekT = setTimeout(() => { if (mode === 'bg') { canvas.classList.remove('on'); kick(700) } }, 2600) } };
+  grab.addEventListener('pointerup', up); grab.addEventListener('pointercancel', up); grab.addEventListener('lostpointercapture', up);
+ }
 
  // ---- intro: the boot log (Intro.astro) types first, then SADAM in cubes, then the camera flies through the letters into the page
  function runIntro() {
