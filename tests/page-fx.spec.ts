@@ -1,4 +1,4 @@
-// Page extras: navbar marker, Resume as a rail line with stations, stats odometer and voxel chart, playground preview.
+// Page extras: navbar marker, Resume as a rail line with stations, stats odometer, playground preview.
 import { test, expect } from '@playwright/test';
 
 test('page extras load after first paint', async ({ page }) => {
@@ -16,7 +16,7 @@ test('page extras load after first paint', async ({ page }) => {
   await page.evaluate(() => document.querySelector('.term')!.scrollIntoView({ block: 'center' }));
   await expect(page.locator('.term')).toHaveClass(/on/, { timeout: 10_000 });
   await expect(page.locator('.term .odo')).toHaveCount(5);
-  expect(await page.locator('.tvx .cb').count()).toBeGreaterThan(5);
+  await expect(page.locator('.tvx')).toHaveCount(0);
   // the odometer follows the real number once the count finishes
   await expect.poll(() => page.evaluate(() => {
     const n = document.querySelector('.term .num[data-n]') as HTMLElement, o = n.nextElementSibling as HTMLElement;
