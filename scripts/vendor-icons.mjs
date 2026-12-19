@@ -55,7 +55,7 @@ const ICONS = {
   nextjs: dev('nextjs/nextjs-original.svg'), pinia: brand('pinia'), astro: v11('astro'), leaflet: v11('leaflet'),
   scikitlearn: dev('scikitlearn/scikitlearn-original.svg'), huggingface: brand('huggingface'), opencv: dev('opencv/opencv-original.svg'),
   pm2: v11('pm2'), prometheus: dev('prometheus/prometheus-original.svg'), tailscale: v11('tailscale'), cisco: v11('cisco'),
-  railway: brand('railway'), jetbrains: dev('jetbrains/jetbrains-original.svg'), arduino: dev('arduino/arduino-original.svg'),
+  railway: brand('railway'), googlecloud: dev('googlecloud/googlecloud-original.svg'), jetbrains: dev('jetbrains/jetbrains-original.svg'), arduino: dev('arduino/arduino-original.svg'),
   // flowgorithm.webp and nmap.webp come from the projects' own sites, lightgbm.svg from the LightGBM repo
   // the hero's social row (single colour, used as CSS masks)
   'social-github': v11('github'), 'social-linkedin': v11('linkedin'),
