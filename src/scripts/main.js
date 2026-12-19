@@ -43,24 +43,25 @@ if(location.protocol.startsWith('http')&&!/localhost|127\.0/.test(location.hostn
 
 // ---- skills: grayscale logos drifting left, hover eases to a stop and shows colour + name (old site behaviour)
 // logos are copied into src/assets/icons by scripts/vendor-icons.mjs and bundled, so nothing loads from a CDN
-const IC=import.meta.glob('../assets/icons/*.{svg,webp}',{eager:true,query:'?url',import:'default'}),I=f=>IC['../assets/icons/'+f];
+// the logos arrive in their own chunk; the stream starts when it does
+let IC=null;const I=f=>f,icon=f=>IC['../assets/icons/'+f];
 const SK=[
  ['Go',I('go.svg'),'lang'],['TypeScript',I('typescript.svg'),'lang'],['JavaScript',I('javascript.svg'),'lang'],
  ['Python',I('python.svg'),'lang'],['Dart',I('dart.svg'),'lang'],['Java',I('java.svg'),'lang'],['PHP',I('php.svg'),'lang'],
- ['C#',I('csharp.svg'),'lang'],['C++',I('cplusplus.svg'),'lang'],['HTML',I('html5.svg'),'lang'],['CSS',I('css3.svg'),'lang'],
+ ['C#',I('csharp.svg'),'lang'],['C++',I('cplusplus.svg'),'lang'],['HTML',I('html5.svg'),'lang'],['CSS',I('css3.svg'),'lang'],['Rust',I('rust.svg'),'lang'],['SQL',null,'lang'],['Bash',I('bash.svg'),'lang'],
  ['Node.js',I('nodejs.svg'),'be'],['Express',I('express.svg'),'be'],['Fiber',I('fiber.svg'),'be'],['NestJS',I('nestjs.svg'),'be'],
  ['FastAPI',I('fastapi.svg'),'be'],['Prisma',I('prisma.svg'),'be'],['Socket.IO',I('socketio.svg'),'be'],['Swagger / OpenAPI',I('swagger.svg'),'be'],
- ['JWT',I('jwt.svg'),'be'],['Zod',I('zod.svg'),'be'],['Vitest',I('vitest.svg'),'be'],['Jest',I('jest.svg'),'be'],
+ ['JWT',I('jwt.svg'),'be'],['Zod',I('zod.svg'),'be'],['Vitest',I('vitest.svg'),'be'],['Jest',I('jest.svg'),'be'],['Playwright',I('playwright.svg'),'be'],['Hono',I('hono.svg'),'be'],['Elysia',null,'be'],['Chi',null,'be'],['GORM',null,'be'],['Mongoose',I('mongoose.svg'),'be'],['Drizzle',I('drizzle.svg'),'be'],
  ['PostgreSQL',I('postgresql.svg'),'data'],['PostGIS',null,'data'],['MongoDB',I('mongodb.svg'),'data'],['Redis',I('redis.svg'),'data'],
- ['MySQL',I('mysql.svg'),'data'],['SQLite',I('sqlite.svg'),'data'],['MinIO',I('minio.svg'),'data'],['Firebase',I('firebase.svg'),'data'],
- ['React',I('react.svg'),'fe'],['Vite',I('vite.svg'),'fe'],['Tailwind CSS',I('tailwindcss.svg'),'fe'],['three.js',I('threejs.svg'),'fe'],['Flutter',I('flutter.svg'),'fe'],
- ['Gemini',I('gemini.svg'),'ai'],['OpenAI',I('openai.svg'),'ai'],['MCP',I('mcp.svg'),'ai'],['PyTorch',I('pytorch.svg'),'ai'],
+ ['MySQL',I('mysql.svg'),'data'],['SQLite',I('sqlite.svg'),'data'],['MinIO',I('minio.svg'),'data'],['Firebase',I('firebase.svg'),'data'],['Supabase',I('supabase.svg'),'data'],['pgvector',null,'data'],['Amazon S3',I('aws.svg'),'data'],
+ ['React',I('react.svg'),'fe'],['Vite',I('vite.svg'),'fe'],['Tailwind CSS',I('tailwindcss.svg'),'fe'],['three.js',I('threejs.svg'),'fe'],['Flutter',I('flutter.svg'),'fe'],['Vue',I('vue.svg'),'fe'],['Next.js',I('nextjs.svg'),'fe'],['Pinia',I('pinia.svg'),'fe'],['Astro',I('astro.svg'),'fe'],['Leaflet',I('leaflet.svg'),'fe'],['Riverpod',null,'fe'],['TanStack Query',I('tanstackquery.svg'),'fe'],['Zustand',I('zustand.svg'),'fe'],['MapLibre',I('maplibre.svg'),'fe'],
+ ['Gemini',I('gemini.svg'),'ai'],['OpenAI',I('openai.svg'),'ai'],['MCP',I('mcp.svg'),'ai'],['PyTorch',I('pytorch.svg'),'ai'],['LightGBM',I('lightgbm.svg'),'ai'],['scikit-learn',I('scikitlearn.svg'),'ai'],['Hugging Face',I('huggingface.svg'),'ai'],['OpenCV',I('opencv.svg'),'ai'],['ML Kit',null,'ai'],
  ['Docker',I('docker.svg'),'ops'],['Nginx',I('nginx.svg'),'ops'],['Linux',I('linux.svg'),'ops'],['GitHub Actions',I('githubactions.svg'),'ops'],
- ['Cloudflare',I('cloudflare.svg'),'ops'],['Vercel',I('vercel.svg'),'ops'],
- ['Git',I('git.svg'),'tools'],['GitHub',I('github.svg'),'tools'],['VS Code',I('vscode.svg'),'tools'],['Cursor',I('cursor.svg'),'tools'],['Claude Code',I('claude.svg'),'tools'],
- ['Android Studio',I('androidstudio.svg'),'tools'],['Postman',I('postman.svg'),'tools'],['Figma',I('figma.svg'),'tools'],['pnpm',I('pnpm.svg'),'tools'],
+ ['Cloudflare',I('cloudflare.svg'),'ops'],['Vercel',I('vercel.svg'),'ops'],['PM2',I('pm2.svg'),'ops'],['Prometheus',I('prometheus.svg'),'ops'],['Tailscale',I('tailscale.svg'),'ops'],['Cisco',I('cisco.svg'),'ops'],['Nmap',I('nmap.webp'),'ops'],['Glitch',I('glitch.svg'),'ops'],
+ ['Git',I('git.svg'),'tools'],['GitHub',I('github.svg'),'tools'],['VS Code',I('vscode.svg'),'tools'],['Cursor',I('cursor.svg'),'tools'],['Claude Code',I('claude.svg'),'tools'],['Codex',I('openai.svg'),'tools'],['JetBrains',I('jetbrains.svg'),'tools'],['Arduino',I('arduino.svg'),'tools'],
+ ['Android Studio',I('androidstudio.svg'),'tools'],['Postman',I('postman.svg'),'tools'],['Figma',I('figma.svg'),'tools'],['pnpm',I('pnpm.svg'),'tools'],['Storybook',I('storybook.svg'),'tools'],
  ['Project IDX',I('project-idx.webp'),'tools'],['NetBeans',I('netbeans.svg'),'tools'],['Replit',I('replit.svg'),'tools'],
- ['Termux',I('termux.webp'),'tools'],['Flowgorithm',null,'tools']];
+ ['Termux',I('termux.webp'),'tools'],['Flowgorithm',I('flowgorithm.webp'),'tools']];
 const SKC=[['all','All'],['lang','Languages'],['be','Backend & APIs'],['data','Databases & storage'],['fe','Frontend & mobile'],['ai','AI'],['ops','DevOps & cloud'],['tools','Tools']];
 const skb=$('skb'),skf=$('skf');let skEls=[],skW=0,spd=1,tsp=1,sf='all',hover=false;const GAP=104;
 skf.innerHTML=SKC.map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${k==='all'}">${n}</button>`).join('');
@@ -69,12 +70,12 @@ const ini=n=>n.replace(/[^A-Za-z0-9 ]/g,'').split(' ').map(w=>w[0]).join('').sli
 // a stream, not a rebuild: tiles spawn at the right edge, drift left and are dropped once off the left edge.
 // switching category only swaps the queue, so the old tiles finish their trip (a bit faster) while the new ones follow in.
 const skList=()=>sf==='all'?SK:SK.filter(s=>s[2]===sf);let skQ=skList(),skI=0,skBoost=0;
-const skImg={};SK.forEach(([n,src])=>{if(src){const i=new Image();i.src=src;skImg[n]=i}});
+const skImg={};import('./icons.js').then(m=>{IC=m.default;SK.forEach(([n,f])=>{if(f){const i=new Image();i.src=icon(f);skImg[n]=i}});skFill()});
 function skMake(x){const [n,src]=skQ[skI++%skQ.length];const d=document.createElement('div');d.className='sk';
- d.innerHTML=`<div class="tile">${src?`<img src="${src}" alt="">`:`<b class="ini">${ini(n)}</b>`}</div><span>${n}</span>`;
+ d.innerHTML=`<div class="tile">${src?`<img src="${icon(src)}" alt="">`:`<b class="ini">${ini(n)}</b>`}</div><span>${n}</span>`;
  const im=d.querySelector('img');if(im)im.onerror=()=>{im.replaceWith(Object.assign(document.createElement('b'),{className:'ini',textContent:ini(n)}))};
  d.title=n;d._x=x;d.style.left='0';d.style.opacity='0';d.style.transform=`translate3d(${x}px,0,0)`;d.style.willChange='transform,opacity';skb.appendChild(d);skEls.push(d);return d}
-function skFill(){const W=skb.clientWidth;let r=skEls.length?skEls[skEls.length-1]._x:-GAP+24;while(r<W+GAP){r+=GAP;skMake(r)}}
+function skFill(){if(!IC)return;const W=skb.clientWidth;let r=skEls.length?skEls[skEls.length-1]._x:-GAP+24;while(r<W+GAP){r+=GAP;skMake(r)}}
 skf.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;skf.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));if(sf===b.dataset.k)return;sf=b.dataset.k;skQ=skList();skI=0;{const W=skb.clientWidth;skEls=skEls.filter(d=>{if(d._x>W-30){d.remove();return false}d.classList.add('old');return true})}};
 $('sksp').onchange=e=>{tsp=spd=+e.target.value};
 // hovering anywhere on the track eases it to a stop; leaving eases it back (frame-rate independent)
