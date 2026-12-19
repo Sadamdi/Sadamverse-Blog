@@ -820,7 +820,7 @@ html.fx-low .hero[data-sky$=rain]::after,html.fx-low[data-sky$=rain] .contact::a
 @media (prefers-reduced-motion:reduce){.hero[data-sky$=rain]::after,html[data-sky$=rain] .contact::after{animation:none}.hero h1.m3land{animation:none}}
 
 /* ---- Skills as a system diagram (sections-fx.js): parts of the stack, packets flowing between them, tap a part to filter the logos */
-.smap{margin:8px 0 6px;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:10px}
+.smap{margin:8px 0 40px;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:10px}
 .smap svg{display:block;width:100%;height:auto;overflow:visible}
 .smap .se{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:6 6}
 .smap.live .se{animation:smDash 1.2s linear infinite}@keyframes smDash{to{stroke-dashoffset:-12}}
@@ -829,7 +829,6 @@ html.fx-low .hero[data-sky$=rain]::after,html.fx-low[data-sky$=rain] .contact::a
 .smap .sn:hover rect,.smap .sn:focus-visible rect{stroke:var(--ac)}
 .smap .sn.on rect{stroke:var(--ac);stroke-width:2.5;fill:rgba(45,212,191,.12)}
 .smap .sn-t{font:600 16px var(--mono);fill:var(--tx)}.smap .sn-s{font:12px var(--mono);fill:var(--mu)}.smap .sn-c{font:700 14px var(--mono);fill:var(--ac)}
-.smap-out{min-height:1.4em;margin:0 0 10px;font:13px var(--mono);color:var(--mu)}
 /* ---- project cards as small windows: accent colour per project, the screenshot drifts while on screen (mouse devices) */
 #grid .card,#work .work{--acc:var(--ac)}
 #grid .card .shot,#work .work .vis{box-shadow:inset 0 3px 0 var(--acc)}
