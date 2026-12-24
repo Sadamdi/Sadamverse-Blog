@@ -20,7 +20,9 @@ const cl=v=>Math.min(1,Math.max(0,v));
 let flipSrc=null,flipPend=null,flipAt=0,flipAn=null;// project panel flip (see flipIn)
 // ---- voxel layer (voxel-fx.js, shares the three.js chunk): the intro on the first page of a visit (Intro.astro has the rules), the object that follows the scroll, the burst on the way to the playground
 {const ov=$('m3i'),drop=()=>{if(!ov||!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>{ov.remove();document.documentElement.classList.remove('m3i-on')},550)};
- if(reduce)drop();else import('./voxel-fx.js').then(m=>{if(!m.default({reduce}))drop()}).catch(drop)}
+ // a weak device, or graphics level 1, never downloads the cubes (events/perf.js); the boot log types out and the page opens, or a tap opens it sooner
+ const plain=()=>{const s=window.__m3shown;if(!ov||!ov.isConnected||!s)return drop();s(()=>{setTimeout(drop,Math.max(0,(window.__m3at||performance.now())+(window.__m3boot||0)-performance.now()));['pointerdown','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,drop,{once:true,passive:true}))})};
+ if(reduce)drop();else import('./events/perf.js').then(p=>p.lite()?plain():import('./voxel-fx.js').then(m=>{if(!m.default({reduce}))drop()})).catch(drop)}
 
 // ---- nav: the link of the section in view is marked, like the dock on phones
 {const links=[...document.querySelectorAll('nav ul a[href^="#"]')],io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
@@ -44,7 +46,7 @@ if(location.protocol.startsWith('http')&&!/localhost|127\.0/.test(location.hostn
 // ---- skills: grayscale logos drifting left, hover eases to a stop and shows colour + name (old site behaviour)
 // logos are copied into src/assets/icons by scripts/vendor-icons.mjs and bundled, so nothing loads from a CDN
 // the logos arrive in their own chunk; the stream starts when it does
-let IC=null;const I=f=>f,icon=f=>IC['../assets/icons/'+f];
+let IC=null,ICS={};const I=f=>f,icon=f=>IC['../assets/icons/'+f];
 const SK=[
  ['Go',I('go.svg'),'lang'],['TypeScript',I('typescript.svg'),'lang'],['JavaScript',I('javascript.svg'),'lang'],
  ['Python',I('python.svg'),'lang'],['Dart',I('dart.svg'),'lang'],['Java',I('java.svg'),'lang'],['PHP',I('php.svg'),'lang'],
@@ -54,9 +56,9 @@ const SK=[
  ['JWT',I('jwt.svg'),'be'],['Zod',I('zod.svg'),'be'],['Vitest',I('vitest.svg'),'be'],['Jest',I('jest.svg'),'be'],['Playwright',I('playwright.svg'),'be'],['Hono',I('hono.svg'),'be'],['Elysia',null,'be'],['Chi',null,'be'],['GORM',null,'be'],['Mongoose',I('mongoose.svg'),'be'],['Drizzle',I('drizzle.svg'),'be'],
  ['PostgreSQL',I('postgresql.svg'),'data'],['PostGIS',null,'data'],['MongoDB',I('mongodb.svg'),'data'],['Redis',I('redis.svg'),'data'],
  ['MySQL',I('mysql.svg'),'data'],['SQLite',I('sqlite.svg'),'data'],['MinIO',I('minio.svg'),'data'],['Firebase',I('firebase.svg'),'data'],['Supabase',I('supabase.svg'),'data'],['pgvector',null,'data'],['Amazon S3',I('aws.svg'),'data'],
- ['React',I('react.svg'),'fe'],['Vite',I('vite.svg'),'fe'],['Tailwind CSS',I('tailwindcss.svg'),'fe'],['three.js',I('threejs.svg'),'fe'],['Flutter',I('flutter.svg'),'fe'],['Vue',I('vue.svg'),'fe'],['Next.js',I('nextjs.svg'),'fe'],['Pinia',I('pinia.svg'),'fe'],['Astro',I('astro.svg'),'fe'],['Leaflet',I('leaflet.svg'),'fe'],['Riverpod',null,'fe'],['TanStack Query',I('tanstackquery.svg'),'fe'],['Zustand',I('zustand.svg'),'fe'],['MapLibre',I('maplibre.svg'),'fe'],
+ ['React',I('react.svg'),'fe'],['Vite',I('vite.svg'),'fe'],['Tailwind CSS',I('tailwindcss.svg'),'fe'],['three.js',I('threejs.svg'),'fe'],['Flutter',I('flutter.svg'),'fe'],['Vue',I('vue.svg'),'fe'],['Next.js',I('nextjs.svg'),'fe'],['Pinia',I('pinia.svg'),'fe'],['Astro',I('astro.svg'),'fe'],['Leaflet',I('leaflet.svg'),'fe'],['Riverpod',null,'fe'],['TanStack Query',I('tanstackquery.svg'),'fe'],['Zustand',I('zustand.webp'),'fe'],['MapLibre',I('maplibre.svg'),'fe'],
  ['Gemini',I('gemini.svg'),'ai'],['OpenAI',I('openai.svg'),'ai'],['MCP',I('mcp.svg'),'ai'],['PyTorch',I('pytorch.svg'),'ai'],['LightGBM',I('lightgbm.svg'),'ai'],['scikit-learn',I('scikitlearn.svg'),'ai'],['Hugging Face',I('huggingface.svg'),'ai'],['OpenCV',I('opencv.svg'),'ai'],['ML Kit',null,'ai'],['OpenClaw',I('openclaw.svg'),'ai'],['Hermes',I('hermes.webp'),'ai'],['Muse',I('meta.svg'),'ai'],
- ['Docker',I('docker.svg'),'ops'],['Nginx',I('nginx.svg'),'ops'],['Linux',I('linux.svg'),'ops'],['GitHub Actions',I('githubactions.svg'),'ops'],
+ ['Docker',I('docker.svg'),'ops'],['Nginx',I('nginx.svg'),'ops'],['Linux',I('linux.webp'),'ops'],['GitHub Actions',I('githubactions.svg'),'ops'],
  ['Cloudflare',I('cloudflare.svg'),'ops'],['Vercel',I('vercel.svg'),'ops'],['PM2',I('pm2.svg'),'ops'],['Prometheus',I('prometheus.svg'),'ops'],['Tailscale',I('tailscale.svg'),'ops'],['Cisco',I('cisco.svg'),'ops'],['Nmap',I('nmap.webp'),'ops'],['Railway',I('railway.svg'),'ops'],['Google Cloud',I('googlecloud.svg'),'ops'],['AWS',I('aws.svg'),'ops'],
  ['Git',I('git.svg'),'tools'],['GitHub',I('github.svg'),'tools'],['VS Code',I('vscode.svg'),'tools'],['Cursor',I('cursor.svg'),'tools'],['Claude Code',I('claude.svg'),'tools'],['Codex',I('openai.svg'),'tools'],['GitHub Copilot',I('githubcopilot.svg'),'tools'],['Antigravity',I('antigravity.svg'),'tools'],['OpenCode',I('opencode.svg'),'tools'],['JetBrains',I('jetbrains.svg'),'tools'],['Arduino',I('arduino.svg'),'tools'],
  ['Android Studio',I('androidstudio.svg'),'tools'],['Postman',I('postman.svg'),'tools'],['Figma',I('figma.svg'),'tools'],['pnpm',I('pnpm.svg'),'tools'],['Storybook',I('storybook.svg'),'tools'],
@@ -70,9 +72,9 @@ const ini=n=>n.replace(/[^A-Za-z0-9 ]/g,'').split(' ').map(w=>w[0]).join('').sli
 // a stream, not a rebuild: tiles spawn at the right edge, drift left and are dropped once off the left edge.
 // switching category only swaps the queue, so the old tiles finish their trip (a bit faster) while the new ones follow in.
 const skList=()=>sf==='all'?SK:SK.filter(s=>s[2]===sf);let skQ=skList(),skI=0,skBoost=0;
-const skImg={};import('./icons.js').then(m=>{IC=m.default;SK.forEach(([n,f])=>{if(f){const i=new Image();i.src=icon(f);skImg[n]=i}});skFill()});
+const skImg={};import('./icons.js').then(m=>{IC=m.default;ICS=m.SIZES;SK.forEach(([n,f])=>{if(f){const i=new Image();i.src=icon(f);skImg[n]=i}});skFill()});
 function skMake(x){const [n,src]=skQ[skI++%skQ.length];const d=document.createElement('div');d.className='sk';
- d.innerHTML=`<div class="tile">${src?`<img src="${icon(src)}" alt="">`:`<b class="ini">${ini(n)}</b>`}</div><span>${n}</span>`;
+ d.innerHTML=`<div class="tile">${src?`<img src="${icon(src)}" alt="" style="--z:${ICS[src]||1}">`:`<b class="ini">${ini(n)}</b>`}</div><span>${n}</span>`;
  const im=d.querySelector('img');if(im)im.onerror=()=>{im.replaceWith(Object.assign(document.createElement('b'),{className:'ini',textContent:ini(n)}))};
  d.title=n;d._x=x;d.style.left='0';d.style.opacity='0';d.style.transform=`translate3d(${x}px,0,0)`;d.style.willChange='transform,opacity';skb.appendChild(d);skEls.push(d);return d}
 function skFill(){if(!IC)return;const W=skb.clientWidth;let r=skEls.length?skEls[skEls.length-1]._x:-GAP+24;while(r<W+GAP){r+=GAP;skMake(r)}}
@@ -128,7 +130,7 @@ const P=window.PROJECTS||[];P.forEach(p=>{p.media=MED[p.repo||p.name]||MED[p.nam
 const byName=n=>P.find(p=>p.name===n)||{media:[]};
 function phones(el,imgs,start=0){el.innerHTML=[0,1,2].map(k=>`<div class="ph${k===1?' mid':''}">${imgs.map((s,j)=>`<img src="${s}" alt="" loading="lazy" class="${(j===(start+k*2)%imgs.length)?'on':''}">`).join('')}</div>`).join('');
  if(reduce)return;let n=start;setInterval(()=>{n=(n+1)%imgs.length;el.querySelectorAll('.ph').forEach((ph,k)=>ph.querySelectorAll('img').forEach((im,j)=>im.classList.toggle('on',j===(n+k*2)%imgs.length)))},2600)}
-function browser(el,items){if(!el||!items.length)return;el.innerHTML=`<div class="bfc"><div class="bf"><div class="tb"><i></i><i></i><i></i></div><div class="sc">${items.map((m,j)=>`<img src="${m.src}" alt="${esc(m.cap)}" class="${j?'':'on'}">`).join('')}</div><span class="cap">${esc(items[0].cap)}</span></div></div>`;
+function browser(el,items){if(!el||!items.length)return;el.innerHTML=`<div class="bfc"><div class="bf"><div class="tb"><i></i><i></i><i></i></div><div class="sc">${items.map((m,j)=>`<img loading="lazy" src="${m.src}" alt="${esc(m.cap)}" class="${j?'':'on'}">`).join('')}</div><span class="cap">${esc(items[0].cap)}</span></div></div>`;
  if(reduce)return;let n=0;const ims=el.querySelectorAll('.sc img'),cap=el.querySelector('.cap');setInterval(()=>{n=(n+1)%ims.length;ims.forEach((im,j)=>im.classList.toggle('on',j===n));cap.textContent=items[n].cap},3000)}
 phones($('klPhones'),byName('Kelilink').media.filter(m=>m.kind==='mobile').map(m=>m.src));
 browser($('skShots'),byName('SekitarKampus').media.filter(m=>m.kind==='web'));
@@ -214,7 +216,8 @@ $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();apply()};apply();
  cv.addEventListener('pointerdown',e=>{down=true;last=null;cv.setPointerCapture(e.pointerId);scratch(e)});cv.addEventListener('pointermove',e=>{if(down)scratch(e)});
  cv.addEventListener('pointerup',()=>{down=false});cv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open()});cv.tabIndex=0;
  const close=()=>{clear();box.hidden=true;document.body.style.overflow=''};
- btn.addEventListener('click',e=>{e.preventDefault();opened=false;env.classList.remove('open');clear();paint();full=left();box.hidden=false;document.body.style.overflow='hidden';if(reduce)open();$('cvSkip').focus({preventScroll:true})});
+ // page 1 of the CV waits for this click (179 kB), and is there before the letter unfolds 1.5 s later
+ btn.addEventListener('click',e=>{e.preventDefault();box.querySelector('.cv-pages img').loading='eager';opened=false;env.classList.remove('open');clear();paint();full=left();box.hidden=false;document.body.style.overflow='hidden';if(reduce)open();$('cvSkip').focus({preventScroll:true})});
  $('cvSkip').onclick=open;box.querySelectorAll('[data-x]').forEach(b=>b.onclick=close);addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()})})();// ---- contact: the form folds into a paper plane that flies off toward the inbox
 function fly(fm){const r=fm.getBoundingClientRect(),x0=r.left+r.width/2-28,y0=r.top+r.height/2-28,p=document.createElement('div');p.className='plane';
  p.innerHTML='<svg viewBox="0 0 64 64"><path d="M4 30 60 6 44 56 30 38z" fill="#fff"/><path d="M30 38 60 6 22 34z" fill="#d7e3e0"/><path d="M30 38 26 52 22 34z" fill="#9fb3af"/><path d="M4 30 60 6 44 56 30 38z" fill="none" stroke="#0f766e" stroke-width="1.6" stroke-linejoin="round"/></svg>';

@@ -1,10 +1,12 @@
 // Copies the skill and social logos from npm packages into src/assets/icons, so the page no longer
 // loads them from jsDelivr or cdn.simpleicons.org. Run it again after changing the list:
 //   node scripts/vendor-icons.mjs
+// It also measures every logo in the folder and writes sizes.json, the scale each one gets in its tile.
 // devicon is MIT; simple-icons is CC0. Brand logos stay their owners' trademarks.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { optimize } from 'svgo';
+import sharp from 'sharp';
 
 const require = createRequire(import.meta.url);
 const si = require('simple-icons');
@@ -41,7 +43,7 @@ const ICONS = {
   flutter: dev('flutter/flutter-original.svg'),
   gemini: brand('googlegemini'), openai: v11('openai'), mcp: brand('modelcontextprotocol'),
   pytorch: dev('pytorch/pytorch-original.svg'),
-  docker: dev('docker/docker-original.svg'), nginx: dev('nginx/nginx-original.svg'), linux: dev('linux/linux-original.svg'),
+  docker: dev('docker/docker-original.svg'), nginx: dev('nginx/nginx-original.svg'),
   githubactions: dev('githubactions/githubactions-original.svg'), cloudflare: dev('cloudflare/cloudflare-original.svg'),
   vercel: dev('vercel/vercel-original.svg'),
   git: dev('git/git-original.svg'), github: dev('github/github-original.svg'), vscode: dev('vscode/vscode-original.svg'),
@@ -50,7 +52,7 @@ const ICONS = {
   netbeans: dev('netbeans/netbeans-original.svg'), replit: dev('replit/replit-original.svg'),
   bash: dev('bash/bash-original.svg'), hono: v11('hono'), mongoose: dev('mongoose/mongoose-original.svg'), drizzle: v11('drizzle'),
   rust: v11('rust'), playwright: dev('playwright/playwright-original.svg'), tanstackquery: brand('reactquery'), maplibre: brand('maplibre'),
-  zustand: dev('zustand/zustand-original.svg'), storybook: dev('storybook/storybook-original.svg'), supabase: dev('supabase/supabase-original.svg'),
+  storybook: dev('storybook/storybook-original.svg'), supabase: dev('supabase/supabase-original.svg'),
   aws: dev('amazonwebservices/amazonwebservices-original.svg'), vue: dev('vuejs/vuejs-original.svg'),
   nextjs: dev('nextjs/nextjs-original.svg'), pinia: brand('pinia'), astro: v11('astro'), leaflet: v11('leaflet'),
   scikitlearn: dev('scikitlearn/scikitlearn-original.svg'), huggingface: brand('huggingface'), opencv: dev('opencv/opencv-original.svg'),
@@ -64,6 +66,27 @@ const ICONS = {
   'social-instagram': v11('instagram'), 'social-gmail': v11('gmail'),
 };
 
+// These two are drawings with hundreds of shapes (156 kB and 100 kB as svg), so they are drawn once, in colour, as a small webp.
+const DRAWN = { linux: dev('linux/linux-original.svg'), zustand: dev('zustand/zustand-original.svg') };
+
 // svgo keeps the drawing and drops editor data, so the logos are small enough to ship inside the page script
 for (const [name, svg] of Object.entries(ICONS)) writeFileSync(OUT + name + '.svg', optimize(svg, { multipass: true, floatPrecision: 2 }).data + '\n');
-console.log(`${Object.keys(ICONS).length} icons written to ${OUT}`);
+for (const [name, svg] of Object.entries(DRAWN)) await sharp(Buffer.from(svg), { density: 300 }).resize(128, 128, { fit: 'contain', background: '#0000' }).webp({ quality: 88, effort: 6 }).toFile(OUT + name + '.webp');
+console.log(`${Object.keys(ICONS).length + Object.keys(DRAWN).length} icons written to ${OUT}`);
+
+// How heavy a logo looks is about halfway between the box it fills and the ink in it. Each one is scaled toward the
+// middle of the set: full squares (JavaScript, TypeScript) a little smaller, wide wordmarks (Nginx, LightGBM) larger, up
+// to what fits the 64 px tile. 1 means drawn in a 40 px box.
+const BOX = 40, WIDE = 54, TALL = 46, TARGET = .56, GROW = .4, SHRINK = .3;
+const sizes = {};
+for (const f of readdirSync(OUT).filter(f => /\.(svg|webp)$/.test(f) && !f.startsWith('social-')).sort()) {
+  const S = 200, img = sharp(readFileSync(OUT + f), f.endsWith('.svg') ? { density: 300, limitInputPixels: false } : {});
+  const d = await img.resize(S, S, { fit: 'contain', background: '#0000' }).ensureAlpha().extractChannel(3).raw().toBuffer();
+  let x0 = S, y0 = S, x1 = 0, y1 = 0, ink = 0;
+  for (let i = 0; i < d.length; i++) if (d[i] > 20) { const x = i % S, y = (i / S) | 0; ink += d[i] / 255; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
+  const w = (x1 - x0 + 1) / S, h = (y1 - y0 + 1) / S, look = (w * h + ink / S / S) / 2;
+  const z = Math.min((TARGET / look) ** (look > TARGET ? SHRINK : GROW), WIDE / BOX / w, TALL / BOX / h);
+  sizes[f] = Math.round(z * 100) / 100;
+}
+writeFileSync(OUT + 'sizes.json', JSON.stringify(sizes, null, 1) + '\n');
+console.log(`${Object.keys(sizes).length} sizes written to ${OUT}sizes.json`);

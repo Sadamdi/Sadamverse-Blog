@@ -24,10 +24,13 @@ const subs = new Set();
 let slow = false, measuring = false;
 const rd = () => { try { return localStorage.getItem(KEY) || 'auto' } catch { return 'auto' } };
 const phone = () => matchMedia('(pointer:coarse)').matches || innerWidth < 760;
-const weak = () => {
+// The hardware alone, for the hero desk and the voxel layer. Safari never tells the memory and says 4 cores on anything
+// under 8, so every iPhone would look weak: without a memory figure the cores only count at 2 or less.
+export const weakDevice = () => {
   const n = navigator, mem = n.deviceMemory || 8, cores = n.hardwareConcurrency || 8;
-  return mem <= 2 || (phone() && (mem <= 4 || cores <= 4)) || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  return mem <= 2 || (phone() && (mem <= 4 || cores <= (n.deviceMemory ? 4 : 2)));
 };
+const weak = () => weakDevice() || (phone() && (navigator.hardwareConcurrency || 8) <= 4) || matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const mode = () => rd();
 // what Auto would pick on this device right now
 export const auto = () => weak() || slow ? 1 : phone() ? 2 : 3;
@@ -37,6 +40,9 @@ export function level() {
   if (n >= 1 && n <= LEVELS.length) return Math.round(n);
   return m === 'on' ? 1 : m === 'off' ? (phone() ? 2 : 3) : auto();
 }
+// true when the hero and the voxel layer should save power: the visitor picked level 1, or left it on Auto on a weak
+// device. Reduced motion alone doesn't count, so a normal computer keeps its sharp hero.
+export const lite = () => { const m = rd(), n = +m; return m === 'on' || n === 1 || (!(n >= 1) && m !== 'off' && (slow || weakDevice())) };
 export function tier() { const n = level(); return n === 1 ? 'low' : n === 2 ? 'hp' : 'pc' }
 export const lim = () => LEVELS[level() - 1];
 export const label = () => { const n = level(), l = LEVELS[n - 1]; return `${n}/${LEVELS.length} ${l.name} · up to ${l.active} event${l.active > 1 ? 's' : ''} at once · ${l.fps} fps${mode() === 'auto' ? ' · auto' : ''}` };
@@ -44,9 +50,9 @@ export function set(m) { try { localStorage.setItem(KEY, m) } catch {} paint() }
 export function on(fn) { subs.add(fn); return () => subs.delete(fn) }
 let last = '';
 function paint() {
-  const t = tier(), c = document.documentElement.classList;
-  c.toggle('fx-low', t === 'low'); c.toggle('fx-hp', t === 'hp');
-  if (t + level() !== last) { last = t + level(); subs.forEach(f => f(t)) }
+  const t = tier(), c = document.documentElement.classList, k = t + level() + lite();
+  c.toggle('fx-low', t === 'low'); c.toggle('fx-lite', lite()); c.toggle('fx-hp', t === 'hp');
+  if (k !== last) { last = k; subs.forEach(f => f(t)) }
 }
 // two seconds of frames: if they average more than 25 ms, Auto drops to "low" for the rest of the visit
 export function measure() {

@@ -1,0 +1,41 @@
+// The first download stays small, and a weak device gets the lighter hero: see "Light by default" in docs/structure.md.
+import { test, expect, type Page } from '@playwright/test';
+
+const URL = 'http://localhost:4321/';
+const seen = (page: Page) => { const l: string[] = []; page.on('request', r => l.push(r.url())); return l };
+
+test('pictures further down wait, and the CV page loads when its button is pressed', async ({ page }) => {
+  const urls = seen(page);
+  await page.goto(URL, { waitUntil: 'load' });
+  await page.waitForTimeout(2000);
+  for (const f of ['cv-p1.webp', 'himatif-2.jpg', 'deepnotes.webp', 'shots/sekitarkampus/']) expect(urls.filter(u => u.includes(f)), f).toEqual([]);
+  await page.locator('#cvBtn').click();
+  await expect.poll(() => page.evaluate(() => { const i = document.querySelector<HTMLImageElement>('.cv-pages img')!; return i.complete && i.naturalWidth > 0 })).toBe(true);
+  await page.locator('#cvSkip').click();
+  await expect(page.locator('#cvx')).toHaveClass(/read/, { timeout: 15_000 });
+});
+
+test('a weak device skips the voxel layer, still gets past the boot screen, and draws the hero one to one', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'deviceMemory', { get: () => 2 });
+    // the boot screen skips automated browsers; this test wants to see it leave
+    Object.defineProperty(navigator, 'webdriver', { get: () => false });
+    Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 Chrome/140 Safari/537.36' });
+  });
+  const urls = seen(page);
+  await page.goto(URL, { waitUntil: 'load' });
+  await expect(page.locator('#m3i')).toHaveCount(1);
+  await expect(page.locator('#m3i')).toHaveCount(0, { timeout: 12_000 });
+  await expect(page.locator('html')).not.toHaveClass(/m3i-on/);
+  await page.waitForFunction(() => (window as any).__ready);
+  const c = await page.evaluate(() => { const e = document.querySelector<HTMLCanvasElement>('#scene')!; return { r: e.width / e.clientWidth, no3d: !!document.querySelector('.hero.no3d') } });
+  if (!c.no3d) expect(c.r).toBeCloseTo(1, 1);
+  expect(urls.filter(u => /voxel-fx/.test(u))).toEqual([]);
+});
+
+test('phone: the theme button and the CV button sit at the right edge of the nav', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'phone layout only');
+  await page.goto(URL, { waitUntil: 'load' });
+  const gap = await page.evaluate(() => document.querySelector('nav .wrap')!.getBoundingClientRect().right - document.querySelector('#cvBtn')!.getBoundingClientRect().right);
+  expect(Math.abs(gap)).toBeLessThan(1.5);
+});

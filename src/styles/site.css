@@ -27,7 +27,8 @@ h1 .w{display:inline-block;opacity:0;transform:translateY(.4em);animation:rise .
 @keyframes rise{to{opacity:1;transform:none}}
 .lede{color:var(--mu);font-size:19px;max-width:500px;margin:0 0 30px}
 .ctas{display:flex;gap:12px;flex-wrap:wrap}
-.legend{position:absolute;right:max(24px,calc((100vw - 1200px)/2));bottom:36px;width:300px;font:12px var(--mono);color:var(--mu);pointer-events:none}.steps{display:flex;flex-direction:column-reverse;gap:6px;margin-bottom:12px}.steps div{display:flex;justify-content:space-between;opacity:.45;transition:opacity .3s,color .3s}.steps div.on{opacity:1;color:var(--tx)}.steps div.on b{color:var(--ac)}.bar{height:3px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ac)}
+/* build steps of the desk: under the nav, above the monitor, 01-03 then 04-06 */
+.legend{position:absolute;right:max(24px,calc((100vw - 1200px)/2));top:84px;width:432px;font:12px var(--mono);color:var(--mu);pointer-events:none}.steps{display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:1fr;gap:5px 32px;margin-bottom:9px}.steps div{display:flex;justify-content:space-between;opacity:.45;transition:opacity .3s,color .3s}.steps div.on{opacity:1;color:var(--tx)}.steps div.on b{color:var(--ac)}.bar{height:3px;background:var(--line);border-radius:2px;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ac)}
 .legend b{color:var(--tx)}
 /* proof */
 .ft{display:block!important;border-top:1px solid var(--line);margin-top:0;padding:30px 0 36px}.ft-in{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;font:13px/1.7 var(--mono);color:var(--tx)}
@@ -166,6 +167,8 @@ footer{padding:40px 0;font:13px var(--mono);color:var(--mu);display:flex;justify
 .dk-s{border:0;border-top:1px solid var(--line);border-radius:0 0 14px 14px;background:none;padding:0;cursor:pointer;color:var(--mu)}.dk-s[aria-pressed=true]{color:var(--ac)}
 .dock .dk-s svg{width:18px;height:18px;stroke-width:1.4}
 nav .r .sfx{display:none}
+/* the links are hidden here, and with them the auto margin that kept these on the right */
+nav .r{margin-left:auto}
 }
 /* scroll motion: driven by the scroll position in CSS, so it runs off the main thread. Browsers without
    scroll timelines keep the IntersectionObserver reveals in main.js; reduced motion keeps everything still.
@@ -261,7 +264,8 @@ html,body{overflow-x:clip}.logo,.btn{white-space:nowrap}
 .sk-box:before{left:0;background:linear-gradient(90deg,var(--panel),transparent)}.sk-box:after{right:0;background:linear-gradient(-90deg,var(--panel),transparent)}
 .sk{position:absolute;top:22px;display:flex;flex-direction:column;align-items:center;width:64px;cursor:default}
 .sk .tile{width:64px;height:64px;border-radius:16px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;transition:transform .3s}
-.sk img{width:40px;height:40px;object-fit:contain;filter:grayscale(100%);opacity:.75;transition:filter .3s,opacity .3s}
+/* --z evens out how heavy the logos look (sizes.json, measured by scripts/vendor-icons.mjs) */
+.sk img{width:calc(40px*var(--z,1));height:calc(40px*var(--z,1));object-fit:contain;filter:grayscale(100%);opacity:.75;transition:filter .3s,opacity .3s}
 .sk .ini{font:700 15px var(--mono);color:#444;filter:grayscale(1)}
 .sk span{margin-top:6px;font:11.5px var(--mono);color:var(--tx);background:var(--bg);border:1px solid var(--line);padding:2px 8px;border-radius:8px;white-space:nowrap;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}
 .sk:hover img,.sk.on img{filter:none;opacity:1}.sk:hover .tile,.sk.on .tile{transform:translateY(-4px) scale(1.06)}.sk:hover span,.sk.on span{opacity:1;transform:none}.sk:hover .ini,.sk.on .ini{color:var(--ac)}
@@ -786,7 +790,7 @@ html.m3i-on{overflow:hidden}
 .chud-fx{display:flex;gap:6px}.chud-fx{align-items:center}.chud-fx input{flex:1;min-width:0;accent-color:#2dd4bf}.chud-fx button{padding:0 14px;min-height:40px;border-radius:999px;border:1px solid #26302e;background:#111716;color:#d6dcda;font:inherit;cursor:pointer}.chud-fx button[aria-pressed=true]{border-color:#2dd4bf;color:#2dd4bf}
 .chud-fxn{margin:8px 0 0;font-size:12px;color:#8b949e}
 html.fx-low .ft *,html.fx-low .ft *::before,html.fx-low .ft *::after{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important}
-html.fx-low nav,html.fx-low .dk-p,html.fx-low dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+html.fx-lite nav,html.fx-lite .dk-p,html.fx-lite dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
 
 /* city life: arms swing, wheels turn, far hills and kampung move slower than the street */
 .ped .am,.baks .lg{transform-box:fill-box;transform-origin:50% 8%}.walk .a1{animation:swg .34s infinite alternate}.walk .a2{animation:swg .34s infinite alternate-reverse}@keyframes swg{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
