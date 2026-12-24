@@ -3,18 +3,19 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { pacer } from './gl-pace.js';
+import { lite as savePower, on as onLevel } from './events/perf.js';
 export default function heroScene({$,reduce}){
 // ---- three.js: a dev desk that assembles on scroll; the monitor shows the backend architecture coming up stage by stage, then live traffic
 const canvas=$('scene');
 const lite=matchMedia('(pointer:coarse)').matches||innerWidth<860,touch=matchMedia('(pointer:coarse)').matches;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:devicePixelRatio<2,alpha:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,touch?1.25:lite?1.5:2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+const fullPR=Math.min(devicePixelRatio,touch?1.25:lite?1.5:2);renderer.setPixelRatio(savePower()?1:fullPR);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
 renderer.shadowMap.enabled=!lite;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;let shA=-1;
 const scene=new THREE.Scene();
 scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
 const cam=new THREE.PerspectiveCamera(30,1,.1,100);cam.position.set(9,6.2,13);
 const rig=new THREE.Group();scene.add(rig);
-const key=new THREE.DirectionalLight(0xffffff,1.7);key.position.set(4,9,7);key.castShadow=!lite;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0005;
+const key=new THREE.DirectionalLight(0xffffff,1.7);key.position.set(4,9,7);key.castShadow=!lite&&!savePower();key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0005;
 key.shadow.camera.left=key.shadow.camera.bottom=-6;key.shadow.camera.right=key.shadow.camera.top=6;scene.add(key);
 const rim=new THREE.DirectionalLight(0x8b5cf6,1.4);rim.position.set(-6,4,-6);scene.add(rim);
 const rim2=new THREE.DirectionalLight(0x2dd4bf,.9);rim2.position.set(6,2,-5);scene.add(rim2);
@@ -48,7 +49,9 @@ const mon=new THREE.Group();const blk=mat('#101010',{metalness:.6,roughness:.3})
 mon.add(M(RB(1.1,.05,.7,.02),blk,0,.025,-.2));mon.add(M(new THREE.BoxGeometry(.14,1.05,.08),blk,0,.55,-.35));
 mon.add(M(RB(3.3,1.95,.09,.04),blk,0,1.55,-.28));
 const scr=M(new THREE.PlaneGeometry(3.16,1.78),new THREE.MeshBasicMaterial({map:scrT,toneMapped:false}),0,1.56,-.23);mon.add(scr);
-const halo=M(new THREE.PlaneGeometry(3.6,2.2),glow(TEAL,.0),0,1.55,-.36);mon.add(halo);
+// a soft light behind the monitor: a blurred texture, so no edge of the plane shows
+const haloT=(()=>{const c=document.createElement('canvas');c.width=256;c.height=192;const g=c.getContext('2d');g.scale(1,.75);const r=g.createRadialGradient(128,128,20,128,128,128);[[0,1],[.35,.72],[.6,.32],[.8,.09],[1,0]].forEach(([p,a])=>r.addColorStop(p,`rgba(255,255,255,${a})`));g.fillStyle=r;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(c)})();
+const halo=M(new THREE.PlaneGeometry(6.2,4.3),glow(TEAL,.0),0,1.55,-.36);halo.material.map=haloT;mon.add(halo);
 node(mon,0,-.55,-.55,1);
 // 1 the PC tower: dark case, tempered-glass side, RGB fans
 const pc=new THREE.Group();const caseM=mat('#0c0c0d',{metalness:.5,roughness:.35});
@@ -171,7 +174,7 @@ function frame(){running=false;if(!reduce&&sceneVis&&!document.hidden&&!pace.dra
  const mugOn=st(6);steam.forEach((sp,i)=>{const q=((reduce?.5:t*.35)+sp.userData.o)%1,big=1+puff*1.6;sp.position.set(Math.sin(q*6+i)*.06*big,.4+q*(.9+puff*.8),Math.cos(q*5+i)*.04);sp.scale.setScalar((.12+q*.28)*big);sp.material.opacity=mugOn*Math.sin(q*Math.PI)*(.32+puff*.45)});
  if(st(4)>0){let dirty=false;for(let i=0;i<flash.length;i++)if(flash[i]>0){flash[i]=Math.max(0,flash[i]-dt*3.2);keyC.copy(keyBase).lerp(keyHot,flash[i]);keys.setColorAt(i,keyC);dirty=true}if(dirty)keys.instanceColor.needsUpdate=true}
  if(fc%(touch?6:lite?3:2)===0)drawScreen(a,t);
- halo.material.opacity=.035*st(0);deskEdge.material.opacity=.25*live;
+ halo.material.opacity=.16*st(0);deskEdge.material.opacity=.25*live;
  const pw=st(1),rgb=st(2);fans.forEach(({ring,hub,k})=>{hub.rotation.z-=dt*(2+pw*14);hsl.setHSL(((t*.08+k*.12)%1),.9,.6);ring.material.color.copy(hsl);ring.material.opacity=rgb;ring.parent.children[2].material.opacity=rgb*.6});
  hsl.setHSL((t*.08+.3)%1,.9,.55);strip.material.color.copy(hsl);strip.material.opacity=rgb;pcLight.intensity=rgb*6;pcLight.color.copy(hsl);
  spk.forEach((r,j)=>{hsl.setHSL((t*.08+j*.5)%1,.85,.6);r.material.color.copy(hsl);r.material.opacity=rgb*(.6+.4*Math.sin(t*3+j))});
@@ -187,5 +190,10 @@ function frame(){running=false;if(!reduce&&sceneVis&&!document.hidden&&!pace.dra
 addEventListener('scroll',()=>{if(reduce)frame()},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sceneVis)kick()});
 {const d=new Date();setSky(window.__svSky?window.__svSky.h:d.getHours()+d.getMinutes()/60,window.__svSky&&window.__svSky.wx);document.addEventListener('svsky',e=>setSky(e.detail.h,e.detail.wx))}
+// light added to a transparent canvas turns white on a light page, so the halo and the desk edge are for the dark theme only
+const rt=document.documentElement,theme=()=>{halo.visible=deskEdge.visible=rt.dataset.theme==='dark'};theme();
+new MutationObserver(()=>{theme();if(reduce)frame();else{lastIn=performance.now();kick()}}).observe(rt,{attributes:true,attributeFilter:['data-theme']});
+// weak device or graphics level 1: one pixel per pixel, 30 frames a second at most, no shadows. Follows the level while the page is open
+const power=()=>{const s=savePower();pace.cap(s?30:0);pace.setRatio(s?1:fullPR);key.castShadow=!lite&&!s;shA=-1;size()};power();onLevel(()=>{power();if(reduce)frame();else kick()});
 frame();window.__ready=true;
 }

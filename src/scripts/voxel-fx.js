@@ -4,8 +4,10 @@
 //    in the sections (Pixel.astro), built from cubes in the same palette. The object turns as the page scrolls, and
 //    a drag on it (mouse or finger) spins it any way you like, all the way round, with a little momentum
 //  - leaving for the playground: the cubes burst out from where you clicked; the playground builds a cube from them while it loads
-// It draws only while cubes move or the page scrolls, stops in hidden tabs, and main.js never loads it under reduced motion.
+// It draws only while cubes move or the page scrolls, stops in hidden tabs, and main.js never loads it under reduced motion,
+// on a weak device or on graphics level 1 (lite() in events/perf.js).
 import * as THREE from 'three';
+import { lite, on as onLevel } from './events/perf.js';
 
 const N = 420;
 // 5x7 letters, each lit pixel becomes 2x2 cubes
@@ -42,7 +44,7 @@ const SHAPES = {
 const cache = {}; const shape = k => cache[k] || (cache[k] = SHAPES[k]());
 
 export default function voxelFx({ reduce }) {
- if (reduce) return null;
+ if (reduce || lite()) return null;
  const coarse = matchMedia('(pointer:coarse)').matches;
  // the scroll layer: wide screens show the object in the margin, phones let it peek in the corner (see pick)
  const bgOK = true;
@@ -128,13 +130,15 @@ export default function voxelFx({ reduce }) {
  const SEC = { stats: 'chart', skills: 'rack', work: 'desk', more: 'floppy', resume: 'printer', contact: 'mail', playground: 'rocket' };
  let active = null, intro = !!document.getElementById('m3i');
  let peekT = 0;
- const pick = id => { active = id; if (intro || mode !== 'bg' || !bgOK) return; const k = SEC[id] || null;
+ const pick = id => { active = id; if (intro || mode !== 'bg' || !bgOK || lite()) return; const k = SEC[id] || null;
   if (wide()) { clearTimeout(peekT); canvas.classList.toggle('on', !!k); if (k && k !== key) { key = k; morph(k) } else if (!k) kick(700); return }
   // no margin: show the new shape for a moment, then let it fade and the loop stop. It never covers a title: if one sits
   // in the corner right now the figure waits for the next section
   if (k && k !== key && overText()) return;
   if (!k || k === key) { if (!k) { key = null; canvas.classList.remove('on'); kick(700) } return }
   key = k; morph(k); canvas.classList.add('on'); clearTimeout(peekT); peekT = setTimeout(() => { if (mode === 'bg') { canvas.classList.remove('on'); kick(700) } }, 2600) };
+ // level 1 picked while the page is open: the figure leaves and stays away until another level is picked
+ onLevel(() => { if (mode !== 'bg' || intro) return; if (lite()) { clearTimeout(peekT); key = null; canvas.classList.remove('on'); grab.hidden = true; kick(700) } else if (active) pick(active) });
  // the corner the peeking figure uses on phones, and whether any title's text lines are in it
  const TXT = [...document.querySelectorAll('main h2, section h2, .kicker, .work h3')], rg = document.createRange();
  const overText = () => { const px = narrow() ? 70 : 96, cx = vw - px * .72 - 12, cy = vh - px * .8 - (narrow() ? 20 : 28), h = px * .62, b = [cx - h, cy - h, cx + h, cy + h];

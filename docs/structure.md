@@ -14,6 +14,7 @@ src/
   pages/playground.astro  the 3D room, built to playground.html; thumb stick on touch, footsteps follow city-snd
   assets/icons/           skill and social logos, written by scripts/vendor-icons.mjs (no CDN at runtime)
   scripts/dock.js         the floating section nav on mobile
+  scripts/events/perf.js  graphics levels and the weak-device check, shared by the city, the hero and the voxel layer
 public/                   copied to dist/ as is, under the same names
   js/player.js            music player (classic script, uses window.TRACKS)
   js/mp-window.js         player window: drag, resize, minimise
@@ -45,9 +46,9 @@ Each row lives in `src/components/` (for example `#skills` is `Skills.astro`); t
 | id / class | What it is |
 |---|---|
 | `.dock` | Floating icon nav, mobile only. It collapses to a bubble after 2.6 s idle. |
-| `#top` | Hero. three.js desk scene that builds on scroll along a smoothed camera curve; lite mode on touch or narrow screens. With a mouse, the monitor flies into the 3D room, the PC tower scrolls to `#more` and the mug lets off steam. Keys light up as the role line types (`herotype` event). Without WebGL the hero shows `assets/hero-desk.webp`. |
+| `#top` | Hero. three.js desk scene that builds on scroll along a smoothed camera curve; lite mode on touch or narrow screens. With a mouse, the monitor flies into the 3D room, the PC tower scrolls to `#more` and the mug lets off steam. Keys light up as the role line types (`herotype` event). The build steps (`.legend`) sit under the nav, above the monitor, in two columns from 01 to 06. The halo behind the monitor and the glowing desk edge show in the dark theme only: light added to the transparent canvas turns white on a light page. Without WebGL the hero shows `assets/hero-desk.webp`. |
 | `.tsec .term` | Stats terminal: typed command, then the rows; counters use `data-n`. |
-| `#skills` | Filterable logo carousel. |
+| `#skills` | Filterable logo carousel. Each logo is scaled by `assets/icons/sizes.json` so wide and full-square ones look equally heavy. |
 | `#work` | Selected work: four featured projects with live visuals. |
 | `#more` | `#p3d` CSS 3D carousel of project screenshots, plus the `#grid` of every project with filters and search. |
 | `#dlg` | Project detail dialog: media viewer, overview/README tabs, info. |
@@ -57,6 +58,16 @@ Each row lives in `src/components/` (for example `#skills` is `Skills.astro`); t
 | `#dk` | Theme toggle and display settings; `data-theme` on `<html>`, saved as `theme`. |
 | `#mp`, `#mpPill` | Music player window and its pill. See `docs/player.md`. |
 | `.ft` | Footer: the server rack `#rack` (tap to ping it) and the city `#site` that grows from it. The city code is `src/scripts/city/` (`index.js` runs it, `data.js` holds the drawings and tables); the HUD, shop and save are `src/scripts/city-game.js`. |
+
+## Light by default
+
+- Pictures below the hero use `loading="lazy"`. The CV page (`cv-p1.webp`) is switched to `eager` when its button is pressed, so it is there before the letter unfolds.
+- `lite()` in `src/scripts/events/perf.js` is true on a weak device (2 GB of memory or less, or a phone with 4 GB or 4 cores or less) and when the visitor picks graphics level 1. A level the visitor picked themselves wins over the device check. Then:
+  - the hero draws at pixel ratio 1, at most 30 frames a second, without shadows;
+  - `voxel-fx.js` is never downloaded, and the boot screen closes by itself after its log.
+- Safari reports 4 cores for anything under 8 and no memory, so without a memory figure a phone counts as weak only at 2 cores or less. Otherwise every iPhone would.
+- Reduced motion alone doesn't make a computer weak: the hero stays sharp and only stops moving.
+- `tests/light-page.spec.ts` checks these.
 
 ## JS conventions
 
