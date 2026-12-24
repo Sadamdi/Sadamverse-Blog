@@ -13,7 +13,7 @@ python tools/build_projects.py
 
 Only changed a picture in `LOCAL`? `python tools/build_projects.py --images` puts it into the current `projects.js` without going online.
 
-The HIMATIF platform shows a different real page in each place: home (`himatif-2.jpg`) in Selected work, news (`himatif-berita.webp`) in Projects, the store and the Enco chat (`himatif-store.webp`, `himatif-enco.webp`) in the two Resume entries. The Resume pair is set in `PIC` in `src/scripts/main.js`.
+The HIMATIF platform shows a different real page in each place: home (`himatif-2.jpg`) in Selected work, news (`himatif-berita.webp`) in Projects, the store and the Enco chat (`himatif-store.webp`, `himatif-enco.webp`) in the two Resume entries. The Resume pair is set in `PIC` in `src/scripts/main.js`. The host often cuts these uploads off and deploy never sends a picture twice, so `.htaccess` serves each address from a copy kept as text in `public/himatif*.php`. After changing a picture, paste the output of `base64 -w0 public/assets/<picture>` into its .php file.
 
 ## Screenshots and clips
 

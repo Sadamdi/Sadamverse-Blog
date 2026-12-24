@@ -25,6 +25,7 @@ public/                   copied to dist/ as is, under the same names
   .htaccess               DirectoryIndex, MIME types for webm/mp4/webp, pages through site.php, share image through og.php
   site.php                serves the pages, robots.txt and sitemap.xml with the visited domain's address (docs/seo.md)
   hosts.txt               the two site addresses, filled in by deploy; read by site.php
+  himatif*.php            the HIMATIF screenshots as text, served at their assets/himatif-* addresses (docs/content.md)
   og.php                  the share image as text, served at assets/og-sadamverse-2.jpg (docs/seo.md)
   robots.txt, sitemap.xml
   music/                  tracks.js (window.TRACKS), mp3s, covers/, lyrics/ (see docs/player.md)
