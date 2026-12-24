@@ -9,6 +9,7 @@ DirectoryIndex index.html home.html
   # The share image comes from og.php, which deploy re-sends every time (see the note there).
   RewriteRule ^assets/og-sadamverse-2\.jpg$ og.php [L]
   RewriteRule ^assets/himatif-2\.jpg$ himatif.php [L]
+  RewriteRule ^assets/(himatif-(berita|store|enco))\.webp$ $1.php [L]
 </IfModule>
 AddType video/webm .webm
 AddType video/mp4 .mp4

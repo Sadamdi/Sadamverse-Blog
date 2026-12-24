@@ -1,4 +1,5 @@
 // The first download stays small, and a weak device gets the lighter hero: see "Light by default" in docs/structure.md.
+import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 
 const URL = 'http://localhost:4321/';
@@ -62,4 +63,10 @@ test('the HIMATIF platform shows a different picture in each place', async ({ pa
   const src = await page.evaluate(() => [...document.querySelectorAll('#work img, #grid .card img, #tl .tth img')].map(i => i.getAttribute('src')!).filter(s => s.includes('himatif')));
   expect(src).toHaveLength(4);
   expect(new Set(src).size).toBe(4);
+});
+
+test('the text copy of each HIMATIF picture matches its file', () => {
+  const text = (f: string) => readFileSync(`public/${f}.php`, 'utf8').match(/base64_decode\('([^']+)'\)/)![1];
+  for (const [php, pic] of [['himatif', 'himatif-2.jpg'], ...['berita', 'store', 'enco'].map(n => [`himatif-${n}`, `himatif-${n}.webp`])])
+    expect(text(php) === readFileSync(`public/assets/${pic}`).toString('base64'), pic).toBe(true);
 });
