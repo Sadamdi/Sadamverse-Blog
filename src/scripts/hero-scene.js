@@ -135,7 +135,9 @@ let mx=0,my=0,drag=false,lx=0,yaw=0,tyaw=0;
 addEventListener('pointermove',e=>{if(touch)return;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;pcx=e.clientX;pcy=e.clientY;if(e.target===canvas){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1)}else ndc.set(9,9);if(drag){tyaw+=(e.clientX-lx)*.006;lx=e.clientX}},{passive:true});
 if(!touch){canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;pdx=e.clientX;pdy=e.clientY});canvas.addEventListener('pointerup',e=>{if(Math.abs(e.clientX-pdx)+Math.abs(e.clientY-pdy)<6&&hot)act(hot)});canvas.addEventListener('pointerleave',()=>ndc.set(9,9));addEventListener('pointerup',()=>drag=false);addEventListener('pointercancel',()=>drag=false);canvas.style.pointerEvents='auto'}else{canvas.style.pointerEvents='none';mx=my=0}
 function size(){const w=canvas.clientWidth,hh=canvas.clientHeight;renderer.setSize(w,hh,false);cam.aspect=w/hh;
- rig.position.set(w>860?4.4:0,w>860?.75:.1,0);rig.scale.setScalar(w>860?.72:.9);rig.userData.lx=w>860?2.6:0;cam.updateProjectionMatrix()}
+ rig.position.set(w>860?4.4:0,w>860?.75:.1,0);rig.scale.setScalar(w>860?.72:.9);rig.userData.lx=w>860?2.6:0;
+ // the desk is sized by the height, so a window that is narrow for its height steps the camera back: the PC stays on screen and the desk stays off the text
+ cam.zoom=w>860?Math.min(1,cam.aspect/1.475):1;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 const N=STAGES.length,K=N+.9;
 const stepsEl=$('steps');STAGES.forEach(([n],k)=>{const d=document.createElement('div');d.innerHTML=`<span><b>0${k+1}</b> ${n}</span><span class="st">waiting</span>`;stepsEl.appendChild(d)});

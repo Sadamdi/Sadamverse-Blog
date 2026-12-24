@@ -70,3 +70,38 @@ test('the text copy of each HIMATIF picture matches its file', () => {
   for (const [php, pic] of [['himatif', 'himatif-2.jpg'], ...['berita', 'store', 'enco'].map(n => [`himatif-${n}`, `himatif-${n}.webp`])])
     expect(text(php) === readFileSync(`public/assets/${pic}`).toString('base64'), pic).toBe(true);
 });
+
+test('phone: Repo, Live demo and Details line up on a project card', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'phone layout only');
+  await page.goto(URL, { waitUntil: 'load' });
+  // the cards tilt in while they scroll into view, so measure them flat
+  await page.addStyleTag({ content: '#grid,#grid *{animation:none!important;transition:none!important;transform:none!important}' });
+  const off = await page.evaluate(() => [...document.querySelectorAll('#grid .card .acts')].filter(a => a.children.length > 1 && (a as HTMLElement).offsetParent).map(a => {
+    const mid = [...a.children].map(e => { const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(); return (r.top + r.bottom) / 2 });
+    return Math.max(...mid) - Math.min(...mid);
+  }));
+  expect(off.length).toBeGreaterThan(0);
+  expect(Math.max(...off)).toBeLessThan(1);
+});
+
+test('without WebGL the desk picture stays off the text from 861 px up', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'one browser is enough');
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext as any;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: unknown[]) { return /webgl/.test(t) ? null : get.call(this, t, ...a) } as any;
+  });
+  await page.goto(URL, { waitUntil: 'load' });
+  await expect(page.locator('.hero')).toHaveClass(/no3d/, { timeout: 15_000 });
+  for (const width of [861, 900, 1024, 1180, 1300, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const gap = await page.evaluate(() => {
+      // lay a box out with the size the background gets, 2 % from the right as in site.css
+      const s = document.querySelector<HTMLElement>('#scene')!, d = document.createElement('div');
+      d.style.cssText = `position:absolute;height:1px;width:${getComputedStyle(s).backgroundSize.replace(/ auto$/, '')}`; s.parentElement!.appendChild(d);
+      const w = d.getBoundingClientRect().width; d.remove();
+      const right = Math.max(...['#h1', '.hero .lede'].map(q => { const g = document.createRange(); g.selectNodeContents(document.querySelector(q)!); return g.getBoundingClientRect().right }));
+      return (s.clientWidth - w) * .98 - right;
+    });
+    expect(gap, `${width}px`).toBeGreaterThan(4);
+  }
+});
