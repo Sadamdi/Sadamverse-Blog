@@ -82,3 +82,13 @@
 /* the player turns like a cube: the pill tips away at the top while the panel swings up from its bottom edge */
 .mp{transform-origin:50% 100%}.mp[hidden]{transform:perspective(1100px) rotateX(-88deg) scale(.92)}
 .mp-pill{transform-origin:50% 0}.mp-pill.m3-off{transform:perspective(700px) rotateX(88deg)}
+
+/* phones, while scrolling down (html.scr-dn, phone.js): the pill is only its cover. On the right side mp-window.js keeps
+   the right edge in place while the width changes; a tap still opens the player */
+@media (max-width:860px){
+.mp-pill{overflow:hidden;transition:transform .25s,opacity .25s,max-width .3s ease,padding .3s ease}
+.mp-pill>span{transition:opacity .2s}
+html.scr-dn .mp-pill:not(.drag){max-width:44px;padding:0 5px}
+html.scr-dn .mp-pill:not(.drag)>span{opacity:0}
+}
+@media (max-width:860px) and (prefers-reduced-motion:reduce){.mp-pill,.mp-pill>span{transition:none}}

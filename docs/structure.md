@@ -14,6 +14,7 @@ src/
   pages/playground.astro  the 3D room, built to playground.html; thumb stick on touch, footsteps follow city-snd
   assets/icons/           skill and social logos, written by scripts/vendor-icons.mjs (no CDN at runtime)
   scripts/dock.js         the floating section nav on mobile
+  scripts/phone.js        phone layout: the scroll-direction class (html.scr-dn) and the folded lists
   scripts/events/perf.js  graphics levels and the weak-device check, shared by the city, the hero and the voxel layer
 public/                   copied to dist/ as is, under the same names
   js/player.js            music player (classic script, uses window.TRACKS)
@@ -45,14 +46,14 @@ Each row lives in `src/components/` (for example `#skills` is `Skills.astro`); t
 
 | id / class | What it is |
 |---|---|
-| `.dock` | Floating icon nav, mobile only. It collapses to a bubble after 2.6 s idle. |
+| `.dock` | Floating icon nav, mobile only. It collapses to a bubble after 2.6 s idle; while you scroll down the bubble slips to the right edge, scrolling up brings it back. |
 | `#top` | Hero. three.js desk scene that builds on scroll along a smoothed camera curve; lite mode on touch or narrow screens. With a mouse, the monitor flies into the 3D room, the PC tower scrolls to `#more` and the mug lets off steam. Keys light up as the role line types (`herotype` event). The build steps (`.legend`) sit under the nav, above the monitor, in two columns from 01 to 06. The halo behind the monitor and the glowing desk edge show in the dark theme only: light added to the transparent canvas turns white on a light page. Without WebGL the hero shows `assets/hero-desk.webp`. |
 | `.tsec .term` | Stats terminal: typed command, then the rows; counters use `data-n`. |
 | `#skills` | Filterable logo carousel. Each logo is scaled by `assets/icons/sizes.json` so wide and full-square ones look equally heavy. |
 | `#work` | Selected work: four featured projects with live visuals. |
-| `#more` | `#p3d` CSS 3D carousel of project screenshots, plus the `#grid` of every project with filters and search. |
+| `#more` | `#p3d` CSS 3D carousel of project screenshots, plus the `#grid` of every project with filters and search. Phones show the first 6 and a "show all" button; a filter or a search shows every match. |
 | `#dlg` | Project detail dialog: media viewer, overview/README tabs, info. |
-| `#resume` | Timeline `#tl`; `layTL()` interlocks cards; `#tlCube` rotates with scroll progress. |
+| `#resume` | Timeline `#tl`; `layTL()` interlocks cards; `#tlCube` rotates with scroll progress. Newest entries are on top in each group; phones show 3 of Experience and a "show earlier" button (inside the third entry, so `layTL()` never sees it). |
 | `#contact` | Contact form. The address is assembled in JS (`EM`), never written in the HTML. |
 | `#playground` | A card with a small room preview; the full room is `playground.html`. |
 | `#dk` | Theme toggle and display settings; `data-theme` on `<html>`, saved as `theme`. |
@@ -68,6 +69,16 @@ Each row lives in `src/components/` (for example `#skills` is `Skills.astro`); t
 - Safari reports 4 cores for anything under 8 and no memory, so without a memory figure a phone counts as weak only at 2 cores or less. Otherwise every iPhone would.
 - Reduced motion alone doesn't make a computer weak: the hero stays sharp and only stops moving.
 - `tests/light-page.spec.ts` checks these.
+
+## Phone reading
+
+`src/scripts/phone.js`, only at `max-width: 860px`:
+
+- `html.scr-dn` is on while the visitor scrolls down (after 24 px) and off after 12 px up or within 80 px of the top. `.mp-pill` shrinks to its cover and `.dk-b` slips to the edge with it.
+- Folded items stay in the page with the class `fold-i`; only the phone media query hides them. The buttons (`.fold-b`) carry `aria-expanded` and take their numbers from the data.
+- The floating voxel object (`voxel-fx.js`) doesn't appear on phones. The SADAM intro and the burst to the playground do.
+
+`tests/phone.spec.ts` checks these.
 
 ## JS conventions
 

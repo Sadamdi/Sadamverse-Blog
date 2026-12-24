@@ -2,7 +2,8 @@
 //  - intro: on the first page of a visit, after the boot log, the cubes fly in and spell SADAM, then the camera pushes through them (#m3i)
 //  - scroll: the cubes regroup into each section's object while you scroll: the same objects as the pixel sprites
 //    in the sections (Pixel.astro), built from cubes in the same palette. The object turns as the page scrolls, and
-//    a drag on it (mouse or finger) spins it any way you like, all the way round, with a little momentum
+//    a drag on it (mouse or finger) spins it any way you like, all the way round, with a little momentum. Not on phones
+//    (860 px and below): there it covered the text, so only the intro and the playground burst play
 //  - leaving for the playground: the cubes burst out from where you clicked; the playground builds a cube from them while it loads
 // It draws only while cubes move or the page scrolls, stops in hidden tabs, and main.js never loads it under reduced motion,
 // on a weak device or on graphics level 1 (lite() in events/perf.js).
@@ -46,7 +47,7 @@ const cache = {}; const shape = k => cache[k] || (cache[k] = SHAPES[k]());
 export default function voxelFx({ reduce }) {
  if (reduce || lite()) return null;
  const coarse = matchMedia('(pointer:coarse)').matches;
- // the scroll layer: wide screens show the object in the margin, phones let it peek in the corner (see pick)
+ // the scroll layer: wide screens show the object in the margin, narrower windows let it peek in the corner (see pick)
  const bgOK = true;
  const canvas = document.createElement('canvas'); canvas.className = 'm3-vx'; canvas.setAttribute('aria-hidden', 'true'); document.body.prepend(canvas);
  let renderer;
@@ -81,7 +82,7 @@ export default function voxelFx({ reduce }) {
 
  // ---- layout: 'top' sits above the page for the intro and the burst, 'bg' sits behind the sections
  let mode = 'bg', vw = 1, vh = 1, visH = 1, visW = 1;
- const size = () => { vw = innerWidth; vh = innerHeight; renderer.setSize(vw, vh, false); cam.aspect = vw / vh; cam.updateProjectionMatrix(); visH = 2 * 60 * Math.tan(THREE.MathUtils.degToRad(17.5)); visW = visH * cam.aspect; place(); kick() };
+ const size = () => { vw = innerWidth; vh = innerHeight; renderer.setSize(vw, vh, false); cam.aspect = vw / vh; cam.updateProjectionMatrix(); visH = 2 * 60 * Math.tan(THREE.MathUtils.degToRad(17.5)); visW = visH * cam.aspect; place(); if (narrow() && mode === 'bg' && canvas.classList.contains('on')) { key = null; canvas.classList.remove('on'); grab.hidden = true } kick() };
  const narrow = () => vw <= 860;
  let key = null, prog = 0, lean = 0;
  // hand spin: uy/ux are the turns added by dragging, vy/vx their speed after the finger lets go (radians per second)
@@ -130,7 +131,7 @@ export default function voxelFx({ reduce }) {
  const SEC = { stats: 'chart', skills: 'rack', work: 'desk', more: 'floppy', resume: 'printer', contact: 'mail', playground: 'rocket' };
  let active = null, intro = !!document.getElementById('m3i');
  let peekT = 0;
- const pick = id => { active = id; if (intro || mode !== 'bg' || !bgOK || lite()) return; const k = SEC[id] || null;
+ const pick = id => { active = id; if (intro || mode !== 'bg' || !bgOK || lite()) return; const k = narrow() ? null : SEC[id] || null;
   if (wide()) { clearTimeout(peekT); canvas.classList.toggle('on', !!k); if (k && k !== key) { key = k; morph(k) } else if (!k) kick(700); return }
   // no margin: show the new shape for a moment, then let it fade and the loop stop. It never covers a title: if one sits
   // in the corner right now the figure waits for the next section

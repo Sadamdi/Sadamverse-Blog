@@ -39,12 +39,12 @@
  dots.forEach((d,i)=>{d.addEventListener('pointerdown',e=>e.stopPropagation());d.addEventListener('click',e=>{e.stopPropagation();act(i)});d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(i)}})});
  if(L.mini)mp.classList.add('mini');
  mp.querySelector('.mp-bar').addEventListener('dblclick',e=>{if(e.target.closest('button'))return;delete L.w;save();putW()});
- let eat=0;pill.addEventListener('click',e=>{if(eat){e.stopImmediatePropagation();e.preventDefault();eat=0}},true);
+ let eat=0,snT=0;pill.addEventListener('click',e=>{if(eat){e.stopImmediatePropagation();e.preventDefault();eat=0}},true);
  pill.querySelectorAll('img').forEach(i=>i.draggable=false);pill.addEventListener('dragstart',e=>e.preventDefault());
  drag(pill,e=>{e.preventDefault();const r=pill.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top,sx=e.clientX,sy=e.clientY;let moved=0,raf=0,lx=0,ly=0;
   track(ev=>{lx=ev.clientX;ly=ev.clientY;if(!moved&&Math.hypot(lx-sx,ly-sy)<7)return;if(!moved){moved=1;pill.classList.remove('snap');pill.classList.add('drag')}
    if(!raf)raf=requestAnimationFrame(()=>{raf=0;Object.assign(pill.style,{left:cl(lx-ox,0,vw()-r.width)+'px',top:cl(ly-oy,0,vh()-r.height)+'px',right:'auto',bottom:'auto'})})},
-   ()=>{if(!moved)return;eat=1;setTimeout(()=>eat=0,350);pill.classList.remove('drag');pill.classList.add('snap');const x=cl(lx-ox,0,vw()-r.width),y=cl(ly-oy,0,vh()-r.height);anchorFrom({left:x,top:y,width:r.width,height:r.height,bottom:y+r.height});putP()})});
+   ()=>{if(!moved)return;eat=1;setTimeout(()=>eat=0,350);pill.classList.remove('drag');pill.classList.add('snap');clearTimeout(snT);snT=setTimeout(()=>pill.classList.remove('snap'),550);const x=cl(lx-ox,0,vw()-r.width),y=cl(ly-oy,0,vh()-r.height);anchorFrom({left:x,top:y,width:r.width,height:r.height,bottom:y+r.height});putP()})});
  new ResizeObserver(()=>{if(!pill.classList.contains('drag'))putP()}).observe(pill);
  new MutationObserver(()=>{if(!mp.hidden)putW()}).observe(mp,{attributes:true,attributeFilter:['hidden']});
  let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{putP();putW()},120)});
