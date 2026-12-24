@@ -102,9 +102,10 @@ const tl=$('tl'),tlf=$('tlFill');
 // phones: Experience starts with its three newest entries
 foldExperience(tl);
 // thumbnails + links into the project viewer for entries that have a project
-setTimeout(()=>{const TLP={'Kelilink':'Kelilink','Soko':'Soko','HIMATIF Encoder website':'HIMATIF Encoder platform','SekitarKampus':'SekitarKampus','TalentHub':'TalentHub','Tastify':'Tastify','Gemini · OpenAI':'HIMATIF Encoder platform'};
+setTimeout(()=>{const PIC={'HIMATIF Encoder website':'assets/himatif-store.webp','Gemini · OpenAI':'assets/himatif-enco.webp'}; // two entries share one project: each gets its own picture
+ const TLP={'Kelilink':'Kelilink','Soko':'Soko','HIMATIF Encoder website':'HIMATIF Encoder platform','SekitarKampus':'SekitarKampus','TalentHub':'TalentHub','Tastify':'Tastify','Gemini · OpenAI':'HIMATIF Encoder platform'};
 tl.querySelectorAll('.tc').forEach(c=>{const at=c.querySelector('.at').textContent;const key=Object.keys(TLP).find(k=>at.includes(k));if(!key)return;
- const i=P.findIndex(p=>p.name===TLP[key]);if(i<0)return;const p=P[i];const m=p.media.find(x=>x.kind!=='video'&&x.kind!=='diagram')||(p.img?{src:p.img}:null);
+ const i=P.findIndex(p=>p.name===TLP[key]);if(i<0)return;const p=P[i];const m=PIC[key]?{src:PIC[key]}:p.media.find(x=>x.kind!=='video'&&x.kind!=='diagram')||(p.img?{src:p.img}:null);
  if(m)c.insertAdjacentHTML('afterbegin',`<div class="tth"><img src="${m.src}" alt="" loading="lazy"></div>`);
  c.insertAdjacentHTML('beforeend',`<button class="tmore" type="button">${esc(p.name)} details →</button>`);c.querySelector('.tmore').onclick=()=>open_(i)});layTL()});
 // any card tilts toward the pointer in 3D with a soft glare (mouse/pen only; touch keeps the scroll-in animations), one rAF per frame

@@ -46,6 +46,7 @@ Each row lives in `src/components/` (for example `#skills` is `Skills.astro`); t
 
 | id / class | What it is |
 |---|---|
+| `nav` | Top bar. The links hide at 860 px and below, where `.dock` takes over. From 861 to 1080 px the logo, links and buttons get smaller in two steps (961 and 861 px), so the CV button stays inside. |
 | `.dock` | Floating icon nav, mobile only. It collapses to a bubble after 2.6 s idle; while you scroll down the bubble slips to the right edge, scrolling up brings it back. |
 | `#top` | Hero. three.js desk scene that builds on scroll along a smoothed camera curve; lite mode on touch or narrow screens. With a mouse, the monitor flies into the 3D room, the PC tower scrolls to `#more` and the mug lets off steam. Keys light up as the role line types (`herotype` event). The build steps (`.legend`) sit under the nav, above the monitor, in two columns from 01 to 06. The halo behind the monitor and the glowing desk edge show in the dark theme only: light added to the transparent canvas turns white on a light page. Without WebGL the hero shows `assets/hero-desk.webp`. |
 | `.tsec .term` | Stats terminal: typed command, then the rows; counters use `data-n`. |

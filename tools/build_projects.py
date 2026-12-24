@@ -1,16 +1,16 @@
 ﻿"""Fetch every public, non-fork repo of the owner with its README and write assets/projects.js.
-Usage: python tools/build_projects.py   (needs the GitHub CLI `gh`, logged in)"""
-import json,subprocess,re,os,base64
+Usage: python tools/build_projects.py            (needs the GitHub CLI `gh`, logged in)
+       python tools/build_projects.py --images   (offline: only puts the pictures from LOCAL into the current projects.js)"""
+import json,subprocess,re,os,base64,sys
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','public','assets','projects.js')
 USER='Sadamdi'
 def gh(*a,inp=None):
     r=subprocess.run(['gh',*a],input=inp,capture_output=True)
     return r.stdout.decode('utf-8') if r.returncode==0 else None
-repos=json.loads(gh('api',f'users/{USER}/repos?per_page=100&type=owner&sort=updated'))
 # local screenshots win over README images; curated category, featured order and blurbs
 LOCAL={'smart':'assets/smart.webp','SekitarKampus':'assets/sekitarkampus.webp','TalentHub':'assets/talenthub.jpg','APK-Resep-AI':'assets/resepai.webp',
  'smartcook':'assets/smartcook.svg','GDGOC-Ecommerce':'assets/gdgoc-ecommerce.svg','BGN':'assets/bgn.svg','DOT_Challenge':'assets/bengkel-api.svg',
- 'image-organize':'assets/photo-organizer.svg','hmps':'assets/himatif-2.jpg'}
+ 'image-organize':'assets/photo-organizer.svg','hmps':'assets/himatif-berita.webp'}
 CAT={'hmps':'web ai','smart':'ai mobile web','smartcook':'mobile backend ai','kaneo-mcp':'ai backend','GDGOC-Ecommerce':'backend web','BGN':'backend web',
  'TalentHub':'backend mobile','DOT_Challenge':'backend','SekitarKampus':'web','APK-Resep-AI':'mobile ai','deep-notes':'ai web','SKAKMAT':'web',
  'moltbook-agentic-ai':'ai','image-organize':'ai','SahabatBuku':'web','smartcook-backend':'backend','smartcook-frontend':'mobile','deepseek-chat':'ai web',
@@ -29,6 +29,13 @@ SKIP={'Sadamdi','hasil-oprec-gdgoc','smartcook-backend','moltbook-agentic-ai','d
 DEMO={'BGN':'https://bgn-xi.vercel.app','smart':'https://smart-web-three.vercel.app','deep-notes':'https://deepnotes-app.vercel.app','kaneo-mcp':None}
 NAME.update({'deep-notes':'Deep Notes','smartcook':'SmartCook','kaneo-mcp':'kaneo-mcp','SKAKMAT':'SKAKMAT','smartcook-backend':'SmartCook API'})
 LOCAL['deep-notes']='assets/deepnotes.webp'
+if '--images' in sys.argv:
+    cur=json.loads(open(OUT,encoding='utf-8').read().removeprefix('window.PROJECTS=').rstrip().removesuffix(';'))
+    for p in cur:
+        if p['repo'] in LOCAL: p['img']=LOCAL[p['repo']]
+    open(OUT,'w',encoding='utf-8',newline='\n').write('window.PROJECTS='+json.dumps(cur,ensure_ascii=False,separators=(',',':'))+';')
+    sys.exit(print('pictures updated ->',OUT))
+repos=json.loads(gh('api',f'users/{USER}/repos?per_page=100&type=owner&sort=updated'))
 ORDER=['deep-notes','smart','smartcook','hmps','kaneo-mcp','TalentHub','BGN','GDGOC-Ecommerce','SekitarKampus','DOT_Challenge','APK-Resep-AI','SKAKMAT','moltbook-agentic-ai','image-organize']
 PRIVATE=[
  {'repo':None,'name':'Soko','desc':'Digital cooperative aggregator: five Go services (core, aggregator, supply chain, savings and loans, accounting) on one shared infrastructure.','private':True,

@@ -11,6 +11,10 @@
 python tools/build_projects.py
 ```
 
+Only changed a picture in `LOCAL`? `python tools/build_projects.py --images` puts it into the current `projects.js` without going online.
+
+The HIMATIF platform shows a different real page in each place: home (`himatif-2.jpg`) in Selected work, news (`himatif-berita.webp`) in Projects, the store and the Enco chat (`himatif-store.webp`, `himatif-enco.webp`) in the two Resume entries. The Resume pair is set in `PIC` in `src/scripts/main.js`.
+
 ## Screenshots and clips
 
 1. Put images or clips in `public/assets/shots/<project>/`. Use webp for images; use webm, plus an optional mp4, for video.

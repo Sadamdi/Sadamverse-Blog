@@ -39,3 +39,27 @@ test('phone: the theme button and the CV button sit at the right edge of the nav
   const gap = await page.evaluate(() => document.querySelector('nav .wrap')!.getBoundingClientRect().right - document.querySelector('#cvBtn')!.getBoundingClientRect().right);
   expect(Math.abs(gap)).toBeLessThan(1.5);
 });
+
+test('the top nav keeps the CV button inside from 861 px up, also with a 15 px scrollbar', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'one browser is enough');
+  await page.goto(URL, { waitUntil: 'load' });
+  for (const width of [861, 900, 960, 961, 1024, 1080, 1081, 1100, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const over = await page.evaluate(() => {
+      const nav = document.querySelector<HTMLElement>('nav')!; nav.style.right = '15px';
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const wrap = document.querySelector('nav .wrap')!, end = wrap.getBoundingClientRect().right - parseFloat(getComputedStyle(wrap).paddingRight);
+      return { cv: box('#cvBtn').right - end, links: box('nav ul').right - box('nav .r').left };
+    });
+    expect(over.cv, `${width}px`).toBeLessThan(1);
+    expect(over.links, `${width}px`).toBeLessThan(-8);
+  }
+});
+
+test('the HIMATIF platform shows a different picture in each place', async ({ page }) => {
+  await page.goto(URL, { waitUntil: 'load' });
+  await expect(page.locator('#tl .tth img[src*="himatif"]')).toHaveCount(2);
+  const src = await page.evaluate(() => [...document.querySelectorAll('#work img, #grid .card img, #tl .tth img')].map(i => i.getAttribute('src')!).filter(s => s.includes('himatif')));
+  expect(src).toHaveLength(4);
+  expect(new Set(src).size).toBe(4);
+});
