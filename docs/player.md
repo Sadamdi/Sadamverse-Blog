@@ -2,6 +2,8 @@
 
 The floating player (`#mp`) and its collapsed pill (`#mpPill`) live in `src/components/MusicPlayer.astro`. Its code is `public/js/player.js` (songs, search, lyrics) and `public/js/mp-window.js` (dragging and resizing the window).
 
+On phones the pill shrinks to its cover while the page scrolls down (`html.scr-dn`, see `docs/structure.md`). `putP()` keeps the edge it hangs from in place while the width changes.
+
 ## Songs
 
 `public/music/tracks.js` sets `window.TRACKS`. Each entry has:

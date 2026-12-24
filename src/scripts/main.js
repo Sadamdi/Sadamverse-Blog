@@ -1,11 +1,13 @@
 // Main page module: hero desk scene, skills, projects, stats, contact and the footer city loader.
 // Moved out of index.html as is. The desk scene lives in hero-scene.js and loads as its own chunk, so three.js no longer holds up the rest of the page.
 import {share,checkShare} from './share.js';
+import {PHONE,readingDown,foldButton,foldExperience} from './phone.js';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id);
 // ---- request line + typing role, same rhythm as the old site
 const path='/engineers/sadamdi',pe=$('path');let i=0;
 (function ty(){pe.textContent=path.slice(0,++i);if(i<path.length)setTimeout(ty,reduce?0:45);else $('ok').style.opacity=1})();
+readingDown();
 const roles=['Backend Engineer','System Architect','AI Agent Builder','Technology Explorer','Anime Enthusiast'];
 (function(){const el=$('typed');if(reduce){el.textContent=roles[0];return}let r=0,c=0,del=false;
  (function tick(){const w=roles[r];el.textContent=w.slice(0,c);
@@ -97,6 +99,8 @@ const tl=$('tl'),tlf=$('tlFill');
 // oldest at the top of each group, newest at the bottom: the tree grows upward through time
 (()=>{let grp=[];const flush=()=>{grp.sort((a,b)=>b.y-a.y||b.z-a.z||a.k-b.k);let at=grp.anchor;grp.forEach(({e},j)=>{e.classList.toggle('r',j%2===1);at.after(e);at=e});grp=[]};
  [...tl.children].forEach((e,k)=>{if(e.classList.contains('tl-g')){if(grp.length)flush();grp.anchor=e}else if(e.classList.contains('ti'))grp.push({e,k,y:+(e.querySelector('.yr').textContent.match(/\d{4}/)||[0])[0],z:(t=>/present/i.test(t)?9999:+((t.match(/\d{4}/g)||[0]).pop()))(e.querySelector('.yr').textContent)})});if(grp.length)flush()})();
+// phones: Experience starts with its three newest entries
+foldExperience(tl);
 // thumbnails + links into the project viewer for entries that have a project
 setTimeout(()=>{const TLP={'Kelilink':'Kelilink','Soko':'Soko','HIMATIF Encoder website':'HIMATIF Encoder platform','SekitarKampus':'SekitarKampus','TalentHub':'TalentHub','Tastify':'Tastify','Gemini · OpenAI':'HIMATIF Encoder platform'};
 tl.querySelectorAll('.tc').forEach(c=>{const at=c.querySelector('.at').textContent;const key=Object.keys(TLP).find(k=>at.includes(k));if(!key)return;
@@ -151,12 +155,15 @@ ${fb(p)||`<div class="lang">${p.langs.slice(0,4).map(l=>`<span>${esc(l)}</span>`
 // cards come in with the scroll where the browser can drive it in CSS (site.css, "scroll motion"); elsewhere on first sight
 if(!reduce){const sd=CSS.supports('animation-timeline','view()'),cio=sd?null:window.__cio||(window.__cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const c=e.target;window.__cio.unobserve(c);c.classList.add('pop');requestAnimationFrame(()=>c.classList.remove('pre'));setTimeout(()=>c.classList.remove('pop'),1600)}),{threshold:.12}));
  grid.querySelectorAll('.card').forEach((c,i)=>{c.style.setProperty('--ry',(i%3-1)*-18+'deg');if(sd){c.style.setProperty('--r0',(i%3)*12+'%');c.style.setProperty('--r1',(i%3)*12+70+'%')}else{c.classList.add('pre');c.style.setProperty('--d',(i%3)*90+'ms');cio.observe(c)}})}
-let f='all',q='';const cnt=$('count');
+// phones start with the first six projects; the button, a filter or a search shows the rest (.fold-i only hides in the phone layout)
+const FIRST=6;let f='all',q='',all=false;const cnt=$('count'),moreB=foldButton('grid-more','grid',`show all ${P.length}`,'show fewer',o=>{if(o===all)return;all=o;apply()});cnt.before(moreB.el);PHONE.addEventListener('change',()=>apply());
 function apply(){let n=0;grid.querySelectorAll('.card').forEach(c=>{const p=P[c.dataset.i];const hay=(p.name+' '+p.desc+' '+p.langs.join(' ')+' '+(p.fe||'')+' '+(p.be||'')+' '+(p.topics||[]).join(' ')).toLowerCase();
- const ok=(f==='all'||p.cat.split(' ').includes(f))&&(!q||hay.includes(q));c.classList.toggle('hide',!ok);n+=ok});cnt.textContent=`${n} of ${P.length} projects`;
+ const ok=(f==='all'||p.cat.split(' ').includes(f))&&(!q||hay.includes(q));c.classList.toggle('hide',!ok);n+=ok});
+ const plain=f==='all'&&!q,cut=plain&&!all&&n>FIRST;grid.querySelectorAll('.card').forEach((c,i)=>c.classList.toggle('fold-i',cut&&i>=FIRST));moreB.el.hidden=!plain||P.length<=FIRST;
+ cnt.textContent=`${cut&&PHONE.matches?FIRST:n} of ${P.length} projects`;
  // nothing matches: say so where the cards were, with a way back to the full list
  let em=$('pEmpty');if(n){em?.remove();return}if(!em){em=document.createElement('p');em.id='pEmpty';em.className='p-empty';grid.after(em)}
- em.innerHTML=`$ grep "${esc(q||f)}" ~/projects <b>no match</b> <button type="button">show all 18</button>`.replace('18',P.length);em.querySelector('button').onclick=()=>{q='';f='all';$('q').value='';document.querySelectorAll('#more .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'));apply();$('q').focus()}}
+ em.innerHTML=`$ grep "${esc(q||f)}" ~/projects <b>no match</b> <button type="button">show all 18</button>`.replace('18',P.length);em.querySelector('button').onclick=()=>{q='';f='all';$('q').value='';document.querySelectorAll('#more .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'));moreB.set(true);apply();$('q').focus()}}
 document.querySelectorAll('#more .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#more .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));f=b.dataset.f;apply()});
 $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();apply()};apply();
 
