@@ -43,7 +43,7 @@ test('phone: the theme button and the CV button sit at the right edge of the nav
 test('the top nav keeps the CV button inside from 861 px up, also with a 15 px scrollbar', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'one browser is enough');
   await page.goto(URL, { waitUntil: 'load' });
-  for (const width of [861, 900, 980, 1024, 1060, 1080, 1081, 1100, 1280]) {
+  for (const width of [861, 900, 960, 961, 1024, 1080, 1081, 1100, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     const over = await page.evaluate(() => {
       const nav = document.querySelector<HTMLElement>('nav')!; nav.style.right = '15px';
