@@ -15,7 +15,8 @@ const TILE = [
   "<path fill='#1e3a8a' d='M0 0h24v24H0z'/><path d='M2 16h20M5 11h14M9 6h7' stroke='#e0f2fe' stroke-width='3.500'/><path d='M2 20h20' stroke='#60a5fa' stroke-width='3'/><path d='M5 14h14M9 9h7' stroke='#ef4444'/>",
   "<path fill='#0f766e' d='M0 0h24v24H0z'/><circle cx='12' cy='12' r='7' fill='#fbbf24'/><circle cx='12' cy='12' r='4' fill='#be123c'/><path d='M0 0h5v5H0zM19 0h5v5h-5zM0 19h5v5H0zM19 19h5v5h-5z' fill='#fda4af'/><path d='M11 2h2v5h-2zM11 17h2v5h-2zM2 11h5v2H2zM17 11h5v2h-5z' fill='#fff7ed'/>",
 ];
-const CLOTH = TILE.map(t => url(24, 24, t)), MOTIF = [['kawung', 'Yogyakarta'], ['pring sedapur', 'Magetan'], ['mega mendung', 'Cirebon'], ['jlamprang', 'Pekalongan']];
+const CLOTH = TILE.map(t => url(24, 24, t).replace(/'/g, '%27')), // it goes into a style attribute too
+  MOTIF = [['kawung', 'Yogyakarta'], ['pring sedapur', 'Magetan'], ['mega mendung', 'Cirebon'], ['jlamprang', 'Pekalongan']];
 const ROLL = shape((add, box) => { for (let x = -7; x < 8; x++) for (let y = 0; y < 5; y++) for (let z = -2; z < 3; z++) if ((y - 2) ** 2 + z * z < 7) add(x, y, z, (x + y + z) % 4 === 0 ? '#f3dfb4' : x % 3 ? '#7c3f17' : '#5b2c0f'); box(-5, 5, -1, 2, 1, 3, '#f59e0b'); box(4, 5, 0, 1, 5, 1, '#92400e'); box(3, 9, 0, 3, 2, 1, '#d97706'); add(6, 9, 0, '#fbbf24') });
 // a piece of cloth behind the sticker of every section
 const cloths = () => { const l = [...document.querySelectorAll('.stkh')].map((h, i) => { const e = el('i', 'sb-c'); e.setAttribute('aria-hidden', 'true'); e.style.backgroundImage = CLOTH[i % 4]; h.prepend(e); return e }); return () => l.forEach(e => e.remove()) };

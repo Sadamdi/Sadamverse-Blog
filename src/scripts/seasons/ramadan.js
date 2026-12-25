@@ -10,7 +10,7 @@ const month = c => { const n = dayNo(c.season.date), a = around('ramadan', n).fi
 const minutes = () => Math.floor((now() + 7 * 36e5) / 6e4) % 1440; // Jakarta
 const evening = () => { const m = minutes(); return m >= 1050 || m < 330 };
 
-const MOON = flat(['...www...', '.www.....', '.ww....g.', 'ww....ggg', 'ww.....g.', 'ww.......', '.ww......', '.www...w.', '...wwww..'], { w: GOLD, g: '#fde68a' });
+const MOON = flat(['..wwww..g.', '.www...ggg', 'www.....g.', 'www.......', 'www.......', 'www......w', '.wwww..www', '..wwwwwww.', '....www...'], { w: GOLD, g: '#fde68a' });
 const FANOUS = shape((add, box) => {
   box(-2, 0, -2, 5, 1, 5, '#b45309'); for (let y = 1; y < 7; y++) for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) if (Math.max(Math.abs(x), Math.abs(z)) === 2) add(x, y, z, Math.abs(x) === 2 && Math.abs(z) === 2 ? '#d97706' : (x + z + y + 8) % 3 ? '#fde68a' : TEAL);
   box(-2, 7, -2, 5, 1, 5, '#d97706'); box(-1, 8, -1, 3, 1, 3, '#d97706'); box(0, 9, 0, 1, 2, 1, GOLD);

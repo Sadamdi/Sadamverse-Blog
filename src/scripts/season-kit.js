@@ -108,7 +108,7 @@ const CSS = `
 .szk-f:hover{transform:rotate(-8deg) scale(1.12)}.szk-f.on{transform:scale(.8);opacity:.5;cursor:default}.szk-f:focus-visible,.szk-b:focus-visible,.szk-p button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .szk-w .szk-n{position:absolute;left:56px;top:-16px;width:max-content;max-width:210px;z-index:4}.szk-up .szk-n{left:220px;top:-28px}.links .szk-w{margin-left:-14px}
 .szk-p{margin:-12px 0 34px;padding:14px 16px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--tx);font:13px/1.5 var(--mono)}.szk-p h3{margin:0 0 4px;font:700 14px/1.4 var(--mono);letter-spacing:0}.szk-p p{margin:0 0 10px;color:var(--mu)}
-@media (max-width:1290px){.tsec .szk-s{right:-8px}}
+@media (max-width:1290px){.tsec .szk-s{right:-8px}}@media (min-width:861px){#more .szk-s{top:26px;right:-14px}}
 @media (max-width:860px){.szk-s{width:46px;top:44px;right:-4px}.tsec .szk-s{width:34px;top:22px;right:-6px}.szk-h svg{left:-10px;top:0;width:20px;height:26px;transform-origin:50% 0;transform:rotate(-55deg)}}
 @media (prefers-reduced-motion:reduce){.szk-f,.szk-b{transition:none}}
 @media print{.szk-s,.szk-h,.szk-w,.szk-p,.szk-b{display:none}}`;

@@ -107,6 +107,7 @@ const CSS = `.sm-p{animation:smSway 3.6s ease-in-out infinite alternate;animatio
 .sm-wf{position:absolute;left:34%;bottom:58px;width:40px;height:60px;pointer-events:none}.sm-wf i{position:absolute;left:0;top:0;width:3px;height:60px;background:#cbd5e1}.sm-wf svg{position:absolute;left:3px;top:2px}
 .sm-ar{position:absolute;width:140px;height:92px;z-index:5;--me:0;--ri:0}.sm-ar svg{display:block;overflow:visible}.sm-ar :is(.me,.ri,.rope,.cr,.cq){transition:transform .2s}.sm-ar .me{transform:translateY(calc(var(--me)*-54px))}.sm-ar .ri{transform:translateY(calc(var(--ri)*-54px))}.sm-ar .rope{transform:translateX(calc((var(--ri) - var(--me))*26px))}.sm-ar .ck{animation:smCk 1.3s ease-in-out infinite alternate}.sm-ar .b{animation-delay:-.5s}@keyframes smCk{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}.sm-ar .cr circle{transform:scale(calc(1 - var(--me)*.8))}.sm-ar .cq circle{transform:scale(calc(1 - var(--ri)*.8))}.sm-ar.near .a circle{stroke:#dc2626;stroke-width:2}
 .fx-low :is(.sm-p,.ck){animation-play-state:paused}@media (max-width:860px){.sm-pg{left:58px}.sm-pg svg{width:36px;height:26px}}
+@media (max-width:860px){.sm-race h3{padding-left:30px}}
 @media (prefers-reduced-motion:reduce){.sm-p,.sm-ar .ck,.sm-mast .fg{animation:none}.sm-race .trk b,.sm-ar *{transition:none}}`;
 if (!document.getElementById('sm-css')) { const s = document.createElement('style'); s.id = 'sm-css'; s.textContent = CSS; document.head.append(s) }
 

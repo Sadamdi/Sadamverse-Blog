@@ -378,7 +378,7 @@ test('the city from august to october: every game can be played from its button'
   await look('cat', '.su-cat'); await again('.su-kb', /every cat has been found/); await shot('cat');
   await look('programmer', '.su-bug'); await again('.su-gb', /zero known bugs/, 60); await shot('programmer');
   await look('moonfest', '.su-riv'); await shot('moonfest');
-  await look('batik', '.sb-l'); await press('.sb-b'); const from: Record<string, string> = { kawung: 'Yogyakarta', 'pring sedapur': 'Magetan', 'mega mendung': 'Cirebon', jlamprang: 'Pekalongan' };
+  await look('batik', '.sb-l'); expect(await page.locator('.sb-l i').evaluateAll(l => l.filter(e => getComputedStyle(e).backgroundImage.startsWith('url(')).length)).toBe(4); await press('.sb-b'); const from: Record<string, string> = { kawung: 'Yogyakarta', 'pring sedapur': 'Magetan', 'mega mendung': 'Cirebon', jlamprang: 'Pekalongan' };
   for (let i = 0; i < 4; i++) { const o = page.locator('.szc-c'), t = (await o.first().getAttribute('aria-label'))!.split(' comes from ')[0]; if (!i) { await o.filter({ hasNotText: from[t] }).dispatchEvent('click'); await said(/look at the pattern again/) } await page.locator('.szc-c', { hasText: from[t] }).dispatchEvent('click') } await said(/four motifs, four cities/); await shot('batik');
   await look('natal', '.ft'); await expect(page.locator('.sb-l, .sb-s, .su-riv, .su-bug, .su-cat, .sg-fog, .sg-po, .sw-lit, .sd-k, .sm-ar, .sm-way, .sw-sky')).toHaveCount(0, { timeout: 15_000 });
   expect(errors, errors.join('\n')).toEqual([]);
