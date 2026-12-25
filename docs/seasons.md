@@ -6,6 +6,7 @@ The site changes its mood by itself around the holidays, every year, on Jakarta'
 - `src/scripts/season.js`: which themes are on, how two share a day, and the code that fills the page.
 - `src/scripts/seasons/<id>.js`: one theme's pack (up to 60 kB gzip). `special-q<n>.js` holds the special days of a quarter (45 kB), `pairs-<name>.js` the pairs that have something of their own. They are: `newyear.js`, `imlek.js`, `ramadan.js`, `lebaran.js`, `adha.js`, `liburan.js`, `merdeka.js`, `hantu.js`, `natal.js`, `pairs-lunar.js`, `pairs-autumn.js`, `pairs-december.js`, `special-q1.js` (Valentine, leap day, Nyepi, Easter), `special-q2.js` (April Fools, Songkran, Earth Day, Vesak, Islamic new year, World Music Day), `special-q3.js` (summer games, Moon landing, Sysadmin Day, Cat Day, Programmers' Day, Mid-Autumn Festival) and `special-q4.js` (Batik Day, Diwali, 11.11, 12.12).
 - `src/scripts/season-kit.js`: what the packs share on the page (voxel pictures as SVG, lights on the cable, objects on the desk, hiding places, a game's panel, saved progress, coins). `src/scripts/season-city.js`: the same for the footer city. `src/scripts/fireworks.js` and `src/scripts/lanterns.js`: fireworks and paper lanterns on a canvas, with the same calls.
+- `src/scripts/season-rooms.js`: the nine themes in the 3D room, with the tools of `room-kit.js`. `src/scripts/season-worlds.js`: the same for the Moon and Mars. Each is downloaded only when that place is open.
 - `src/scripts/season-looks.js`: the editions of each theme, their pictures and what drifts through the page. `src/scripts/season-air.js` draws the drifting pieces, `src/scripts/season-menu.js` is the button in the top bar. All three are downloaded only while something is on.
 - `src/scripts/events/packs/pack-earth-6.js`: one city scene for each mini day (Kartini, Children's Day, the Perseids, Youth Pledge Day, Heroes' Day, Teachers' Day, the Geminids and Mother's Day are in `pack-earth-3.js`). `day: 1` plays it first on its day.
 - `src/scripts/personal-days.js`: the owner's own dates. Empty; only the owner fills it in.
@@ -46,14 +47,15 @@ Nine big themes have a strength for each day: 0.2 on the first day, up in a stra
 | `desk` | the hero desk | main in front on the right, second on the left and smaller |
 | `terminal` | the lines under the stats | both |
 | `monitor`, `intro`, `sky`, `pad` | hero monitor, boot intro, city sky, launch pad | main only |
-| `timeline`, `carousel`, `contact`, `player`, `playground`, `moon`, `mars` | their own section or world | main only |
+| `timeline`, `carousel`, `contact`, `player` | their own section | main only |
+| `playground`, `moon`, `mars` | the 3D room and the two worlds, see below | main only; a special day without a big theme puts its object in the room |
 | `toyPage`, `toyCity` | the games | every theme of the day, guests too, and a pair's own game |
 
 One exception: from 28 December the monitor shows the countdown, also while Christmas is the stronger one.
 
-A theme that is alone shows less when it is weak. Below 0.4: cable, two stickers, half of `street`. From 0.4 to 0.8 also the desk, terminal, timeline and people. Above 0.8 everything, and `plan.peak` is true. Its games are there at every level. Two themes together show everything.
+A theme that is alone shows less when it is weak. Below 0.4: cable, two stickers, half of `street`. From 0.4 to 0.8 also the desk, terminal, timeline, people, the 3D room, the Moon and Mars. Above 0.8 everything, and `plan.peak` is true. Its games are there at every level. Two themes together show everything.
 
-A special day inside a big theme takes one sticker, a line in the terminal, one person in five and its game. On its own it also stands on the desk, and the ones in `HUNG` (the torches of the Islamic new year, the rabbit lanterns of the Mid-Autumn Festival) hang on the cable. Nyepi (`quiet: 'full'`) empties every place. On Good Friday, 1 October and 10 November (`quiet: 'calm'`) nothing new can be played.
+A special day inside a big theme takes one sticker, a line in the terminal, one person in five and its game. On its own it also stands on the desk and on a stand in the 3D room, and the ones in `HUNG` (the torches of the Islamic new year, the rabbit lanterns of the Mid-Autumn Festival) hang on the cable. Nyepi (`quiet: 'full'`) empties every place. On Good Friday, 1 October and 10 November (`quiet: 'calm'`) nothing new can be played.
 
 ## Editions
 
@@ -133,6 +135,28 @@ New Year's looks also play differently: 2 sends up drones, 3 has a bell to ring 
 `moment()` in `season-city.js` is the "press when it lights up" game, `release()` the rising lanterns, `choose()` a few buttons in the city's bar for one choice.
 
 Coins go through `coins(n, ctx)` (the `gift` event of `city-game.js`). A game's progress is in `sv-toys`, by theme and year.
+
+## The 3D room, the Moon and Mars
+
+A theme dresses each of them as a whole and brings one thing to use there. Every look of a theme has the same one; the look's own object stands on the desk in the room.
+
+| Theme | In the room | On the Moon | On Mars |
+|---|---|---|---|
+| New Year | pull the rope: the ball comes down, fireworks outside | fireworks without a sound while midnight goes round the Earth | wind up the clock, the lamps count down |
+| Christmas | seven ornaments and a star | bring three presents to the crew | build a sandman |
+| Lunar New Year | five beats wake the lion | let lanterns go | put the lion's head on the rover and drive it round |
+| Ramadan | set five dishes while the sun goes down | look at the Earth in its real phase | wait for the evening at a sundial |
+| Lebaran | let guests in and refill the jars | the crew photo | answer the call from home |
+| Iduladha | pack six boxes and take them to the door | drive food to the dome next door | drive food to the greenhouse |
+| Summer break | the robot throws the beach ball back | keep the ball up, a hit in the air counts double | keep a kite up for 15 seconds |
+| Independence Day | cracker race with the robot | hopping race, the best time is kept | raise the flag |
+| Halloween | three ghosts that only show in the torch's beam | follow footprints nobody makes | a shadow in the dust |
+
+- **Room:** `ROOMS[id](k, c)` in `season-rooms.js`. `k` has `mood` (lamp and wall light colours), `window` (draws the view), `rug`, `bed`, `hat` (the robot's), `add` (a voxel object), `use` (the thing to use: a label, a button first in the bottom row, E or a tap), `say`, `burst`, `person`, `anim` and more. Whatever goes through `k` is taken back by itself when the theme ends. Keep the ways from the middle to every corner free; `block` marks where Adam can't walk.
+- **Worlds:** `MOON[id](z, c)` and `MARS[id](z, c)` in `season-worlds.js`. `z` has `hat` (everyone in the crew), `lamps` (along the base), `chat` (what the crew says), `hello` (one line that tells where to go), `thing` (`P.add()` of `worlds/play.js`), `put` (only stands there) and `won`. The free ground is west of the base, around `z.W0`.
+- A finished one gives the theme's stamp, on the Moon and Mars also 15 coins once a year.
+
+`tests/season-places.spec.ts` plays them and checks that nothing stays behind.
 
 ## Adding a theme
 

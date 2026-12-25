@@ -70,9 +70,6 @@ function street(c) {
   }, 3400);
   return () => { T.stop(); off(); top(); K.hush(0) };
 }
-// on Mars the crew calls home
-const CALL = '<svg viewBox="0 0 60 40" width="60" height="40" aria-hidden="true"><path d="M0 0h60v36H0z" fill="#0b0f14"/><path d="M2 2h56v32H2z" fill="#0f766e"/><g><circle cx="16" cy="16" r="6" fill="#e8b98a"/><path d="M6 34q0-11 10-11t10 11z" fill="#f8fafc"/><path d="M10 13q0-6 6-6t6 6z" fill="#111827"/></g><g><circle cx="34" cy="17" r="6" fill="#c68e5e"/><path d="M24 34q0-11 10-11t10 11z" fill="#a7f3d0"/><path d="M27 18q-1-9 7-9t7 9l1 6h-3q1-9-5-9t-5 9h-3z" fill="#34d399"/></g><g><circle cx="49" cy="23" r="4.5" fill="#e8b98a"/><path d="M42 34q0-7 7-7t7 7z" fill="#facc15"/></g><path d="M26 36h8v4h-8z" fill="#475569"/></svg>';
-const mars = c => { const off = keep(() => { const h = c.el.querySelector('.wl-scn[data-w=mars] .wl-hab'); if (!h || h.querySelector('.sl-call')) return; const e = document.createElement('b'); e.className = 'sl-call'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = CALL + '<span>calling home · eid mubarak</span>'; h.append(e) }, 1200); return () => { off(); c.el.querySelectorAll('.sl-call').forEach(e => e.remove()) } };
 
 // the city's game. The mudik buses need the main road, the side street needs its turn too: switch the light. After the
 // last bus the children line up for their Lebaran money
@@ -125,8 +122,8 @@ const CSS = `.sl-e{position:absolute;right:72px;bottom:72px;width:132px;transfor
 .sl-bus{width:104px;height:40px;z-index:6}.sl-tl{position:absolute;width:22px;height:74px;z-index:5}.sl-tl .r{fill:#ef4444}.sl-tl .g{fill:#14532d}.sl-tl.go .r{fill:#450a0a}.sl-tl.go .g{fill:#22c55e}.sl-tl span{left:26px;top:8px}.sl-tl span:empty{display:none}.sl-tl span.hot{background:#b91c1c}
 .sl-side{width:30px;height:24px;z-index:6}.sl-side i{position:absolute;inset:0;border-radius:6px 6px 3px 3px;background:linear-gradient(#e2e8f0 0 9px,#f59e0b 9px 19px,#111827 19px)}
 .sl-kid .bd{scale:.76;transform-origin:50% 100%}
-.sl-call{position:absolute;left:4px;bottom:calc(100% + 8px);width:60px;font:600 8px/1.3 var(--mono);color:#e7ecea}.sl-call span{display:block;width:max-content;padding:1px 5px;margin-left:-22px;border-radius:4px;background:#0b0d0d}
+
 @media (max-width:860px){.sl-e{right:30px;bottom:28px;width:58px}.sl-jar svg{width:36px;height:46px}}`;
 if (!document.getElementById('sl-css')) { const s = document.createElement('style'); s.id = 'sl-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable: hang(ketupat, 'sl'), stickers: sticker(KETUPAT), desk: onDesk(TINS), terminal, contact, playground, street: inStreet(street), people, mars, toyPage, toyCity } };
+export default { slots: { cable: hang(ketupat, 'sl'), stickers: sticker(KETUPAT), desk: onDesk(TINS), terminal, contact, playground, street: inStreet(street), people, toyPage, toyCity } };

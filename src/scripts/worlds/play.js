@@ -4,7 +4,8 @@
 //
 //   const P = play(sc, { g, reduce })   sc is the world scene (scene.js), g the gravity in world units per s²
 //   P.add({ x, html, cls, w, r, hold, label, act, hidden, mark })   a thing on the ground; act(P, thing) when used
-//   P.on(dt => ...)                     called every frame while the world runs (not while paused or offscreen)
+//   P.on(dt => ...)                     called every frame while the world runs (not while paused or offscreen); returns off()
+//   P.drop(thing)                       takes a thing away again; P.chat(i) is a yearly theme's line for crew member i
 //   P.say(text, ms) / P.lock(on) / P.walkTo(x).then(...) / P.pause(on) / P.destroy()
 //
 // Keys only work while the world is open, the footer is on screen and focus is not in a form field:
@@ -127,7 +128,7 @@ export default function play(sc, { g = 160, jump = 188, reduce = false, rover = 
     if (st.y === 0 && foot > (st.ride ? 34 : 15)) { foot = 0; print() }
     // a hold goes on while the thing stays in reach, even if another thing is now a little closer
     if (held) { if (held.hidden || !held.act || Math.abs(held.x - (st.ride ? st.ride.x : st.x + 9)) >= held.r || st.locked) useUp(); else { holdT += dt; if (holdT >= held.hold) { const h = held; held = null; holdT = 0; h.act(P, h); tipPaint() } } }
-    for (const f of ticks) f(dt);
+    for (const f of [...ticks]) f(dt);
     draw(dt);
     raf = requestAnimationFrame(step);
   }
@@ -139,7 +140,8 @@ export default function play(sc, { g = 160, jump = 188, reduce = false, rover = 
 
   const P = {
     st, things, add, say, rover: rv,
-    on(f) { ticks.push(f) },
+    on(f) { ticks.push(f); return () => { const i = ticks.indexOf(f); if (i >= 0) ticks.splice(i, 1) } },
+    drop(t) { const i = things.indexOf(t); if (i < 0) return; if (held === t) useUp(); things.splice(i, 1); t.el.remove() },
     x: () => st.ride ? st.ride.x : st.x + 9,
     lock(on) { st.locked = on; if (on) { keys.l = keys.r = keys.j = 0; useUp() } },
     // walk (or drive) somewhere by itself, used when the suit battery runs out

@@ -160,11 +160,6 @@ function people(c) {
   c.city.dress.add(put); return () => { c.city.dress.delete(put); c.el.querySelectorAll('.sn-h').forEach(e => e.remove()) };
 }
 function sky(c) { c.el.classList.add('sn-iss'); return () => c.el.classList.remove('sn-iss') }
-// slow confetti over the Moon base, for as long as that world is open
-function moon(c) {
-  const off = keep(() => { const v = c.el.querySelector('.wl-scn[data-w=moon] .wl-v'); if (!v || v.querySelector('.sn-m')) return; const e = document.createElement('div'); e.className = 'sn-m'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = Array.from({ length: still(c) ? 14 : 22 }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;--t:${i % 7};background:${C[i % 4]};top:${still(c) ? (i * 53) % 80 + 4 + '%' : '-4%'}"></i>`).join(''); v.append(e) }, 1200);
-  return () => { off(); c.el.querySelectorAll('.sn-m').forEach(e => e.remove()) };
-}
 // the city's game: every roof has a firework; light seven in a row and the whole city joins in, the launch pad too
 function toyCity(c) {
   const K = c.city, site = c.el.querySelector('.site'), bar = c.el.querySelector('.chud-bar'), soft = calm(c), kind = kindOf(c), F = sparks(site, c), WHAT = { lantern: ['🏮', 'a lantern'], drone: ['🛸', 'drones'], horn: ['🎺', 'a paper trumpet'] }[kind] || ['🎇', 'firework'], Y = String(yearOf(c)); let row = 0, last = null, at = 0, next = 0, show = false; const ts = new Set();
@@ -200,9 +195,9 @@ const CSS = `.sn-l{animation:snOn 1.6s steps(2) infinite;animation-delay:calc(va
 .sn-h{position:absolute;left:50%;top:-7px;width:9px;height:11px;margin-left:-4.5px;background:var(--hc);clip-path:polygon(50% 0,100% 100%,0 100%)}
 .sn-r{position:absolute;right:0;bottom:100%;width:var(--hit,34px);height:var(--hit,34px);cursor:pointer;pointer-events:auto;z-index:3}.sn-r::after{content:"";position:absolute;right:10px;bottom:0;width:7px;height:15px;background:linear-gradient(#facc15 0 4px,#e11d48 4px 8px,#f8fafc 8px 11px,#e11d48 11px)}
 .sn-iss .iss svg{animation:snBlink 1.8s steps(2) infinite}@keyframes snBlink{50%{filter:brightness(1.9)}}
-.sn-m{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6}.sn-m i{position:absolute;width:6px;height:9px;animation:snFall 26s linear infinite;animation-delay:calc(var(--t)*-3.7s)}@keyframes snFall{to{transform:translate(40px,420px) rotate(400deg)}}
-.fx-low .sn-m i,.fx-low .sn-l,.fx-low .sn-sm,.fx-low .sn-iss .iss svg,.site.off :is(.sn-m i,.sn-sm,.iss svg){animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.sn-l,.sn-sm,.sn-m i,.sn-iss .iss svg{animation:none}}
+
+.fx-low .sn-l,.fx-low .sn-sm,.fx-low .sn-iss .iss svg,.site.off :is(.sn-sm,.iss svg){animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.sn-l,.sn-sm,.sn-iss .iss svg{animation:none}}
 .sn-pt{position:absolute;left:14px;bottom:10px;width:56px;pointer-events:none}.sn-pt svg{display:block;width:100%;height:auto}
 .sn-bl{position:absolute;left:46%;top:68px;width:64px;pointer-events:none;z-index:1}.sn-bl i{display:block;width:3px;height:calc(22px + var(--d,0)*24px);margin:0 auto;background:var(--tx);transition:height .7s cubic-bezier(.3,1.4,.5,1)}.sn-bl svg{display:block;width:100%;opacity:.8}.sn-bl.on svg{opacity:1;filter:drop-shadow(0 0 14px #facc15) brightness(1.12)}
 .sn-ck .r{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.sn-ck svg{width:112px;height:112px}.sn-ck button,.sn-cp button{height:44px;margin:0;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:600 13px var(--mono);cursor:pointer}.sn-ck button:hover,.sn-cp button:hover{border-color:var(--ac)}
@@ -211,4 +206,4 @@ const CSS = `.sn-l{animation:snOn 1.6s steps(2) infinite;animation-delay:calc(va
 @media (max-width:860px){.sn-bl{left:16px;width:46px}.sn-y{margin-left:6px;padding:4px 9px;font-size:12px}}`;
 if (!document.getElementById('sn-css')) { const s = document.createElement('style'); s.id = 'sn-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable: hang(lamp), stickers: sticker(HAT), desk: onDesk(HAT), monitor, terminal, timeline, playground, street: inStreet(street), people, sky, moon, toyPage, toyCity } };
+export default { slots: { cable: hang(lamp), stickers: sticker(HAT), desk: onDesk(HAT), monitor, terminal, timeline, playground, street: inStreet(street), people, sky, toyPage, toyCity } };

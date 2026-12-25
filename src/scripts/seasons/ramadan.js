@@ -89,8 +89,6 @@ function street(c) {
   }, 2600);
   return () => { T.stop(); offs.forEach(f => f()); own.forEach(e => e.remove()); K.wd.classList.remove('sr-sahur') };
 }
-const inWorld = (c, w, at, cls, html) => keep(() => { const d = c.el.querySelector(`.wl-scn[data-w=${w}] ${at}`); if (!d || d.querySelector('.' + cls)) return; const e = document.createElement('b'); e.className = cls; e.setAttribute('aria-hidden', 'true'); e.innerHTML = html; d.append(e) }, 1200);
-function moon(c) { const off = inWorld(c, 'moon', '.wl-dome', 'sr-dm', LAMP); return () => { off(); c.el.querySelectorAll('.sr-dm').forEach(e => e.remove()) } }
 
 // the city's game: a takjil cart rolls down the road and loses its orders; pick them up before the drum calls maghrib
 function toyCity(c) {
@@ -129,9 +127,9 @@ const CSS = `.sr .sr-l{opacity:.55;transition:opacity 2s}.sr-on .sr .sr-l{opacit
 .wd.sr-sahur .bld.door-on:not(.dc) .body i:nth-child(odd){background:#fde68a;box-shadow:0 0 8px #fde68aaa}
 .sr-cart{width:64px;height:58px;z-index:6}.sr-cart>svg{height:50px}.sr-cart i{position:absolute;bottom:0;left:8px;width:14px;height:14px;border-radius:50%;background:#1f2937;border:3px solid #9ca3af}.sr-cart i+i{left:42px}
 .sr-bagb{position:absolute;bottom:8px;width:20px;height:24px;z-index:7;transition:opacity .3s,translate .3s}.sr-bagb svg{width:20px;height:24px}.sr-bagb.got{opacity:0;translate:0 -30px}
-.sr-dm{position:absolute;left:50%;top:22%;width:14px;margin-left:-7px;filter:drop-shadow(0 0 6px #fbbf24)}.sr-dm svg{display:block;width:14px;height:20px}
+
 @media (max-width:860px){.sr-n{top:78px;left:14px;right:14px;width:auto;height:16.5%}.sr-n svg{width:46px;top:10%;right:7%}.sr-t{margin-left:6px}.sr-t svg{width:20px;height:28px}}
 @media (prefers-reduced-motion:reduce){.sr .sr-l,.sr-bagb{transition:none}}`;
 if (!document.getElementById('sr-css')) { const s = document.createElement('style'); s.id = 'sr-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable, stickers: sticker(MOON), desk: onDesk(FANOUS), monitor, timeline, playground, street: inStreet(street), people, moon, toyPage, toyCity } };
+export default { slots: { cable, stickers: sticker(MOON), desk: onDesk(FANOUS), monitor, timeline, playground, street: inStreet(street), people, toyPage, toyCity } };

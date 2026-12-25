@@ -95,7 +95,6 @@ function street(c) {
 // whatever comes from space this week arrives on a broom
 const sky = c => { const off = keep(() => c.el.querySelectorAll('.ufo:not(.sg-bm)').forEach(u => { u.classList.add('sg-bm'); u.insertAdjacentHTML('beforeend', `<b class="sg-br">${BROOM}</b>`) }), 900); return () => { off(); c.el.querySelectorAll('.sg-bm').forEach(u => { u.classList.remove('sg-bm'); u.querySelectorAll('.sg-br').forEach(e => e.remove()) }) } };
 const people = wear((p, n) => { p.style.setProperty('--c', ['#4c1d95', '#1f2937', PUMP][n % 3]); return el('i', n % 2 ? 'sg-hat' : 'sg-ear') });
-const moon = c => { const off = keep(() => { const v = c.el.querySelector('.wl-scn[data-w=moon] .wl-v'); if (v && !v.querySelector('.sg-poc')) v.append(el('div', 'sg-poc', GHOSTS[0][2])) }, 1200); return () => { off(); c.el.querySelectorAll('.sg-poc').forEach(e => e.remove()) } };
 
 // the city's game: a tuyul runs along the street with a few coins. Tap it, or the button, and they come back. The coins
 // are never taken from the visitor's own count, so nothing can be lost
@@ -126,10 +125,10 @@ const CSS = `.sg-l{animation:sgLow 5s ease-in-out infinite;animation-delay:calc(
 @keyframes sgIn{from{opacity:0}}
 .ufo.sg-bm>svg{visibility:hidden}.sg-br{position:absolute;left:0;top:-4px;line-height:0}.sg-br svg{overflow:visible}
 .sg-hat{position:absolute;left:1px;top:-8px;width:16px;height:9px;background:#111827;clip-path:polygon(50% 0,72% 70%,100% 70%,100% 100%,0 100%,0 70%,28% 70%)}.sg-ear{position:absolute;left:3px;top:-3px;width:12px;height:5px;background:linear-gradient(90deg,#f97316 0 4px,#0000 4px 8px,#f97316 8px)}
-.sg-poc{position:absolute;left:58%;bottom:58px;width:28px;height:32px;animation:sgHop 3.4s cubic-bezier(.3,0,.7,1) infinite;pointer-events:none}@keyframes sgHop{0%,100%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}50%{transform:translate(34px,-92px);animation-timing-function:cubic-bezier(.6,0,.8,.3)}}
+
 .sg-ty{width:24px;height:30px;z-index:7}.sg-ty .lg{animation:sgRun .28s steps(2) infinite}@keyframes sgRun{to{transform:translateY(-3px)}}
-.fx-low :is(.sg-l,.sg-gh svg,.sg-fog i,.sg-poc,.sg-ty .lg,.sg-sh){animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.sg-l,.sg-gh svg,.sg-fog i,.sg-poc,.sg-ty .lg,.sg-sh{animation:none}.sg-sh{left:20px}}`;
+.fx-low :is(.sg-l,.sg-gh svg,.sg-fog i,.sg-ty .lg,.sg-sh){animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.sg-l,.sg-gh svg,.sg-fog i,.sg-ty .lg,.sg-sh{animation:none}.sg-sh{left:20px}}`;
 if (!document.getElementById('sg-css')) { const s = document.createElement('style'); s.id = 'sg-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable, stickers: c => diwali(c) && c.el.closest('#contact') ? undefined : sticker(POCONG)(c), desk: onDesk(PUMPKIN), monitor, terminal, playground, street: inStreet(street), sky, people, moon, toyPage, toyCity } };
+export default { slots: { cable, stickers: c => diwali(c) && c.el.closest('#contact') ? undefined : sticker(POCONG)(c), desk: onDesk(PUMPKIN), monitor, terminal, playground, street: inStreet(street), sky, people, toyPage, toyCity } };

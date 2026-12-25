@@ -39,7 +39,7 @@ export default function mission(sc, { def: D, ft, worlds, reduce, home }) {
   D.setup(M);
   // the rest of the crew stands around the base; walk up to one to hear what they think you should do next
   const mates = (D.mates || []).map((x, i) => P.add({ x, w: 18, h: 30, cls: 'wl-mate' + (i % 2 ? '' : ' wl-lft'), html: ASTRO + '<span class="wl-nm"></span>',
-    label: 'talk', act: () => M.say(M.cs(i + 1, (D.talk && D.talk(M, i + 1)) || hint()), 3400) }));
+    label: 'talk', act: () => M.say(M.cs(i + 1, (D.talk && D.talk(M, i + 1)) || (P.chat && P.chat(i)) || hint()), 3400) }));
   function hint() { const j = M.R && M.jobs().find(j => !j.ok); return !M.R ? 'press 📋 for the mission board when you are ready' : j ? `next up: ${j.text}` : 'all jobs done, let’s fly home' }
   function paintMates() { const c = M.crew(); mates.forEach((t, i) => { t.el.querySelector('.wl-nm').textContent = c[i + 1] || ''; t.label = `talk to ${c[i + 1]}` }) }
 
@@ -155,5 +155,5 @@ export default function mission(sc, { def: D, ft, worlds, reduce, home }) {
 
   if (M.R) { P.place(M.R.x || D.door); if (M.R.ev && evOf(M.R.ev.k)) evStart(evOf(M.R.ev.k), true); else M.R.ev = null; paint(); P.say(`welcome back · ${U} ${day()} of ${D.DAYS}`, 2400) }
   else { paint(); board() }
-  return { destroy() { save(); P.destroy() } };
+  return { P, destroy() { save(); P.destroy() } };
 }

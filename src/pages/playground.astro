@@ -45,6 +45,10 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .lb.near{background:var(--ac);border-color:var(--ac);color:#fff;opacity:1}
 .lb.me{background:none;border:0;color:var(--ac);opacity:1;pointer-events:none;font-size:11px}
 .lb.off{opacity:0;pointer-events:none}
+.lb.szn:not(.near),.dock .szn{border-color:var(--ac);color:var(--ac)}
+/* what a theme's toy says: under the top bar, and under the player's pill on phones */
+.pg-say{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));z-index:6;max-width:min(440px,calc(100vw - 32px));padding:10px 16px;border-radius:14px;background:#0b0d0d;color:#e7ecea;font:600 14px/1.45 var(--sans);text-align:center;text-wrap:balance;opacity:0;transform:translate(-50%,-8px);transition:opacity .2s,transform .2s;pointer-events:none}.pg-say.on{opacity:1;transform:translate(-50%,0)}body:has(#szP) .pg-say{margin-top:52px}
+@media (max-width:760px){.pg #szP{top:calc(112px + env(safe-area-inset-top))}.pg-say{top:calc(116px + env(safe-area-inset-top));width:max-content}}
 .prompt{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:4;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--tx);font:600 14px var(--sans);cursor:pointer;box-shadow:0 12px 30px -16px rgba(0,0,0,.4)}
 .prompt.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:8px;background:var(--ac);color:#fff;font:700 13px var(--mono)}
@@ -108,6 +112,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { pacer } from '../scripts/gl-pace.js';
 import { arrive, leave } from '../scripts/voxel-fx.js';
 import season from '../scripts/season.js';
+import roomKit from '../scripts/room-kit.js';
 const $=id=>document.getElementById(id);
 const touch=matchMedia('(pointer:coarse)').matches, lite=touch||innerWidth<760;
 let wave=0,running=true,lastShadow=0;
@@ -253,7 +258,7 @@ srv.traverse(o=>o.userData.st='server');pick.push(srv);
 // ---------- bed by the window
 const bed=new THREE.Group();bed.position.set(4.3,0,-3.4);room.add(bed);
 RB(2.5,.32,3.1,.04,M('#6b4a2f',.6),0,.2,0,bed);RB(2.4,.22,3.0,.08,M('#f4f1ea',.9),0,.46,0,bed);
-RB(2.42,.16,1.9,.08,M('#0f766e',.85),0,.6,.5,bed);RB(.9,.16,.5,.08,M('#ffffff',.9),-.55,.64,-1.15,bed);RB(.9,.16,.5,.08,M('#ffffff',.9),.55,.64,-1.15,bed);
+const quilt=RB(2.42,.16,1.9,.08,M('#0f766e',.85),0,.6,.5,bed);RB(.9,.16,.5,.08,M('#ffffff',.9),-.55,.64,-1.15,bed);RB(.9,.16,.5,.08,M('#ffffff',.9),.55,.64,-1.15,bed);
 RB(2.5,1.1,.12,.03,M('#6b4a2f',.6),0,.62,-1.56,bed);
 bed.traverse(o=>o.userData.st='bed');pick.push(bed);
 // plant
@@ -296,19 +301,20 @@ const fairy=[];for(let i=0;i<(lite?14:22);i++){const x=-5.8+i*(11.6/((lite?14:22
  fairy.push(mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0x5c5040}),x,y,-4.95,room,false))}
 
 // ---------- the character
-function makeAdam(){const g=new THREE.Group();
- const skin=M('#e2b48f',.6),hood=M('#0f766e',.75),pants=M('#2b2f36',.8),shoe=M('#f4f4f4',.6),hair=M('#1d1a17',.9);
+function makeAdam({shirt='#0f766e',trousers='#2b2f36',pocket='#0c5f58',cap,glasses=true}={}){const g=new THREE.Group();
+ const skin=M('#e2b48f',.6),hood=M(shirt,.75),pants=M(trousers,.8),shoe=M('#f4f4f4',.6),hair=M('#1d1a17',.9);
  const leg=x=>{const p=new THREE.Group();p.position.set(x,.5,0);g.add(p);B(.15,.46,.17,pants,0,-.23,0,p);RB(.17,.08,.26,.03,shoe,0,-.47,.04,p);return p};
  const legL=leg(-.11),legR=leg(.11);
  const body=new THREE.Group();body.position.y=.5;g.add(body);
- RB(.46,.52,.3,.08,hood,0,.28,0,body);RB(.3,.1,.12,.04,M('#0c5f58',.8),0,.12,.16,body);
+ RB(.46,.52,.3,.08,hood,0,.28,0,body);RB(.3,.1,.12,.04,M(pocket,.8),0,.12,.16,body);
  const arm=x=>{const p=new THREE.Group();p.position.set(x,.48,0);body.add(p);RB(.12,.42,.14,.05,hood,0,-.19,0,p);mesh(new THREE.SphereGeometry(.06,10,8),skin,0,-.43,0,p);return p};
  const armL=arm(-.3),armR=arm(.3);
  const head=new THREE.Group();head.position.y=.78;body.add(head);
  mesh(new THREE.SphereGeometry(.2,20,16),skin,0,0,0,head);
  const hr=mesh(new THREE.SphereGeometry(.215,20,12,0,Math.PI*2,0,Math.PI*.55),hair,0,.02,-.01,head);hr.rotation.x=-.25;
  const eye=new THREE.MeshBasicMaterial({color:0x1c1b19});mesh(new THREE.SphereGeometry(.024,8,6),eye,-.07,.0,.185,head,false);mesh(new THREE.SphereGeometry(.024,8,6),eye,.07,.0,.185,head,false);
- const glass=M('#1c1b19',.3);[-.07,.07].forEach(x=>{const r=mesh(new THREE.TorusGeometry(.045,.008,6,18),glass,x,0,.2,head,false)});B(.05,.008,.008,glass,0,0,.205,head,false);
+ if(cap)mesh(new THREE.CylinderGeometry(.2,.21,.16,18),M(cap,.8),0,.17,-.01,head);
+ if(glasses){const glass=M('#1c1b19',.3);[-.07,.07].forEach(x=>{const r=mesh(new THREE.TorusGeometry(.045,.008,6,18),glass,x,0,.2,head,false)});B(.05,.008,.008,glass,0,0,.205,head,false)}
  return {g,legL,legR,armL,armR,body,head}}
 const A=makeAdam();S.add(A.g);
 const P=new THREE.Vector3(0.6,0,2.2);let yaw=Math.PI*1.25,ph=0,spd=0;A.g.position.copy(P);
@@ -325,7 +331,7 @@ function collide(p){p.x=THREE.MathUtils.clamp(p.x,-5.7,5.7);p.z=THREE.MathUtils.
   if(m===o[0])p.x=x1;else if(m===o[1])p.x=x2;else if(m===o[2])p.z=z1;else p.z=z2}}}
 
 // ---------- labels above every corner (and the name tag)
-const lbWrap=$('labels');const tagEls=STATIONS.map(s=>{const d=document.createElement('button');d.className='lb';d.type='button';d.textContent=s.label;d.onclick=()=>go(s);lbWrap.appendChild(d);return d});
+const lbWrap=$('labels');const tagOf=s=>{const d=document.createElement('button');d.className='lb';d.type='button';d.textContent=s.label;d.onclick=()=>go(s);lbWrap.appendChild(d);return d};const tagEls=STATIONS.map(tagOf);
 const me=document.createElement('div');me.className='lb me';me.textContent='Adam';lbWrap.appendChild(me);
 const v3=new THREE.Vector3(),occ=new THREE.Raycaster(),lbBox=[];let lbSize=[],lbKey='',lbOccT=-1;const hidden=new Set();
 // sizes are read once (and again after fonts or a resize), never inside the per-frame layout
@@ -350,13 +356,18 @@ function layoutLabels(t){if(!lbSize.length)measure();const W=innerWidth,H=innerH
   put(el,x-w/2,y-h,ok)}}
 
 // ---------- bottom dock to jump to any corner (also the accessible way in)
-$('dock').innerHTML=STATIONS.map((s,i)=>`<button type="button" data-i="${i}">${s.label}</button>`).join('');
-$('dock').onclick=e=>{const b=e.target.closest('button');if(b)go(STATIONS[+b.dataset.i])};
+$('dock').innerHTML=STATIONS.map(s=>`<button type="button" data-k="${s.key}">${s.label}</button>`).join('');
+$('dock').onclick=e=>{const b=e.target.closest('button');const s=b&&STATIONS.find(s=>s.key===b.dataset.k);if(s)go(s)};
+// a theme's own thing to use: a station with act() in place of a card. It comes first in the dock; name(text) changes what it says, drop() takes it out
+function station(s){const b=document.createElement('button'),el=tagOf(s);b.type='button';b.dataset.k=s.key;b.className='szn';b.textContent=s.label;el.classList.add('szn');$('dock').prepend(b);$('dock').scrollLeft=0;STATIONS.push(s);tagEls.push(el);hidden.clear();measure();
+ s.name=l=>{s.label=el.textContent=b.textContent=l;if(near===s)$('promptTxt').textContent=l;measure()};
+ s.drop=()=>{const i=STATIONS.indexOf(s);if(i<0)return;STATIONS.splice(i,1);tagEls.splice(i,1);el.remove();b.remove();hidden.clear();if(near===s)near=null,$('prompt').classList.remove('on');if(pending===s)pending=null;measure()};
+ return s}
 
 // ---------- moving: keys, click / tap to walk, walk-to-object then open
 const keys={};let target=null,pending=null,near=null;
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();const tg=e.target.closest?e.target:document.body;if(tg.closest('#mp,#mpPill,input,textarea,select')||((k==='enter'||k===' ')&&tg.closest('a,button')))return;keys[k]=true;
- if((k==='e'||k==='enter')&&near&&!$('card').classList.contains('on')){e.preventDefault();open(near)}
+ if((k==='e'||k==='enter')&&near&&!$('card').classList.contains('on')){e.preventDefault();if(!e.repeat)open(near)}
  if(k==='escape'){close();$('help').hidden=true}
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
@@ -401,29 +412,26 @@ addEventListener('storage',e=>{if(e.key==='city-snd')paintSnd()});
 
 // ---------- the info card
 const card=$('card');let openKey=null;
-function open(s){openKey=s.key;$('cardK').textContent=s.k;$('cardT').textContent=s.t;$('cardB').innerHTML=s.h;card.classList.add('on');document.body.classList.add('cardon');
+function open(s){if(s.act){yaw=Math.atan2(s.tag[0]-P.x,s.tag[2]-P.z);s.act();return}openKey=s.key;$('cardK').textContent=s.k;$('cardT').textContent=s.t;$('cardB').innerHTML=s.h;card.classList.add('on');document.body.classList.add('cardon');
  const n=card.querySelector('[data-nap]');if(n)n.onclick=()=>setNight(!night);
  if(s.key==='robot')wave=1.6;if(s.key==='bed'&&!night)setNight(true)}
 function close(){card.classList.remove('on');document.body.classList.remove('cardon');openKey=null}
 $('cardX').onclick=close;
 
-let night=false;const lights=new Set();
+let night=false;
 // ---------- yearly themes (scripts/season.js); playground.html#season-2027-12-28 previews a day here too
-// what a theme may do in the room: put a voxel object somewhere (season-kit.js shape), size tall. glow adds a light at night, hang a cord to the wall. Returns how to take it away, with the object itself as .g
-cv._room={add(pts,{x,y,z,size,ry=0,glow,hang}){const g=new THREE.Group(),m=new THREE.InstancedMesh(new THREE.BoxGeometry(.98,.98,.98),new THREE.MeshStandardMaterial({roughness:.7}),pts.length),o=new THREE.Object3D(),c=new THREE.Color(),r=[0,1,2].map(k=>[Math.min(...pts.map(p=>p[k])),Math.max(...pts.map(p=>p[k]))]),u=size/(r[1][1]-r[1][0]+1);
- pts.forEach((p,i)=>{o.position.set(p[0]-(r[0][0]+r[0][1])/2,p[1]-r[1][0]+.5,p[2]-(r[2][0]+r[2][1])/2);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(p[3]))});m.scale.setScalar(u);m.castShadow=true;g.add(m);g.position.set(x,y,z);g.rotation.y=ry;
- if(hang){B(.02,.3,.02,M('#3f3f46'),0,size+.15,0,g);B(Math.max(.1,Math.abs(-6-x)),.03,.03,M('#3f3f46'),(-6-x)/2,size+.3,0,g)}
- let l=null;if(glow){l=new THREE.PointLight(glow,0,5,1.5);l.position.set(.3,size/2,.3);g.add(l);lights.add(l);l.intensity=night?6:1}
- room.add(g);R.shadowMap.needsUpdate=true;const off=()=>{room.remove(g);lights.delete(l);m.geometry.dispose();m.material.dispose();R.shadowMap.needsUpdate=true};off.g=g;return off}};
+// what a theme may do in the room is in scripts/room-kit.js, what each theme does in scripts/season-rooms.js
+let look=null,lookK=0;const lookAt=new THREE.Vector3(),botHat=new THREE.Group();botHead.add(botHat);
+const kit=cv._room=roomKit({R,room,M,B,mesh,reduce,lite,P,BOX,pick,hemi,fill,fairy,stars,moon,rug,quilt,bot,botHat,station,setNight:on=>setNight(on),night:()=>night,person:makeAdam,yaw:()=>yaw,windowLight,muted:()=>snd().mute,wave:()=>{wave=1.6},focus:(x,y,z)=>{look=x==null?null:new THREE.Vector3(x,y,z)}});
 season({reduce,page:'playground'});
 
 // ---------- day / night
-const fairyOn=new THREE.Color(0xffd27a),fairyOff=new THREE.Color(0x5c5040);
+let fairyC=[];const fairyOn=new THREE.Color(0xffd27a),fairyOff=new THREE.Color(0x5c5040);
 function setNight(on){night=on;document.body.classList.toggle('night',on);
  S.background=new THREE.Color(on?0x0d1117:0xf3efe6);hemi.color.set(on?0x8fa6d8:0xfff4e0);hemi.groundColor.set(on?0x1a1410:0x8a6f55);hemi.intensity=on?.75:1.2;fill.intensity=on?7:0;
  sun.intensity=on?0:2.2;windowLight.intensity=on?6:0;windowLight.color.set(on?0x8fb3ff:0xbfe3ff);skyM.color.set(on?0x0f1d3a:0xbfe3ff);stars.visible=moon.visible=on;
  lampL.intensity=on?9:0;lampBulb.material.color.set(on?0xffe4a8:0xb5aa94);kbGlow.material.opacity=on?.5:.15;pcL.intensity=on?4:1;
- fairy.forEach(f=>f.material.color.copy(on?fairyOn:fairyOff));lights.forEach(l=>l.intensity=on?6:1);R.shadowMap.needsUpdate=true}
+ fairy.forEach(f=>f.material.color.copy(on?fairyOn:fairyOff));kit.paint(on);fairyC=fairy.map(f=>f.material.color.clone())}
 // mood: auto (default, follows the visitor's clock), light or dark; saved in localStorage 'pg-mood'
 const MOODS=['auto','light','dark'],MOOD_TXT={auto:'🕒 Auto',light:'☀️ Light',dark:'🌙 Dark'},MOOD_SAY={auto:'follows your clock, dark from 18:00 to 06:00',light:'always light',dark:'always dark'};
 const clockNight=()=>{const h=new Date().getHours();return h>=18||h<6};
@@ -455,7 +463,7 @@ cam.position.copy(P).add(OFF);cam.lookAt(P);
 // while Adam stands still and nobody touches anything, the room only idles (fans, screen) at a lower rate
 const gp=pacer(R,{idleFps:touch?24:30});let lastIn=0,still=false;
 ['keydown','pointerdown','pointermove','wheel','resize'].forEach(ev=>addEventListener(ev,()=>{lastIn=performance.now()},{passive:true,capture:true}));
-function frame(){if(!running)return;requestAnimationFrame(frame);if(!gp.draw(performance.now(),still&&!J&&!down&&wave<=0&&performance.now()-lastIn>1500))return;const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
+function frame(){if(!running)return;requestAnimationFrame(frame);if(!gp.draw(performance.now(),still&&!J&&!down&&wave<=0&&!kit.busy()&&performance.now()-lastIn>1500))return;const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
  // input → direction (camera relative)
  const off=OFF.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP,camYaw).multiplyScalar(zoom);
  fw.set(-off.x,0,-off.z).normalize();rt.set(-fw.z,0,fw.x);
@@ -475,15 +483,15 @@ function frame(){if(!running)return;requestAnimationFrame(frame);if(!gp.draw(per
  A.head.rotation.y=reduce?0:Math.sin(t*.7)*.25*(1-spd);
  // nearest corner
  let best=null,bd=1.6;for(const s of STATIONS){const d=Math.hypot(s.at[0]-P.x,s.at[1]-P.z);if(d<bd){bd=d;best=s}}
- if(best!==near){near=best;$('prompt').classList.toggle('on',!!near);if(near)$('promptTxt').textContent=(touch?'Open ':'')+near.label;tagEls.forEach((el,i)=>el.classList.toggle('near',STATIONS[i]===near))}
+ if(best!==near){near=best;$('prompt').classList.toggle('on',!!near);if(near)$('promptTxt').textContent=(touch&&!near.act?'Open ':'')+near.label;tagEls.forEach((el,i)=>el.classList.toggle('near',STATIONS[i]===near))}
  if(openKey&&Math.hypot(STATIONS.find(s=>s.key===openKey).at[0]-P.x,STATIONS.find(s=>s.key===openKey).at[1]-P.z)>2.6)close();
  // camera follow
- camT.copy(P).add(off);cam.position.lerp(camT,1-Math.exp(-dt*4));tmp.copy(P).setY(.9);cam.lookAt(tmp);
+ kit.frame(dt,t);lookK+=((look?1:0)-lookK)*(1-Math.exp(-dt*3.5));if(look)lookAt.copy(look);tmp.copy(P).setY(.9).lerp(lookAt,lookK);camT.copy(tmp).add(off);camT.y-=.9;cam.position.lerp(camT,1-Math.exp(-dt*4));cam.lookAt(tmp);
  // living things
  if(!reduce){fans.forEach((r,i)=>{hsl.setHSL((t*.08+i*.15)%1,.85,.6);r.material.color.copy(hsl)});pcL.color.copy(hsl);
   leds.forEach((l,i)=>l.visible=Math.sin(t*(3+i*1.7)+i)>-.4);antenna.material.color.setHSL((Math.sin(t*2)*.5+.5)*.05,.9,.55);
   bot.rotation.y=Math.sin(t*.6)*.5;wave=Math.max(0,wave-dt);botArmR.rotation.z=wave>0?-2.4+Math.sin(t*14)*.4:Math.sin(t*1.3)*.1;botHead.rotation.z=Math.sin(t*.9)*.08;
-  if(night)fairy.forEach((f,i)=>{const k=.6+.4*Math.sin(t*2+i*1.3);f.material.color.setRGB(1*k,.82*k,.48*k)})}
+  if(night)fairy.forEach((f,i)=>f.material.color.copy(fairyC[i]).multiplyScalar(.6+.4*Math.sin(t*2+i*1.3)))}
  drawScreen(t);
  // labels
  layoutLabels(t);

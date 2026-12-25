@@ -22,6 +22,7 @@ test('a Moon story plays at the base and lands in the book', async ({ page }) =>
   await page.evaluate(() => (window as any).__wst.hold(true));
   await page.waitForFunction(() => !(window as any).__wst.busy(), null, { timeout: 60_000 });
   await expect(page.locator('.wl-np')).toHaveCount(0, { timeout: 10_000 });
+  await page.locator('[data-b=free]').click(); // on a phone the radio waits until the mission board is closed
   const run = page.evaluate(() => (window as any).__wst.run('first steps of a rookie'));
   await expect(page.locator('.wl-rlog p').first()).toBeVisible({ timeout: 30_000 });
   await run;
@@ -53,6 +54,7 @@ test('a Mars story plays at the base and lands in the book', async ({ page }) =>
   await page.waitForFunction(() => (window as any).__wst?.ready(), null, { timeout: 30_000 });
   await page.evaluate(() => (window as any).__wst.hold(true));
   await page.waitForFunction(() => !(window as any).__wst.busy(), null, { timeout: 60_000 });
+  await page.locator('[data-b=free]').click(); // on a phone the radio waits until the mission board is closed
   const run = page.evaluate(() => (window as any).__wst.run('first sol jitters'));
   await expect(page.locator('.wl-rlog p').first()).toBeVisible({ timeout: 30_000 });
   await run;
