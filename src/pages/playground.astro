@@ -409,12 +409,12 @@ $('cardX').onclick=close;
 
 let night=false;const lights=new Set();
 // ---------- yearly themes (scripts/season.js); playground.html#season-2027-12-28 previews a day here too
-// what a theme may do in the room: put a voxel object somewhere (season-kit.js shape), size tall. glow adds a light at night, hang a cord to the wall
+// what a theme may do in the room: put a voxel object somewhere (season-kit.js shape), size tall. glow adds a light at night, hang a cord to the wall. Returns how to take it away, with the object itself as .g
 cv._room={add(pts,{x,y,z,size,ry=0,glow,hang}){const g=new THREE.Group(),m=new THREE.InstancedMesh(new THREE.BoxGeometry(.98,.98,.98),new THREE.MeshStandardMaterial({roughness:.7}),pts.length),o=new THREE.Object3D(),c=new THREE.Color(),r=[0,1,2].map(k=>[Math.min(...pts.map(p=>p[k])),Math.max(...pts.map(p=>p[k]))]),u=size/(r[1][1]-r[1][0]+1);
  pts.forEach((p,i)=>{o.position.set(p[0]-(r[0][0]+r[0][1])/2,p[1]-r[1][0]+.5,p[2]-(r[2][0]+r[2][1])/2);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(p[3]))});m.scale.setScalar(u);m.castShadow=true;g.add(m);g.position.set(x,y,z);g.rotation.y=ry;
  if(hang){B(.02,.3,.02,M('#3f3f46'),0,size+.15,0,g);B(Math.max(.1,Math.abs(-6-x)),.03,.03,M('#3f3f46'),(-6-x)/2,size+.3,0,g)}
  let l=null;if(glow){l=new THREE.PointLight(glow,0,5,1.5);l.position.set(.3,size/2,.3);g.add(l);lights.add(l);l.intensity=night?6:1}
- room.add(g);R.shadowMap.needsUpdate=true;return()=>{room.remove(g);lights.delete(l);m.geometry.dispose();m.material.dispose();R.shadowMap.needsUpdate=true}}};
+ room.add(g);R.shadowMap.needsUpdate=true;const off=()=>{room.remove(g);lights.delete(l);m.geometry.dispose();m.material.dispose();R.shadowMap.needsUpdate=true};off.g=g;return off}};
 season({reduce,page:'playground'});
 
 // ---------- day / night
