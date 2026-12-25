@@ -730,8 +730,10 @@ nav ul a[aria-current]{color:var(--tx);text-decoration:underline;text-decoration
    observers keep the real positions. All of it runs on scroll timelines, off the main thread; without them it scrolls as usual. */
 section.s,.tsec{position:relative;z-index:1;--pit:color-mix(in srgb,var(--tx) 20%,var(--bg))}:root[data-theme=dark] :is(section.s,.tsec),#work.s{--pit:#262926}#skills{z-index:2}#work{z-index:3}#more{z-index:4}#resume{z-index:5}#contact{z-index:6}#playground{z-index:7}
 section.s{padding:0;background:linear-gradient(transparent 18px,var(--pit) 18px)}.tsec{background:var(--pit);border:0}
-.unit{position:relative;background:var(--bg);color:var(--tx)}.tsec>.unit{background:var(--panel);border-top:1px solid var(--line)}
+.unit{position:relative;background:var(--bg);color:var(--tx)}.tsec>.unit{display:flow-root;background:var(--panel);border-top:1px solid var(--line)}
 section.s>.unit{padding:126px 0 120px;border-radius:18px 18px 0 0;box-shadow:0 -1px 0 var(--line),0 -20px 44px -20px rgba(20,20,19,.28)}
+/* the dark sides reach under the rounded corners of the section that slides over */
+.tsec,section.s:not(#playground){box-shadow:0 19px 0 var(--pit)}
 #playground>.unit{padding-bottom:96px}#playground{background:none}
 /* the front strip of the rack unit: two screws and two lights */
 section.s>.unit::before{content:"";position:absolute;inset:0 0 auto;height:34px;border-bottom:1px solid var(--line);pointer-events:none;background:radial-gradient(circle at 26px 50%,var(--pit) 5px,transparent 5.6px),radial-gradient(circle at calc(100% - 26px) 50%,var(--pit) 5px,transparent 5.6px),linear-gradient(var(--ac),var(--ac)) 46px 50%/7px 7px no-repeat,linear-gradient(#e0b10e,#e0b10e) 60px 50%/7px 7px no-repeat}
