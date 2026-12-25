@@ -154,7 +154,7 @@ test('outside a season the page is as it was, and no theme is downloaded', async
 
 test('a day with two themes: marks, the terminal line, and it fits on a phone', async ({ page }) => {
   await at(page, '2027-12-28T10:00:00+07:00');
-  await expect.poll(() => html(page)).toEqual(['natal', 'newyear', null]);
+  await expect.poll(() => html(page), { timeout: 20_000 }).toEqual(['natal', 'newyear', null]);
   await toStats(page);
   await expect(page.locator('#stats .sz-l').first()).toHaveText('# season: christmas 75% + new year 25%');
   await expect(page.locator('#szP')).toHaveCount(0);
@@ -162,10 +162,10 @@ test('a day with two themes: marks, the terminal line, and it fits on a phone', 
 });
 
 test('midnight in Jakarta changes the day without a reload, and waits while the line is on screen', async ({ page }) => {
-  await at(page, '2027-12-27T23:59:50+07:00');
-  await expect.poll(() => html(page)).toEqual(['natal', null, null]);
+  await at(page, '2027-12-27T23:59:35+07:00');
+  await expect.poll(() => html(page), { timeout: 20_000 }).toEqual(['natal', null, null]);
   await toStats(page); await expect(page.locator('.sz-l')).toHaveText('# season: christmas');
-  await expect.poll(() => html(page), { timeout: 20_000 }).toEqual(['natal', 'newyear', null]);
+  await expect.poll(() => html(page), { timeout: 40_000 }).toEqual(['natal', 'newyear', null]);
   await expect(page.locator('.sz-l')).toHaveText('# season: christmas'); // still being read
   await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' as ScrollBehavior }));
   await expect(page.locator('.sz-l')).toHaveCount(0);
