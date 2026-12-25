@@ -120,8 +120,8 @@ function toyCity(c) {
 
 const CSS = `.sr .sr-l{opacity:.55;transition:opacity 2s}.sr-on .sr .sr-l{opacity:1;filter:drop-shadow(0 0 5px #fbbf24)}
 .sr-t{display:inline-block;vertical-align:middle;margin-left:10px}.sr-t svg{display:block;width:24px;height:34px}
-.sr-n{position:absolute;z-index:-1;pointer-events:none;top:0;right:0;width:54%;height:78%;background:radial-gradient(50% 60% at 60% 40%,#0b1230 0,#141c44e6 45%,#1e2a5a80 70%,transparent 100%)}
-.sr-n svg{position:absolute;right:16%;top:15%;width:74px;transform:rotate(38deg);filter:drop-shadow(0 0 14px #fde68a66)}.sr-n i{position:absolute;width:var(--s);height:var(--s);background:#fef3c7;opacity:.8}
+.sr-n{--c:12px;position:absolute;z-index:-1;pointer-events:none;top:84px;right:2.5%;width:51%;height:35%;background:linear-gradient(#0b1230,#1a2550 70%,#2b3a74);box-shadow:inset 0 0 0 4px #33437e;clip-path:polygon(0 var(--c),6px var(--c),6px 6px,var(--c) 6px,var(--c) 0,calc(100% - var(--c)) 0,calc(100% - var(--c)) 6px,calc(100% - 6px) 6px,calc(100% - 6px) var(--c),100% var(--c),100% calc(100% - var(--c)),calc(100% - 6px) calc(100% - var(--c)),calc(100% - 6px) calc(100% - 6px),calc(100% - var(--c)) calc(100% - 6px),calc(100% - var(--c)) 100%,var(--c) 100%,var(--c) calc(100% - 6px),6px calc(100% - 6px),6px calc(100% - var(--c)),0 calc(100% - var(--c)))}
+.sr-n svg{position:absolute;right:16%;top:12%;width:74px;transform:rotate(38deg);filter:drop-shadow(0 0 14px #fde68a66)}.sr-n i{position:absolute;width:var(--s);height:var(--s);background:#fef3c7;opacity:.8}
 .sr-pl{position:absolute;top:0;left:50%;margin-left:-20px;pointer-events:none}.sr-pl svg{width:40px;height:56px;filter:drop-shadow(0 0 10px #fbbf24aa)}
 .sr-c ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin:0;padding:0;list-style:none}.sr-c li{height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;color:var(--mu);font-size:12px}.sr-c li svg{width:22px;height:26px}.sr-c li.on{background:color-mix(in srgb,#fbbf24 16%,var(--panel))}.sr-c li.now{border:2px solid var(--ac);color:var(--tx)}.sr-c li.ex{border-style:dashed}
 .sr-g{background-image:${ROOF};background-size:48px 14px}.wd.night .sr-g{filter:drop-shadow(0 0 4px #fbbf24)}
@@ -130,7 +130,7 @@ const CSS = `.sr .sr-l{opacity:.55;transition:opacity 2s}.sr-on .sr .sr-l{opacit
 .sr-cart{width:64px;height:58px;z-index:6}.sr-cart>svg{height:50px}.sr-cart i{position:absolute;bottom:0;left:8px;width:14px;height:14px;border-radius:50%;background:#1f2937;border:3px solid #9ca3af}.sr-cart i+i{left:42px}
 .sr-bagb{position:absolute;bottom:8px;width:20px;height:24px;z-index:7;transition:opacity .3s,translate .3s}.sr-bagb svg{width:20px;height:24px}.sr-bagb.got{opacity:0;translate:0 -30px}
 .sr-dm{position:absolute;left:50%;top:22%;width:14px;margin-left:-7px;filter:drop-shadow(0 0 6px #fbbf24)}.sr-dm svg{display:block;width:14px;height:20px}
-@media (max-width:860px){.sr-n{width:100%;height:46%}.sr-n svg{width:52px;top:18%;right:9%}.sr-t{margin-left:6px}.sr-t svg{width:20px;height:28px}}
+@media (max-width:860px){.sr-n{top:78px;left:14px;right:14px;width:auto;height:16.5%}.sr-n svg{width:46px;top:10%;right:7%}.sr-t{margin-left:6px}.sr-t svg{width:20px;height:28px}}
 @media (prefers-reduced-motion:reduce){.sr .sr-l,.sr-bagb{transition:none}}`;
 if (!document.getElementById('sr-css')) { const s = document.createElement('style'); s.id = 'sr-css'; s.textContent = CSS; document.head.append(s) }
 

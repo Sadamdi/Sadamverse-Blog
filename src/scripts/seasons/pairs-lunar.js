@@ -80,8 +80,8 @@ function market(c) {
   return () => { off(); tap(); own.forEach(e => e.remove()) };
 }
 
-const CSS = `.sp-m div,.sp-h div{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;max-width:640px}.sp-m div{grid-template-columns:repeat(4,minmax(0,1fr));max-width:420px}
-.sp-m button,.sp-h button{position:relative;min-height:64px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;display:grid;place-items:center;font:inherit;color:var(--tx)}.sp-m button:not(.up){background:repeating-linear-gradient(45deg,#15803d 0 8px,#dc2626 8px 16px)}
+const CSS = `.sp-m div,.sp-h div{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;max-width:640px}.sp-m div{grid-template-columns:repeat(4,minmax(0,1fr));max-width:420px}@media (max-width:860px){.sp-h div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sp-m button,.sp-h button{position:relative;min-height:64px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;display:grid;place-items:center;font:inherit;color:var(--tx)}.sp-m button:not(.up){background:linear-gradient(90deg,#0000 44%,#f8fafc 0 56%,#0000 0),linear-gradient(#0000 43%,#f8fafc 0 57%,#0000 0),#c49a6c;border-color:#8a6440}
 .sp-m svg{width:44px;height:44px}.sp-m button i{position:absolute;right:6px;bottom:3px;font:700 12px var(--mono);font-style:normal}.sp-m button.ok{border-color:var(--ac);opacity:.75;cursor:default}
 .sp-h svg{width:100%;max-width:84px;display:block}.sp-h .w{fill:#0f172a;transition:fill .4s}.sp-h .d{opacity:.12;transition:opacity .4s}.sp-h [aria-pressed=true] .w{fill:#f59e0b55}.sp-h [aria-pressed=true] .d{opacity:1}
 .sp-l{position:absolute;left:14px;top:-6px;width:9px;height:12px;border-radius:2px;background:linear-gradient(#22c55e,#fde68a);box-shadow:0 0 8px #fde68a}.sp-l::before{content:"";position:absolute;left:4px;top:12px;width:1px;height:14px;background:#78350f}

@@ -77,9 +77,9 @@ function silence(c) {
 }
 // the city keeps the day too: no lights, no traffic, nobody outside, no events and no sound
 function dark(c) {
-  const K = c.city, w = K.wd; K.hush(1); w.classList.add('sq-ny'); K.log('🌌 nyepi · the city stays in, the lights stay off');
-  const off = keep(() => w.querySelectorAll('.ac:not(.sq-out)').forEach(e => { e.classList.add('sq-out') }), 1500);
-  return () => { off(); K.hush(0); w.classList.remove('sq-ny'); w.querySelectorAll('.sq-out').forEach(e => e.classList.remove('sq-out')) };
+  const K = c.city, w = K.wd, all = w.parentElement; K.hush(1); K.log('🌌 nyepi · the city stays in, the lights stay off'); // all: the street and the front lot
+  const off = keep(() => { all.querySelectorAll('.wd, .lot').forEach(e => e.classList.add('sq-ny')); all.querySelectorAll('.ac:not(.sq-out)').forEach(e => { e.classList.add('sq-out') }) }, 1500);
+  return () => { off(); K.hush(0); for (const k of ['sq-ny', 'sq-out']) all.querySelectorAll('.' + k).forEach(e => e.classList.remove(k)) };
 }
 
 // ==================== Easter ====================
@@ -113,7 +113,7 @@ const CSS = `.sq-v{position:absolute;right:72px;bottom:64px;z-index:1;display:fl
 .sq-fr svg{animation:sqHop 3.4s steps(1) infinite;transform-origin:50% 100%}@keyframes sqHop{82%{transform:translateY(-7px) scale(1,1.12)}88%{transform:none}94%{transform:translateY(-7px) scale(1,1.12)}}.wd .clk.sq-stop{background:#22c55e;color:#052e16}
 .sq-c{position:absolute;left:3px;top:-3px;width:11px;height:5px;background:#22c55e;border-radius:3px 3px 0 0}.sq-c::before{content:"";position:absolute;left:0;top:-3px;width:3px;height:3px;background:#22c55e;box-shadow:8px 0 #22c55e}
 .sq-n div{position:relative;height:150px;border-radius:10px;background:linear-gradient(#070b18,#111a38);overflow:hidden}.sq-n div::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:#05070f;clip-path:polygon(0 60%,12% 30%,24% 62%,40% 8%,54% 58%,70% 26%,84% 60%,100% 34%,100% 100%,0 100%)}.sq-n i{position:absolute;width:4px;height:4px;background:#fef9c3;opacity:0;transition:opacity 1.6s}.sq-n i:nth-child(3n){width:6px;height:6px}.sq-n i.on{opacity:1}
-.wd.sq-ny .bld .body i,.wd.sq-ny .bld.door-on .body i.on{background:#1b2221!important;box-shadow:none!important;animation:none!important}.wd.sq-ny .lamp::after{visibility:hidden}.wd.sq-ny .sq-out{opacity:0!important;pointer-events:none}.wd.sq-ny .stars{opacity:1}
+.wd.sq-ny .bld .body i,.wd.sq-ny .bld.door-on .body i.on{background:#1b2221!important;box-shadow:none!important;animation:none!important}.wd.sq-ny .bld .door{background:#10171a}.sq-ny .lamp::after{visibility:hidden}.lot.sq-ny .mall{filter:brightness(.3) saturate(.5)}.sq-ny .sq-out{opacity:0!important;pointer-events:none}.wd.sq-ny .stars{opacity:1}
 .sq-eg{position:absolute;width:14px;height:16px;z-index:4;line-height:0}.sq-eg svg{width:14px;height:16px}.sq-eg.got{opacity:0;translate:0 -18px;transition:opacity .4s,translate .4s}.sq-kid .bd{scale:.78;transform-origin:50% 100%}.sq-b{position:absolute;left:13px;top:22px;width:10px;height:7px;background:#d97706;border-radius:1px 1px 4px 4px}.sq-b::before{content:"";position:absolute;left:1px;top:-3px;width:3px;height:3px;background:#f472b6;box-shadow:4px 0 #38bdf8}
 .fx-low .sq-fr svg{animation-play-state:paused}
 @media (max-width:860px){.sq-v{position:static;margin-top:4px}}

@@ -126,7 +126,7 @@ const CSS = `.sl-e{position:absolute;right:72px;bottom:72px;width:132px;transfor
 .sl-side{width:30px;height:24px;z-index:6}.sl-side i{position:absolute;inset:0;border-radius:6px 6px 3px 3px;background:linear-gradient(#e2e8f0 0 9px,#f59e0b 9px 19px,#111827 19px)}
 .sl-kid .bd{scale:.76;transform-origin:50% 100%}
 .sl-call{position:absolute;left:4px;bottom:calc(100% + 8px);width:60px;font:600 8px/1.3 var(--mono);color:#e7ecea}.sl-call span{display:block;width:max-content;padding:1px 5px;margin-left:-22px;border-radius:4px;background:#0b0d0d}
-@media (max-width:860px){.sl-e{right:36px;bottom:36px;width:76px}.sl-jar svg{width:36px;height:46px}}`;
+@media (max-width:860px){.sl-e{right:30px;bottom:28px;width:58px}.sl-jar svg{width:36px;height:46px}}`;
 if (!document.getElementById('sl-css')) { const s = document.createElement('style'); s.id = 'sl-css'; s.textContent = CSS; document.head.append(s) }
 
 export default { slots: { cable: hang(ketupat, 'sl'), stickers: sticker(KETUPAT), desk: onDesk(TINS), terminal, contact, playground, street, people, mars, toyPage, toyCity } };

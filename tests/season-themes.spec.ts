@@ -196,7 +196,7 @@ test('the city: every new game can be played from its button', async ({ page }, 
   for (let i = 0; i < 70; i++) { const d = await page.evaluate(() => { const k = document.querySelector<any>('.sq-kid'), l = [...document.querySelectorAll<HTMLElement>('.sq-eg:not(.got)')].map(e => e.offsetLeft - k._x).sort((a, b) => Math.abs(a) - Math.abs(b)); return l.length ? l[0] : 0 }); if (!d) break; await press(d < 0 ? '.sq-l' : '.sq-r'); await page.waitForTimeout(700) }
   await said(/three eggs in the basket/);
   await look('leap', '.sq-lb'); await press('.sq-lb'); await said(/jump into the extra day/);
-  await look('nyepi', '.wd.sq-ny'); await shot('nyepi'); await look('imlek', '.si-hb'); await expect(page.locator('.wd.sq-ny')).toHaveCount(0);
+  await look('nyepi', '.wd.sq-ny'); await expect.poll(() => page.locator('.ft .ped.ac:not(.sq-out)').count(), { timeout: 10_000 }).toBe(0); await shot('nyepi'); await look('imlek', '.si-hb'); await expect(page.locator('.wd.sq-ny')).toHaveCount(0);
   expect(await page.locator('.sr-st, .sl-tl, .sq-k, .sq-eg').count()).toBe(0); // a theme that ends takes everything with it
   expect(errors, errors.join('\n')).toEqual([]);
 });
