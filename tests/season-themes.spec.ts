@@ -60,6 +60,25 @@ test('the countdown: on the monitor and in the terminal, and it turns at midnigh
   await see(page, '#stats'); await expect(page.locator('.sn-t')).toHaveText('# happy new year 2027');
 });
 
+test('new year on the Moon: the confetti goes away with the theme', async ({ page }) => {
+  test.setTimeout(180_000); await strong(page); await page.route(/piped|audius|itunes|lrclib|komarev|github/, r => r.abort());
+  await page.addInitScript(() => { localStorage.setItem('city-worlds', JSON.stringify({ moon: 1, mars: 0 })); localStorage.setItem('city-ride', JSON.stringify({ seen: { moon: 1 }, mode: 'skip' })) });
+  await page.goto(URL + '#season-newyear', { waitUntil: 'load' }); await see(page, '.ft', 'end');
+  await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.chud'), null, { timeout: 60_000 });
+  await page.evaluate(() => (document.querySelector('.ft') as any)._city.goTo(5)); await page.waitForTimeout(2000);
+  await page.locator('[data-a=wld]').click(); await page.locator('[data-w=moon]').click();
+  await expect(page.locator('.wl-scn[data-w=moon] .sn-m')).toHaveCount(1, { timeout: 30_000 });
+  await page.evaluate(() => { location.hash = '#season-merdeka' });
+  await expect(page.locator('.wl-scn[data-w=moon] .sm-wf')).toHaveCount(1, { timeout: 30_000 }); await expect(page.locator('.sn-m')).toHaveCount(0);
+});
+
+test('ramadan in the light theme: the list over the night sky is light too', async ({ page }) => {
+  await strong(page); await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.goto(URL + '#season-ramadan', { waitUntil: 'load' }); await expect(page.locator('.hero > .sr-n')).toHaveCount(1, { timeout: 30_000 });
+  const c = await page.evaluate(() => getComputedStyle(document.querySelector('.legend')!).color.match(/\d+/g)!.map(Number));
+  expect(Math.min(...c.slice(0, 3))).toBeGreaterThan(150);
+});
+
 test('reduced motion: decorations are there and still, and the game still works', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); const errors = errorsOf(page);
   await onDay(page, '2026-12-31T12:00:00+07:00'); await page.goto(URL, { waitUntil: 'load' }); await hero(page);
