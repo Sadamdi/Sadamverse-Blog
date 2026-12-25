@@ -115,7 +115,7 @@ export default function({$,reduce}){
   const tw=wd.querySelector('.campus');if(tw)tw.style.setProperty('--hd',h*30+'deg');if(cmt||ecl||sdec.length)skyTick(h)}
  let speed=1;setInterval(()=>{if(vis&&speed&&wd.classList.contains('day'))dayTick(6*speed)},1000);
  const doors=()=>[...wd.querySelectorAll('.bld.door-on:not(.fire):not(.far)')],doorX=b=>X(b._x)+b._w/2-9;
- const pedAt=(x,cls='')=>dress(actor('ped'+(Math.random()<.4?' brief':'')+cls,PERSON,x,30));
+ const dressers=new Set(),pedAt=(x,cls='')=>{const p=dress(actor('ped'+(Math.random()<.4?' brief':'')+cls,PERSON,x,30));dressers.forEach(f=>f(p));return p};// dressers: a yearly theme's clothes (seasons/)
  // people who walk by on their own can be tapped (an action, below); the ones in a scene cannot
  let tip=0;const ambPed=x=>{const p=pedAt(x);p.classList.add('tp');if(!tip){tip=1;try{if(!localStorage.getItem('sv-tap')){localStorage.setItem('sv-tap','1');setTimeout(()=>log('👆 tip: tap anyone walking down the street and pick what they do','#5eead4'),2000)}}catch{}}return p};
  const goIn=(p,b)=>move(p,doorX(b),34).then(()=>{p.classList.add('in');setTimeout(()=>p.remove(),600)});
@@ -1550,7 +1550,8 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  site.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.mus')){e.preventDefault();musPanel()}});
  // what the game layer may read and do; every action goes through the same queue as the settings menu
  const when=e=>{try{return !!e[1](hr(),day%7)}catch{return false}};
- ft._city={STG,stage:()=>crashes,life:()=>life,sats:()=>sats,time:()=>$('clk')?.textContent||'',busy:()=>busy||evOn,people:()=>wd.querySelectorAll('.ac.ped').length,god:()=>god,
+ // wd, X, put, ped, move, dress and boom are for the yearly themes (seasons/), which draw in the street themselves
+ ft._city={wd,X,put,ped:pedAt,move,dress:dressers,boom:()=>S.fireworks(),STG,stage:()=>crashes,life:()=>life,sats:()=>sats,time:()=>$('clk')?.textContent||'',busy:()=>busy||evOn,people:()=>wd.querySelectorAll('.ac.ped').length,god:()=>god,
   goTo:n=>goTo(n),log,fit,zoom:z=>z==null?Wd.z:zoomTo(z),zmax,pan:dx=>panBy(dx),
   acts:()=>loadAc().then(l=>l.map(s=>({k:s.k,n:s.n,i:s.i,kind:s.kd||'city',v:variants(s)}))),acTap:()=>{const p=[...wd.querySelectorAll('.ped.tp')].find(x=>x.getBoundingClientRect().width);if(p)acMenu(p);return !!p},acRun:async k=>{await loadAc();const s=AC.find(x=>x.k===k);if(!s)return false;const p=pedAt(X(500));await acRun(s,p);return true},
   stories:()=>loadSt().then(l=>l.map(s=>({k:s.k,i:s.i,kind:s.kd||'city',v:variants(s)}))),

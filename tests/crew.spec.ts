@@ -1,6 +1,6 @@
 // The crew capsule must stay close to person-sized and keep one size from the pad to the landing.
 // Before PR 47 it took the spaceport drawing's scale and shrank to a few pixels.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './base';
 
 test('crew capsule keeps its size next to people', async ({ page }) => {
   test.setTimeout(180_000);

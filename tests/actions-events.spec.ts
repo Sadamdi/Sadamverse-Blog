@@ -1,6 +1,6 @@
 // City actions: tap someone walking in the street, pick one of three things for them to do, watch it play with its
 // props, and find it in the Event Book's Actions tab.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './base';
 
 test('a passer-by can be tapped and given an action', async ({ page }) => {
   test.setTimeout(330_000);

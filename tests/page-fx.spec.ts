@@ -1,5 +1,5 @@
 // Page extras: navbar marker, Resume as a rail line with stations, stats odometer, playground preview.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './base';
 
 test('page extras load after first paint', async ({ page }) => {
   test.setTimeout(90_000);

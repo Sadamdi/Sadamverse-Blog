@@ -1,5 +1,5 @@
 // The hero desk and the contact card follow the city's clock and weather: night, dusk and rain reach both.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './base';
 
 test('hero and contact follow the city sky', async ({ page }) => {
   test.setTimeout(90_000);

@@ -1,7 +1,7 @@
 // Soak test: 200 stories from the Earth packs back to back on the city, fast-forwarded (no waits, moves in one frame).
 // Every person, car and bubble a story makes is gone when it ends, no task blocks the page for long, and after a
 // garbage collection the JS heap is less than 10 MB bigger than before.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './base';
 
 test('200 stories in a row leave nothing behind', async ({ page }) => {
   // one run is enough: the phone project uses the same engine, and this test alone takes two minutes

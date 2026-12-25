@@ -15,7 +15,8 @@ export const now = () => Date.now() + shift;
 export const pretend = s => { shift = s ? (dayNo(s) - dayAt(Date.now())) * DAY : 0 };
 
 // ---------- days of the Islamic year, by Hijri year. A table entry always wins; a year that is not here is calculated.
-// 2027 is from the joint decree (SKB 3 Menteri). 2028 to 2030 are forecasts: put the decree's dates in when it is out.
+// 2027 is from the joint decree (SKB 3 Menteri), out on 15 September 2026. 2028 to 2030 are forecasts: put the decree's dates in
+// every year when it is out.
 // Ramadan is a full range, because it can start twice in one year (2030) and run over New Year.
 const RAMADAN = {
   1447: ['2026-02-18', '2026-03-19'], 1448: ['2027-02-08', '2027-03-09'], 1449: ['2028-01-28', '2028-02-25'],
@@ -25,7 +26,8 @@ const LEBARAN = { 1447: '2026-03-20', 1448: '2027-03-10', 1449: '2028-02-26', 14
 const ADHA = { 1447: '2026-05-27', 1448: '2027-05-17', 1449: '2028-05-05', 1450: '2029-04-24', 1451: '2030-04-13' };
 const MUHARRAM = { 1449: '2027-06-06' };
 const ISRA = { 1448: '2027-01-05', 1449: '2027-12-26' };
-const HIJRI = { ramadan: [9, 1, RAMADAN], lebaran: [10, 1, LEBARAN], adha: [12, 10, ADHA], muharram: [1, 1, MUHARRAM], isra: [7, 27, ISRA] };
+const MAULID = { 1449: '2027-08-15' };
+const HIJRI = { ramadan: [9, 1, RAMADAN], lebaran: [10, 1, LEBARAN], adha: [12, 10, ADHA], muharram: [1, 1, MUHARRAM], isra: [7, 27, ISRA], maulid: [3, 12, MAULID] };
 
 // Umm al-Qura from the browser itself. Without it (a very old browser) years outside the tables just show nothing.
 let fmt;
@@ -139,6 +141,38 @@ function flags(n) {
   c.press = s === '02-09'; // Hari Pers Nasional
   c.womensday = s === '03-08';
   c.musiknas = s === '03-09'; // Hari Musik Nasional
+  c.pi = s === '03-14';
+  c.water = s === '03-22';
+  c.backup = s === '03-31';
+  c.malang = s === '04-01'; // the city's birthday
+  c.spaceflight = s === '04-12';
+  c.book = s === '04-23';
+  c.labour = s === '05-01';
+  c.hardiknas = s === '05-02'; // Hari Pendidikan Nasional
+  c.password = m === 5 && c.dow === 4 && d <= 7; // first Thursday of May
+  c.harkitnas = s === '05-20'; // Hari Kebangkitan Nasional
+  c.pancasila = s === '06-01'; // Hari Lahir Pancasila
+  c.environment = s === '06-05';
+  c.ocean = s === '06-08';
+  c.koperasi = s === '07-12'; // Hari Koperasi
+  c.emoji = s === '07-17';
+  c.kebaya = s === '07-24'; // Hari Kebaya Nasional
+  c.friendship = s === '07-30';
+  c.hakteknas = s === '08-10'; // Hari Kebangkitan Teknologi Nasional
+  c.pramuka = s === '08-14'; // Hari Pramuka
+  c.maulid = around('maulid', n).includes(n);
+  c.linux = s === '08-25';
+  c.haornas = s === '09-09'; // Hari Olahraga Nasional
+  c.peace = s === '09-21';
+  c.coffee = s === '10-01';
+  c.spaceweek = m === 10 && d >= 4 && d <= 10;
+  c.tni = s === '10-05'; // Hari TNI
+  c.ada = m === 10 && c.dow === 2 && d > 7 && d <= 14; // Ada Lovelace: second Tuesday of October
+  c.santri = s === '10-22'; // Hari Santri
+  c.internet = s === '10-29';
+  c.ayah = s === '11-12'; // Hari Ayah
+  c.fibonacci = s === '11-23';
+  c.disability = s === '12-03';
   return c;
 }
 let last = null;

@@ -1,5 +1,5 @@
 // Stories from the event packs: one runs, the Event Book lists it and counts its variant.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './base';
 
 test('a story runs and its variant lands in the book', async ({ page }) => {
   test.setTimeout(180_000);

@@ -1,5 +1,5 @@
 // The Skills section lists the stack as a folder tree; tapping a folder filters the chips, and project cards get their own accent.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './base';
 
 test('skills map filters and cards get an accent', async ({ page }) => {
   test.setTimeout(90_000);

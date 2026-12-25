@@ -1,6 +1,6 @@
 // Phase 1 check: the Astro build must look and behave like the old single index.html.
 // It loads both, takes screenshots of every section, and compares what the page scripts render.
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, onDay, type Page } from './base';
 
 const NEW = 'http://localhost:4321/';
 const OLD = process.env.OLD_DIR ? 'http://localhost:8130/' : '';
@@ -80,6 +80,7 @@ test('new build renders the same content as the live version', async ({ browser 
   // two full loads, a scroll through each and 16 screenshots: on a shared CI runner this alone can pass two minutes
   test.setTimeout(240_000);
   const ctx = await browser.newContext(testInfo.project.use);
+  await onDay(ctx);
   const a = await ctx.newPage();
   await open(a, OLD);
   await scrollThrough(a);

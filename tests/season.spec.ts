@@ -1,5 +1,5 @@
 // The yearly themes: which one is on, how two share a day, and what the page does with it. See docs/seasons.md.
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, onDay, type Page } from './base';
 // @ts-ignore plain JS modules
 import * as S from '../src/scripts/season.js';
 // @ts-ignore
@@ -69,7 +69,12 @@ test.describe('the numbers', () => {
     expect([sp('2027-07-30'), sp('2027-07-23')]).toEqual([['sysadmin'], []]);
     expect([sp('2027-09-15'), sp('2028-07-14'), sp('2028-07-31'), sp('2027-06-06'), sp('2027-05-20')]).toEqual([['moonfest'], ['games'], [], ['muharram'], ['waisak']]);
     expect([S.seasonOf('2027-03-08').quiet, S.seasonOf('2027-03-26').quiet, S.seasonOf('2027-10-01').quiet, S.seasonOf('2027-11-10').quiet, S.seasonOf('2027-11-09').quiet]).toEqual(['full', 'calm', 'calm', 'calm', null]);
-    expect(S.seasonOf('2027-12-26').mini).toEqual(['isra']);
+    expect(S.seasonOf('2027-12-26').mini).toEqual(['isra']); expect(S.seasonOf('2027-08-15').mini).toEqual(['maulid']);
+    expect([S.MINIS.length, S.SPECIALS.length, S.ORDER.length]).toEqual([47, 20, 9]);
+    const seen = new Set<string>(); for (let n = dayNo('2028-01-01'); n < dayNo('2029-01-01'); n++) { const s = S.seasonOf(n); [...s.mini, ...s.special].forEach((k: string) => seen.add(k)) }
+    expect([...S.MINIS, ...S.SPECIALS].filter((k: string) => !seen.has(k))).toEqual(['nyepi', 'waisak']); // no official table for 2028 yet
+    expect(S.plan(S.seasonOf('2027-10-01')).lines).toEqual(['today: pancasila sanctity day, coffee day']);
+    expect([S.seasonOf('2027-05-06').mini, S.seasonOf('2027-10-12').mini]).toEqual([['password', 'ascension'], ['ada']]);
     expect(S.seasonOf('2027-12-26').personal).toEqual([]);
   });
 
@@ -84,7 +89,7 @@ test.describe('the numbers', () => {
     expect([n(p.cable, 'natal'), n(p.cable, 'newyear')]).toEqual([12, 4]);
     expect(Math.max(...p.cable.join(' ').split('newyear').map((t: string) => t.trim().split(' ').filter(Boolean).length))).toBeLessThanOrEqual(3);
     expect(p.lines).toEqual(['season: christmas 75% + new year 25%']);
-    expect([p.desk, p.monitor, p.sky]).toEqual([['natal', 'newyear'], ['natal'], ['natal']]);
+    expect([p.desk, p.monitor, p.sky]).toEqual([['natal', 'newyear'], ['newyear'], ['natal']]);
     expect(p.toyPage).toEqual(['natal', 'newyear', 'natal+newyear']);
     for (let d = dayNo('2027-01-01'); d < dayNo('2032-01-01'); d++) { const s = S.seasonOf(d); expect(S.plan(s)).toEqual(S.plan(S.seasonOf(d))); if (s.second) for (const [k, c] of Object.entries(S.COUNT)) if (k === 'cable' || k === 'street') expect(n(S.plan(s)[k], s.second), `${iso(d)} ${k}`).toBe(Math.round((c as number) * (1 - s.share))) }
   });
@@ -112,13 +117,28 @@ test.describe('the numbers', () => {
     expect(f('imlek', '2027-12-25')).toBe(null);
   });
 
+  test('2027 to 2040: every theme comes every year, two at most, always 100%', () => {
+    for (let y = 2027; y <= 2040; y++) {
+      const got = new Set<string>();
+      for (let n = dayNo(`${y}-01-01`); n <= dayNo(`${y}-12-31`); n++) {
+        const s = S.seasonOf(n), [a, b] = S.percent(s), full = [s.main, s.second].filter(Boolean);
+        [...full, ...s.guests].forEach((k: string) => got.add(k));
+        if (s.main) { expect(a + b, s.date).toBe(100); expect(a, s.date).toBeGreaterThanOrEqual(b); expect(s.strength).toBeGreaterThanOrEqual(.2) }
+        expect(new Set([...full, ...s.guests]).size).toBe(full.length + s.guests.length);
+      }
+      expect([...got].sort(), String(y)).toEqual([...S.ORDER].sort());
+    }
+    const starts = []; for (let n = dayNo('2030-01-01'); n <= dayNo('2030-12-31'); n++) if (calDay(n).ramadan && !calDay(n - 1).ramadan) starts.push(iso(n));
+    expect(starts).toEqual(['2030-01-06', '2030-12-26']);
+  });
+
   test('preview addresses', () => {
     expect(['#season-natal', '#season-2027-12-28', '#season-2027-02-30', '#season-nothing', '#p/soko', ''].map(S.previewOf)).toEqual(['natal', '2027-12-28', '', '', '', '']);
   });
 });
 
 // ---------- on the page
-const at = async (page: Page, iso: string, hash = '') => { await page.clock.install({ time: new Date(iso) }); await page.goto(URL + hash, { waitUntil: 'load' }) };
+const at = async (page: Page, when: string, hash = '') => { await onDay(page, when); await page.goto(URL + hash, { waitUntil: 'load' }) };
 const html = (page: Page) => page.evaluate(() => { const d = document.documentElement; return [d.getAttribute('data-season'), d.getAttribute('data-season-2'), d.getAttribute('data-quiet')] });
 const toStats = (page: Page) => page.evaluate(() => document.getElementById('stats')!.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior }));
 
@@ -126,7 +146,7 @@ test('outside a season the page is as it was, and no theme is downloaded', async
   const urls: string[] = []; page.on('request', r => urls.push(r.url()));
   await at(page, '2027-01-20T10:00:00+07:00');
   await expect.poll(() => page.locator('#sz-css').count()).toBe(1);
-  await toStats(page); await page.clock.runFor(3000);
+  await toStats(page); await page.waitForTimeout(1500);
   expect(await html(page)).toEqual([null, null, null]);
   await expect(page.locator('.sz-l')).toHaveCount(0); await expect(page.locator('#szP')).toHaveCount(0);
   expect(urls.filter(u => /natal|newyear|imlek|ramadan|lebaran|adha|liburan|merdeka|hantu|special-q/.test(u))).toEqual([]);
@@ -136,22 +156,21 @@ test('a day with two themes: marks, the terminal line, and it fits on a phone', 
   await at(page, '2027-12-28T10:00:00+07:00');
   await expect.poll(() => html(page)).toEqual(['natal', 'newyear', null]);
   await toStats(page);
-  await expect(page.locator('#stats .sz-l')).toHaveText('# season: christmas 75% + new year 25%');
+  await expect(page.locator('#stats .sz-l').first()).toHaveText('# season: christmas 75% + new year 25%');
   await expect(page.locator('#szP')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 
 test('midnight in Jakarta changes the day without a reload, and waits while the line is on screen', async ({ page }) => {
-  await at(page, '2027-12-27T23:59:30+07:00');
+  await at(page, '2027-12-27T23:59:50+07:00');
   await expect.poll(() => html(page)).toEqual(['natal', null, null]);
   await toStats(page); await expect(page.locator('.sz-l')).toHaveText('# season: christmas');
-  await page.clock.runFor(31_000);
-  await expect.poll(() => html(page)).toEqual(['natal', 'newyear', null]);
+  await expect.poll(() => html(page), { timeout: 20_000 }).toEqual(['natal', 'newyear', null]);
   await expect(page.locator('.sz-l')).toHaveText('# season: christmas'); // still being read
-  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' as ScrollBehavior })); await page.clock.runFor(500);
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' as ScrollBehavior }));
   await expect(page.locator('.sz-l')).toHaveCount(0);
-  await toStats(page); await page.clock.runFor(500);
-  await expect(page.locator('.sz-l')).toHaveText('# season: christmas 75% + new year 25%');
+  await toStats(page);
+  await expect(page.locator('.sz-l').first()).toHaveText('# season: christmas 75% + new year 25%');
 });
 
 test('preview: a date, a day on, one theme, and closing it', async ({ page }) => {
@@ -169,15 +188,15 @@ test('a pack fills its places near the visitor, two share them, and it leaves no
   await page.waitForFunction(() => (window as any).__season);
   await page.evaluate(() => {
     const mk = (id: string) => (c: any) => { const i = document.createElement('i'); i.className = 'szt'; i.dataset.v = `${id}:${c.mine.length}`; c.el.append(i); return () => i.remove() };
-    for (const id of ['natal', 'newyear']) (window as any).__season.add(id, { cable: mk(id), monitor: mk(id) });
+    for (const id of ['natal', 'newyear']) (window as any).__season.add(id, { cable: mk(id), sky: mk(id), timeline: mk(id), monitor: mk(id) });
   });
-  await expect.poll(() => page.locator('#top .szt').count()).toBe(1); // the monitor belongs to the main theme
+  await expect.poll(() => page.locator('#top .szt').count()).toBe(1); // one place, one theme
   await expect(page.locator('#work .szt')).toHaveCount(0); // not near it yet
   await page.evaluate(() => document.getElementById('work')!.scrollIntoView({ behavior: 'instant' as ScrollBehavior }));
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#work .szt')].map(e => e.dataset.v))).toEqual(['natal:12', 'newyear:4']);
   expect(await page.evaluate(() => [(window as any).__season.finish('natal'), localStorage.getItem('sv-stamps')])).toEqual([[], null]); // a preview gives no stamp
   await page.locator('#szP').getByLabel('close the preview').click();
-  await expect(page.locator('#work .szt[data-v="newyear:4"]')).toHaveCount(0);
+  await expect(page.locator('.szt')).toHaveCount(0); // an ordinary day again
 });
 
 test('the city menu has the season choice and the stamps, and off switches the season off', async ({ page }) => {

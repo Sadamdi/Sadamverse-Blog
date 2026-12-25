@@ -23,6 +23,7 @@ const rim2=new THREE.DirectionalLight(0x2dd4bf,.9);rim2.position.set(6,2,-5);sce
 const SKY={day:[0xffffff,1.7,1.4,1],dawn:[0xffd6b0,1.25,1.5,1.1],dusk:[0xffb27a,1.2,1.8,1.25],night:[0xa9bcff,.5,2.2,1.5]},skyOf=h=>h<5||h>=20?'night':h<7?'dawn':h>=17.5?'dusk':'day';
 const hero=canvas.closest('.hero'),kt=new THREE.Color();let skyK='day',skyW=0,lampX=1;
 function setSky(h,w){const k=skyOf(((h%24)+24)%24);skyK=k;skyW=w?1:0;const v=k+(w?' rain':'');if(hero)hero.dataset.sky=v;document.documentElement.dataset.sky=v;lastIn=performance.now();kick()}
+const HOOK={screen:null};
 const GY=-.6,TEAL=0x2dd4bf,ADD=THREE.AdditiveBlending;
 const mat=(col,o={})=>new THREE.MeshStandardMaterial({color:col,roughness:.45,metalness:.2,...o});
 const glow=(col,op=1)=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,blending:ADD,depthWrite:false,toneMapped:false});
@@ -122,6 +123,7 @@ function drawScreen(a,t){const g=sx,st=k=>cl((a*K-k)*1.25);g.drawImage(bgC,0,0);
  if(live>0){g.fillStyle='#6e7681';g.fillText('— live traffic —',716,y+6);const off=Math.floor(t*1.6);for(let k=0;k<6;k++){const r=REQ[(off+k)%REQ.length];g.fillStyle=r.includes(' 201')||r.includes(' 101')?'#d2a8ff':'#58a6ff';g.globalAlpha=live*(1-k*.13);g.fillText(r,716,y+32+k*22)}g.globalAlpha=1}
  if(live>0){const n=id=>(+($(id)?.dataset.n||0)).toLocaleString('en');g.globalAlpha=live;g.fillStyle='#6e7681';g.font='13px "JetBrains Mono Variable",Consolas,monospace';g.fillText(`github  commits ${n('stC')}  ·  repos ${n('stR')}  ·  views ${n('stV')}`,16,SH-14);g.globalAlpha=1}
  else if(Math.floor(t*2)%2){g.fillStyle='#2dd4bf';g.fillRect(716,y-12,9,16)}
+ if(HOOK.screen)HOOK.screen(g,SW,SH,t);
  scrT.needsUpdate=true}
 const CAM0=cam.position.clone(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
 // a gentle camera move along a curve instead of a straight zoom; ends where the old one ended
@@ -197,5 +199,11 @@ const rt=document.documentElement,theme=()=>{halo.visible=deskEdge.visible=rt.da
 new MutationObserver(()=>{theme();if(reduce)frame();else{lastIn=performance.now();kick()}}).observe(rt,{attributes:true,attributeFilter:['data-theme']});
 // weak device or graphics level 1: one pixel per pixel, 30 frames a second at most, no shadows. Follows the level while the page is open
 const power=()=>{const s=savePower();pace.cap(s?30:0);pace.setRatio(s?1:fullPR);key.castShadow=!lite&&!s;shA=-1;size()};power();onLevel(()=>{power();if(reduce)frame();else kick()});
-frame();window.__ready=true;
+// what a yearly theme may do here (season-kit.js): put a voxel object on the desk, draw over the monitor (HOOK.screen),
+// ask for a fresh picture under reduced motion, and know whether the mouse is over something that already does its own thing
+HOOK.add=(pts,{x,z,size,ry=.5})=>{const g=new THREE.Group(),n=pts.length,m=new THREE.InstancedMesh(new THREE.BoxGeometry(.96,.96,.96),mat('#ffffff',{roughness:.7,metalness:0}),n),o=new THREE.Object3D(),c=new THREE.Color(),ax=k=>pts.map(p=>p[k]),lo=[0,1,2].map(k=>Math.min(...ax(k))),hi=[0,1,2].map(k=>Math.max(...ax(k))),u=size/(hi[1]-lo[1]+1);
+ pts.forEach((p,i)=>{o.position.set(p[0]-(lo[0]+hi[0])/2,p[1]-lo[1]+.5,p[2]-(lo[2]+hi[2])/2);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(p[3]))});m.scale.setScalar(u);g.add(m);
+ const nd=node(g,5,x,z,1,false,ry);shA=-1;HOOK.draw();return()=>{rig.remove(nd.g,nd.gh);nodes.splice(nodes.indexOf(nd),1);m.geometry.dispose();m.material.dispose();shA=-1;HOOK.draw()}};
+HOOK.draw=()=>{if(reduce){fc=-1;frame()}else kick()};HOOK.busy=()=>!!hot||!!dive;
+frame();window.__ready=true;canvas._hero=HOOK;document.dispatchEvent(new Event('hero-ready'));
 }

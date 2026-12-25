@@ -28,17 +28,23 @@ const SPECIAL = {
   games: ['summer games', '🏅'], moonlanding: ['moon landing day', '👣'], sysadmin: ['sysadmin day', '🧰'], cat: ['cat day', '🐈'], programmer: ['programmers’ day', '💾'],
   moonfest: ['mid-autumn festival', '🥮'], batik: ['batik day', '🧵'], diwali: ['diwali', '🪔'], sale11: ['11.11', '📦'], sale12: ['12.12', '📦'],
 };
-// mini days: a city scene and a line in the terminal. The rest of the list comes with its own stage
-const MINI = {
-  isra: ['isra mikraj'], press: ['national press day'], womensday: ['international women’s day'], musiknas: ['national music day'], goodfriday: ['good friday'],
-  ascension: ['ascension day'], sakti: ['pancasila sanctity day'], pahlawan: ['heroes’ day'],
-};
+// mini days: a city scene and a name in the terminal. The scenes come with the stage of their quarter
+const MINI = Object.fromEntries(Object.entries({
+  isra: 'isra mikraj', press: 'national press day', womensday: 'international women’s day', musiknas: 'national music day', pi: 'pi day', water: 'world water day', goodfriday: 'good friday', backup: 'world backup day',
+  malang: 'malang’s birthday', spaceflight: 'human spaceflight day', kartini: 'kartini day', book: 'world book day', labour: 'labour day', hardiknas: 'national education day', password: 'world password day',
+  ascension: 'ascension day', harkitnas: 'national awakening day', pancasila: 'birth of pancasila', environment: 'world environment day', ocean: 'world ocean day', koperasi: 'cooperatives day', emoji: 'world emoji day',
+  anak: 'national children’s day', kebaya: 'national kebaya day', friendship: 'day of friendship', hakteknas: 'national technology day', perseid: 'perseid meteor shower', pramuka: 'scouts day', maulid: 'the prophet’s birthday',
+  linux: 'linux’s birthday', haornas: 'national sports day', peace: 'day of peace', sakti: 'pancasila sanctity day', coffee: 'coffee day', spaceweek: 'world space week', tni: 'armed forces day', ada: 'ada lovelace day',
+  santri: 'santri day', sumpah: 'youth pledge day', internet: 'internet day', pahlawan: 'heroes’ day', ayah: 'father’s day', fibonacci: 'fibonacci day', guru: 'teachers’ day', disability: 'day of persons with disabilities',
+  geminid: 'geminid meteor shower', ibu: 'mother’s day',
+}).map(([k, t]) => [k, [t]]));
 const CALM = ['goodfriday', 'sakti', 'pahlawan']; // quiet scenes only, nothing new to play with
 export const nameOf = id => (THEMES[id] || SPECIAL[id] || MINI[id] || [id])[0];
 export const iconOf = id => (THEMES[id] || SPECIAL[id] || [0, '📅'])[1];
+export const MINIS = Object.keys(MINI), SPECIALS = Object.keys(SPECIAL);
 export const known = id => !!(THEMES[id] || SPECIAL[id] || MINI[id]);
 
-// pairs with a game of their own. perseid is only a calendar flag, not a theme
+// pairs with a game of their own
 const COMBOS = [['natal', 'newyear'], ['imlek', 'ramadan'], ['lebaran', 'imlek'], ['ramadan', 'natal'], ['ramadan', 'newyear'], ['hantu', 'diwali'], ['merdeka', 'perseid'], ['easter', 'aprilfools']];
 
 const round = x => Math.round(x * 1e6) / 1e6;
@@ -55,7 +61,7 @@ export function seasonOf(day = dayAt(now())) {
   const n = typeof day === 'string' ? dayNo(day) : day, c = calDay(n), date = iso(n);
   const on = ORDER.map(id => { const w = windowOf(id, n); return { id, k: w ? strengthOn(n, w) : 0 } }).filter(x => x.k > 0).sort((a, b) => b.k - a.k); // the sort is stable, so ORDER settles a tie
   const [a, b] = on, special = Object.keys(SPECIAL).filter(k => c[k]), mini = Object.keys(MINI).filter(k => c[k]);
-  const has = new Set([a && a.id, b && b.id, ...special, c.perseid && 'perseid']);
+  const has = new Set([a && a.id, b && b.id, ...special, ...mini]);
   return {
     date, main: a ? a.id : null, second: b ? b.id : null, share: a ? (b ? round(a.k / (a.k + b.k)) : 1) : 0, strength: a ? a.k : 0, guests: on.slice(2).map(x => x.id), special, mini,
     personal: personal.filter(([d]) => d === date || d === date.slice(5)).map(x => x[1]),
@@ -98,8 +104,9 @@ export function plan(s) {
   if (main) {
     const stick = deal(COUNT.stickers, s), thin = (l, keep) => l.map((x, i) => keep(i) ? x : null);
     P.cable = deal(COUNT.cable, s); P.stickers = L === 3 ? stick : thin(stick, i => i < 2); P.street = L === 3 ? deal(COUNT.street, s) : thin(deal(COUNT.street, s), i => i % 2 === 0);
-    if (L >= 2) { P.people = deal(COUNT.people, s); P.desk = [main, s.second].filter(Boolean); P.terminal = P.timeline = [main] }
+    if (L >= 2) { P.people = deal(COUNT.people, s); P.desk = [main, s.second].filter(Boolean); P.terminal = [main, s.second].filter(Boolean); P.timeline = [main] }
     if (L === 3) for (const k of ['monitor', 'intro', 'carousel', 'contact', 'player', 'playground', 'sky', 'pad', 'moon', 'mars']) P[k] = [main];
+    if (s.combos.includes('natal+newyear')) P.monitor = ['newyear']; // the monitor counts down from 28 December, whichever is stronger
     if (L >= 2) P.lines.push('season: ' + (s.second ? percent(s).map((p, i) => `${nameOf(i ? s.second : main)} ${p}%`).join(' + ') : nameOf(main)));
   }
   const small = full ? s.special.filter(k => k === 'nyepi') : s.special;
@@ -109,8 +116,8 @@ export function plan(s) {
     if (small.length) { if (!P.people.length) P.people = Array(COUNT.people).fill(null); for (let i = 0; i < COUNT.people; i += 5) P.people[i + 2] = small[(i / 5) % small.length] }
     if (!main && small.length) P.desk = [small[0]];
   }
-  [...small, ...(full ? [] : s.mini)].forEach(k => P.lines.push('today: ' + nameOf(k)));
-  s.personal.forEach(t => P.lines.push('today: ' + t));
+  const names = [...[...small, ...(full ? [] : s.mini)].map(nameOf), ...s.personal];
+  if (names.length) P.lines.push('today: ' + names.join(', '));
   return P;
 }
 
@@ -130,7 +137,11 @@ export function stampsFor(id, s) {
 // the packs, each its own chunk, downloaded only while its theme is on. A big theme is seasons/<id>.js, the special days
 // of one quarter share seasons/special-q<n>.js, and a pair's game is seasons/<pair>.js. Each resolves to { slots: { cable(ctx) {}, … } };
 // a slot function draws its part and returns a function that takes it away again.
-const PACKS = {};
+const pack = m => m.default;
+const PACKS = {
+  natal: () => import('./seasons/natal.js').then(pack),
+  newyear: () => import('./seasons/newyear.js').then(pack),
+};
 const KEY = 'sv-season', SKEY = 'sv-stamps';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
@@ -228,11 +239,17 @@ function label() {
 const go = h => { history.replaceState(history.state, '', location.pathname + location.search + h); refresh() };
 
 // ---- work out what today is and show it; called at the start, at midnight in Jakarta, when the tab comes back and when the choice changes
+// what the page should show now: [season, preview]
+function today() {
+  const v = previewOf(location.hash), day = /^\d/.test(v), c = choice();
+  pretend(day ? v : null);
+  return [v ? (day ? seasonOf(v) : only(v)) : c === 'off' ? NONE : c === 'auto' ? seasonOf() : only(c), v];
+}
+// the boot intro plays before anything else is ready, so main.js asks which theme colours it
+export const introTheme = () => plan(today()[0]).intro[0];
 // on screen, a midnight change waits until each place is out of view; anything the visitor picked shows at once
 export function refresh(gentle) {
-  const v = previewOf(location.hash), day = /^\d/.test(v), was = cur.season;
-  pretend(day ? v : null);
-  const c = choice(), s = v ? (day ? seasonOf(v) : only(v)) : c === 'off' ? NONE : c === 'auto' ? seasonOf() : only(c);
+  const was = cur.season, [s, v] = today();
   clearTimeout(timer); timer = setTimeout(() => refresh(true), Math.min(864e5 - (Date.now() + 7 * 36e5) % 864e5 + 50, 36e5)); // midnight, and at least once an hour: a sleeping laptop loses timers
   if (running && JSON.stringify([s, v]) === JSON.stringify([was, cur.preview])) return;
   running = true; cur = { season: s, plan: plan(s), preview: v };

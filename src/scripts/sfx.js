@@ -39,7 +39,11 @@ export const sfx = {
  toggle: () => play([[392, 0, .06], [523, .06, .06], [784, .12, .1]], .05),
  paper: () => rustle(),
  fold: () => fold(),
+ // a firework far away: a low thump and a crackle; p is its size, 0 to 1
+ boom: (p = .3) => { const c = ctx(); if (!c) return; const t0 = c.currentTime + .5; grain(c, t0, .3 + p * .3, 160, .12 + p * .1, .6); for (let i = 0; i < 9; i++) grain(c, t0 + .12 + Math.random() * .5, .04, 3000 + Math.random() * 2500, .02 + p * .03) },
 };
+// play one of them, unless the visitor switched the sounds off
+export const say = (f, ...a) => { if (on) f(...a) };
 export default function initSfx() {
  // the speaker button sits in the top nav on wide screens and in the floating dock on phones; both stay in step
  const bs = ['sfx', 'sfxM'].map(id => document.getElementById(id)).filter(Boolean); if (!bs.length) return;

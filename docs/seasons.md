@@ -4,19 +4,20 @@ The site changes its mood by itself around the holidays, every year, on Jakarta'
 
 - `src/scripts/events/calendar.js`: the dates. `cal()` gives the flags of one day; the city's stories use the same ones.
 - `src/scripts/season.js`: which themes are on, how two share a day, and the code that fills the page.
-- `src/scripts/seasons/<id>.js`: one theme's pack (up to 60 kB gzip). `special-q<n>.js` holds the special days of a quarter (45 kB). None exist yet; each comes with its own pull request.
+- `src/scripts/seasons/<id>.js`: one theme's pack (up to 60 kB gzip). `special-q<n>.js` holds the special days of a quarter (45 kB). So far: `newyear.js`, and the lights, tree and sticker of `natal.js`. The others come with their own pull requests; until then a theme only shows its line in the terminal.
+- `src/scripts/season-kit.js`: what the packs share (voxel pictures as SVG, lights on the cable, objects on the desk). `src/scripts/fireworks.js`: fireworks on a canvas.
 - `src/scripts/personal-days.js`: the owner's own dates. Empty; only the owner fills it in.
 
 ## Dates
 
 | What | Where it comes from |
 |---|---|
-| Ramadan, Lebaran, Iduladha, 1 Muharram, 27 Rajab | A table by Hijri year. 2027 follows the joint decree (SKB 3 Menteri); 2028 to 2030 are forecasts. A year that isn't in the table is calculated with the browser's `islamic-umalqura` calendar. The table always wins |
+| Ramadan, Lebaran, Iduladha, 1 Muharram, Maulid, Isra Mikraj | A table by Hijri year. 2027 follows the joint decree (SKB 3 Menteri); 2028 to 2030 are forecasts. A year that isn't in the table is calculated with the browser's `islamic-umalqura` calendar. The table always wins |
 | Imlek | A table to 2040. Never `Intl`'s Chinese calendar: some versions are a day off in 2027 and 2030 |
 | Easter, Good Friday, Ascension | The Gregorian Easter formula |
 | Nyepi, Waisak, Diwali, mid-autumn, the Olympics | Tables. A missing year shows nothing |
 
-When a new decree is out, put its dates in the tables. Ramadan is stored as a full range, because it starts twice in 2030 and runs over New Year.
+**Every year, when the new SKB 3 Menteri is out, put its dates in the tables** in `calendar.js`: Ramadan, Lebaran, Iduladha, 1 Muharram, Maulid, Isra Mikraj, Imlek, Nyepi and Waisak. The one for 2027 came out on 15 September 2026. Nyepi and Waisak show nothing in a year that isn't filled in. Ramadan is stored as a full range, because it starts twice in 2030 and runs over New Year.
 
 A flag that a story already uses never changes its meaning. Add a new one, and add its name to `CAL` in `events/story.js`.
 
@@ -24,19 +25,40 @@ A flag that a story already uses never changes its meaning. Add a new one, and a
 
 Nine big themes have a strength for each day: 0.2 on the first day, up in a straight line to 1 at the peak, back to 0.2 on the last. A theme without a peak is always 1. The two strongest show together, each with its part of the sum. A third is a guest: one sticker, and its game. A tie goes by the order in `THEMES`.
 
+### Sharing a day
+
+    strength   first day 0.2, straight up to 1 at the peak, straight down to 0.2 on the last day
+    part       own strength / (own strength + the other one's)
+    28 Dec     christmas 0.6, new year 0.2, so 75% and 25%
+    16 lights  round(16 x 25%) = 4 for the second theme, spread evenly, the rest for the first
+
 `seasonOf('2027-12-28')` returns `{date, main, second, share, strength, guests, special, mini, personal, quiet, combos}`. `plan(season)` turns that into one list per place:
 
-- shared by percent and spread evenly: `cable` (16), `stickers` (6), `street` (12), `people` (a pattern of 20);
-- the main theme only: `monitor`, `intro`, `timeline`, `carousel`, `contact`, `player`, `playground`, `sky`, `pad`, `moon`, `mars`;
-- both: `desk` (main first, on the right), `toyPage`, `toyCity`, the terminal line.
+| Slot | Where | Who gets it |
+|---|---|---|
+| `cable` | 16 lights on the cable in Selected work | shared by percent |
+| `stickers` | the 6 stickers beside the titles | shared by percent |
+| `street` | 12 half roofs in the city | shared by percent |
+| `people` | a pattern of 20 people that repeats | shared by percent |
+| `desk` | the hero desk | main in front on the right, second on the left and smaller |
+| `terminal` | the lines under the stats | both |
+| `monitor`, `intro`, `sky`, `pad` | hero monitor, boot intro, city sky, launch pad | main only |
+| `timeline`, `carousel`, `contact`, `player`, `playground`, `moon`, `mars` | their own section or world | main only |
+| `toyPage`, `toyCity` | the games | every theme of the day, guests too, and a pair's own game |
+
+One exception: from 28 December the monitor shows the countdown, also while Christmas is the stronger one.
 
 A theme that is alone shows less when it is weak. Below 0.4: cable, two stickers, half of `street`. From 0.4 to 0.8 also the desk, terminal, timeline and people. Above 0.8 everything, and `plan.peak` is true. Its games are there at every level. Two themes together show everything.
 
 A special day inside a big theme takes one sticker, a line in the terminal, one person in five and its game. Nyepi (`quiet: 'full'`) empties every place. On Good Friday, 1 October and 10 November (`quiet: 'calm'`) nothing new can be played.
 
-## Writing a pack
+## Adding a theme
 
-Add a loader to `PACKS` in `season.js`. The module resolves to `{ slots: { cable(ctx) {…}, … } }`; leave out the places the theme doesn't dress. A slot function draws its part and returns a function that removes it. `ctx` has `el` (the place), `mine` (which numbers of a shared place are this theme's), `first`, `random` (the same numbers all day), `season`, `plan`, `reduce`, `city` and `finish()`, which the game calls when it is done.
+1. Add it to `THEMES` in `season.js` with its window (a special day goes in `SPECIAL`, a mini day in `MINI`, both with a flag in `calendar.js`).
+2. Write `seasons/<id>.js` and add its loader to `PACKS`. The season menu lists it from then on.
+3. Add its preview to `LOOKS` in `tests/season-themes.spec.ts`.
+
+A pack exports `{ slots: { cable(ctx) {…}, … } }`; leave out the places the theme doesn't dress. A slot function draws its part and returns a function that removes it. `ctx` has `el` (the place), `mine` (which numbers of a shared place are this theme's), `first`, `random` (the same numbers all day), `season`, `plan`, `reduce`, `city` and `finish()`, which the game calls when it is done.
 
 - Draw with the voxel shapes or SVG in code. No new image files.
 - Theme colours are for decorations only; text, buttons and the teal accent stay.
@@ -52,4 +74,4 @@ The page fills a place when the visitor gets near it. At midnight in Jakarta a d
 - The season menu is in the footer city under 🎚️: auto, off, or one theme. It lists the themes that have a pack. Saved as `sv-season`.
 - Finishing a theme's game in its season gives a stamp with the year, and both games of a shared day give one for the pair. They show under the achievements (🏆), saved as `sv-stamps`.
 
-`tests/season.spec.ts` checks all of this; `npm run check:size` checks the sizes.
+`tests/season.spec.ts` checks the counting, `tests/season-themes.spec.ts` looks at every theme that has a pack, and `npm run check:size` checks the sizes.
