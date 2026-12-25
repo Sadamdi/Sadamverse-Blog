@@ -89,7 +89,7 @@ The server rack in the footer grows into a small city: 11 stages, from one rack 
   - Save: `localStorage['city-save']` = `{stage,best,coins,earned,pings,events,shots,ach}`. With a save at stage 2+, a "▶ continue / start over" bar appears.
   - Meteors and other threats carry `.tap`; a tap takes one HP off them.
   - Worlds (`src/scripts/worlds/`, its own chunk, imported by city-game.js the first time the visitor switches worlds): the 🌍 button appears once `localStorage['city-worlds']` has a Moon or Mars landing (the Moon mission and Mars mission events write it and emit `world`). `worlds/index.js` draws `.wl-w` over `.site`, calls `ft._city.pause(true)` (the loops stop, `.site.wo` hides the street) and plays `ride.js`, the cabin view: full the first time to each world, then the visitor's choice in `localStorage['city-ride']` (`full`, `short` or `skip`), a fade under reduced motion. `scene.js` and `art.js` draw the world in 380-unit-tall world units like the street. Every class starts with `wl-` and every keyframe with `wl` (`.wl` alone is the player's).
-  - Extra events (added to `EVENTS` in `city/index.js`): flood, earthquake, blackout, concert, DevFest, bazar Ramadan, malam takbiran.
+  - Extra events (added to `EVENTS` in `city/index.js`): flood, earthquake, blackout, concert, DevFest, bazar Ramadan (only during Ramadan), malam takbiran (only on the night before Lebaran). The ⚙ menu runs any of them at any time.
 - **Testing:** `#evtest` exposes `window.__ev`:
   - `list()`, `run(name)`, `set(stage, hour)` and `st()`.
   - Jump to a stage with the ⚙ stage menu, then run events.
@@ -115,6 +115,7 @@ Gotchas we hit:
 - `docs/structure.md`: files and every section of the page.
 - `docs/content.md`: projects, screenshots, the stats terminal and the timeline.
 - `docs/player.md`: the music player, songs and lyrics.
+- `docs/seasons.md`: the yearly themes, their dates, previews and how to write one.
 - `docs/deploy.md`: auto deploy and the secrets it needs. Never write the host name or domains into the repo.
 - This file: rules, the footer city, gotchas.
 

@@ -1061,9 +1061,9 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
    S.fireworks();log('🎆 encore, then fireworks');await sleep(2500);await bye(g);done(st)}],
   ['DevFest',(h,d)=>life>=5&&d>=5&&h>=8&&h<17,async()=>{log('💙 DevFest at Sadamverse · talks, codelabs and too much free merch');const bn=put('dvf eg','<span>DevFest</span><i></i><i></i><i></i><i></i>',560,150);const g=crowd(12,430,760);
    await talk(g,['💻','🎤','🚀','☁️','🤖','🧑‍💻'],6,1900);log('🎤 last talk: how this city was deployed (it crashed ten times)');await sleep(2500);await bye(g);done(bn)}],
-  ['bazar Ramadan',h=>life>=4&&h>=15.5&&h<18.5,async()=>{log('🌙 bazar Ramadan · takjil stalls along the road before iftar');const L=[430,560,690].map(x=>put('kantin eg','<div class="aw"></div><i class="po a"></i><i class="po b"></i><div class="ct"></div>',x,46,'transform:scale(.7);transform-origin:50% 100%'));
+  ['bazar Ramadan',h=>eng.cal().ramadan&&life>=4&&h>=15.5&&h<18.5,async()=>{log('🌙 bazar Ramadan · takjil stalls along the road before iftar');const L=[430,560,690].map(x=>put('kantin eg','<div class="aw"></div><i class="po a"></i><i class="po b"></i><div class="ct"></div>',x,46,'transform:scale(.7);transform-origin:50% 100%'));
    const g=crowd(12,400,760);await talk(g,['🍢','🥤','🍡','🥟','🍧'],6,1900);log('🕌 the adzan for maghrib · iftar time');await sleep(2500);await bye(g);L.forEach(done)}],
-  ['malam takbiran',h=>life>=3&&h>=19&&h<23.5,async()=>{log('🏮 malam takbiran · a lantern parade down the main road');S.bell();const g=[];for(let i=0;i<10;i++){const p=dress(actor('ped',PERSON,-30-i*24,16));g.push(p)}
+  ['malam takbiran',h=>eng.cal().takbiran&&life>=3&&h>=19&&h<23.5,async()=>{log('🏮 malam takbiran · a lantern parade down the main road');S.bell();const g=[];for(let i=0;i<10;i++){const p=dress(actor('ped',PERSON,-30-i*24,16));g.push(p)}
    for(let k=0;k<g.length;k++){const p=g[k];move(p,Wd.w+20,50).then(()=>p.remove());if(k%2)bubble(p,rnd(['🏮','🥁','🏮']),9000)}await sleep(reduce?300:9000);S.fireworks();log('🎆 fireworks over the city · selamat hari raya');await sleep(2500)}]
  );
  // the cheat's event menu: an event that needs a later stage (or more satellites, or the ISS) gets there first

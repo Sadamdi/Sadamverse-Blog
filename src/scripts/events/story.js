@@ -62,10 +62,12 @@ export const PLACES = {
     'rock field': [470, 1], 'dune ridge': [1820, 1], 'lava tube': [2300, 1], 'west outcrop': [220, 1],
   },
 };
-// the calendar flags a story may ask for (events/engine.js cal()); '!flag' means the flag is off
+// the calendar flags a story may ask for (events/calendar.js); '!flag' means the flag is off
 export const CAL = ['ramadan', 'takbiran', 'mudik', 'lebaran', 'adha', 'imlek', 'merdeka', 'sumpah', 'kartini', 'natal', 'newyear',
   'geminid', 'perseid', 'rainy', 'dry', 'school', 'holiday', 'payday', 'jumat', 'senin', 'ibu', 'guru', 'pahlawan', 'batik', 'anak',
-  'valentine', 'harbolnas', 'graduation', 'newterm', 'exams', 'durian', 'mango'];
+  'valentine', 'harbolnas', 'graduation', 'newterm', 'exams', 'durian', 'mango',
+  'leap', 'nyepi', 'goodfriday', 'easter', 'ascension', 'aprilfools', 'songkran', 'earthday', 'waisak', 'muharram', 'isra', 'musicday', 'games',
+  'moonlanding', 'sysadmin', 'cat', 'programmer', 'moonfest', 'sakti', 'diwali', 'sale11', 'sale12', 'press', 'womensday', 'musiknas'];
 // words a story may never use: injuries are fine, deaths are not
 export const BANNED = /\b(die|dies|died|dying|dead|death|deaths|kill|kills|killed|killing|corpse|murder\w*|suicide|blood\w*|fatal\w*)\b/i;
 

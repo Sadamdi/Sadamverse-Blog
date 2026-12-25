@@ -1,0 +1,256 @@
+// Yearly themes. The first half only counts: seasonOf(day) says what a day looks like, plan(season) shares the places
+// between the themes. No DOM there, so tests/season.spec.ts runs it in Node. The second half puts it on the page: it
+// marks <html>, writes the terminal lines and fills each place from the theme's own pack. See "Seasons" in docs/seasons.md.
+import { dayNo, iso, dayAt, now, pretend, calDay, around, imlek } from './events/calendar.js';
+import personal from './personal-days.js';
+
+// ---------- the themes, in the order that wins a tie. win(n) lists the windows near day n: [first, peak from, peak to, last];
+// a window without a peak is at full strength from start to end
+const years = (n, f) => { const y = +iso(n).slice(0, 4); return [y - 1, y, y + 1].map(f) };
+const fixed = (a, p, q, b) => n => years(n, y => [a, p, q, b].map(s => s && dayNo(y + '-' + s)));
+const feast = (kind, a, p, q, b) => n => around(kind, n).map(d => [d + a, d + p, d + q, d + b]);
+const THEMES = {
+  lebaran: ['eid al-fitr', '🌙', feast('lebaran', -1, -1, 1, 6)],
+  natal: ['christmas', '🎄', fixed('12-18', '12-24', '12-25', '12-31')],
+  newyear: ['new year', '🎆', n => years(n, y => [dayNo(y + '-12-28'), dayNo(y + '-12-31'), dayNo(y + 1 + '-01-01'), dayNo(y + 1 + '-01-03')])],
+  imlek: ['lunar new year', '🏮', n => imlek(n).map(d => [d - 5, d - 1, d, d + 14])],
+  ramadan: ['ramadan', '🌙', n => { const l = around('lebaran', n + 30); return around('ramadan', n).map(a => [a, null, null, Math.min(...l.filter(x => x > a)) - 2]) }],
+  adha: ['eid al-adha', '🐄', feast('adha', -1, 0, 0, 3)],
+  merdeka: ['independence day', '🇮🇩', fixed('08-10', '08-16', '08-17', '08-20')],
+  liburan: ['summer break', '🪁', fixed('06-20', null, null, '07-14')],
+  hantu: ['halloween', '👻', fixed('10-25', '10-30', '10-31', '10-31')],
+};
+export const ORDER = Object.keys(THEMES);
+// special days: a sticker, a thing on the desk, a small game, a city scene. The key is the calendar flag (events/calendar.js)
+const SPECIAL = {
+  nyepi: ['nyepi, day of silence', '🌌'], valentine: ['valentine’s day', '💌'], leap: ['leap day', '🐸'], easter: ['easter', '🥚'], aprilfools: ['april fools', '🃏'],
+  songkran: ['songkran', '💦'], earthday: ['earth day', '🌱'], waisak: ['vesak', '🪷'], muharram: ['islamic new year', '🔥'], musicday: ['world music day', '🎹'],
+  games: ['summer games', '🏅'], moonlanding: ['moon landing day', '👣'], sysadmin: ['sysadmin day', '🧰'], cat: ['cat day', '🐈'], programmer: ['programmers’ day', '💾'],
+  moonfest: ['mid-autumn festival', '🥮'], batik: ['batik day', '🧵'], diwali: ['diwali', '🪔'], sale11: ['11.11', '📦'], sale12: ['12.12', '📦'],
+};
+// mini days: a city scene and a line in the terminal. The rest of the list comes with its own stage
+const MINI = {
+  isra: ['isra mikraj'], press: ['national press day'], womensday: ['international women’s day'], musiknas: ['national music day'], goodfriday: ['good friday'],
+  ascension: ['ascension day'], sakti: ['pancasila sanctity day'], pahlawan: ['heroes’ day'],
+};
+const CALM = ['goodfriday', 'sakti', 'pahlawan']; // quiet scenes only, nothing new to play with
+export const nameOf = id => (THEMES[id] || SPECIAL[id] || MINI[id] || [id])[0];
+export const iconOf = id => (THEMES[id] || SPECIAL[id] || [0, '📅'])[1];
+export const known = id => !!(THEMES[id] || SPECIAL[id] || MINI[id]);
+
+// pairs with a game of their own. perseid is only a calendar flag, not a theme
+const COMBOS = [['natal', 'newyear'], ['imlek', 'ramadan'], ['lebaran', 'imlek'], ['ramadan', 'natal'], ['ramadan', 'newyear'], ['hantu', 'diwali'], ['merdeka', 'perseid'], ['easter', 'aprilfools']];
+
+const round = x => Math.round(x * 1e6) / 1e6;
+const strengthOn = (n, [a, p, q, b]) => n < a || n > b ? 0 : p == null || (n >= p && n <= q) ? 1 : round(n < p ? .2 + .8 * (n - a) / (p - a) : 1 - .8 * (n - q) / (b - q));
+const windowOf = (id, n) => THEMES[id][2](n).find(w => n >= w[0] && n <= w[3]);
+
+// what one day looks like. day: 'YYYY-MM-DD', a day number, or nothing for today in Jakarta
+//   main, second   theme ids or null; share is main's part of the two (1 when it is alone), strength is main's own
+//   guests         themes past the first two: one sticker, and their game
+//   special, mini  lists, because two small days can meet; personal: names from personal-days.js
+//   quiet          'full' on Nyepi, 'calm' on a day of remembrance, or null
+//   combos         ids of the pairs of this day that have their own game, like 'natal+newyear'
+export function seasonOf(day = dayAt(now())) {
+  const n = typeof day === 'string' ? dayNo(day) : day, c = calDay(n), date = iso(n);
+  const on = ORDER.map(id => { const w = windowOf(id, n); return { id, k: w ? strengthOn(n, w) : 0 } }).filter(x => x.k > 0).sort((a, b) => b.k - a.k); // the sort is stable, so ORDER settles a tie
+  const [a, b] = on, special = Object.keys(SPECIAL).filter(k => c[k]), mini = Object.keys(MINI).filter(k => c[k]);
+  const has = new Set([a && a.id, b && b.id, ...special, c.perseid && 'perseid']);
+  return {
+    date, main: a ? a.id : null, second: b ? b.id : null, share: a ? (b ? round(a.k / (a.k + b.k)) : 1) : 0, strength: a ? a.k : 0, guests: on.slice(2).map(x => x.id), special, mini,
+    personal: personal.filter(([d]) => d === date || d === date.slice(5)).map(x => x[1]),
+    quiet: c.nyepi ? 'full' : mini.some(k => CALM.includes(k)) ? 'calm' : null,
+    combos: COMBOS.filter(([x, y]) => has.has(x) && has.has(y)).map(p => p.join('+')),
+  };
+}
+// one theme, special or mini day alone at full strength: the settings menu and #season-<id>
+export const only = id => ({
+  date: iso(dayAt(now())), main: THEMES[id] ? id : null, second: null, share: THEMES[id] ? 1 : 0, strength: THEMES[id] ? 1 : 0, guests: [], special: SPECIAL[id] ? [id] : [], mini: MINI[id] ? [id] : [],
+  personal: [], quiet: id === 'nyepi' ? 'full' : CALM.includes(id) ? 'calm' : null, combos: [],
+});
+export const NONE = { date: '', main: null, second: null, share: 0, strength: 0, guests: [], special: [], mini: [], personal: [], quiet: null, combos: [] };
+// whole percents that always add up to 100: [63, 37]
+export const percent = s => { const p = Math.round(s.share * 100); return [p, s.second ? 100 - p : 0] };
+
+// the same day always gives the same numbers, so a reload never moves the decorations
+export function seeded(date) {
+  let h = 2166136261; for (const c of String(date)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+}
+// n places for two themes by share, spread evenly: 16 places at 75% give 12 and 4, never 12 in a row
+export function deal(n, s) {
+  const k = s.second ? Math.round(n * (1 - s.share)) : 0, out = Array(n).fill(s.main), off = Math.floor(seeded(s.date)() * (n / (k || 1)));
+  for (let i = 0; i < k; i++) out[Math.floor(i * n / k) + off] = s.second;
+  return out;
+}
+
+// ---------- which theme fills which place. Every pack uses these same names, so two themes on one day need no code of their own
+export const SLOTS = ['cable', 'stickers', 'desk', 'monitor', 'terminal', 'intro', 'timeline', 'carousel', 'contact', 'player', 'playground', 'sky', 'street', 'people', 'pad', 'moon', 'mars', 'toyPage', 'toyCity'];
+export const COUNT = { cable: 16, stickers: 6, street: 12, people: 20 }; // the places that are shared out; people is a pattern of 20 that repeats
+// how much a theme that is alone shows: 1 a hint, 2 more, 3 everything. Two themes together always show everything
+export const levelOf = s => !s.main ? 0 : s.second ? 3 : s.strength < .4 ? 1 : s.strength <= .8 ? 2 : 3;
+export function plan(s) {
+  const P = Object.fromEntries(SLOTS.map(k => [k, []])), L = levelOf(s), full = s.quiet === 'full';
+  const main = full ? null : s.main, toys = full ? s.special.filter(k => k === 'nyepi') : [...new Set([s.main, s.second, ...s.guests, ...s.special, ...s.combos])].filter(Boolean);
+  P.toyPage = toys; P.toyCity = toys;
+  P.level = full ? 0 : L; P.peak = !full && L === 3 && s.strength > .8;
+  P.lines = []; // what the terminal says
+  if (main) {
+    const stick = deal(COUNT.stickers, s), thin = (l, keep) => l.map((x, i) => keep(i) ? x : null);
+    P.cable = deal(COUNT.cable, s); P.stickers = L === 3 ? stick : thin(stick, i => i < 2); P.street = L === 3 ? deal(COUNT.street, s) : thin(deal(COUNT.street, s), i => i % 2 === 0);
+    if (L >= 2) { P.people = deal(COUNT.people, s); P.desk = [main, s.second].filter(Boolean); P.terminal = P.timeline = [main] }
+    if (L === 3) for (const k of ['monitor', 'intro', 'carousel', 'contact', 'player', 'playground', 'sky', 'pad', 'moon', 'mars']) P[k] = [main];
+    if (L >= 2) P.lines.push('season: ' + (s.second ? percent(s).map((p, i) => `${nameOf(i ? s.second : main)} ${p}%`).join(' + ') : nameOf(main)));
+  }
+  const small = full ? s.special.filter(k => k === 'nyepi') : s.special;
+  if (!full) {
+    // a guest and a special day each take one sticker, from the last one up; a special day also dresses one person in five
+    [...s.guests, ...small].forEach((id, i) => { if (!P.stickers.length) P.stickers = Array(COUNT.stickers).fill(null); P.stickers[COUNT.stickers - 1 - i] = id });
+    if (small.length) { if (!P.people.length) P.people = Array(COUNT.people).fill(null); for (let i = 0; i < COUNT.people; i += 5) P.people[i + 2] = small[(i / 5) % small.length] }
+    if (!main && small.length) P.desk = [small[0]];
+  }
+  [...small, ...(full ? [] : s.mini)].forEach(k => P.lines.push('today: ' + nameOf(k)));
+  s.personal.forEach(t => P.lines.push('today: ' + t));
+  return P;
+}
+
+// ---------- stamps: finishing a theme's game while it is on gives a stamp with its year; both games of a shared day give one for the pair
+// a season keeps one year even when it runs over New Year: the year it starts in, and for new year the one it welcomes
+export function stampsFor(id, s) {
+  if (!s.main && !s.special.length) return null;
+  const n = dayNo(s.date), y = s.date.slice(0, 4), start = k => iso(windowOf(k, n)[0]);
+  if (s.special.includes(id)) return { own: `${id}-${y}`, pair: null };
+  if (![s.main, s.second, ...s.guests].includes(id)) return null;
+  const own = `${id}-${id === 'newyear' ? iso(windowOf(id, n)[2]).slice(0, 4) : start(id).slice(0, 4)}`;
+  const pair = s.second && (id === s.main || id === s.second) ? [s.main, s.second].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)) : null;
+  return { own, pair: pair && `${pair.join('+')}-${pair.map(start).sort()[1].slice(0, 4)}` };
+}
+
+// ==================== the page ====================
+// the packs, each its own chunk, downloaded only while its theme is on. A big theme is seasons/<id>.js, the special days
+// of one quarter share seasons/special-q<n>.js, and a pair's game is seasons/<pair>.js. Each resolves to { slots: { cable(ctx) {}, … } };
+// a slot function draws its part and returns a function that takes it away again.
+const PACKS = {};
+const KEY = 'sv-season', SKEY = 'sv-stamps';
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
+const subs = new Set();
+export const onSeason = f => { subs.add(f); return () => subs.delete(f) };
+let cur = { season: NONE, plan: plan(NONE), preview: '' }, opt = {}, city = null, timer = 0, running = false;
+export const current = () => cur;
+
+// the visitor's choice: auto, off, or one theme
+export const choices = () => ['auto', 'off', ...ORDER.filter(id => PACKS[id])];
+export const choice = () => { const c = read(KEY, 'auto'); return choices().includes(c) ? c : 'auto' };
+export function choose(c) { write(KEY, c); refresh() }
+
+// #season-natal shows one theme, #season-2027-12-28 the whole site as on that day
+export function previewOf(hash) {
+  const v = (hash.match(/^#season-([\w-]+)$/) || [])[1];
+  if (!v) return '';
+  if (/^\d{4}-\d\d-\d\d$/.test(v)) return Number.isFinite(dayNo(v)) && iso(dayNo(v)) === v ? v : '';
+  return known(v) ? v : '';
+}
+
+// ---- stamps
+export const stamps = () => Object.entries(read(SKEY, {}).got || {}).sort((a, b) => a[1] - b[1]).map(([k]) => {
+  const i = k.lastIndexOf('-'), ids = k.slice(0, i).split('+'); return { id: k, icon: ids.map(iconOf).join(''), text: `${ids.map(nameOf).join(' + ')} ${k.slice(i + 1)}` } });
+// a game was finished: returns the new stamps (a preview, or a theme picked out of its season, gives none)
+export function finish(id) {
+  if (cur.preview) return [];
+  const f = stampsFor(id, seasonOf()); if (!f) return [];
+  const b = Object.assign({ got: {}, half: {} }, read(SKEY, {})), add = [];
+  const give = k => { if (!b.got[k]) { b.got[k] = Date.now(); add.push(k) } };
+  give(f.own);
+  if (f.pair) { const h = b.half[f.pair] || (b.half[f.pair] = []); if (!h.includes(id)) h.push(id); if (h.length > 1) { give(f.pair); delete b.half[f.pair] } }
+  write(SKEY, b); if (add.length) subs.forEach(fn => fn(cur));
+  return stamps().filter(s => add.includes(s.id));
+}
+
+// ---- places on the page. A pack fills its place when the visitor gets near it; after a change of day the old decoration
+// stays until its place is off screen, so nothing jumps (New Year's midnight is the exception)
+const AT = { cable: '#work', desk: '#top', monitor: '#top', terminal: '#stats', intro: '#m3i', timeline: '#resume', carousel: '#more', contact: '#contact', player: '#mpPill', playground: '#playground', toyPage: 'body' };
+const units = new Map();
+const io = typeof IntersectionObserver === 'function' && new IntersectionObserver(es => es.forEach(e => { for (const u of units.values()) if (u.el === e.target) { u.near = e.isIntersecting; settle(u) } }), { rootMargin: '400px 0px' });
+function unit(key, slot, el, ids, i, own) {
+  let u = units.get(key);
+  if (!el) return;
+  if (!u) { if (!ids.length && !own) return; units.set(key, u = { key, slot, el, i, near: false, have: '', offs: [], run: 0 }); io.observe(el) }
+  u.ids = ids; u.own = own; u.want = ids.length || own ? [cur.plan.level, ids, own || '', cur.season.date].join('|') : '';
+  settle(u);
+}
+const clear = u => { u.run++; u.offs.splice(0).forEach(f => { try { f() } catch {} }); u.have = '' };
+async function settle(u, force) {
+  if (u.want === u.have) return;
+  if (u.have && (force || !u.near)) clear(u);
+  if (u.have || !u.want || !u.near) return;
+  u.have = u.want; const run = ++u.run, { season, plan: p, preview } = cur;
+  if (u.own) u.offs.push(lines(u.own));
+  for (const id of new Set(u.ids.filter(k => k && PACKS[k]))) {
+    let pack; try { pack = await PACKS[id]() } catch { continue }
+    if (run !== u.run) return;
+    const f = pack.slots && pack.slots[u.slot]; if (!f) continue;
+    const off = f({ el: u.el, id, i: u.i, season, plan: p, preview, city, reduce: !!opt.reduce, first: u.ids[0] === id, mine: u.ids.map((k, j) => k === id ? j : -1).filter(j => j >= 0), random: seeded(season.date + u.key + id), finish: () => finish(id) });
+    if (typeof off === 'function') u.offs.push(off);
+  }
+}
+function fill(force) {
+  const P = cur.plan, q = s => document.querySelector(s);
+  for (const [slot, sel] of Object.entries(AT)) unit(slot, slot, q(opt.page === 'playground' && slot === 'playground' ? 'body' : sel), P[slot], 0, slot === 'terminal' && P.lines.join('\n'));
+  document.querySelectorAll('.stkh').forEach((el, i) => unit('stickers:' + i, 'stickers', el, P.stickers[i] ? [P.stickers[i]] : [], i));
+  if (city) for (const slot of ['sky', 'street', 'people', 'pad', 'moon', 'mars', 'toyCity']) unit(slot, slot, q('.ft'), P[slot]);
+  if (force) for (const u of units.values()) settle(u, true);
+}
+// city-game.js calls this once the footer city runs; its places are filled from then on
+export function cityReady(c) { city = c; fill() }
+
+// ---- the terminal: '# season: christmas 75% + new year 25%' under the numbers
+function lines(text) {
+  const last = document.querySelector('#stats .cmd.last');
+  const ps = text.split('\n').map(t => { const p = document.createElement('p'); p.className = 'cmd sz-l'; p.textContent = '# ' + t; if (last) last.before(p); return p });
+  return () => ps.forEach(p => p.remove());
+}
+// ---- the preview's label, with a day back and a day on. It only exists on a #season- address
+function label() {
+  let b = document.getElementById('szP'); const v = cur.preview;
+  if (!v) { if (b) b.remove(); return }
+  if (!b) {
+    b = document.createElement('div'); b.id = 'szP'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'season preview');
+    b.innerHTML = '<button type="button" aria-label="one day back">‹</button><span aria-live="polite"></span><button type="button" aria-label="one day on">›</button><button type="button" aria-label="close the preview">✕</button>';
+    b.addEventListener('click', e => { const k = [...b.querySelectorAll('button')].indexOf(e.target.closest('button')); if (k === 2) go(''); else if (k >= 0) go('#season-' + iso(dayNo(cur.season.date) + (k ? 1 : -1))) });
+    document.body.append(b);
+  }
+  const s = cur.season, day = /^\d/.test(v), d = new Date(s.date + 'T00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+  const th = s.second ? percent(s).map((p, i) => `${nameOf(i ? s.second : s.main)} ${p}%`).join(' + ') : s.main ? nameOf(s.main) + (day ? ` · strength ${+s.strength.toFixed(2)}` : '') : '';
+  b.querySelectorAll('button').forEach((x, i) => { if (i < 2) x.hidden = !day });
+  b.querySelector('span').textContent = [day ? d : 'preview', th, s.guests.length && 'guest ' + s.guests.map(nameOf).join(', '), ...[...s.special, ...s.mini].map(nameOf), ...s.personal].filter(Boolean).join(' · ') + (s.main || s.special.length || s.mini.length || s.personal.length ? '' : ' · no season');
+}
+const go = h => { history.replaceState(history.state, '', location.pathname + location.search + h); refresh() };
+
+// ---- work out what today is and show it; called at the start, at midnight in Jakarta, when the tab comes back and when the choice changes
+// on screen, a midnight change waits until each place is out of view; anything the visitor picked shows at once
+export function refresh(gentle) {
+  const v = previewOf(location.hash), day = /^\d/.test(v), was = cur.season;
+  pretend(day ? v : null);
+  const c = choice(), s = v ? (day ? seasonOf(v) : only(v)) : c === 'off' ? NONE : c === 'auto' ? seasonOf() : only(c);
+  clearTimeout(timer); timer = setTimeout(() => refresh(true), Math.min(864e5 - (Date.now() + 7 * 36e5) % 864e5 + 50, 36e5)); // midnight, and at least once an hour: a sleeping laptop loses timers
+  if (running && JSON.stringify([s, v]) === JSON.stringify([was, cur.preview])) return;
+  running = true; cur = { season: s, plan: plan(s), preview: v };
+  const d = document.documentElement.dataset, set = (k, x) => { if (x) d[k] = x; else delete d[k] };
+  set('season', s.main); set('season-2', s.second); set('quiet', s.quiet);
+  label(); fill(!gentle || (s.date.endsWith('-01-01') && s.main === 'newyear'));
+  subs.forEach(f => f(cur));
+}
+
+const CSS = `.term .sz-l{color:#8a9894}
+#szP{position:fixed;z-index:70;left:50%;translate:-50% 0;top:max(64px,calc(env(safe-area-inset-top) + 64px));display:flex;align-items:center;gap:4px;max-width:calc(100vw - 24px);padding:4px;border:1px solid #26302e;border-radius:12px;background:#0b0d0d;color:#d6dcda;font:600 12px/1.4 var(--mono)}
+#szP span{padding:0 6px;min-width:0}#szP button{flex:none;width:40px;height:40px;border:0;border-radius:8px;background:#18201f;color:inherit;font:inherit;font-size:16px;cursor:pointer}#szP button[hidden]{display:none}#szP button:focus-visible{outline:2px solid #2dd4bf}`;
+export default function start(o = {}) {
+  opt = o; if (document.getElementById('sz-css')) return;
+  const s = document.createElement('style'); s.id = 'sz-css'; s.textContent = CSS; document.head.append(s);
+  // tests add a pack of their own through this; it only exists on a preview address
+  if (previewOf(location.hash)) window.__season = { add: (id, slots) => { PACKS[id] = async () => ({ slots }); units.forEach(clear); fill() }, current, finish };
+  refresh();
+  addEventListener('hashchange', () => refresh()); addEventListener('storage', e => { if (e.key === KEY) refresh() });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(true) });
+}

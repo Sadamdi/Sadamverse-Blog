@@ -5,6 +5,7 @@ import * as book from './events/book.js';
 import { progress as campaigns } from './events/campaigns.js';
 import * as perf from './events/perf.js';
 import { EVN } from './worlds/evnames.js';
+import * as season from './season.js';
 const KEY = 'city-save';
 const ACH = [
   ['ping1', '🏓', 'First ping', 'ping the rack once'],
@@ -72,9 +73,9 @@ export default function cityGame({ reduce }) {
 <div class="chud-cont" hidden><span></span><button type="button" data-a="cont"></button><button type="button" data-a="new">start over</button></div>
 <div class="chud-pop" data-p="shop" hidden><h5>shop</h5>${SHOP.map(([k, i, t, c, n]) => `<button type="button" data-s="${k}"><span>${i} ${t}<small>${n}</small></span><b>🪙 ${c}</b></button>`).join('')}<label class="chud-ev" hidden>event <select></select><button type="button" data-a="evgo">run ▶</button></label></div>
 <div class="chud-pop" data-p="wld" hidden><h5>worlds</h5><div class="chud-w"></div><div class="chud-rm" hidden>ride <button type="button" data-rm="full">full</button><button type="button" data-rm="short">short</button><button type="button" data-rm="skip">skip</button></div></div>
-<div class="chud-pop" data-p="ach" hidden><h5>achievements</h5><ul></ul></div>
+<div class="chud-pop" data-p="ach" hidden><h5>achievements</h5><ul></ul><h5 class="szs-h">seasonal stamps</h5><ul class="szs"></ul></div>
 <div class="chud-pop" data-p="book" hidden><h5>event book</h5><div class="eb"></div></div>
-<div class="chud-pop" data-p="gfx" hidden><h5>graphics</h5><div class="chud-fx" role="group" aria-label="Graphics"><input type="range" min="1" max="${perf.LEVELS.length}" step="1" data-fxr aria-label="graphics level"><button type="button" data-fx="auto">auto</button></div><p class="chud-fxn"></p></div>
+<div class="chud-pop" data-p="gfx" hidden><h5>graphics</h5><div class="chud-fx" role="group" aria-label="Graphics"><input type="range" min="1" max="${perf.LEVELS.length}" step="1" data-fxr aria-label="graphics level"><button type="button" data-fx="auto">auto</button></div><p class="chud-fxn"></p><label class="chud-ev">season <select data-sz></select></label></div>
 <div class="chud-toast" aria-live="polite"></div>`;
   ft.appendChild(hud);
   const q = s => hud.querySelector(s), o = k => q(`[data-o=${k}]`);
@@ -152,8 +153,14 @@ export default function cityGame({ reduce }) {
   q('[data-a=gfx]').onclick = () => { toggle('gfx'); paintFx() };
   document.addEventListener('pointerdown', e => { if (!hud.contains(e.target)) pops.forEach(p => { p.hidden = true; q(`[data-a=${p.dataset.p}]`).setAttribute('aria-expanded', false) }) });
   addEventListener('keydown', e => { if (e.key === 'Escape') pops.forEach(p => p.hidden = true) });
-  const paintAch = () => { q('[data-p=ach] ul').innerHTML = ACH.map(([id, i, t, n]) => `<li class="${sv.ach[id] ? 'on' : ''}"><span>${sv.ach[id] ? i : '🔒'}</span><b>${t}</b><small>${n}</small></li>`).join('') };
+  const paintAch = () => { q('[data-p=ach] ul:not(.szs)').innerHTML = ACH.map(([id, i, t, n]) => `<li class="${sv.ach[id] ? 'on' : ''}"><span>${sv.ach[id] ? i : '🔒'}</span><b>${t}</b><small>${n}</small></li>`).join('') };
   paintAch();
+  // seasonal stamps (season.js): one per theme and year, kept apart from the achievements above
+  const paintStamps = () => { const l = season.stamps(); q('.szs').innerHTML = l.length ? l.map(s => `<li class="on"><span>${s.icon}</span><b>${s.text}</b><small>stamp</small></li>`).join('') : '<li><span>📮</span><b>No stamps yet</b><small>finish a seasonal game while its season is on</small></li>' };
+  // the season menu: auto follows the calendar in Jakarta, off hides every theme, or pick one of the themes that are ready
+  const paintSz = () => { const c = season.choice(); q('[data-sz]').innerHTML = season.choices().map(k => `<option value="${k}"${k === c ? ' selected' : ''}>${k === 'auto' || k === 'off' ? k : season.nameOf(k)}</option>`).join('') };
+  q('[data-sz]').onchange = e => season.choose(e.target.value);
+  season.onSeason(() => { paintStamps(); paintSz() }); paintStamps(); paintSz(); season.cityReady(C);
 
   // ---------- the Event Book (events/book.js): every event on every world, seen ones by name
   const NAMES = { earth: ['🌍', 'Earth'], moon: ['🌕', 'Moon'], mars: ['🔴', 'Mars'] };

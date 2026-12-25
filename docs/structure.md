@@ -17,6 +17,9 @@ src/
   scripts/scroll-scenes.js  the section stickers and the cable in Selected work (see Scroll scenes)
   scripts/voxel-shapes.js the voxel objects, shared by voxel-fx.js and tools/build_stickers.mjs
   scripts/phone.js        phone layout: the scroll-direction class (html.scr-dn) and the folded lists
+  scripts/season.js       yearly themes: which one is on, and what it fills (docs/seasons.md)
+  scripts/personal-days.js  the owner's own dates for the terminal, empty
+  scripts/events/calendar.js  Jakarta's calendar: Ramadan, Lebaran, Imlek and the other days
   scripts/events/perf.js  graphics levels and the weak-device check, shared by the city, the hero and the voxel layer
 public/                   copied to dist/ as is, under the same names
   js/player.js            music player (classic script, uses window.TRACKS)
@@ -60,7 +63,7 @@ Each row lives in `src/components/` (for example `#skills` is `Skills.astro`); t
 | `#resume` | Timeline `#tl`; `layTL()` interlocks cards; `#tlCube` rotates with scroll progress. Newest entries are on top in each group; phones show 3 of Experience and a "show earlier" button (inside the third entry, so `layTL()` never sees it). |
 | `#contact` | Contact form. The address is assembled in JS (`EM`), never written in the HTML. |
 | `#playground` | A card with a small room preview; the full room is `playground.html`. |
-| `#dk` | Theme toggle and display settings; `data-theme` on `<html>`, saved as `theme`. |
+| `#tog` | Theme toggle in the top bar; `data-theme` on `<html>`, saved as `theme`. The graphics level and the season menu are in the footer city, under 🎚️. |
 | `#mp`, `#mpPill` | Music player window and its pill. See `docs/player.md`. |
 | `.ft` | Footer: the server rack `#rack` (tap to ping it) and the city `#site` that grows from it. The city code is `src/scripts/city/` (`index.js` runs it, `data.js` holds the drawings and tables); the HUD, shop and save are `src/scripts/city-game.js`. |
 

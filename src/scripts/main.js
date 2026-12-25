@@ -315,6 +315,8 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
   .then(({ok,j})=>{if(!ok)throw new Error(j.errors?.map(x=>x.message).join(', ')||'failed');code.textContent='201 Created';st.textContent='delivered, I will reply soon';e.target.reset()})
   .catch(err=>{code.textContent='502 Bad Gateway';st.textContent='not sent: '+err.message+', email me directly'})
   .finally(()=>{setTimeout(()=>e.target.classList.remove('fold'),reduce?0:1500);$('resp').classList.add('on');b.disabled=false;b.textContent='Send request →'})});
+// ---- yearly themes (season.js): marks <html>, writes the season in the terminal and fetches a theme's pack only while it is on
+import('./season.js').then(m=>m.default({reduce})).catch(()=>{});
 // ---- stickers beside the titles and the cable in Selected work (scroll-scenes.js), once the visitor is near the first section
 {const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();import('./scroll-scenes.js').then(m=>m.default({reduce})).catch(()=>{})},{rootMargin:'500px 0px'});['stats','skills','work','more','resume','contact'].forEach(i=>{const e=$(i);if(e)io.observe(e)})}
 // section titles decode like terminal output, and the optional 8-bit click sounds
