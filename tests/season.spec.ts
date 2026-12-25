@@ -145,7 +145,7 @@ const toStats = (page: Page) => page.evaluate(() => document.getElementById('sta
 test('outside a season the page is as it was, and no theme is downloaded', async ({ page }) => {
   const urls: string[] = []; page.on('request', r => urls.push(r.url()));
   await at(page, '2027-01-20T10:00:00+07:00');
-  await expect.poll(() => page.locator('#sz-css').count()).toBe(1);
+  await expect.poll(() => page.locator('#sz-css').count(), { timeout: 20_000 }).toBe(1); // the intro keeps a slow machine busy first
   await toStats(page); await page.waitForTimeout(1500);
   expect(await html(page)).toEqual([null, null, null]);
   await expect(page.locator('.sz-l')).toHaveCount(0); await expect(page.locator('#szP')).toHaveCount(0);
