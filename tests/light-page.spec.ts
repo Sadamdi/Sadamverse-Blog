@@ -65,9 +65,9 @@ test('the HIMATIF platform shows a different picture in each place', async ({ pa
   expect(new Set(src).size).toBe(4);
 });
 
-test('the text copy of each HIMATIF picture matches its file', () => {
+test('the text copy of each picture that PHP serves matches its file', () => {
   const text = (f: string) => readFileSync(`public/${f}.php`, 'utf8').match(/base64_decode\('([^']+)'\)/)![1];
-  for (const [php, pic] of [['himatif', 'himatif-2.jpg'], ...['berita', 'store', 'enco'].map(n => [`himatif-${n}`, `himatif-${n}.webp`])])
+  for (const [php, pic] of [['himatif', 'himatif-2.jpg'], ...['himatif-berita', 'himatif-store', 'himatif-enco', 'hero-desk-2'].map(n => [n, `${n}.webp`])])
     expect(text(php) === readFileSync(`public/assets/${pic}`).toString('base64'), pic).toBe(true);
 });
 
