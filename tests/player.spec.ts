@@ -159,7 +159,9 @@ const cover = (page: Page) => page.evaluate(() => (document.getElementById('mpC'
 test('covers: one that arrives cut is fetched again', async ({ page }) => {
   let n = 0; await page.route('**/covers/barasuara*', r => r.fulfill({ contentType: 'image/jpeg', body: ++n < 2 ? JPG.subarray(0, JPG.length / 2) : JPG }));
   await start(page); await play(page);
-  await expect.poll(() => cover(page)).toContain('blob:'); expect(n).toBe(2);
+  // the song before it had a cover too, so look at the bytes on screen and not only at the kind of address
+  await expect.poll(() => page.evaluate(async () => { const s = (document.getElementById('mpC') as HTMLImageElement).src; return s.startsWith('blob:') ? (await (await fetch(s)).blob()).size : 0 })).toBe(JPG.length);
+  expect(n).toBe(2);
 });
 test('covers: a song whose cover never arrives gets a drawn one', async ({ page }) => {
   await page.route('**/covers/barasuara*', r => r.fulfill({ contentType: 'image/jpeg', body: JPG.subarray(0, JPG.length / 2) }));
