@@ -1,5 +1,5 @@
-// The special days of October to December: Batik Day and Diwali; 11.11 and 12.12 come with their own stage. season.js loads this
-// file on those days only. Prefix sb- for batik, sd- for diwali.
+// The special days of October to December: Batik Day, Diwali, 11.11 and 12.12. season.js loads this file on those days only.
+// Prefix sb- for batik, sd- for diwali, sk- for the two days of parcels.
 import { say, sfx } from '../sfx.js';
 import { shape, sticker, onDesk, still, stampText, shelf } from '../season-kit.js';
 import { keep, wear, timers, hudBtn, onTap, choose, url, roofs } from '../season-city.js';
@@ -79,6 +79,54 @@ function lights(c) {
 }
 const marigold = wear((p, n) => { p.style.setProperty('--c', ['#be185d', '#0f766e', '#7e22ce', '#b45309'][n % 4]); return el('i', 'sd-m') });
 
+// ==================== 11.11 and 12.12 ====================
+// the same day twice, in other colours; the second time drones help
+const HUE = { sale11: ['#c2410c', '#fdba74', '#7c2d12'], sale12: ['#7e22ce', '#d8b4fe', '#4c1d95'] };
+const boxes = k => { const [a, b, d] = HUE[k]; return shape((add, box) => { const pack = (x, y, z, w, h, t, m) => { box(x, y, z, w, h, t, m); box(x + (w >> 1), y, z, 1, h, t, b); box(x + (w >> 1), y + h - 1, z, 1, 1, t, '#fef3c7') }; pack(-5, 0, -2, 6, 5, 5, a); pack(2, 0, -1, 5, 4, 4, d); pack(-4, 5, -1, 4, 3, 3, d); pack(1, 5, -1, 3, 3, 3, a); pack(-2, 8, 0, 3, 2, 2, b) }) };
+// the truck: eight parcels, dropped into one of six rows. Each list fits with room to spare; [wide, high]
+const LOAD = { sale11: [[2, 2], [3, 1], [1, 2], [3, 1], [2, 1], [1, 1], [2, 2], [1, 2]], sale12: [[3, 1], [1, 2], [2, 2], [3, 1], [1, 1], [2, 1], [1, 2], [2, 2]] };
+const truck = id => c => {
+  const [a, b, d] = HUE[id], list = LOAD[id], p = shelf('sk-p', 'Pack the truck', `<p role="status">Eight parcels, one truck. Pick the row where the next one goes.</p><div class="n" aria-hidden="true"></div><div class="t"><div class="l"></div><div class="c"></div><i></i><u></u><u></u></div>`); if (!p) return; p.style.cssText = `--a:${a};--b:${b};--d:${d}`;
+  const load = p.querySelector('.l'), cols = p.querySelector('.c'), nx = p.querySelector('.n'), msg = p.querySelector('p'); let h = [0, 0, 0, 0, 0, 0], n = 0, over = false;
+  const top = (x, w) => Math.max(...h.slice(x, x + w)), fits = (x, [w, t]) => x + w <= 6 && top(x, w) + t <= 4, one = ([w, t], x, y) => `<b style="--w:${w};--h:${t};--x:${x};--y:${y}"></b>`;
+  const show = () => { nx.innerHTML = over ? '' : 'next: ' + one(list[n], 0, 0); btn.forEach((q, i) => { q.disabled = !over && !fits(i, list[n]); q.setAttribute('aria-label', over ? 'Unload the truck' : `Row ${i + 1}, ${4 - h[i]} free${n < 8 ? `, next parcel ${list[n][0]} wide and ${list[n][1]} high` : ''}`) }) };
+  cols.innerHTML = Array(6).fill('<button type="button"></button>').join(''); const btn = [...cols.children];
+  btn.forEach((q, i) => { q.onclick = () => {
+    if (over) { h = [0, 0, 0, 0, 0, 0]; n = 0; over = false; load.innerHTML = ''; msg.textContent = 'An empty truck. Eight parcels again.'; return show() }
+    const [w, t] = list[n], y = top(i, w); load.insertAdjacentHTML('beforeend', one(list[n], i, y)); for (let k = i; k < i + w; k++) h[k] = y + t; n++; say(sfx.click);
+    if (n === 8) { over = true; say(sfx.open); msg.textContent = 'All eight, and the door still closes.' + done(stampText(c.finish())); return show() }
+    if (!btn.some((_, k) => fits(k, list[n]))) { over = true; msg.textContent = `${8 - n} left on the pavement. Press a row to unload and try again.`; return show() }
+    msg.textContent = `${n} of 8 in the truck.`; show(); if (q.disabled) (btn.find(k => !k.disabled) || q).focus({ preventScroll: true });
+  } }); show(); return () => p.remove();
+};
+const SCOOT = ([a, b]) => `<svg viewBox="0 0 50 40" width="50" height="40" aria-hidden="true"><path d="M2 8h18v16H2z" fill="${a}"/><path d="M9 8h4v16H9z" fill="${b}"/><path d="M8 26h32l4-14h-5l-4 9H20z" fill="#0f766e"/><path d="M24 6h9v13h-9z" fill="#1f2937"/><path d="M24 -2h9v9h-9z" fill="${a}"/><path d="M28 2h6v3h-6z" fill="#e0f2fe"/><circle cx="12" cy="33" r="6" fill="#111827"/><circle cx="42" cy="33" r="6" fill="#111827"/><circle cx="12" cy="33" r="2.5" fill="#9ca3af"/><circle cx="42" cy="33" r="2.500" fill="#9ca3af"/></svg>`;
+const FLY = ([a, b]) => `<svg viewBox="0 0 44 36" width="44" height="36" aria-hidden="true"><path d="M0 3h16v2H0zM28 3h16v2H28z" fill="#64748b"/><path d="M7 5h2v5H7zM35 5h2v5h-2zM5 9h34v3H5zM15 7h14v8H15z" fill="#334155"/><path d="M20 11h4v2h-4z" fill="#22d3ee"/><path d="M21 15h2v5h-2z" fill="#94a3b8"/><path d="M14 20h16v14H14z" fill="${a}"/><path d="M20 20h4v14h-4z" fill="${b}"/></svg>`;
+const DOOR = [['🔴', 'the red sign', '#ef4444'], ['🔵', 'the blue sign', '#3b82f6'], ['🟡', 'the yellow sign', '#facc15']];
+// couriers all over the road, and five parcels that need the right building: tap its sign, or pick the colour in the bar
+const deliver = id => c => {
+  const K = c.city, T = timers(K), NEED = 5, air = id === 'sale12', all = []; let sign = [], want = 0, n = 0, menu = null, told = 0;
+  const off = keep(() => {
+    const l = roofs(K); if (K.life() < 3 || !l.length) return; if (l.length > 2 && !(sign.length === 3 && sign.every(e => e.isConnected))) { sign.forEach(e => e.remove()); sign = DOOR.map(([, , k], i) => { const e = el('b', 'sk-s szc-t'); e.dataset.i = i; e.style.setProperty('--k', k); l[Math.floor(i * (l.length - 1) / 2)].append(e); return e }) }
+    if (!told++) K.log(air ? '📦 12.12 · the second wave, and this time the drones help' : '📦 11.11 · every courier in the city is on the road');
+  }, 1500);
+  T.every(() => { // the traffic of the day
+    if (still(c) || K.paused() || K.life() < 3 || c.el.querySelectorAll('.sk-m,.sk-d').length > 5) return; const W = K.wd.clientWidth, back = Math.random() < .5, up = air && Math.random() < .5, e = K.act(up ? 'sk-d' : 'sk-m', (up ? FLY : SCOOT)(HUE[id]), back ? W + 20 : -60, up ? 130 + Math.random() * 70 : 26); all.push(e);
+    K.move(e, back ? -60 : W + 20, up ? 95 : 120 + Math.random() * 40).then(() => e.remove()).catch(() => e.remove());
+  }, 1700);
+  const ask = () => { want = (want + 1 + Math.random() * 2 | 0) % 3; K.log(`📦 a parcel for ${DOOR[want][1]} · ${n} of ${NEED}`) }, shut = () => { if (menu) { menu(); menu = null } };
+  function give(i) {
+    shut(); if (sign.length < 3) return K.log('📦 the addresses come with the next buildings'); if (!told || want == null) return;
+    if (i !== want) { K.snd('pop'); K.log(`📦 nobody there ordered this · it is for ${DOOR[want][1]}`); return open() }
+    n++; K.snd('chime'); const s = sign[i]; s.classList.add('ok'); T.later(() => s.classList.remove('ok'), 900); if (n < NEED) { ask(); return open() }
+    n = 0; const st = stampText(c.finish()); K.snd('cheer'); K.log(`📦 five parcels, five right doors${st ? ' · 📮 ' + st : ''}`, '#facc15');
+  }
+  function open() { shut(); menu = choose(c, DOOR.map(([i, t]) => [i, 'Deliver to ' + t]), i => { menu = null; give(i) }) }
+  const b = hudBtn(c, 'sk-b', '📦', 'Deliver a parcel', () => { if (sign.length < 3) return K.log('📦 the addresses come with the next buildings'); if (menu) return shut(); ask(); open() }), t = onTap(c, '.sk-s', e => { if (!menu) { ask(); open() } else give(+e.dataset.i) });
+  return () => { T.stop(); off(); t(); shut(); b.remove(); sign.forEach(e => e.remove()); all.forEach(e => e.remove()) };
+};
+const vest = id => wear(p => { p.style.setProperty('--c', HUE[id][0]); const e = el('i', 'sk-v'); e.style.setProperty('--b', HUE[id][1]); return e });
+const sale = id => { const B = boxes(id); return { slots: { stickers: sticker(B), desk: onDesk(B), people: vest(id), toyPage: truck(id), toyCity: deliver(id) } } };
+
 const WIN = url(26, 26, "<path d='M4 18h8q-1 4-4 4t-4-4z' fill='#b45309'/><path d='M8 11q3 4 1 7H7q-2-3 1-7z' fill='#fde047'/>");
 const CSS = `.sb-c{position:absolute;right:6px;top:4px;width:96px;height:64px;background-size:24px 24px;border-radius:4px;transform:rotate(6deg);box-shadow:0 2px 8px #0003;z-index:-1}.contact .sb-c{right:20px;top:30px}@media (max-width:860px){.sb-c{width:64px;height:44px}.tsec .sb-c{right:0;top:20px;width:48px;height:32px}}
 .sb-w button{display:block;width:min(280px,100%);padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:none;cursor:crosshair;touch-action:pan-y}.sb-w svg{display:block;width:100%}.sb-w .k{fill:#f8ecd2;transition:fill .8s}.sb-w .l{fill:none;stroke:#92400e;stroke-width:3;stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .25s}.sb-w circle{fill:#c08a4a}.sb-w circle.on{fill:#5b2c0f}.sb-w .ok .k{fill:#5b2c0f}.sb-w .ok .l{stroke:#f3dfb4}.sb-w .ok circle{fill:#f3dfb4}
@@ -88,11 +136,18 @@ const CSS = `.sb-c{position:absolute;right:6px;top:4px;width:96px;height:64px;ba
 .sd-p>div{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.sd-p .c{display:grid;grid-template-columns:repeat(3,44px);gap:8px}.sd-p .c button{width:44px;height:44px;border:2px solid var(--line);border-radius:50%;background:var(--k);cursor:pointer}.sd-p .c [aria-checked=true]{border-color:var(--tx)}.sd-p .b{width:200px;height:200px;padding:0;border:0;border-radius:50%;background:#3f1d0b;cursor:pointer;touch-action:manipulation}.sd-p .b svg{display:block;width:100%;height:100%}.sd-p .b circle{fill:none;stroke:#f3dfb4;stroke-dasharray:2 4}
 .sd-w{position:absolute;inset:14px 6px 26px;background:${WIN} 0 0/26px 26px;pointer-events:none;z-index:2;filter:drop-shadow(0 0 3px #f59e0b)}.sd-k{position:absolute;display:flex;gap:6px;z-index:6}.sd-k b{position:relative;width:14px;height:14px;line-height:0}.sd-k svg{width:14px;height:14px}.sd-k b:not(.on) .f{opacity:0}.sd-k b.on{filter:drop-shadow(0 0 6px #f59e0b)}.sd-k b.szc-t::before{inset:-12px -3px}
 .sd-m{position:absolute;left:4px;top:10px;width:10px;height:7px;border:2px dotted #f59e0b;border-top:0;border-radius:0 0 6px 6px}
+.sk-p .n{display:flex;align-items:flex-end;gap:10px;min-height:52px;margin-bottom:10px;color:var(--mu)}.sk-p b{display:block;width:calc(var(--w)*44px - 2px);height:calc(var(--h)*24px - 2px);border-radius:3px;background:linear-gradient(90deg,#0000 calc(50% - 5px),var(--b) 0 calc(50% + 5px),#0000 0),var(--a)}.sk-p b:nth-child(2n){background:linear-gradient(90deg,#0000 calc(50% - 5px),var(--b) 0 calc(50% + 5px),#0000 0),var(--d)}
+.sk-p .t{position:relative;width:268px;height:124px}.sk-p .t::before{content:"";position:absolute;left:0;right:0;bottom:20px;height:4px;background:#475569}.sk-p .l,.sk-p .c{position:absolute;left:2px;width:264px;height:98px;bottom:24px}.sk-p .l b{position:absolute;left:calc(var(--x)*44px);bottom:calc(var(--y)*24px);animation:skIn .25s ease-in}@keyframes skIn{from{transform:translateY(-70px)}}
+.sk-p .c{display:grid;grid-template-columns:repeat(6,44px);outline:3px solid #475569;border-radius:4px}.sk-p .c button{padding:0;border:0;border-right:1px dashed var(--line);background:none;cursor:pointer;touch-action:manipulation}.sk-p .c button:last-child{border:0}.sk-p .c button:hover:not(:disabled){background:color-mix(in srgb,var(--ac) 18%,transparent)}.sk-p .c button:disabled{cursor:not-allowed}
+.sk-p .t i{position:absolute;left:100%;bottom:20px;width:46px;height:62px;border-radius:0 14px 4px 0;background:linear-gradient(#e0f2fe,#e0f2fe) 16px 8px/20px 20px no-repeat,var(--a)}.sk-p .t u{position:absolute;bottom:4px;left:36px;width:28px;height:28px;border-radius:50%;background:#111827;border:7px solid #334155;box-sizing:border-box}.sk-p .t u+u{left:266px}
+.sk-m{width:50px;height:40px;z-index:6}.sk-d{width:44px;height:36px;z-index:6}.sk-s{position:absolute;left:50%;bottom:30px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--k);border:3px solid #f8fafc;z-index:5}.sk-s.ok{box-shadow:0 0 0 6px #22c55e}.sk-v{position:absolute;left:3px;top:12px;width:12px;height:8px;background:linear-gradient(90deg,#0000 4px,var(--b) 0 8px,#0000 0)}
 .fx-low .sd-r .f{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.sd-r .f{animation:none!important}.sb-w .k,.sb-w .l{transition:none}}`;
+@media (prefers-reduced-motion:reduce){.sd-r .f,.sk-p .l b{animation:none!important}.sb-w .k,.sb-w .l{transition:none}}`;
 if (!document.getElementById('sq4-css')) { const s = document.createElement('style'); s.id = 'sq4-css'; s.textContent = CSS; document.head.append(s) }
 
 export default {
   batik: { slots: { stickers: sticker(ROLL), desk: onDesk(ROLL), toyPage: canting, toyCity: regions } },
   diwali: { slots: { stickers: sticker(DIYA), desk: onDesk(DIYA), people: marigold, toyPage: rangoli, toyCity: lights } },
+  sale11: sale('sale11'),
+  sale12: sale('sale12'),
 };

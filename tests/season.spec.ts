@@ -167,9 +167,9 @@ test('a day with two themes: marks, the terminal line, and it fits on a phone', 
 test('midnight in Jakarta changes the day without a reload, and waits while the line is on screen', async ({ page }) => {
   await at(page, '2027-12-27T23:59:35+07:00');
   await expect.poll(() => html(page), { timeout: 20_000 }).toEqual(['natal', null, null]);
-  await toStats(page); await expect(page.locator('.sz-l')).toHaveText('# season: christmas');
+  await toStats(page); await expect(page.locator('.sz-l').first()).toHaveText('# season: christmas');
   await expect.poll(() => html(page), { timeout: 40_000 }).toEqual(['natal', 'newyear', null]);
-  await expect(page.locator('.sz-l')).toHaveText('# season: christmas'); // still being read
+  await expect(page.locator('.sz-l').first()).toHaveText('# season: christmas'); // still being read
   await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' as ScrollBehavior }));
   await expect(page.locator('.sz-l')).toHaveCount(0);
   await toStats(page);

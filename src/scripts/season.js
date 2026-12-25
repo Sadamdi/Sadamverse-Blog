@@ -28,7 +28,7 @@ const SPECIAL = {
   games: ['summer games', '🏅'], moonlanding: ['moon landing day', '👣'], sysadmin: ['sysadmin day', '🧰'], cat: ['cat day', '🐈'], programmer: ['programmers’ day', '💾'],
   moonfest: ['mid-autumn festival', '🥮'], batik: ['batik day', '🧵'], diwali: ['diwali', '🪔'], sale11: ['11.11', '📦'], sale12: ['12.12', '📦'],
 };
-// mini days: a city scene and a name in the terminal. The scenes come with the stage of their quarter
+// mini days: a city scene and a name in the terminal
 const MINI = Object.fromEntries(Object.entries({
   isra: 'isra mikraj', press: 'national press day', womensday: 'international women’s day', musiknas: 'national music day', pi: 'pi day', water: 'world water day', goodfriday: 'good friday', backup: 'world backup day',
   malang: 'malang’s birthday', spaceflight: 'human spaceflight day', kartini: 'kartini day', book: 'world book day', labour: 'labour day', hardiknas: 'national education day', passday: 'world password day',
@@ -140,7 +140,7 @@ export function stampsFor(id, s) {
 // of one quarter share seasons/special-q<n>.js, and pairs share seasons/pairs-<n>.js. Each resolves to { slots: { cable(ctx) {}, … } };
 // a slot function draws its part and returns a function that takes it away again.
 const pack = m => m.default, q1 = k => () => import('./seasons/special-q1.js').then(m => m.default[k]), q2 = k => () => import('./seasons/special-q2.js').then(m => m.default[k]), q3 = k => () => import('./seasons/special-q3.js').then(m => m.default[k]), q4 = k => () => import('./seasons/special-q4.js').then(m => m.default[k]),
-  pair = k => () => import('./seasons/pairs-lunar.js').then(m => m.default[k]), fall = k => () => import('./seasons/pairs-autumn.js').then(m => m.default[k]);
+  pair = k => () => import('./seasons/pairs-lunar.js').then(m => m.default[k]), fall = k => () => import('./seasons/pairs-autumn.js').then(m => m.default[k]), dec = k => () => import('./seasons/pairs-december.js').then(m => m.default[k]);
 const PACKS = {
   natal: () => import('./seasons/natal.js').then(pack),
   newyear: () => import('./seasons/newyear.js').then(pack),
@@ -151,8 +151,8 @@ const PACKS = {
   liburan: () => import('./seasons/liburan.js').then(pack),
   merdeka: () => import('./seasons/merdeka.js').then(pack),
   hantu: () => import('./seasons/hantu.js').then(pack),
-  ...Object.fromEntries([...['valentine', 'leap', 'nyepi', 'easter'].map(k => [k, q1(k)]), ...['aprilfools', 'songkran', 'earthday', 'waisak', 'muharram', 'musicday'].map(k => [k, q2(k)]), ...['games', 'moonlanding', 'sysadmin', 'cat', 'programmer', 'moonfest'].map(k => [k, q3(k)]), ...['batik', 'diwali'].map(k => [k, q4(k)])]),
-  ...Object.fromEntries(['imlek+ramadan', 'lebaran+imlek', 'ramadan+natal'].map(k => [k, pair(k)])), ...Object.fromEntries(['merdeka+perseid', 'hantu+diwali'].map(k => [k, fall(k)])),
+  ...Object.fromEntries([...['valentine', 'leap', 'nyepi', 'easter'].map(k => [k, q1(k)]), ...['aprilfools', 'songkran', 'earthday', 'waisak', 'muharram', 'musicday'].map(k => [k, q2(k)]), ...['games', 'moonlanding', 'sysadmin', 'cat', 'programmer', 'moonfest'].map(k => [k, q3(k)]), ...['batik', 'diwali', 'sale11', 'sale12'].map(k => [k, q4(k)])]),
+  ...Object.fromEntries(['imlek+ramadan', 'lebaran+imlek', 'ramadan+natal'].map(k => [k, pair(k)])), ...Object.fromEntries(['merdeka+perseid', 'hantu+diwali'].map(k => [k, fall(k)])), 'natal+newyear': dec('natal+newyear'),
 };
 const KEY = 'sv-season', SKEY = 'sv-stamps';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
@@ -198,7 +198,7 @@ const io = typeof IntersectionObserver === 'function' && new IntersectionObserve
 function unit(key, slot, el, ids, i, own) {
   let u = units.get(key);
   if (!el) return;
-  if (!u) { if (!ids.length && !own) return; units.set(key, u = { key, slot, el, i, near: false, have: '', offs: [], run: 0 }); io.observe(el) }
+  if (!u) { if (!ids.length && !own) return; units.set(key, u = { key, slot, el, i, near: [...units.values()].some(x => x.el === el && x.near), /* an element that is watched already isn't reported again */ have: '', offs: [], run: 0 }); io.observe(el) }
   u.ids = ids; u.own = own; u.want = ids.length || own ? [cur.plan.level, ids, own || '', cur.season.date].join('|') : '';
   settle(u);
 }

@@ -4,9 +4,9 @@ The site changes its mood by itself around the holidays, every year, on Jakarta'
 
 - `src/scripts/events/calendar.js`: the dates. `cal()` gives the flags of one day; the city's stories use the same ones.
 - `src/scripts/season.js`: which themes are on, how two share a day, and the code that fills the page.
-- `src/scripts/seasons/<id>.js`: one theme's pack (up to 60 kB gzip). `special-q<n>.js` holds the special days of a quarter (45 kB), `pairs-<name>.js` the pairs that have something of their own. So far: `newyear.js`, `imlek.js`, `ramadan.js`, `lebaran.js`, `adha.js`, `liburan.js`, `merdeka.js`, `hantu.js`, `pairs-lunar.js`, `pairs-autumn.js`, `special-q1.js` (Valentine, leap day, Nyepi, Easter), `special-q2.js` (April Fools, Songkran, Earth Day, Vesak, Islamic new year, World Music Day), `special-q3.js` (summer games, Moon landing, Sysadmin Day, Cat Day, Programmers' Day, Mid-Autumn Festival), `special-q4.js` (Batik Day, Diwali), and the lights, tree and sticker of `natal.js`. The others come with their own pull requests; until then a theme only shows its line in the terminal.
+- `src/scripts/seasons/<id>.js`: one theme's pack (up to 60 kB gzip). `special-q<n>.js` holds the special days of a quarter (45 kB), `pairs-<name>.js` the pairs that have something of their own. They are: `newyear.js`, `imlek.js`, `ramadan.js`, `lebaran.js`, `adha.js`, `liburan.js`, `merdeka.js`, `hantu.js`, `natal.js`, `pairs-lunar.js`, `pairs-autumn.js`, `pairs-december.js`, `special-q1.js` (Valentine, leap day, Nyepi, Easter), `special-q2.js` (April Fools, Songkran, Earth Day, Vesak, Islamic new year, World Music Day), `special-q3.js` (summer games, Moon landing, Sysadmin Day, Cat Day, Programmers' Day, Mid-Autumn Festival) and `special-q4.js` (Batik Day, Diwali, 11.11, 12.12).
 - `src/scripts/season-kit.js`: what the packs share on the page (voxel pictures as SVG, lights on the cable, objects on the desk, hiding places, a game's panel, saved progress, coins). `src/scripts/season-city.js`: the same for the footer city. `src/scripts/fireworks.js` and `src/scripts/lanterns.js`: fireworks and paper lanterns on a canvas, with the same calls.
-- `src/scripts/events/packs/pack-earth-6.js`: one city scene for each mini day (January to October so far; Kartini, Children's Day, the Perseids and Youth Pledge Day are in `pack-earth-3.js`). `day: 1` plays it first on its day.
+- `src/scripts/events/packs/pack-earth-6.js`: one city scene for each mini day (Kartini, Children's Day, the Perseids, Youth Pledge Day, Heroes' Day, Teachers' Day, the Geminids and Mother's Day are in `pack-earth-3.js`). `day: 1` plays it first on its day.
 - `src/scripts/personal-days.js`: the owner's own dates. Empty; only the owner fills it in.
 
 ## Dates
@@ -75,11 +75,14 @@ A special day inside a big theme takes one sticker, a line in the terminal, one 
 | Mid-Autumn Festival | press four mooncakes | lanterns on a river along the road, a rabbit on the Moon |
 | Batik Day | draw a motif with the canting | everybody in batik; match four motifs to their city |
 | Diwali | lamps along Contact, a rangoli in six taps | a lamp in every window, light one block together |
+| Christmas | an ornament in each of seven parts for the tree in Contact, which lights up with the last one | a gift train in the sky: let one go above somebody who waves |
+| 11.11, 12.12 | eight parcels into one truck | five parcels to the building with the right sign (`choose()`); on 12.12 drones fly along |
 | Nyepi | 30 seconds without moving | `hush(1)`: no lights, people, events or sound; music never resumes by itself |
 | Lunar New Year + Ramadan | an envelope also holds a takjil | one market, two sellers |
 | Lebaran + Lunar New Year | match ketupat and kue keranjang | two parades give way to each other |
 | Ramadan + Christmas | light six houses | neighbours bring food after maghrib |
 | Ramadan + New Year | lanterns instead of fireworks | the same from the roofs, no bangs |
+| Christmas + New Year | the ornaments on the tree go up as fireworks | the train carries fireworks (it stops the `sx-drop` event of `natal.js`), and the big tree is the stage of the countdown |
 | Independence Day + Perseids | | meteors with a red and white tail, five wishes |
 | Halloween + Diwali | Contact stays bright, also under the torch | the first three houses keep their lamps (`.sw-lit`), and fog, ghosts and the tuyul stay out |
 

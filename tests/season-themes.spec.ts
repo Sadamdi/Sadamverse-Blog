@@ -7,8 +7,8 @@ test.describe.configure({ mode: 'parallel', timeout: 240_000 }); // CI splits th
 const LOOKS = ['season-natal', 'season-newyear', 'season-2026-12-28', 'season-2027-01-01', 'season-imlek', 'season-ramadan', 'season-lebaran',
   'season-2027-02-08', 'season-2029-02-13', 'season-2030-12-31', 'season-2031-12-25', 'season-valentine', 'season-leap', 'season-nyepi', 'season-easter',
   'season-adha', 'season-liburan', 'season-2029-04-01', 'season-aprilfools', 'season-songkran', 'season-earthday', 'season-waisak', 'season-muharram', 'season-musicday', 'season-games', 'season-moonlanding', 'season-sysadmin',
-  'season-merdeka', 'season-hantu', 'season-2027-08-12', 'season-2027-10-29', 'season-cat', 'season-programmer', 'season-moonfest', 'season-batik', 'season-diwali'];
-const small = (look: string) => /valentine|leap|nyepi|easter|2029-04|april|songkran|earthday|waisak|musicday|games|moonlanding|sysadmin|cat|programmer|batik|diwali/.test(look); // a special day has no lights on the cable; the torches of muharram and the rabbits of moonfest are the exceptions
+  'season-merdeka', 'season-hantu', 'season-2027-08-12', 'season-2027-10-29', 'season-cat', 'season-programmer', 'season-moonfest', 'season-batik', 'season-diwali', 'season-sale11', 'season-sale12'];
+const small = (look: string) => /valentine|leap|nyepi|easter|2029-04|april|songkran|earthday|waisak|musicday|games|moonlanding|sysadmin|cat|programmer|batik|diwali|sale1/.test(look); // a special day has no lights on the cable; the torches of muharram and the rabbits of moonfest are the exceptions
 const strong = (page: Page) => page.addInitScript(() => { for (const [k, v] of [['deviceMemory', 8], ['hardwareConcurrency', 8]] as const) Object.defineProperty(navigator, k, { get: () => v, configurable: true }) });
 const errorsOf = (page: Page) => { const l: string[] = []; page.on('pageerror', e => l.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::|stats\.php|ERR_/.test(m.text())) l.push(m.text()) }); return l };
 const see = async (page: Page, sel: string, block: ScrollLogicalPosition = 'center') => { await page.locator(sel).first().waitFor({ state: 'attached', timeout: 30_000 }); await page.evaluate(([s, b]) => document.querySelector(s)!.scrollIntoView({ block: b as ScrollLogicalPosition, behavior: 'instant' as ScrollBehavior }), [sel, block]) }; // a pack arrives a moment after the page
@@ -174,10 +174,10 @@ test('nyepi: nothing decorated, and thirty still seconds bring the stars', async
 
 test('reduced motion: the new themes stand still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); const errors = errorsOf(page);
-  for (const look of ['season-imlek', 'season-ramadan', 'season-lebaran', 'season-2029-02-13', 'season-leap', 'season-adha', 'season-liburan', 'season-muharram', 'season-games', 'season-earthday', 'season-merdeka', 'season-2027-10-29', 'season-cat', 'season-moonfest']) {
+  for (const look of ['season-imlek', 'season-ramadan', 'season-lebaran', 'season-2029-02-13', 'season-leap', 'season-adha', 'season-liburan', 'season-muharram', 'season-games', 'season-earthday', 'season-merdeka', 'season-2027-10-29', 'season-cat', 'season-moonfest', 'season-natal', 'season-sale11']) {
     await page.goto('about:blank'); await page.goto(URL + '#' + look, { waitUntil: 'load' }); await hero(page);
     for (const s of ['#stats', '#work', '#more', '#resume', '#contact', '#playground']) { await see(page, s); await page.waitForTimeout(250) }
-    expect(await page.evaluate(() => document.getAnimations().filter(a => /^s[adghilmopqru][A-Z]/.test((a as CSSAnimation).animationName || '') && a.playState === 'running').map(a => (a as CSSAnimation).animationName)), look).toEqual([]);
+    expect(await page.evaluate(() => document.getAnimations().filter(a => /^s[adghiklmopqrux][A-Z]/.test((a as CSSAnimation).animationName || '') && a.playState === 'running').map(a => (a as CSSAnimation).animationName)), look).toEqual([]);
   }
   expect(errors, errors.join('\n')).toEqual([]);
 });
@@ -387,4 +387,56 @@ test('the city from august to october: every game can be played from its button'
 test('17 august at ten in jakarta: the flag goes up on the plaza', async ({ page }) => {
   await strong(page); await page.route(/piped|audius|itunes|lrclib|komarev|github/, r => r.abort()); await onDay(page, '2027-08-17T10:05:00+07:00'); await page.goto(URL, { waitUntil: 'load' }); await see(page, '.ft', 'end');
   await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.sm-hb2'), null, { timeout: 60_000 }); await page.evaluate(() => (document.querySelector('.ft') as any)._city.goTo(6)); await expect(page.locator('.sm-mast')).toHaveCount(1, { timeout: 60_000 });
+});
+
+// ---------- Christmas, the end of the year and the two days of parcels
+test('christmas: seven ornaments, one in every part, and the tree in contact lights up', async ({ page }) => {
+  await openOn(page, '2027-12-25T10:00:00+07:00'); await expect(page.locator('.sx-o')).toHaveCount(7); await expect(page.locator('.sx-tree')).toHaveCount(1);
+  for (let i = 0; i < 7; i++) { const b = await reach(page, '.sx-o:not(.on)'); if (i % 2) await b.click(); else { await b.focus(); await page.keyboard.press('Enter') } await expect(page.locator('.sx-tree .o.on')).toHaveCount(i + 1) }
+  await expect(page.locator('.sx-tree.lit')).toHaveCount(1); expect([await coinsOf(page), await stampsOf(page)]).toEqual([10, ['natal-2027']]);
+  await see(page, '#contact .contact'); await expect(page.locator('.sx-cd')).toHaveCount(1); 
+  const [form, resp] = [(await page.locator('#contact form').boundingBox())!, (await page.locator('#resp').boundingBox())!]; if (page.viewportSize()!.width > 860) { expect(resp.x).toBeGreaterThan(form.x + form.width); expect(resp.y).toBeLessThan(form.y) } // the answer stays beside the form
+  await see(page, '#work'); await expect(page.locator('#work.sx-snow')).toHaveCount(1);
+  await see(page, '#resume'); await expect(page.locator('#resume .tl.sx-rib')).toHaveCount(1); await see(page, '#more'); await expect(page.locator('#more.sx-snow')).toHaveCount(1);
+  await page.reload({ waitUntil: 'load' }); await hero(page); await expect(page.locator('.sx-tree.lit')).toHaveCount(1); await expect(page.locator('.sx-o')).toHaveCount(0); // found ones stay on the tree
+});
+
+test('the end of the year: the ornaments go up as fireworks, and both games give the shared stamp', async ({ page }) => {
+  await strong(page); await onDay(page, '2027-12-29T20:00:00+07:00');
+  await page.addInitScript(() => { if (!localStorage.getItem('sv-toys')) localStorage.setItem('sv-toys', JSON.stringify({ 'natal-2027': { got: ['stats', 'skills', 'work', 'projects', 'resume', 'contact'] } })) });
+  await page.goto(URL, { waitUntil: 'load' }); await hero(page); await expect(page.locator('.sx-o')).toHaveCount(1); await (await reach(page, '.sx-o:not(.on)')).click();
+  const b = await reach(page, '.sy-b', null); expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44); for (let i = 1; i <= 7; i++) { await b.click(); await expect(page.locator('.sx-tree .o.up')).toHaveCount(i) }
+  await expect(page.locator('.sx-tree .o.up')).toHaveCount(0, { timeout: 15_000 });
+  await see(page, '#top', 'start'); for (let i = 0; i < 5; i++) await page.locator('.sn-b').click(); await expect.poll(() => stampsOf(page)).toEqual(['natal+newyear-2027', 'natal-2027', 'newyear-2028']);
+});
+
+test('11.11 and 12.12: eight parcels fit the truck, and a full row takes no more', async ({ page }) => {
+  await openOn(page, '2027-11-11T10:00:00+07:00'); const msg = page.locator('.sk-p p'), row = page.locator('.sk-p .c button'); await see(page, '.sk-p');
+  for (const i of [0, 0, 3, 0, 4, 4, 3, 5]) { if (i % 2) await row.nth(i).click(); else { await row.nth(i).focus(); await page.keyboard.press('Enter') } }
+  await expect(msg).toContainText('All eight'); await expect(page.locator('.sk-p .l b')).toHaveCount(8); await only(page, 'sale11-2027');
+  await row.nth(0).click(); await expect(page.locator('.sk-p .l b')).toHaveCount(0); await row.nth(0).click(); await row.nth(0).click(); await expect(row.nth(0)).toBeDisabled(); // two and one high, and the next one is two high again: over the edge
+  await page.evaluate(() => { location.hash = '#season-sale12' }); await expect(msg).toContainText('Eight parcels'); for (const i of [0, 0, 1, 0, 3, 3, 3, 4]) await row.nth(i).click(); await expect(msg).toContainText('All eight');
+});
+
+test('the city in november and december: parcels, gifts and the countdown on the plaza', async ({ page }, info) => {
+  test.setTimeout(400_000); await strong(page); const errors = errorsOf(page);
+  await page.route(/piped|audius|itunes|lrclib|komarev|github/, r => r.abort());
+  await page.goto(URL + '#season-sale11', { waitUntil: 'load' }); await see(page, '.ft', 'end');
+  await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.sk-b'), null, { timeout: 60_000 });
+  await page.evaluate(() => { const w = window as any, l = document.getElementById('ftL3')!; w.__log = []; new MutationObserver(() => w.__log.push(l.textContent)).observe(l, { childList: true, characterData: true, subtree: true }) });
+  await page.evaluate(() => (document.querySelector('.ft') as any)._city.goTo(6));
+  const has = (re: RegExp) => page.evaluate(r => (window as any).__log.some((t: string) => new RegExp(r).test(t)), re.source), said = (re: RegExp, timeout = 45_000) => expect.poll(() => has(re), { timeout, message: String(re) }).toBe(true);
+  const press = (sel: string) => page.locator(sel).first().dispatchEvent('click'), shot = async (n: string) => info.attach(`city-${n}-${info.project.name}`, { body: await page.screenshot(), contentType: 'image/png' });
+  const look = async (id: string, wait: string) => { await page.evaluate(h => { location.hash = h }, '#season-' + id); await expect(page.locator(wait).first()).toBeAttached({ timeout: 40_000 }) };
+  const again = async (sel: string, re: RegExp, n = 90, gap = 700) => { for (let i = 0; i < n && !(await has(re)); i++) { await press(sel); await page.waitForTimeout(gap) } await said(re) };
+  const deliver = async () => {
+    await page.evaluate(() => { (window as any).__log.length = 0 }); await expect(page.locator('.sk-s')).toHaveCount(3, { timeout: 60_000 }); await press('.sk-b');
+    for (let i = 0; i < 5; i++) { const l = await page.evaluate(() => (window as any).__log.filter((t: string) => /a parcel for the/.test(t)).pop() as string), k = l.match(/the (red|blue|yellow) sign/)![1]; if (!i) { await page.locator('.szc-c:not([aria-label*="' + k + '"])').first().dispatchEvent('click'); await said(/nobody there ordered this/) } await page.locator('.szc-c[aria-label*="' + k + '"]').dispatchEvent('click'); await page.waitForTimeout(250) } await said(/five right doors/);
+  };
+  await deliver(); await shot('sale11'); await look('sale12', '.sk-b'); await page.waitForTimeout(3000); await deliver(); await shot('sale12');
+  await page.evaluate(() => { (document.querySelector('.ft') as any)._city.hr = () => 20 });
+  await look('natal', '.sx-big'); await expect(page.locator('.sx-ch')).toHaveCount(1); await expect(page.locator('.sk-s, .sk-m, .sk-v')).toHaveCount(0); await expect(page.locator('.sx-gt').first()).toBeAttached({ timeout: 20_000 }); await page.waitForTimeout(2500); await shot('natal'); await again('.sx-hb', /five happy people/);
+  await look('2027-12-29', '.sy-cd'); await page.evaluate(() => { (window as any).__log.length = 0 }); await expect(page.locator('.sy-cd b')).toHaveText(/^\dd \d\dh$/); await again('.sx-hb', /five happy people/); await shot('natal-newyear');
+  await look('batik', '.sb-l'); await expect(page.locator('.sx-big, .sx-ch, .sx-gt, .sx-w, .sx-gf, .sx-g, .sx-sc, .sy-cd')).toHaveCount(0, { timeout: 15_000 });
+  expect(errors, errors.join('\n')).toEqual([]);
 });

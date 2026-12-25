@@ -1,6 +1,5 @@
 // Earth pack 6: the small holidays (the mini days of season.js), one scene each. day: 1 plays it first on its day, once a
-// visit. January to October so far, the rest of the year comes with its own stage. Days that already had a scene in the
-// other packs are not repeated here. Format: events/story.js.
+// visit. Days that already had a scene in the other packs are not repeated here. Format: events/story.js.
 const KID = ['kid', 'schoolgirl', 'schoolboy', 'little cousin'];
 const ADULT = ['office worker', 'teacher', 'nurse', 'engineer', 'street vendor', 'courier', 'grandma', 'grandpa', 'student'];
 export default {
@@ -164,5 +163,18 @@ export default {
       e: [['b+', 'b: so that is where my photos go', 'a~point', '+ left at the crossing, then straight under the sea', 'a>off', 'b>off'],
         ['a: the first message was two letters long', 'b+', 'b: mine too, it said ok', 'a>off', 'b>off'],
         ['*5', '*: 🌐 💡 👏', 'fx:flash', '+ zero packets lost between HQ and the warung', '*off', 'a>off']] },
+    { k: 'fathers day fishing', i: '🎣', kd: 'cal', day: 1, h: [6, 18], cal: 'ayah', need: 3, c: { a: ['dad', 'father', 'proud dad'], b: KID }, at: ['street', 'crossing', 'park'],
+      s: ['p:rod@0', 'a+', 'b+', '# father’s day · two fishing rods and a whole afternoon by the city river'],
+      e: [['a~sit', '~2', 'b: is it always this quiet?', 'a: that is the good part', '+ no fish, no phone, a very good day', 'p>off', 'a>off', 'b>off'],
+        ['b~jump', 'b: it pulls! it pulls!', 'a~clap', '+ one old boot, size 43, and {b} wants to keep it', 'p>off', 'a>off', 'b>off'],
+        ['a: my father taught me this knot', 'b~point', '+ now {b} knows it too', 'p>off', 'a>off', 'b>off']] },
+    { k: 'fibonacci line', i: '🐚', kd: 'city', day: 1, cal: 'fibonacci', need: 3, c: { a: ['maths teacher', 'student', 'computer scientist'], b: ADULT }, at: ['HQ', 'street', 'crossing'],
+      s: ['a+', '*8', 'a: one, one, two, three, five, eight!', '# fibonacci day · the street lines up as 1, 1, 2, 3, 5, 8'],
+      e: [['*: 1️⃣ 1️⃣ 2️⃣ 3️⃣ 5️⃣ 8️⃣', 'b+', 'b: and who is next?', 'a: thirteen of you, please', '+ the line now ends at the next crossing', '*off', 'a>off', 'b>off'],
+        ['b+', 'b: I count four in the third group', 'a~shrug', '- one person has to move, and then everybody has to move', '*off', 'a>off', 'b>off']] },
+    { k: 'ramp at the station', i: '♿', kd: 'help', day: 1, h: [6, 20], cal: 'disability', need: 3, c: { a: ['station master', 'engineer', 'builder'], b: ['student', 'office worker', 'teacher', 'musician'] }, at: ['MRT station', 'street'],
+      s: ['p:ramp@0', 'a+', '*5', '# day of persons with disabilities · a gentle ramp and a new lift open at the station'],
+      e: [['b+', 'b: from the street to the platform, on my own', 'a~bow', '*: 👏', '+ {b} is the first one up, and the first one on the train', 'p>off', '*off', 'a>off', 'b>off'],
+        ['a: we asked the people who use it first', 'b+', 'b: and you even listened', '+ the next stop on the line gets one too', 'p>off', '*off', 'a>off', 'b>off']] },
   ],
 };
