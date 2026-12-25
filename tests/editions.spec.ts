@@ -28,7 +28,7 @@ test('the season menu: other looks, the switch for the air, and Escape', async (
   await strong(page); await onDay(page, '2027-12-24T10:00:00+07:00'); await page.goto(URL, { waitUntil: 'load' }); await ready(page);
   const b = page.locator('#szB'), pop = page.locator('#szM'); await expect(b).toBeVisible(); await expect(page.locator('.sza')).toHaveCount(1);
   await b.click(); await expect(pop).toBeVisible(); await expect(pop.locator('.szm-n b')).toHaveText('soft snow');
-  const box = (await pop.boundingBox())!, wide = page.viewportSize()!.width; expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(wide);
+  const box = (await pop.boundingBox())!, wide = page.viewportSize()!.width; expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(wide); await expect(page.locator('#dock')).toBeHidden(); // it would lie over the menu on a phone
   for (const s of ['.szm-a >> nth=0', '.szm-a >> nth=1', '.szm-s', '.szm-t']) expect((await pop.locator(s).boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await pop.getByLabel('Next look for christmas').click(); await expect(pop.locator('.szm-n b')).toHaveText('gingerbread house'); await expect(pop.getByLabel('Next look for christmas')).toBeFocused();
   expect((await saved(page, 'sv-ed')).pick.natal).toEqual([2027, 2]);
