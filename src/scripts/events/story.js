@@ -2,6 +2,7 @@
 // (src/scripts/events/packs/pack-*.js); this file reads it and plays it with the tools a world hands in (the host).
 //
 // A story looks like this:
+//   day: 1 marks a story of a small holiday: on its day it comes first, once a visit
 //   { k: 'lost kitten', i: '🐈', kd: 'city', h: [7, 21], need: 3, cal: 'rainy', d: 'we',
 //     c: { a: ['student', 'grandma'], b: ['satpam', 'courier'] },     the cast: one pick per role
 //     at: ['bus stop', 'park'],                                       where it happens: one pick
@@ -36,7 +37,7 @@ export const VEH = ['police', 'ambulance', 'taxi', 'ojol', 'van', 'firetruck', '
 export const POSES = ['wave', 'dance', 'jump', 'cheer', 'clap', 'photo', 'sit', 'point', 'bow', 'shrug', 'phone', 'eat'];
 // props a world can put down at a place (each world draws its own)
 export const PROPS = {
-  earth: ['balloon', 'kite', 'stall', 'stage', 'ball', 'umbrella', 'gift', 'guitar', 'cart', 'flowers', 'easel', 'tent'],
+  earth: ['balloon', 'kite', 'stall', 'stage', 'ball', 'umbrella', 'gift', 'guitar', 'cart', 'flowers', 'easel', 'tent', 'ogoh', 'pie', 'fountain'],
   moon: ['flag', 'telescope', 'sample', 'antenna', 'cake', 'ball'],
   mars: ['flag', 'telescope', 'sample', 'antenna', 'cake', 'ball', 'plant'],
 };
@@ -68,7 +69,7 @@ export const CAL = ['ramadan', 'takbiran', 'mudik', 'lebaran', 'adha', 'imlek', 
   'valentine', 'harbolnas', 'graduation', 'newterm', 'exams', 'durian', 'mango',
   'leap', 'nyepi', 'goodfriday', 'easter', 'ascension', 'aprilfools', 'songkran', 'earthday', 'waisak', 'muharram', 'isra', 'musicday', 'games',
   'moonlanding', 'sysadmin', 'cat', 'programmer', 'moonfest', 'sakti', 'diwali', 'sale11', 'sale12', 'press', 'womensday', 'musiknas',
-  'pi', 'water', 'backup', 'malang', 'spaceflight', 'book', 'labour', 'hardiknas', 'passday', 'harkitnas', 'pancasila', 'environment', 'ocean', 'koperasi', 'emoji', 'kebaya', 'friendship', 'hakteknas', 'pramuka', 'maulid', 'linux', 'haornas', 'peace', 'coffee', 'spaceweek', 'tni', 'ada', 'santri', 'internet', 'ayah', 'fibonacci', 'disability'];
+  'pi', 'water', 'backup', 'malang', 'spaceflight', 'book', 'labour', 'hardiknas', 'passday', 'harkitnas', 'pancasila', 'environment', 'ocean', 'koperasi', 'emoji', 'kebaya', 'friendship', 'hakteknas', 'pramuka', 'maulid', 'linux', 'haornas', 'peace', 'coffee', 'spaceweek', 'tni', 'ada', 'santri', 'internet', 'ayah', 'fibonacci', 'disability', 'ogoh'];
 // words a story may never use: injuries are fine, deaths are not
 export const BANNED = /\b(die|dies|died|dying|dead|death|deaths|kill|kills|killed|killing|corpse|murder\w*|suicide|blood\w*|fatal\w*)\b/i;
 

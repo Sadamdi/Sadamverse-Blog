@@ -21,8 +21,8 @@ const rim=new THREE.DirectionalLight(0x8b5cf6,1.4);rim.position.set(-6,4,-6);sce
 const rim2=new THREE.DirectionalLight(0x2dd4bf,.9);rim2.position.set(6,2,-5);scene.add(rim2);
 // the desk is lit like the city in the footer: day, dusk, night, rain. Before the city runs it follows the visitor's own clock.
 const SKY={day:[0xffffff,1.7,1.4,1],dawn:[0xffd6b0,1.25,1.5,1.1],dusk:[0xffb27a,1.2,1.8,1.25],night:[0xa9bcff,.5,2.2,1.5]},skyOf=h=>h<5||h>=20?'night':h<7?'dawn':h>=17.5?'dusk':'day';
-const hero=canvas.closest('.hero'),kt=new THREE.Color();let skyK='day',skyW=0,lampX=1;
-function setSky(h,w){const k=skyOf(((h%24)+24)%24);skyK=k;skyW=w?1:0;const v=k+(w?' rain':'');if(hero)hero.dataset.sky=v;document.documentElement.dataset.sky=v;lastIn=performance.now();kick()}
+const hero=canvas.closest('.hero'),kt=new THREE.Color();let skyK='day',skyW=0,lampX=1,skyL=[12,0];
+let held=null;function setSky(h,w){if(held){skyL=[h,w];h=held==='night'?22:12;w=0}else skyL=[h,w];const k=skyOf(((h%24)+24)%24);skyK=k;skyW=w?1:0;const v=k+(w?' rain':'');if(hero)hero.dataset.sky=v;document.documentElement.dataset.sky=v;lastIn=performance.now();kick()}
 const HOOK={screen:null};
 const GY=-.6,TEAL=0x2dd4bf,ADD=THREE.AdditiveBlending;
 const mat=(col,o={})=>new THREE.MeshStandardMaterial({color:col,roughness:.45,metalness:.2,...o});
@@ -204,6 +204,8 @@ const power=()=>{const s=savePower();pace.cap(s?30:0);pace.setRatio(s?1:fullPR);
 HOOK.add=(pts,{x,z,size,ry=.5})=>{const g=new THREE.Group(),n=pts.length,m=new THREE.InstancedMesh(new THREE.BoxGeometry(.96,.96,.96),mat('#ffffff',{roughness:.7,metalness:0}),n),o=new THREE.Object3D(),c=new THREE.Color(),ax=k=>pts.map(p=>p[k]),lo=[0,1,2].map(k=>Math.min(...ax(k))),hi=[0,1,2].map(k=>Math.max(...ax(k))),u=size/(hi[1]-lo[1]+1);
  pts.forEach((p,i)=>{o.position.set(p[0]-(lo[0]+hi[0])/2,p[1]-lo[1]+.5,p[2]-(lo[2]+hi[2])/2);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(p[3]))});m.scale.setScalar(u);g.add(m);
  const nd=node(g,5,x,z,1,false,ry);shA=-1;HOOK.draw();return()=>{rig.remove(nd.g,nd.gh);nodes.splice(nodes.indexOf(nd),1);m.geometry.dispose();m.material.dispose();shA=-1;HOOK.draw()}};
+// a theme may hold the sky (Ramadan keeps it night); null gives it back to the clock
+HOOK.sky=k=>{const [h,w]=skyL;held=k;setSky(h,w);if(reduce)frame()};
 HOOK.draw=()=>{if(reduce){fc=-1;frame()}else kick()};HOOK.busy=()=>!!hot||!!dive;
 frame();window.__ready=true;canvas._hero=HOOK;document.dispatchEvent(new Event('hero-ready'));
 }

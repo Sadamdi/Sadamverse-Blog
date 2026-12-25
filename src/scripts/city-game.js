@@ -115,6 +115,7 @@ export default function cityGame({ reduce }) {
       if (c > 0) coins(c); unlock(d.w + 'walk'); if (d.full) unlock(d.w + 'all'); if (sv.ach.moonwalk && sv.ach.marswalk) unlock('three'); if (sv.sci >= 20) unlock('lab'); save();
       toast(`<b>${d.w === 'moon' ? '🌕' : '🔴'} ${d.crew && d.crew[0] ? d.crew[0] + '’s crew' : 'crew'} home · ${d.done}/${d.total} jobs</b><span>+${c} coins${lvl ? ` (research +${lvl * 10}%)` : ''} · ${d.days} ${d.unit || 'day'}${d.days > 1 ? 's' : ''} on the surface</span>`
         + (d.sci ? `<span>🔬 ${d.sci} sample${d.sci > 1 ? 's' : ''} to the ISS${up ? ` · research level ${Math.min(5, Math.floor(sv.sci / 10))}` : ''}</span>` : ''), 4200) }
+    else if (d.type === 'gift') coins(d.n); // coins found in a seasonal game (season-kit.js)
     else if (d.type === 'ach') unlock(d.id);
     else if (d.type === 'bankrupt') { sv.stage = 0; unlock('broke'); save(); paint() }
   });

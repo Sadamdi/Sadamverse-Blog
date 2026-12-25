@@ -407,16 +407,23 @@ function open(s){openKey=s.key;$('cardK').textContent=s.k;$('cardT').textContent
 function close(){card.classList.remove('on');document.body.classList.remove('cardon');openKey=null}
 $('cardX').onclick=close;
 
+let night=false;const lights=new Set();
 // ---------- yearly themes (scripts/season.js); playground.html#season-2027-12-28 previews a day here too
+// what a theme may do in the room: put a voxel object somewhere (season-kit.js shape), size tall. glow adds a light at night, hang a cord to the wall
+cv._room={add(pts,{x,y,z,size,ry=0,glow,hang}){const g=new THREE.Group(),m=new THREE.InstancedMesh(new THREE.BoxGeometry(.98,.98,.98),new THREE.MeshStandardMaterial({roughness:.7}),pts.length),o=new THREE.Object3D(),c=new THREE.Color(),r=[0,1,2].map(k=>[Math.min(...pts.map(p=>p[k])),Math.max(...pts.map(p=>p[k]))]),u=size/(r[1][1]-r[1][0]+1);
+ pts.forEach((p,i)=>{o.position.set(p[0]-(r[0][0]+r[0][1])/2,p[1]-r[1][0]+.5,p[2]-(r[2][0]+r[2][1])/2);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(p[3]))});m.scale.setScalar(u);m.castShadow=true;g.add(m);g.position.set(x,y,z);g.rotation.y=ry;
+ if(hang){B(.02,.3,.02,M('#3f3f46'),0,size+.15,0,g);B(Math.max(.1,Math.abs(-6-x)),.03,.03,M('#3f3f46'),(-6-x)/2,size+.3,0,g)}
+ let l=null;if(glow){l=new THREE.PointLight(glow,0,5,1.5);l.position.set(.3,size/2,.3);g.add(l);lights.add(l);l.intensity=night?6:1}
+ room.add(g);R.shadowMap.needsUpdate=true;return()=>{room.remove(g);lights.delete(l);m.geometry.dispose();m.material.dispose();R.shadowMap.needsUpdate=true}}};
 season({reduce,page:'playground'});
 
 // ---------- day / night
-let night=false;const fairyOn=new THREE.Color(0xffd27a),fairyOff=new THREE.Color(0x5c5040);
+const fairyOn=new THREE.Color(0xffd27a),fairyOff=new THREE.Color(0x5c5040);
 function setNight(on){night=on;document.body.classList.toggle('night',on);
  S.background=new THREE.Color(on?0x0d1117:0xf3efe6);hemi.color.set(on?0x8fa6d8:0xfff4e0);hemi.groundColor.set(on?0x1a1410:0x8a6f55);hemi.intensity=on?.75:1.2;fill.intensity=on?7:0;
  sun.intensity=on?0:2.2;windowLight.intensity=on?6:0;windowLight.color.set(on?0x8fb3ff:0xbfe3ff);skyM.color.set(on?0x0f1d3a:0xbfe3ff);stars.visible=moon.visible=on;
  lampL.intensity=on?9:0;lampBulb.material.color.set(on?0xffe4a8:0xb5aa94);kbGlow.material.opacity=on?.5:.15;pcL.intensity=on?4:1;
- fairy.forEach(f=>f.material.color.copy(on?fairyOn:fairyOff));R.shadowMap.needsUpdate=true}
+ fairy.forEach(f=>f.material.color.copy(on?fairyOn:fairyOff));lights.forEach(l=>l.intensity=on?6:1);R.shadowMap.needsUpdate=true}
 // mood: auto (default, follows the visitor's clock), light or dark; saved in localStorage 'pg-mood'
 const MOODS=['auto','light','dark'],MOOD_TXT={auto:'🕒 Auto',light:'☀️ Light',dark:'🌙 Dark'},MOOD_SAY={auto:'follows your clock, dark from 18:00 to 06:00',light:'always light',dark:'always dark'};
 const clockNight=()=>{const h=new Date().getHours();return h>=18||h<6};

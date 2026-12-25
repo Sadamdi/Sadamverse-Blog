@@ -4,8 +4,9 @@ The site changes its mood by itself around the holidays, every year, on Jakarta'
 
 - `src/scripts/events/calendar.js`: the dates. `cal()` gives the flags of one day; the city's stories use the same ones.
 - `src/scripts/season.js`: which themes are on, how two share a day, and the code that fills the page.
-- `src/scripts/seasons/<id>.js`: one theme's pack (up to 60 kB gzip). `special-q<n>.js` holds the special days of a quarter (45 kB). So far: `newyear.js`, and the lights, tree and sticker of `natal.js`. The others come with their own pull requests; until then a theme only shows its line in the terminal.
-- `src/scripts/season-kit.js`: what the packs share (voxel pictures as SVG, lights on the cable, objects on the desk). `src/scripts/fireworks.js`: fireworks on a canvas.
+- `src/scripts/seasons/<id>.js`: one theme's pack (up to 60 kB gzip). `special-q<n>.js` holds the special days of a quarter (45 kB), `pairs-<name>.js` the pairs that have something of their own. So far: `newyear.js`, `imlek.js`, `ramadan.js`, `lebaran.js`, `pairs-lunar.js`, `special-q1.js` (Valentine, leap day, Nyepi, Easter), and the lights, tree and sticker of `natal.js`. The others come with their own pull requests; until then a theme only shows its line in the terminal.
+- `src/scripts/season-kit.js`: what the packs share on the page (voxel pictures as SVG, lights on the cable, objects on the desk, hiding places, a game's panel, saved progress, coins). `src/scripts/season-city.js`: the same for the footer city. `src/scripts/fireworks.js` and `src/scripts/lanterns.js`: fireworks and paper lanterns on a canvas, with the same calls.
+- `src/scripts/events/packs/pack-earth-6.js`: one city scene for each mini day (January to March so far). `day: 1` plays it first on its day.
 - `src/scripts/personal-days.js`: the owner's own dates. Empty; only the owner fills it in.
 
 ## Dates
@@ -52,6 +53,23 @@ A theme that is alone shows less when it is weak. Below 0.4: cable, two stickers
 
 A special day inside a big theme takes one sticker, a line in the terminal, one person in five and its game. Nyepi (`quiet: 'full'`) empties every place. On Good Friday, 1 October and 10 November (`quiet: 'calm'`) nothing new can be played.
 
+## What is in the packs
+
+| Theme | On the page | In the city |
+|---|---|---|
+| New Year | countdown, fireworks from the hero | fireworks from seven roofs in a row |
+| Lunar New Year | a red envelope in each of seven parts, 5 coins each | drum on the beat for the barongsai; Cap Go Meh lanterns on the last evening |
+| Ramadan | one takjil a day on a card, seven for the stamp; the hero stays night, with the moon in its real phase | catch the orders that fall off the takjil cart |
+| Lebaran | the biscuit tin | traffic light for the mudik buses, then THR; `hush(.55)` keeps the street half empty for four days |
+| Valentine, leap day, Easter | paper heart, frog, seven eggs | flowers, everybody jumps, egg hunt |
+| Nyepi | 30 seconds without moving | `hush(1)`: no lights, people, events or sound; music never resumes by itself |
+| Lunar New Year + Ramadan | an envelope also holds a takjil | one market, two sellers |
+| Lebaran + Lunar New Year | match ketupat and kue keranjang | two parades give way to each other |
+| Ramadan + Christmas | light six houses | neighbours bring food after maghrib |
+| Ramadan + New Year | lanterns instead of fireworks | the same from the roofs, no bangs |
+
+Coins go through `coins(n, ctx)` (the `gift` event of `city-game.js`). A game's progress is in `sv-toys`, by theme and year.
+
 ## Adding a theme
 
 1. Add it to `THEMES` in `season.js` with its window (a special day goes in `SPECIAL`, a mini day in `MINI`, both with a flag in `calendar.js`).
@@ -60,6 +78,7 @@ A special day inside a big theme takes one sticker, a line in the terminal, one 
 
 A pack exports `{ slots: { cable(ctx) {…}, … } }`; leave out the places the theme doesn't dress. A slot function draws its part and returns a function that removes it. `ctx` has `el` (the place), `mine` (which numbers of a shared place are this theme's), `first`, `random` (the same numbers all day), `season`, `plan`, `reduce`, `city` and `finish()`, which the game calls when it is done.
 
+- To hide something, use `hide(i, …)`: seven places that are checked for finger size and for nothing lying over them. A game that needs room gets a panel from `shelf(…)`, under the terminal in Stats.
 - Draw with the voxel shapes or SVG in code. No new image files.
 - Theme colours are for decorations only; text, buttons and the teal accent stay.
 - At most two moving decorations on one screen. Nothing moves with reduced motion, on a weak phone or at graphics level 1, and everything stops off screen.

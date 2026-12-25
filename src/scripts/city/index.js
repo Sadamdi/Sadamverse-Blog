@@ -63,7 +63,8 @@ export default function({$,reduce}){
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(drag&&drag.id===e.pointerId)drag=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
   ft.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true)}
  // a Moon or Mars world (src/scripts/worlds/) pauses the city with ft._city.pause(true): the loops stop and the street hides
- let vis=false,inV=false,wpause=false;new IntersectionObserver(([e])=>{inV=e.isIntersecting;vis=inV&&!wpause;site.classList.toggle('off',!inV)}).observe(ft);
+ // hush: how empty a yearly theme keeps the street, 0 as always, 1 nobody and no events at all (Nyepi)
+ let vis=false,inV=false,wpause=false,hush=0;new IntersectionObserver(([e])=>{inV=e.isIntersecting;vis=inV&&!wpause;site.classList.toggle('off',!inV)}).observe(ft);
  const put=(cls,html,x,y,css='')=>{const e=document.createElement('div');e.className=cls;e.innerHTML=html;e.dataset.x=x;e.style.cssText=`left:${X(x)}px;bottom:${y}px;`+css;wd.appendChild(e);return e};
  // moving things keep their x in world units and glide with transforms
  const actor=(cls,html,x,y,css='')=>{const e=document.createElement('div');e.className='ac '+cls;e.innerHTML=html;e.style.cssText=`bottom:${y}px;`+css;e._x=x;e.style.transform=`translateX(${x}px)`;wd.appendChild(e);return e};
@@ -127,8 +128,8 @@ export default function({$,reduce}){
  // someone takes a free bench for a while
  function sitDown(){const bs=[...wd.querySelectorAll('.sbench')].filter(b=>!b._taken);if(!bs.length)return;const b=rnd(bs);b._taken=1;const p=ambPed(Math.random()<.5?-30:Wd.w+10);
   move(p,X(+b.dataset.x)+6,36).then(async()=>{p.style.bottom='36px';p.classList.add('sit');bubble(p,rnd(['📱','☕','📖','🥪','😌','🎧']),2500);await sleep(6000+Math.random()*6000);p.classList.remove('sit');p.style.bottom='30px';b._taken=0;walkOff(p)})}
- setInterval(()=>{if(vis&&!reduce&&life>=3&&hr()>=7&&hr()<21&&Math.random()<.6)sitDown()},7000);
- function spawn(){if(!vis||reduce||life<3||crowded())return;const h=hr(),r=Math.random(),night=h<5.5||h>=21,bs=doors(),kt=wd.querySelector('.kantin'),stn=wd.querySelector('.stn');
+ setInterval(()=>{if(vis&&!reduce&&hush<1&&life>=3&&hr()>=7&&hr()<21&&Math.random()<.6)sitDown()},7000);
+ function spawn(){if(!vis||reduce||life<3||crowded()||Math.random()<hush)return;const h=hr(),r=Math.random(),night=h<5.5||h>=21,bs=doors(),kt=wd.querySelector('.kantin'),stn=wd.querySelector('.stn');
   if(r<(night?.12:demand(h)>=3?.55:wkend()?.3:.4)){const d=Math.random()<.5,c=actor('car'+(d?'':' fl'),CAR,d?-110:Wd.w+10,d?16:3);c.style.setProperty('--c',rnd(['#ef4444','#3b82f6','#f8fafc','#111827','#eab308','#0f766e','#a855f7']));move(c,d?Wd.w+10:-110,150+Math.random()*80).then(()=>c.remove());return}
   if(life>=4&&r<.55&&!night){const d=Math.random()<.5,m=actor('moto'+(d?'':' fl'),MOTO,d?-80:Wd.w+10,d?16:3);m.style.setProperty('--c',rnd(['#0f766e','#dc2626','#2563eb','#111827']));m.style.setProperty('--h',rnd(['#ef4444','#f8fafc','#facc15','#111827']));move(m,d?Wd.w+10:-80,210).then(()=>m.remove());return}
   if(night){if(r<.4)walkOff(ambPed(Math.random()<.5?-30:Wd.w+10));return}
@@ -164,7 +165,7 @@ export default function({$,reduce}){
    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl).connect(g).connect(G[bus]);s.start(t);s.stop(t+dur)}
   const fx=(fn)=>(...a)=>{if(on()&&st.sfx!==false&&live())fn(C.currentTime,...a)};
   // when is the city allowed to make sound
-  function live(){if(!C||wpause||st.mute||music||!wd.classList.contains('day'))return false;if(st.scope==='all')return true;return vis&&innerHeight+scrollY>=document.documentElement.scrollHeight-140}
+  function live(){if(!C||wpause||hush===1||st.mute||music||!wd.classList.contains('day'))return false;if(st.scope==='all')return true;return vis&&innerHeight+scrollY>=document.documentElement.scrollHeight-140}
   // generative BGM: one chord per bar, a soft melody on top; the mode follows the time of day
   const N=n=>440*Math.pow(2,(n-69)/12);
   const PROG={morning:[[60,64,67],[67,71,74],[69,72,76],[65,69,72]],day:[[62,66,69],[64,67,71],[66,69,73],[64,67,71]],evening:[[57,60,64],[53,57,60],[55,59,62],[52,55,59]],night:[[50,53,57,60],[46,50,53,57],[48,52,55,59],[45,48,52,55]]};
@@ -408,7 +409,7 @@ export default function({$,reduce}){
  if(location.hash==='#evtest')window.__ev={stories:()=>loadSt().then(l=>l.map(s=>s.k)),story:async(k,v,fast)=>{await loadSt();const s=STN[k];if(!s)return;const r0=reduce;turbo=!!fast;if(fast)reduce=true;try{await runSt(s,v)}finally{turbo=false;reduce=r0}},st:()=>({c:crashes,b:busy,l:life,a:act.size}),list:()=>EVENTS.map(e=>e[0]),run:async n=>{const e=EVENTS.find(x=>x[0]===n);await runEv(e,true)},set:(l,h)=>{life=l;clock=h*60;dayTick(0)},adv:m=>{for(let i=0;i<m;i+=30)dayTick(Math.min(30,m-i))},d:()=>({day,h:hr()}),fast:on=>{turbo=!!on;reduce=!!on}};
  const EVB={rainbow:async()=>{const r=put('rbow eg','',300,120);log('🌈 a rainbow after the rain');await sleep(7000);done(r)}};
  // events: a quick roll every 12 s; ones that ran recently are less likely, ones that never ran get a push
- const seen={},recent=[];
+ const seen={},recent=[],told=new Set(); // told: stories of this visit; one marked day:1 (a small holiday) comes first once
  const STN={};
  const act=new Map(),TAG=n=>STN[n]?(/^(pad|sp|mrt|sky|crowd)$/.test(STN[n].kd)?STN[n].kd:'st:'+(STN[n].kd||'city')):/^spaceport:/.test(n)?'sp':/launch|rocket|ISS|crew|satellite repair|Sentinel|satellite falls|shuttle|Moon mission|Mars mission/i.test(n)?'pad':/rail|train|MRT|station/i.test(n)?'mrt':/alien|invasion|meteor|comet|hack/i.test(n)?'sky':/festival|market|bazaar|marathon|car free|flash mob|graduation|job fair|hackathon|wedding|open house|press|orientation|friday|tourist|film|museum|fire drill|marching|rush hour|traffic jam|vip|home time|lunch rush/i.test(n)?'crowd':'x:'+n;
  // how many scenes of one place may play together; `man` is a visitor's own pick, which skips the level's limit and
@@ -417,7 +418,7 @@ export default function({$,reduce}){
  const canRun=(n,man)=>{const t=TAG(n);if(act.has(n)||[...act.values()].includes(t))return false;return !!man||(act.size<lim().active&&!wanted.includes(t))};
  // ---------- stories (events/story.js): the small scenes from the event packs, loaded once the city has life
  const WPACKS={moon:[()=>import('../events/packs/pack-moon-1.js'),()=>import('../events/packs/pack-moon-2.js')],mars:[()=>import('../events/packs/pack-mars-1.js'),()=>import('../events/packs/pack-mars-2.js')]};
- const PACKS=[()=>import('../events/packs/pack-earth-1.js'),()=>import('../events/packs/pack-earth-2.js'),()=>import('../events/packs/pack-earth-3.js'),()=>import('../events/packs/pack-earth-4.js'),()=>import('../events/packs/pack-earth-5.js')];
+ const PACKS=[()=>import('../events/packs/pack-earth-1.js'),()=>import('../events/packs/pack-earth-2.js'),()=>import('../events/packs/pack-earth-3.js'),()=>import('../events/packs/pack-earth-4.js'),()=>import('../events/packs/pack-earth-5.js'),()=>import('../events/packs/pack-earth-6.js')];
  let ST=[],stLoad=null;const loadSt=()=>stLoad||(stLoad=Promise.all(PACKS.map(f=>f().then(m=>m.default.list).catch(()=>[]))).then(ls=>{ST=ls.flat();ST.forEach(s=>STN[s.k]=s);return ST}));
  const LOOK=[[/police|officer/,'#1e3a8a','#1e3a8a'],[/nurse|medic|doctor/,'#f8fafc','#e5e7eb'],[/student|pupil/,'#f8fafc','#7f1d1d'],[/courier|ojol|driver|rider/,'#16a34a'],[/satpam|guard/,'#1e293b','#1e293b'],[/chef|cook|vendor|seller|baker/,'#f8fafc'],[/engineer|worker|builder/,'#f97316'],[/tourist/,'#f472b6'],[/runner|athlete/,'#ef4444']];
  const toneC={warn:'#f59e0b',good:'#22c55e',bad:'#ef4444'};
@@ -471,14 +472,14 @@ export default function({$,reduce}){
  async function showEv(){const ns=evBorn.filter(x=>x.isConnected&&x.getBoundingClientRect().width);if(!ns.length)return;if(!ft.classList.contains('big'))await focus();const t=[...ns].reverse().find(x=>x.getBoundingClientRect().width>=24)||ns[ns.length-1],mid=()=>{const q=t.getBoundingClientRect(),r=site.getBoundingClientRect();return q.left+q.width/2-(r.left+r.width/2)};zoomTo(Math.max(Wd.z,Math.min(1.8,zmax())),t.getBoundingClientRect().left+t.getBoundingClientRect().width/2);await new Promise(f=>setTimeout(f,340));if(t.isConnected)panBy(mid());const sw=site.clientWidth||ft.clientWidth;emit('evshow',{n:ns.length,off:Math.round(mid()),edge:Wd.px<1||Wd.px>sw*(Wd.z-1)-1})}
  L3.addEventListener('click',e=>{if(e.target.closest('.evgo'))showEv()});
  async function runEv(e,prep){const n=e[0];act.set(n,TAG(n));busy=evOn=true;if(act.size===1)evBorn=[];try{if(prep)await prepFor(e);await e[2]()}catch(err){if(err!==STOP&&location.hash==="#evtest")console.error(err)}finally{act.delete(n);busy=evOn=act.size>0;if(!act.size){evBorn=[];L3.querySelector('.evgo')?.remove()}emit('event',{name:n})}}
- let nextEv=Date.now()+12000;setInterval(async()=>{if(!vis||reduce||life<3||document.hidden||jumping||busy&&!evOn||act.size>=lim().active||Date.now()<nextEv)return;nextEv=Date.now()+lim().every*1000;measure();if(lim().active<=3&&Math.random()<(act.size?.55:.2))return;if(!stLoad)loadSt();if(ST.length&&Math.random()<.55){const cx=stCtx(),c=ST.filter(s=>canRun(s.k)&&fits(s,cx));if(c.length){const it=eng.pick('earth-st',c.map(s=>({k:s.k,w:s.w,kind:s.kd,cool:s.cool,rare:s.rare,s})));if(it){eng.drawn('earth-st',it.k,{n:ST.length,kind:it.kind,cool:it.cool});runSt(it.s);return}}}
+ let nextEv=Date.now()+12000;setInterval(async()=>{if(!vis||reduce||hush===1||life<3||document.hidden||jumping||busy&&!evOn||act.size>=lim().active||Date.now()<nextEv)return;nextEv=Date.now()+lim().every*1000;measure();if(lim().active<=3&&Math.random()<(act.size?.55:.2))return;if(!stLoad)loadSt();if(ST.length&&(Math.random()<.55||ST.some(s=>s.day&&!told.has(s.k)&&fits(s,stCtx())))){const cx=stCtx(),all=ST.filter(s=>canRun(s.k)&&fits(s,cx)),now=all.filter(s=>s.day&&!told.has(s.k)),c=now.length?now:all;if(c.length){const it=eng.pick('earth-st',c.map(s=>({k:s.k,w:s.w,kind:s.kd,cool:s.cool,rare:s.rare,s})));if(it){eng.drawn('earth-st',it.k,{n:ST.length,kind:it.kind,cool:it.cool});told.add(it.k);runSt(it.s);return}}}
   const h=hr(),d=day%7,ok=EVENTS.filter(e=>!/^cheat/.test(e[0])&&canRun(e[0])&&e[1](h,d));if(!ok.length)return;
   const W0=WEIGHT;const e=(()=>{const w=ok.map(x=>(W0[x[0]]?W0[x[0]](h,d):1)*(recent.includes(x[0])?.15:1)*eng.factor('earth',x[0])),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i]}return ok[ok.length-1]})();
   seen[e[0]]=1;eng.drawn('earth',e[0],{n:EVENTS.length-7});recent.push(e[0]);if(recent.length>6)recent.shift();runEv(e)},500);
  // safety net: anything still burning with nobody on it gets a fire truck
  setInterval(()=>{if(document.hidden||life<3)return;wd.querySelectorAll('.bld.fire,.stn.fire,.kantin.fire').forEach(b=>{if(b._dz||!isFinite(b._x))return;b._ft=(b._ft||0)+1;if(b._ft>=2){b._ft=0;douse(b)}})},5000);
  // the city bus calls at the stop now and then: people get off and on
- setInterval(()=>{if(!vis||reduce||life<5||!canRun('city bus'))return;const h=hr();if(h<6||h>=21||Math.random()<.5)return;runEv(EVENTS.find(x=>x[0]==='city bus'))},40000);
+ setInterval(()=>{if(!vis||reduce||hush===1||life<5||!canRun('city bus'))return;const h=hr();if(h<6||h>=21||Math.random()<.5)return;runEv(EVENTS.find(x=>x[0]==='city bus'))},40000);
  // ---------- low Earth orbit: once the launch pad exists the world grows a band of space above the sky.
  // Every satellite launched stays there as a dot in a train; the ISS grows a module at a time.
  var sats=0,iss=0,spc=null,padBusy=false,spBld=false,marsAt=0;
@@ -500,7 +501,7 @@ export default function({$,reduce}){
  const mrt={wait:0,vis:[],extra:0,next:0,running:false,closed:0,down:false};
  const carsFor=h=>{const d=demand(h);return Math.min(8,(d>=3?6:d>=2?4:3)+mrt.extra)};
  const headway=h=>{const d=demand(h);return d>=3?16000:d>=2?24000:d>=1.4?30000:40000};
- const mrtOpen=()=>{const h=hr();return h>=5&&h<23.5&&!mrt.down&&nowT()>=mrt.closed};
+ const mrtOpen=()=>{const h=hr();return hush<1&&h>=5&&h<23.5&&!mrt.down&&nowT()>=mrt.closed};
  function stnLabel(){const s=wd.querySelector('.stn b');if(!s)return;const t=mrtOpen()?(mrt.wait?`MRT · 👥 ${mrt.wait} waiting`:'MRT · Sadamverse'):mrt.down||nowT()<mrt.closed?'MRT · ⚠ line closed':'MRT · closed 23:30–05:00';if(s.textContent!==t)s.textContent=t}
  function queueUp(n){const stn=wd.querySelector('.stn');if(!stn)return;mrt.wait=Math.min(400,mrt.wait+n);if(crowded()||mrt.vis.length>=(MOB()?5:9)){stnLabel();return}
   const sx=X(+stn.dataset.x),bs=doors(),h=hr(),p=bs.length&&h>=15?pedAt(doorX(rnd(bs))):pedAt(Math.random()<.5?-30:Wd.w+10),i=mrt.vis.length;mrt.vis.push(p);
@@ -1550,8 +1551,11 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  site.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.mus')){e.preventDefault();musPanel()}});
  // what the game layer may read and do; every action goes through the same queue as the settings menu
  const when=e=>{try{return !!e[1](hr(),day%7)}catch{return false}};
- // wd, X, put, ped, move, dress and boom are for the yearly themes (seasons/), which draw in the street themselves
- ft._city={wd,X,put,ped:pedAt,move,dress:dressers,boom:()=>S.fireworks(),STG,stage:()=>crashes,life:()=>life,sats:()=>sats,time:()=>$('clk')?.textContent||'',busy:()=>busy||evOn,people:()=>wd.querySelectorAll('.ac.ped').length,god:()=>god,
+ // wd to hush are for the yearly themes (seasons/), which draw in the street themselves. snd plays one of S's sounds, tell plays
+ // a story or an event by name if it fits right now
+ ft._city={wd,X,put,ped:pedAt,act:actor,move,say:bubble,dress:dressers,boom:()=>S.fireworks(),snd:(k,...a)=>{try{S[k](...a)}catch{}},seen:()=>vis,hr,day:()=>day,hush:v=>{hush=v},
+  tell:async k=>{await loadSt();const s=STN[k];if(!s)return ft._city.run(k);if(!canRun(k)||!fits(s,stCtx()))return false;runSt(s);return true},
+  STG,stage:()=>crashes,life:()=>life,sats:()=>sats,time:()=>$('clk')?.textContent||'',busy:()=>busy||evOn,people:()=>wd.querySelectorAll('.ac.ped').length,god:()=>god,
   goTo:n=>goTo(n),log,fit,zoom:z=>z==null?Wd.z:zoomTo(z),zmax,pan:dx=>panBy(dx),
   acts:()=>loadAc().then(l=>l.map(s=>({k:s.k,n:s.n,i:s.i,kind:s.kd||'city',v:variants(s)}))),acTap:()=>{const p=[...wd.querySelectorAll('.ped.tp')].find(x=>x.getBoundingClientRect().width);if(p)acMenu(p);return !!p},acRun:async k=>{await loadAc();const s=AC.find(x=>x.k===k);if(!s)return false;const p=pedAt(X(500));await acRun(s,p);return true},
   stories:()=>loadSt().then(l=>l.map(s=>({k:s.k,i:s.i,kind:s.kd||'city',v:variants(s)}))),

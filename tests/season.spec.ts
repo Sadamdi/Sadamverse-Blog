@@ -149,7 +149,7 @@ test('outside a season the page is as it was, and no theme is downloaded', async
   await toStats(page); await page.waitForTimeout(1500);
   expect(await html(page)).toEqual([null, null, null]);
   await expect(page.locator('.sz-l')).toHaveCount(0); await expect(page.locator('#szP')).toHaveCount(0);
-  expect(urls.filter(u => /natal|newyear|imlek|ramadan|lebaran|adha|liburan|merdeka|hantu|special-q/.test(u))).toEqual([]);
+  expect(urls.filter(u => /natal|newyear|imlek|ramadan|lebaran|adha|liburan|merdeka|hantu|special-q|pairs-/.test(u))).toEqual([]);
 });
 
 test('a day with two themes: marks, the terminal line, and it fits on a phone', async ({ page }) => {

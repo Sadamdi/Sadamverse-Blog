@@ -135,12 +135,16 @@ export function stampsFor(id, s) {
 
 // ==================== the page ====================
 // the packs, each its own chunk, downloaded only while its theme is on. A big theme is seasons/<id>.js, the special days
-// of one quarter share seasons/special-q<n>.js, and a pair's game is seasons/<pair>.js. Each resolves to { slots: { cable(ctx) {}, … } };
+// of one quarter share seasons/special-q<n>.js, and pairs share seasons/pairs-<n>.js. Each resolves to { slots: { cable(ctx) {}, … } };
 // a slot function draws its part and returns a function that takes it away again.
-const pack = m => m.default;
+const pack = m => m.default, q1 = k => () => import('./seasons/special-q1.js').then(m => m.default[k]), pair = k => () => import('./seasons/pairs-lunar.js').then(m => m.default[k]);
 const PACKS = {
   natal: () => import('./seasons/natal.js').then(pack),
   newyear: () => import('./seasons/newyear.js').then(pack),
+  imlek: () => import('./seasons/imlek.js').then(pack),
+  ramadan: () => import('./seasons/ramadan.js').then(pack),
+  lebaran: () => import('./seasons/lebaran.js').then(pack),
+  ...Object.fromEntries(['valentine', 'leap', 'nyepi', 'easter'].map(k => [k, q1(k)])), ...Object.fromEntries(['imlek+ramadan', 'lebaran+imlek', 'ramadan+natal'].map(k => [k, pair(k)])),
 };
 const KEY = 'sv-season', SKEY = 'sv-stamps';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
@@ -255,6 +259,7 @@ export function refresh(gentle) {
   running = true; cur = { season: s, plan: plan(s), preview: v };
   const d = document.documentElement.dataset, set = (k, x) => { if (x) d[k] = x; else delete d[k] };
   set('season', s.main); set('season-2', s.second); set('quiet', s.quiet);
+  try { sessionStorage.setItem('sv-quiet', s.quiet || '') } catch {} // the music player reads it: on Nyepi nothing starts by itself
   label(); fill(!gentle || (s.date.endsWith('-01-01') && s.main === 'newyear'));
   subs.forEach(f => f(cur));
 }
