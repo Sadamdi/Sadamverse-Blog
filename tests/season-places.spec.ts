@@ -45,6 +45,7 @@ const world = async (page: Page, w: 'moon' | 'mars', hash: string) => {
   await page.locator('[data-a=wld]').click(); await page.locator(`[data-w=${w}]`).first().click(); await expect(page.locator(`.wl-scn[data-w=${w}] .szw-gl`)).toHaveCount(1, { timeout: 60_000 });
 };
 const THINGS = ['newyear', 'natal', 'imlek', 'ramadan', 'lebaran', 'adha', 'liburan', 'merdeka', 'hantu'];
+// the crew that stands at the base, not somebody walking by in a story (.wl-np)
 for (const w of ['moon', 'mars'] as const) test(`${w}: every theme has lamps, hats and something to use, clear of the base and the crew`, async ({ page }, info) => {
   const errors = errorsOf(page); await world(page, w, '#season-' + THINGS[0]);
   // on a phone the radio never lies over the open mission board
@@ -54,7 +55,7 @@ for (const w of ['moon', 'mars'] as const) test(`${w}: every theme has lamps, ha
     await page.evaluate(id => { location.hash = '#season-' + id }, id); await expect(page.locator('.szw-gl')).toHaveCount(1); await page.waitForTimeout(400);
     expect(await page.locator('.szw-hat').count(), id).toBeGreaterThanOrEqual(3);
     if (!(w === 'moon' && id === 'hantu')) expect(await page.locator('.szw-th').count(), id).toBeGreaterThan(0); // that one is a trail to follow
-    const hit = await page.evaluate(() => { const at = (e: Element) => e.getBoundingClientRect(), base = [...document.querySelectorAll('.wl-ldr, .wl-dome, .wl-hab, .wl-mate')].map(at); return [...document.querySelectorAll('.szw-th > svg, .sm-wf')].filter(e => { const r = at(e); return base.some(b => r.left < b.right && r.right > b.left) }).length });
+    const hit = await page.evaluate(() => { const at = (e: Element) => e.getBoundingClientRect(), base = [...document.querySelectorAll('.wl-ldr, .wl-dome, .wl-hab, .wl-mate:not(.wl-np)')].map(at); return [...document.querySelectorAll('.szw-th > svg, .sm-wf')].filter(e => { const r = at(e); return base.some(b => r.left < b.right && r.right > b.left) }).length });
     expect(hit, `${id} on ${w} stands over the base`).toBe(0); await info.attach(`${w}-${id}-${info.project.name}`, { body: await page.locator('.ft .site').first().screenshot(), contentType: 'image/png' });
   }
   await page.evaluate(() => { location.hash = '#season-2027-06-15' }); await expect(page.locator('[class*=szw-]')).toHaveCount(0, { timeout: 30_000 });

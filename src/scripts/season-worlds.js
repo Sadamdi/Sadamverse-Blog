@@ -49,7 +49,11 @@ function tools(sc, P, c) {
     later(f, ms) { const t = setTimeout(() => { ts.delete(t); if (!gone) f() }, ms); ts.add(t) },
     wait: ms => new Promise(f => z.later(f, ms)),
     snd: (n, ...a) => sound(sfx[n], ...a),
-    hat(svg) { for (const e of [sc.me, ...sc.l1.querySelectorAll('.wl-mate')]) { const h = document.createElement('span'); h.className = 'szw-hat'; h.innerHTML = svg; e.append(h); offs.push(() => h.remove()) } },
+    // everyone, also those who come out later for one of the crew's stories (worlds/stories.js)
+    hat(svg) {
+      const on = e => { const h = document.createElement('span'); h.className = 'szw-hat'; h.innerHTML = svg; e.append(h); offs.push(() => h.remove()) }; [sc.me, ...sc.l1.querySelectorAll('.wl-mate')].forEach(on);
+      const mo = new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(e => { if (e.classList.contains('wl-np') && e.classList.contains('wl-mate')) on(e) }))); mo.observe(sc.l1, { childList: true }); offs.push(() => mo.disconnect());
+    },
     lamps(colors) { const h = sc.l1.querySelector(moon ? '.wl-dome' : '.wl-hab'); if (h) z.node('szw-gl', lamps(moon, colors), h) },
     // what the crew says about the day, every other time somebody talks to them
     chat(lines) { let n = 0; P.chat = i => n++ % 2 ? '' : lines[(i + (n >> 1)) % lines.length]; offs.push(() => { P.chat = null }) },
