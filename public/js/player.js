@@ -223,7 +223,8 @@
   function tap(e){if(e.key==='Escape')return;off();if(au.paused){play();$('mpPt').innerHTML=`<b>♪</b> ${esc(cur.t)} · ${esc(cur.a)}`}else{viz();if(ac&&ac.state==='suspended')ac.resume()}}
   gest.forEach(g=>addEventListener(g,tap,true));
   const blocked=()=>{$('mpPt').innerHTML='<b>▶ tap</b> to resume · '+esc(cur.t)};
-  if(yt.on){blocked();return}
+  let hush='';try{hush=sessionStorage.getItem('sv-quiet')}catch{} // Nyepi (season.js): music waits for a tap
+  if(yt.on||hush==='full'){blocked();return}
   played=true;ensureLy();au0.play().catch(blocked)}
  // start: bundled + saved songs, shuffled fresh on every visit, nothing plays until asked
  tx('readonly',s=>s.getAll()).then(a=>{(a||[]).forEach(t=>lib.push(mine(t)))}).catch(()=>{}).finally(()=>{const sv=JSON.parse(localStorage.getItem('mp-list')||'[]');if(sv.length)lib.sort((x,y)=>{const a=sv.indexOf(x.id),b=sv.indexOf(y.id);return(a<0?1e4:a)-(b<0?1e4:b)});reorder();resume()});

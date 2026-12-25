@@ -6,6 +6,7 @@ export default defineConfig({
   testDir: 'tests',
   timeout: 120_000,
   retries: 1,
+  expect: { timeout: 15_000 }, // some CI machines are half as fast as others
   reporter: [['list'], ['html', { open: 'never' }]],
   use: { trace: 'retain-on-failure' },
   projects: [

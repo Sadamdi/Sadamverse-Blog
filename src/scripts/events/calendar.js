@@ -118,6 +118,7 @@ function flags(n) {
   // added for the seasons: special days and mini days (season.js)
   c.leap = s === '02-29';
   c.nyepi = NYEPI.includes(n);
+  c.ogoh = NYEPI.includes(n + 1); // the evening before Nyepi
   c.goodfriday = n === es - 2;
   c.easter = n === es;
   c.ascension = n === es + 39; // Kenaikan

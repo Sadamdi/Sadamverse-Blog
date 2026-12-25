@@ -18,8 +18,8 @@ src/
   scripts/voxel-shapes.js the voxel objects, shared by voxel-fx.js and tools/build_stickers.mjs
   scripts/phone.js        phone layout: the scroll-direction class (html.scr-dn) and the folded lists
   scripts/season.js       yearly themes: which one is on, and what it fills (docs/seasons.md)
-  scripts/seasons/<id>.js one theme's decorations and games, downloaded only while it is on
-  scripts/season-kit.js   what the themes share; scripts/fireworks.js draws fireworks
+  scripts/seasons/<id>.js one theme's decorations and games, downloaded only while it is on (special-q1.js: special days, pairs-lunar.js: pairs)
+  scripts/season-kit.js   what the themes share on the page, scripts/season-city.js in the city; fireworks.js and lanterns.js draw them
   scripts/personal-days.js  the owner's own dates for the terminal, empty
   scripts/events/calendar.js  Jakarta's calendar: Ramadan, Lebaran, Imlek and the other days
   scripts/events/perf.js  graphics levels and the weak-device check, shared by the city, the hero and the voxel layer

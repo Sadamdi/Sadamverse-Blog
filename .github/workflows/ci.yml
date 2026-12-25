@@ -1,5 +1,5 @@
 # Builds the site and checks it against the live version (the main branch) at 412 px and 1440 px.
-# Screenshots of both versions are in the "playwright-report" artifact of every run.
+# Screenshots of both versions are in the "playwright-report-1" to "-5" artifacts of every run.
 name: CI
 
 on:
@@ -8,9 +8,19 @@ on:
     branches: ['rework/**']
   workflow_dispatch:
 
+# a newer push makes the run before it pointless
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-check:
     runs-on: ubuntu-latest
+    # five machines share the browser tests, or the yearly themes alone would take most of an hour
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - name: Check out the live version for comparison
@@ -32,10 +42,10 @@ jobs:
           if [ -f package.json ]; then npm ci && npm run build && echo "OLD_DIR=$RUNNER_TEMP/old/dist" >> "$GITHUB_ENV"; else echo "OLD_DIR=$RUNNER_TEMP/old" >> "$GITHUB_ENV"; fi
       - run: npx playwright install --with-deps chromium
       - name: Compare with the live version
-        run: npx playwright test
+        run: npx playwright test --shard=${{ matrix.part }}/5
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part }}
           path: playwright-report/
           retention-days: 14

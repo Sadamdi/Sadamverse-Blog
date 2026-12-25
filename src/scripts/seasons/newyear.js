@@ -1,15 +1,18 @@
 // New Year, 28 December to 3 January. The hero's monitor counts down to midnight in Jakarta, a tap on the hero sends up a
 // firework (hold for a bigger one), and the same in the city from the roofs. The first two minutes of the year write
-// its number in the sky, in both places.
+// its number in the sky, in both places. When the new year falls in Ramadan, both send up lanterns instead (lanterns.js).
 import { now, dayNo } from '../events/calendar.js';
 import { sfx, say } from '../sfx.js';
 import fireworks from '../fireworks.js';
+import lanterns from '../lanterns.js';
 import { shape, sticker, hang, onDesk, withHero, still, sign, stampText } from '../season-kit.js';
+import { roofs, keep } from '../season-city.js';
 
 const C = ['#facc15', '#f472b6', '#2dd4bf', '#60a5fa'];
 // the year this season welcomes, and the moment it starts
 const yearOf = c => +c.season.date.slice(0, 4) + (c.season.date.slice(5, 7) === '12' ? 1 : 0);
 const startOf = c => dayNo(yearOf(c) + '-01-01') * 864e5 - 7 * 36e5;
+const calm = c => [c.season.main, c.season.second, ...c.season.guests].includes('ramadan');
 const two = n => String(n).padStart(2, '0');
 const left = c => { const s = Math.max(0, Math.ceil((startOf(c) - now()) / 1000)); return { s, d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, sec: s % 60 } };
 const justNow = c => { const t = now() - startOf(c); return !c.preview && t >= 0 && t < 12e4 };
@@ -68,8 +71,8 @@ function curtain(c) {
 // ---------- the page's game: tap the hero, or the button beside the links, and hold for a bigger burst. The fifth one writes the year
 function toyPage(c) {
   const hero = document.querySelector('.hero'), cv = document.getElementById('scene'), row = hero && hero.querySelector('.social'); if (!row) return;
-  const F = fireworks(hero, { reduce: c.reduce, before: cv }), Y = String(yearOf(c)); let n = 0, held = null;
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'sn-b'; b.title = 'Tap for a firework, hold for a bigger one'; b.setAttribute('aria-label', 'Launch a firework, hold for a bigger one');
+  const soft = calm(c), F = (soft ? lanterns : fireworks)(hero, { reduce: c.reduce, before: cv }), Y = String(yearOf(c)); let n = 0, held = null;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sn-b'; b.title = soft ? 'Let a lantern go, hold for more of them' : 'Tap for a firework, hold for a bigger one'; b.setAttribute('aria-label', soft ? 'Let a lantern go, hold for more of them' : 'Launch a firework, hold for a bigger one');
   b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 1h2v4H9zM9 15h2v4H9zM1 9h4v2H1zM15 9h4v2h-4zM4 4h2v2H4zM14 4h2v2h-2zM4 14h2v2H4zM14 14h2v2h-2zM8 8h4v4H8z" fill="currentColor"/></svg>'; row.append(b);
   const wide = () => innerWidth > 860, year = () => F.number(Y, F.W() * (wide() ? .7 : .5), F.H() * (wide() ? .24 : .2), Math.min(F.W() * (wide() ? .3 : .62), 420));
   const power = () => held ? Math.min(1, (performance.now() - held.t) / 1100) : 0;
@@ -77,7 +80,7 @@ function toyPage(c) {
   const stop = () => { held = null; F.uncharge() };
   function go() {
     if (!held) return; const p = power(), { x, y } = held; stop();
-    say(sfx.boom, p); F.launch(x, Math.min(y, F.H() * .8), .15 + p * .85);
+    if (!soft) say(sfx.boom, p); F.launch(x, Math.min(y, F.H() * .8), .15 + p * .85);
     if (++n === 5) { setTimeout(year, F.still() ? 950 : 900); const s = stampText(c.finish()); if (s) sign(b, s) } else if (n > 5 && n % 5 === 0) setTimeout(year, 900);
   }
   const spot = () => [F.W() * (wide() ? .56 + Math.random() * .36 : .2 + Math.random() * .6), F.H() * (.14 + Math.random() * .22)];
@@ -97,9 +100,6 @@ function toyPage(c) {
 
 // ==================== the footer city ====================
 const GRILL = '<svg viewBox="0 0 44 40" width="44" height="40" aria-hidden="true"><g class="sn-sm"><circle cx="16" cy="8" r="3" fill="#e5e7eb" opacity=".6"/><circle cx="24" cy="4" r="4" fill="#e5e7eb" opacity=".4"/></g><path d="M4 18h36v8H4z" fill="#3f3f46"/><path d="M6 19h32v3H6z" fill="#f97316"/><path d="M8 26v14M36 26v14" stroke="#27272a" stroke-width="2"/><g fill="#facc15"><rect x="7" y="13" width="9" height="4" rx="2"/><rect x="18" y="13" width="9" height="4" rx="2"/><rect x="29" y="13" width="9" height="4" rx="2"/></g><path d="M5 14h3M16 14h3M27 14h3" stroke="#65a30d" stroke-width="2"/></svg>';
-const roofs = C => [...C.wd.querySelectorAll('.bld.door-on:not(.far):not(.fire)')].sort((a, b) => a._x - b._x);
-// something that has to follow the buildings and people as they come and go
-const keep = (fn, ms = 2500) => { fn(); const t = setInterval(() => { if (!document.hidden) fn() }, ms); return () => clearInterval(t) };
 
 // lights along the roofs (each building has two halves, so two themes can share a street), and corn on the grill by the road
 function street(c) {
@@ -123,26 +123,26 @@ function moon(c) {
 }
 // the city's game: every roof has a firework; light seven in a row and the whole city joins in, the launch pad too
 function toyCity(c) {
-  const K = c.city, site = c.el.querySelector('.site'), bar = c.el.querySelector('.chud-bar'), F = fireworks(site, { reduce: c.reduce }), Y = String(yearOf(c)); let row = 0, last = null, at = 0, next = 0, show = false; const ts = new Set();
+  const K = c.city, site = c.el.querySelector('.site'), bar = c.el.querySelector('.chud-bar'), soft = calm(c), F = (soft ? lanterns : fireworks)(site, { reduce: c.reduce }), Y = String(yearOf(c)); let row = 0, last = null, at = 0, next = 0, show = false; const ts = new Set();
   const later = (f, ms) => { const t = setTimeout(() => { ts.delete(t); f() }, ms); ts.add(t) };
   const top = b => { const s = site.getBoundingClientRect(), r = b.getBoundingClientRect(); return [r.left - s.left + r.width / 2, r.top - s.top, r.width] };
-  const shoot = (b, p) => { const [x, y] = top(b); F.launch(x + (Math.random() - .5) * 30, Math.max(24, y - 60 - Math.random() * 90), p, y); K.boom() };
+  const shoot = (b, p) => { const [x, y] = top(b); F.launch(x + (Math.random() - .5) * 30, Math.max(24, y - 60 - Math.random() * 90), p, y); soft ? K.snd('chime') : K.boom() };
   function finale() {
-    show = true; K.log(`🎆 seven roofs in a row · the whole city joins in for ${Y}`, '#facc15');
+    show = true; K.log(soft ? `🏮 seven roofs in a row · the whole city lets its lanterns go for ${Y}` : `🎆 seven roofs in a row · the whole city joins in for ${Y}`, '#facc15');
     const l = roofs(K), pad = K.wd.querySelector('.pad'); if (pad) l.push(pad, pad);
     for (let i = 0; i < 14; i++) later(() => l.length && shoot(l[i % l.length], .3 + Math.random() * .5), i * 260);
     later(() => F.number(Y, F.W() / 2, F.H() * .28, Math.min(F.W() * .5, 380)), 2200);
     later(() => { show = false; row = 0; const s = stampText(c.finish()); if (s) K.log('📮 ' + s, '#facc15') }, 5200);
   }
   function light(b) {
-    if (show || !b) return; if (b === last && roofs(K).length > 1) { K.log('🎇 that roof is reloading · try the next one'); return }
+    if (show || !b) return; if (b === last && roofs(K).length > 1) { K.log(soft ? '🏮 that roof is lighting its next lantern · try another' : '🎇 that roof is reloading · try the next one'); return }
     row = performance.now() - at < 9000 ? row + 1 : 1; at = performance.now(); last = b; shoot(b, .3);
-    if (row >= 7) finale(); else K.log(`🎇 firework from the roof · ${row} of 7 in a row`);
+    if (row >= 7) finale(); else K.log(soft ? `🏮 a lantern from the roof · ${row} of 7 in a row` : `🎇 firework from the roof · ${row} of 7 in a row`);
   }
   const click = e => { const t = e.target.closest('.sn-r'); if (!t) return; e.stopPropagation(); light(t.closest('.bld')) }; site.addEventListener('click', click, true);
   const off = keep(() => roofs(K).forEach(b => { let e = b.querySelector('.sn-r'); if (!e) { e = document.createElement('i'); e.className = 'sn-r'; b.append(e) } const k = b.getBoundingClientRect().width / b.offsetWidth || 1; e.style.setProperty('--hit', Math.min(b.offsetWidth, 72, Math.round(40 / k)) + 'px') }), 1500);
-  const btn = document.createElement('button'); btn.type = 'button'; btn.title = btn.ariaLabel = 'Light the firework on the next roof'; btn.textContent = '🎆'; btn.className = 'sn-hb'; if (bar) bar.append(btn);
-  btn.onclick = () => { const l = roofs(K); if (!l.length) { K.log('🎆 no roofs yet · the city has to grow first'); return } light(l[next++ % l.length]) };
+  const btn = document.createElement('button'); btn.type = 'button'; btn.title = btn.ariaLabel = soft ? 'Let a lantern go from the next roof' : 'Light the firework on the next roof'; btn.textContent = soft ? '🏮' : '🎆'; btn.className = 'sn-hb'; if (bar) bar.append(btn);
+  btn.onclick = () => { const l = roofs(K); if (!l.length) { K.log((soft ? '🏮' : '🎆') + ' no roofs yet · the city has to grow first'); return } light(l[next++ % l.length]) };
   if (justNow(c)) { later(finale, 600) }
   return () => { off(); ts.forEach(clearTimeout); site.removeEventListener('click', click, true); c.el.querySelectorAll('.sn-r').forEach(e => e.remove()); btn.remove(); F.remove() };
 }
