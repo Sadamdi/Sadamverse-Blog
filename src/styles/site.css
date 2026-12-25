@@ -641,7 +641,7 @@ body:has(.ccard:not([hidden])) .dk-b{visibility:hidden}.cset:has(.ccard:not([hid
 .dust{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--dc,#a8a29e);pointer-events:none;z-index:7}
 .cf{position:absolute;width:6px;height:10px;border-radius:1px;z-index:8;pointer-events:none}
 .ac .bub{font-size:12px}
-.ac .bub{font-size:17px;padding:3px 7px;bottom:104%}
+.ac .bub{font-size:17px;padding:3px 7px;bottom:104%}.ac .bub.emo{font-size:26px;padding:5px 11px}
 
 /* ---- playground teaser + page transition */
 .pgc{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center;padding:36px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}

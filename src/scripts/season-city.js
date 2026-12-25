@@ -36,6 +36,26 @@ export const peak = (c, names) => {
   if (!c.plan.peak || still(c)) return () => {}; const T = timers(c.city); let i = 0;
   T.every(() => { if (!c.city.busy() && !c.city.paused()) c.city.tell(names[i++ % names.length]) }, 55e3); return T.stop;
 };
+// lanterns that rise into the evening sky over the street, for a feast that lets them go. Still ones hang there without motion
+export const release = (c, cls, line, from = 18.5) => {
+  const K = c.city, T = timers(K); let box = null;
+  const up = () => {
+    const h = K.hr(); if (h < from && h >= 1) { if (box) { box.remove(); box = null } return }
+    if (!box || !box.isConnected) { box = document.createElement('div'); box.className = 'szc-up ' + cls; box.setAttribute('aria-hidden', 'true'); K.wd.append(box); K.log(line, '#facc15') }
+    if (still(c)) { if (!box.children.length) box.innerHTML = Array.from({ length: 9 }, (_, i) => `<i style="left:${6 + i * 10.5}%;bottom:${120 + (i * 67) % 150}px"></i>`).join(''); return }
+    if (box.children.length > 11) return; const e = document.createElement('i'); e.style.left = 4 + Math.random() * 92 + '%'; box.append(e);
+    e.animate([{ transform: 'translate(0,0)', opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: .9, offset: .8 }, { transform: `translate(${Math.random() * 80 - 40}px,-320px)`, opacity: 0 }], { duration: 15e3 + Math.random() * 6e3, easing: 'linear' }).onfinish = () => e.remove();
+  };
+  up(); T.every(up, 1500); return () => { T.stop(); if (box) box.remove() };
+};
+// a game of the right moment: every now and then the button lights up for a short while, and that is when to press. Without
+// motion there is no moment to see, so any calm press counts. press() says whether this one was in time
+export const moment = (c, T, b, onShow = () => {}, every = 1900, open = 620) => {
+  let on = false, t = 0, last = 0; const show = v => { on = v; b.classList.toggle('hit', v); onShow(v) };
+  return { start() { if (!still(c)) t = T.every(() => { if (on) return; show(true); T.later(() => show(false), open) }, every) }, stop() { clearInterval(t); show(false) },
+    press() { const n = performance.now(); if (n - last < 350) return null; last = n; const ok = on || still(c); if (ok) show(false); return ok } };
+};
 const CSS = `.szc-g{position:absolute;top:-3px;width:50%;height:14px;pointer-events:none;background-repeat:repeat-x;z-index:2}.szc-t{pointer-events:auto;cursor:pointer}.szc-t::before{content:"";position:absolute;inset:-14px}.szc-b.hit{border-color:#facc15;background:#facc15;color:#111}
+.szc-up{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}.szc-up i{position:absolute;bottom:60px;width:12px;height:16px;border-radius:4px 4px 6px 6px;background:linear-gradient(#ef4444,#fde68a);box-shadow:0 0 12px #fb923c}
 .szc-l{position:absolute;padding:1px 6px;border-radius:5px;background:#0b0d0d;color:#e7ecea;font:700 9px/1.5 var(--mono);white-space:nowrap}`;
 if (!document.getElementById('szc-css')) { const s = document.createElement('style'); s.id = 'szc-css'; s.textContent = CSS; document.head.append(s) }

@@ -2,7 +2,7 @@
 // every part of the page with coins for the city, and a barongsai on the poles that jumps to the visitor's drum.
 import { dayNo, imlek as newYears } from '../events/calendar.js';
 import { shape, sticker, hang, onDesk, still, sign, stampText, saved, coins, hide, HIDE } from '../season-kit.js';
-import { keep, garland, wear, timers, hudBtn, onTap, peak, url } from '../season-city.js';
+import { keep, garland, wear, timers, hudBtn, onTap, peak, release, url } from '../season-city.js';
 
 const RED = '#dc2626', DEEP = '#991b1b', GOLD = '#facc15';
 // how many days past the new year it is; 14 is Cap Go Meh. A preview of the theme alone counts as the day itself
@@ -55,17 +55,7 @@ function street(c) {
 }
 const people = wear((p, n) => { p.style.setProperty('--c', n % 3 ? RED : '#b91c1c'); if (n % 3 === 0) p.style.setProperty('--p', '#a16207') });
 // Cap Go Meh: lanterns go up into the evening sky
-function sky(c) {
-  if (past(c) < 14) return; const K = c.city, T = timers(K); let box = null;
-  const up = () => {
-    const h = K.hr(), night = h >= 18.5 || h < 1; if (!night) { if (box) { box.remove(); box = null } return }
-    if (!box || !box.isConnected) { box = document.createElement('div'); box.className = 'si-up'; box.setAttribute('aria-hidden', 'true'); K.wd.append(box); K.log('🏮 cap go meh · the city lets its lanterns go', '#facc15') }
-    if (still(c)) { if (!box.children.length) box.innerHTML = Array.from({ length: 9 }, (_, i) => `<i style="left:${6 + i * 10.5}%;bottom:${120 + (i * 67) % 150}px"></i>`).join(''); return }
-    if (box.children.length > 11) return; const e = document.createElement('i'); e.style.left = 4 + Math.random() * 92 + '%'; box.append(e);
-    e.animate([{ transform: 'translate(0,0)', opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: .9, offset: .8 }, { transform: `translate(${Math.random() * 80 - 40}px,-320px)`, opacity: 0 }], { duration: 15e3 + Math.random() * 6e3, easing: 'linear' }).onfinish = () => e.remove();
-  };
-  up(); T.every(up, 1500); return () => { T.stop(); if (box) box.remove() };
-}
+const sky = c => past(c) < 14 ? undefined : release(c, 'si-up', '🏮 cap go meh · the city lets its lanterns go');
 // a dragon wound round the launch tower
 const DRAGON = '<svg viewBox="0 0 48 120" width="48" height="120" aria-hidden="true"><path d="M41 114q-22-4-4-18t-6-20 10-20-8-20 6-14" stroke="#dc2626" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 114q-22-4-4-18t-6-20 10-20-8-20 6-14" stroke="#facc15" stroke-width="2" fill="none" stroke-dasharray="3 5"/><path d="M32 8h14v12H32z" fill="#dc2626"/><path d="M30 16h10v5H30z" fill="#facc15"/><path d="M42 2l2 6M36 2l2 6" stroke="#facc15" stroke-width="2"/><circle cx="37" cy="12" r="2" fill="#fff"/><circle cx="36.5" cy="12" r="1" fill="#111"/></svg>';
 const pad = c => { const off = keep(() => c.city.wd.querySelectorAll('.pad').forEach(p => { if (p.querySelector('.si-dr')) return; const e = document.createElement('b'); e.className = 'si-dr'; e.innerHTML = DRAGON; p.append(e) })); return () => { off(); c.el.querySelectorAll('.si-dr').forEach(e => e.remove()) } };
@@ -104,7 +94,6 @@ const CSS = `.si-l{animation:siGlow 3s ease-in-out infinite alternate;animation-
 .si-g{background-image:${ROOF};background-size:40px 14px}
 .si-way{position:absolute;left:0;right:0;bottom:32px;height:84px;z-index:3;pointer-events:none;background:${WAY} 0 0/120px 84px repeat-x}.wd.night .si-way{filter:drop-shadow(0 0 7px #f87171aa)}
 .si-st{position:absolute;width:60px;height:46px;z-index:4}
-.si-up{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}.si-up i{position:absolute;bottom:60px;width:12px;height:16px;border-radius:4px 4px 6px 6px;background:linear-gradient(#ef4444,#fde68a);box-shadow:0 0 12px #fb923c}
 .si-dr{position:absolute;inset:0;pointer-events:none;z-index:2}.si-dr svg{display:block;overflow:visible}
 .si-j{position:absolute;width:190px;height:110px;z-index:4;pointer-events:none}.si-j>i{position:absolute;bottom:0;width:8px;margin-left:9px;background:linear-gradient(90deg,#b91c1c,#7f1d1d);border-top:4px solid #facc15}
 .si-ln{position:absolute;width:62px;height:40px;transition:left .32s linear,bottom .32s cubic-bezier(.3,1.9,.6,1)}.si-ln svg{display:block;overflow:visible;transform:scaleX(-1)}.si-ln.up .si-hd{transform:translateY(-3px)}

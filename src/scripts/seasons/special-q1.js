@@ -86,9 +86,15 @@ function dark(c) {
 const EGGC = [['#f472b6', '#fef9c3'], ['#38bdf8', '#f8fafc'], ['#facc15', '#16a34a'], ['#a78bfa', '#fde68a'], ['#fb923c', '#f8fafc'], ['#4ade80', '#f472b6'], ['#f87171', '#bae6fd']];
 const EGG = shape(add => { for (let y = 0; y < 11; y++) { const r = [2, 3, 4, 4, 4, 4, 3, 3, 2, 2, 1][y]; for (let x = -r; x <= r; x++) for (let z = -r; z <= r; z++) if (x * x + z * z <= r * r + 1) add(x, y, z, y === 3 || y === 7 ? '#fef9c3' : y === 5 ? (x + z + 9) % 2 ? '#38bdf8' : '#f8fafc' : '#f472b6') } });
 const egg = i => { const [a, b] = EGGC[i]; return `<svg viewBox="0 0 28 32" aria-hidden="true"><path d="M10 3h8l5 8v11l-5 7h-8l-5-7V11z" fill="${a}"/><path d="${['M5 13h18v4H5zM6 21h16v3H6z', 'M8 12h4v4H8zM16 12h4v4h-4zM12 17h4v4h-4zM8 22h4v4H8zM16 22h4v4h-4z', 'M5 15l4 4 5-4 5 4 4-4v4l-4 4-5-4-5 4-4-4z'][i % 3]}" fill="${b}"/><path d="M10 6h2v7h-2z" fill="#fff" opacity=".5"/></svg>` };
+// on 1 April 2029 Easter is April Fools' Day too: one of the seven is a fake that hops to another part at the first touch
 function eggs(c) {
-  const s = saved('easter-' + year(c), c, { got: [] }), offs = [];
-  HIDE.forEach((k, i) => { if (!s.v.got.includes(k)) offs.push(hide(i, 'sq-e', egg(i), 'Pick up the painted egg', b => { s.v.got.push(k); s.save(); const n = s.v.got.length, st = n === 7 ? stampText(c.finish()) : ''; sign(b, `${n} of 7 eggs${n === 7 ? ', that is all of them' : ''}${st ? ' · ' + st : ''}`) }, c.season.main ? 1 : 0)) });
+  const s = saved('easter-' + year(c), c, { got: [] }), offs = [], lane = c.season.main ? 1 : 0, fake = c.season.combos.includes('easter+aprilfools') ? Math.floor(c.random() * 7) : -1;
+  const found = (k, b) => { s.v.got.push(k); s.save(); const n = s.v.got.length, st = n === 7 ? stampText(c.finish()) : ''; sign(b, `${n} of 7 eggs${n === 7 ? ', that is all of them' : ''}${st ? ' · ' + st : ''}`) };
+  HIDE.forEach((k, i) => {
+    if (s.v.got.includes(k)) return; const lay = (at, l, f) => offs.push(hide(at, 'sq-e', egg(i), 'Pick up the painted egg', f, l)), real = b => found(k, b), to = (i + 3) % 7;
+    if (i !== fake) lay(i, lane, real); else if (s.v.hop) lay(to, lane + 1, real);
+    else lay(i, lane, b => { s.v.hop = 1; s.save(); say(sfx.toggle); sign(b, `april fool, it hopped off to ${HIDE[to]}`); lay(to, lane + 1, real) });
+  });
   return () => offs.forEach(f => f());
 }
 // the city's game: a child looks for three eggs, and only the visitor knows which way

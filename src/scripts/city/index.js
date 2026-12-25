@@ -75,7 +75,7 @@ export default function({$,reduce}){
   try{await a.finished}catch{}e.style.transform=`translateX(${x}px)`;a.cancel();e.classList.remove('walk');if(ep!==epoch)throw STOP}
  const dust=(x,y,n=4,big=1,col)=>{if(reduce)return;for(let i=0;i<n;i++){if(pN>=PMAX())return;pN++;const d=document.createElement('i');d.className='dust';if(col)d.style.setProperty('--dc',col);d.style.left=x+'px';d.style.bottom=y+'px';wd.appendChild(d);
   d.animate([{transform:'scale(.5)',opacity:.75},{transform:`translate(${(Math.random()-.5)*50*big}px,${-20-Math.random()*40*big}px) scale(${2+big})`,opacity:0}],{duration:900+Math.random()*700,easing:'ease-out'}).onfinish=()=>{pN--;d.remove()}}};
- const bubble=(e,t,ms)=>{const b=document.createElement('span');b.className='bub';b.textContent=t;e.appendChild(b);if(ms)setTimeout(()=>b.remove(),ms);return b};
+ const bubble=(e,t,ms)=>{const b=document.createElement('span');b.className=eng.cal().emoji?'bub emo':'bub';b.textContent=t;e.appendChild(b);if(ms)setTimeout(()=>b.remove(),ms);return b};
  // ---------- assets (inline SVG, drawn here)
  // ---------- aircraft: drawn, with spinning rotors, a burner and blinking lights
  // ---------- buildings

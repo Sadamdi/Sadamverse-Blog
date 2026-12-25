@@ -37,7 +37,7 @@ export const VEH = ['police', 'ambulance', 'taxi', 'ojol', 'van', 'firetruck', '
 export const POSES = ['wave', 'dance', 'jump', 'cheer', 'clap', 'photo', 'sit', 'point', 'bow', 'shrug', 'phone', 'eat'];
 // props a world can put down at a place (each world draws its own)
 export const PROPS = {
-  earth: ['balloon', 'kite', 'stall', 'stage', 'ball', 'umbrella', 'gift', 'guitar', 'cart', 'flowers', 'easel', 'tent', 'ogoh', 'pie', 'fountain'],
+  earth: ['balloon', 'kite', 'stall', 'stage', 'ball', 'umbrella', 'gift', 'guitar', 'cart', 'flowers', 'easel', 'tent', 'ogoh', 'pie', 'fountain', 'angkot', 'flag', 'whale'],
   moon: ['flag', 'telescope', 'sample', 'antenna', 'cake', 'ball'],
   mars: ['flag', 'telescope', 'sample', 'antenna', 'cake', 'ball', 'plant'],
 };
