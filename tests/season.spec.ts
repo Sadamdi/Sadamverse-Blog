@@ -107,6 +107,8 @@ test.describe('the numbers', () => {
     const q = S.plan(S.seasonOf('2027-03-08'));
     expect([q.cable, q.stickers, q.desk, q.people, q.toyPage, q.toyCity]).toEqual([[], [], [], [], ['nyepi'], ['nyepi']]);
     const m = S.plan(S.seasonOf('2027-06-06')); expect([m.cable.filter((x: string) => x === 'muharram').length, m.desk]).toEqual([16, ['muharram']]); // its torches hang on the cable
+    const r = S.plan(S.seasonOf('2027-09-15')), h = S.plan(S.seasonOf('2027-10-29')), a = S.plan(S.seasonOf('2027-08-12')); expect(r.cable.every((x: string) => x === 'moonfest')).toBe(true); // and the rabbits
+    expect([h.toyPage, a.toyPage]).toEqual([['hantu', 'diwali', 'hantu+diwali'], ['merdeka', 'merdeka+perseid']]);
     const g = S.plan(S.seasonOf('2030-12-28')); expect(g.stickers.filter((x: string) => x === 'newyear')).toHaveLength(1); expect(g.toyPage).toContain('newyear');
   });
 

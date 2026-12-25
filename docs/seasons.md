@@ -4,9 +4,9 @@ The site changes its mood by itself around the holidays, every year, on Jakarta'
 
 - `src/scripts/events/calendar.js`: the dates. `cal()` gives the flags of one day; the city's stories use the same ones.
 - `src/scripts/season.js`: which themes are on, how two share a day, and the code that fills the page.
-- `src/scripts/seasons/<id>.js`: one theme's pack (up to 60 kB gzip). `special-q<n>.js` holds the special days of a quarter (45 kB), `pairs-<name>.js` the pairs that have something of their own. So far: `newyear.js`, `imlek.js`, `ramadan.js`, `lebaran.js`, `adha.js`, `liburan.js`, `pairs-lunar.js`, `special-q1.js` (Valentine, leap day, Nyepi, Easter), `special-q2.js` (April Fools, Songkran, Earth Day, Vesak, Islamic new year, World Music Day), `special-q3.js` (summer games, Moon landing, Sysadmin Day), and the lights, tree and sticker of `natal.js`. The others come with their own pull requests; until then a theme only shows its line in the terminal.
+- `src/scripts/seasons/<id>.js`: one theme's pack (up to 60 kB gzip). `special-q<n>.js` holds the special days of a quarter (45 kB), `pairs-<name>.js` the pairs that have something of their own. So far: `newyear.js`, `imlek.js`, `ramadan.js`, `lebaran.js`, `adha.js`, `liburan.js`, `merdeka.js`, `hantu.js`, `pairs-lunar.js`, `pairs-autumn.js`, `special-q1.js` (Valentine, leap day, Nyepi, Easter), `special-q2.js` (April Fools, Songkran, Earth Day, Vesak, Islamic new year, World Music Day), `special-q3.js` (summer games, Moon landing, Sysadmin Day, Cat Day, Programmers' Day, Mid-Autumn Festival), `special-q4.js` (Batik Day, Diwali), and the lights, tree and sticker of `natal.js`. The others come with their own pull requests; until then a theme only shows its line in the terminal.
 - `src/scripts/season-kit.js`: what the packs share on the page (voxel pictures as SVG, lights on the cable, objects on the desk, hiding places, a game's panel, saved progress, coins). `src/scripts/season-city.js`: the same for the footer city. `src/scripts/fireworks.js` and `src/scripts/lanterns.js`: fireworks and paper lanterns on a canvas, with the same calls.
-- `src/scripts/events/packs/pack-earth-6.js`: one city scene for each mini day (January to July so far; Kartini and Children's Day are in `pack-earth-3.js`). `day: 1` plays it first on its day.
+- `src/scripts/events/packs/pack-earth-6.js`: one city scene for each mini day (January to October so far; Kartini, Children's Day, the Perseids and Youth Pledge Day are in `pack-earth-3.js`). `day: 1` plays it first on its day.
 - `src/scripts/personal-days.js`: the owner's own dates. Empty; only the owner fills it in.
 
 ## Dates
@@ -51,7 +51,7 @@ One exception: from 28 December the monitor shows the countdown, also while Chri
 
 A theme that is alone shows less when it is weak. Below 0.4: cable, two stickers, half of `street`. From 0.4 to 0.8 also the desk, terminal, timeline and people. Above 0.8 everything, and `plan.peak` is true. Its games are there at every level. Two themes together show everything.
 
-A special day inside a big theme takes one sticker, a line in the terminal, one person in five and its game. On its own it also stands on the desk, and the ones in `HUNG` (the torches of the Islamic new year) hang on the cable. Nyepi (`quiet: 'full'`) empties every place. On Good Friday, 1 October and 10 November (`quiet: 'calm'`) nothing new can be played.
+A special day inside a big theme takes one sticker, a line in the terminal, one person in five and its game. On its own it also stands on the desk, and the ones in `HUNG` (the torches of the Islamic new year, the rabbit lanterns of the Mid-Autumn Festival) hang on the cable. Nyepi (`quiet: 'full'`) empties every place. On Good Friday, 1 October and 10 November (`quiet: 'calm'`) nothing new can be played.
 
 ## What is in the packs
 
@@ -69,13 +69,21 @@ A special day inside a big theme takes one sticker, a line in the terminal, one 
 | Islamic new year | pass the flame along nine torches; the cable lights up with them | the children's torch parade in the evening |
 | World Music Day | the desk keyboard is a piano | ask four people to join the band |
 | Summer games, Moon landing, Sysadmin Day | six hurdles; land on the project card; untangle five cables | lead the wave; a launch and the first footprints on the Moon; coffee before the pager |
+| Independence Day | sack race at the bottom of the page, left and right in turn | greased pole, tug of war or cracker eating against the building next door (`choose()`); on 17 August a flag ceremony at 10:00 in Jakarta |
+| Halloween | a torch button turns the lights off, five ghosts hide in the dark, Esc turns them on again | a tuyul runs off with coins and gives them back; nothing is taken from the visitor's own count |
+| Cat Day, Programmers' Day | a laser dot for the cat; make a number with four switches | find the cats on roofs and benches; catch five bugs |
+| Mid-Autumn Festival | press four mooncakes | lanterns on a river along the road, a rabbit on the Moon |
+| Batik Day | draw a motif with the canting | everybody in batik; match four motifs to their city |
+| Diwali | lamps along Contact, a rangoli in six taps | a lamp in every window, light one block together |
 | Nyepi | 30 seconds without moving | `hush(1)`: no lights, people, events or sound; music never resumes by itself |
 | Lunar New Year + Ramadan | an envelope also holds a takjil | one market, two sellers |
 | Lebaran + Lunar New Year | match ketupat and kue keranjang | two parades give way to each other |
 | Ramadan + Christmas | light six houses | neighbours bring food after maghrib |
 | Ramadan + New Year | lanterns instead of fireworks | the same from the roofs, no bangs |
+| Independence Day + Perseids | | meteors with a red and white tail, five wishes |
+| Halloween + Diwali | Contact stays bright, also under the torch | the first three houses keep their lamps (`.sw-lit`), and fog, ghosts and the tuyul stay out |
 
-`moment()` in `season-city.js` is the "press when it lights up" game, `release()` the rising lanterns.
+`moment()` in `season-city.js` is the "press when it lights up" game, `release()` the rising lanterns, `choose()` a few buttons in the city's bar for one choice.
 
 Coins go through `coins(n, ctx)` (the `gift` event of `city-game.js`). A game's progress is in `sv-toys`, by theme and year.
 

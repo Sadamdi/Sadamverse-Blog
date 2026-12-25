@@ -55,7 +55,9 @@ export const moment = (c, T, b, onShow = () => {}, every = 1900, open = 620) => 
   return { start() { if (!still(c)) t = T.every(() => { if (on) return; show(true); T.later(() => show(false), open) }, every) }, stop() { clearInterval(t); show(false) },
     press() { const n = performance.now(); if (n - last < 350) return null; last = n; const ok = on || still(c); if (ok) show(false); return ok } };
 };
-const CSS = `.szc-g{position:absolute;top:-3px;width:50%;height:14px;pointer-events:none;background-repeat:repeat-x;z-index:2}.szc-t{pointer-events:auto;cursor:pointer}.szc-t::before{content:"";position:absolute;inset:-14px}.szc-b.hit{border-color:#facc15;background:#facc15;color:#111}
+// a few buttons in the city's bar for one choice; they go away with the answer
+export const choose = (c, opts, pick) => { const l = opts.map(([icon, label], i) => hudBtn(c, 'szc-c', icon, label, () => { off(); pick(i) })), off = () => l.forEach(b => b.remove()); if (document.activeElement && document.activeElement.classList.contains('szc-b')) l[0].focus({ preventScroll: true }); return off };
+const CSS = `.szc-c{border-color:#facc15}.szc-g{position:absolute;top:-3px;width:50%;height:14px;pointer-events:none;background-repeat:repeat-x;z-index:2}.szc-t{pointer-events:auto;cursor:pointer}.szc-t::before{content:"";position:absolute;inset:-14px}.szc-b.hit{border-color:#facc15;background:#facc15;color:#111}
 .szc-up{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}.szc-up i{position:absolute;bottom:60px;width:12px;height:16px;border-radius:4px 4px 6px 6px;background:linear-gradient(#ef4444,#fde68a);box-shadow:0 0 12px #fb923c}
 .szc-l{position:absolute;padding:1px 6px;border-radius:5px;background:#0b0d0d;color:#e7ecea;font:700 9px/1.5 var(--mono);white-space:nowrap}`;
 if (!document.getElementById('szc-css')) { const s = document.createElement('style'); s.id = 'szc-css'; s.textContent = CSS; document.head.append(s) }

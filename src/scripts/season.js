@@ -39,7 +39,7 @@ const MINI = Object.fromEntries(Object.entries({
   geminid: 'geminid meteor shower', ibu: 'mother’s day',
 }).map(([k, t]) => [k, [t]]));
 const CALM = ['goodfriday', 'sakti', 'pahlawan']; // quiet scenes only, nothing new to play with
-const HUNG = ['muharram']; // special days that also hang something on the cable, when no big theme is there
+const HUNG = ['muharram', 'moonfest']; // special days that also hang something on the cable, when no big theme is there
 export const nameOf = id => (THEMES[id] || SPECIAL[id] || MINI[id] || [id])[0];
 export const iconOf = id => (THEMES[id] || SPECIAL[id] || [0, '📅'])[1];
 export const MINIS = Object.keys(MINI), SPECIALS = Object.keys(SPECIAL);
@@ -139,7 +139,8 @@ export function stampsFor(id, s) {
 // the packs, each its own chunk, downloaded only while its theme is on. A big theme is seasons/<id>.js, the special days
 // of one quarter share seasons/special-q<n>.js, and pairs share seasons/pairs-<n>.js. Each resolves to { slots: { cable(ctx) {}, … } };
 // a slot function draws its part and returns a function that takes it away again.
-const pack = m => m.default, q1 = k => () => import('./seasons/special-q1.js').then(m => m.default[k]), q2 = k => () => import('./seasons/special-q2.js').then(m => m.default[k]), q3 = k => () => import('./seasons/special-q3.js').then(m => m.default[k]), pair = k => () => import('./seasons/pairs-lunar.js').then(m => m.default[k]);
+const pack = m => m.default, q1 = k => () => import('./seasons/special-q1.js').then(m => m.default[k]), q2 = k => () => import('./seasons/special-q2.js').then(m => m.default[k]), q3 = k => () => import('./seasons/special-q3.js').then(m => m.default[k]), q4 = k => () => import('./seasons/special-q4.js').then(m => m.default[k]),
+  pair = k => () => import('./seasons/pairs-lunar.js').then(m => m.default[k]), fall = k => () => import('./seasons/pairs-autumn.js').then(m => m.default[k]);
 const PACKS = {
   natal: () => import('./seasons/natal.js').then(pack),
   newyear: () => import('./seasons/newyear.js').then(pack),
@@ -148,8 +149,10 @@ const PACKS = {
   lebaran: () => import('./seasons/lebaran.js').then(pack),
   adha: () => import('./seasons/adha.js').then(pack),
   liburan: () => import('./seasons/liburan.js').then(pack),
-  ...Object.fromEntries([...['valentine', 'leap', 'nyepi', 'easter'].map(k => [k, q1(k)]), ...['aprilfools', 'songkran', 'earthday', 'waisak', 'muharram', 'musicday'].map(k => [k, q2(k)]), ...['games', 'moonlanding', 'sysadmin'].map(k => [k, q3(k)])]),
-  ...Object.fromEntries(['imlek+ramadan', 'lebaran+imlek', 'ramadan+natal'].map(k => [k, pair(k)])),
+  merdeka: () => import('./seasons/merdeka.js').then(pack),
+  hantu: () => import('./seasons/hantu.js').then(pack),
+  ...Object.fromEntries([...['valentine', 'leap', 'nyepi', 'easter'].map(k => [k, q1(k)]), ...['aprilfools', 'songkran', 'earthday', 'waisak', 'muharram', 'musicday'].map(k => [k, q2(k)]), ...['games', 'moonlanding', 'sysadmin', 'cat', 'programmer', 'moonfest'].map(k => [k, q3(k)]), ...['batik', 'diwali'].map(k => [k, q4(k)])]),
+  ...Object.fromEntries(['imlek+ramadan', 'lebaran+imlek', 'ramadan+natal'].map(k => [k, pair(k)])), ...Object.fromEntries(['merdeka+perseid', 'hantu+diwali'].map(k => [k, fall(k)])),
 };
 const KEY = 'sv-season', SKEY = 'sv-stamps';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };

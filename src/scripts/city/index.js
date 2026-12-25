@@ -435,7 +435,7 @@ export default function({$,reduce}){
    else if(k==='dark'){wd.classList.add('dark');setTimeout(()=>wd.classList.remove('dark'),2500)}else if(k==='flash')wd.animate([{filter:'brightness(2)'},{filter:'none'}],260);
    else if(k==='shake'){wd.animate([{translate:'0 0'},{translate:'3px 0'},{translate:'-3px 0'},{translate:'0 0'}],{duration:420,iterations:2});S.rumble(1)}else if(k==='confetti'){dust(Wd.w/2,60,8,1.4,'#f472b6');S.cheer()}
    else if(k==='siren')S.siren(2);else if(S[k])S[k]()}catch{}},
-  chain:k=>{const s=STN[k];if(s)setTimeout(()=>{if(vis&&canRun(k)&&fits(s,stCtx()))runSt(s)},15000)},
+  chain:k=>{const s=STN[k];if(!s)setTimeout(()=>{if(vis)ft._city.run(k)},9000);else setTimeout(()=>{if(vis&&canRun(k)&&fits(s,stCtx()))runSt(s)},15000)},
   // a pose for a moment (site.css .po-*), and props that stories and actions put down (city/props.js)
   pose:(e,k,ms)=>{if(!e||!e.isConnected||e.classList.contains('walk'))return sleep(reduce?0:ms);const c=k==='sit'?'sit':'po-'+k;e.classList.add(c);if(k==='photo')setTimeout(()=>{if(e.isConnected)e.animate([{filter:'brightness(2.4)'},{filter:'none'}],220)},ms*.6);return sleep(reduce?0:ms).then(()=>e.classList.remove(c))},
   prop:(k,x)=>{const p=PROP[k];if(!p)return null;const [w,h,b,svg]=p,e=actor('prop pr-'+k,svg,x-w/2,b);e.style.width=w+'px';e.style.height=h+'px';return e}};

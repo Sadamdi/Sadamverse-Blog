@@ -6,8 +6,9 @@ const URL = 'http://localhost:4321/';
 test.describe.configure({ mode: 'parallel', timeout: 240_000 }); // CI splits this file over its machines, and some of them draw the 3D desk slowly
 const LOOKS = ['season-natal', 'season-newyear', 'season-2026-12-28', 'season-2027-01-01', 'season-imlek', 'season-ramadan', 'season-lebaran',
   'season-2027-02-08', 'season-2029-02-13', 'season-2030-12-31', 'season-2031-12-25', 'season-valentine', 'season-leap', 'season-nyepi', 'season-easter',
-  'season-adha', 'season-liburan', 'season-2029-04-01', 'season-aprilfools', 'season-songkran', 'season-earthday', 'season-waisak', 'season-muharram', 'season-musicday', 'season-games', 'season-moonlanding', 'season-sysadmin'];
-const small = (look: string) => /valentine|leap|nyepi|easter|2029-04|april|songkran|earthday|waisak|musicday|games|moonlanding|sysadmin/.test(look); // a special day has no lights on the cable; the torches of muharram are the exception
+  'season-adha', 'season-liburan', 'season-2029-04-01', 'season-aprilfools', 'season-songkran', 'season-earthday', 'season-waisak', 'season-muharram', 'season-musicday', 'season-games', 'season-moonlanding', 'season-sysadmin',
+  'season-merdeka', 'season-hantu', 'season-2027-08-12', 'season-2027-10-29', 'season-cat', 'season-programmer', 'season-moonfest', 'season-batik', 'season-diwali'];
+const small = (look: string) => /valentine|leap|nyepi|easter|2029-04|april|songkran|earthday|waisak|musicday|games|moonlanding|sysadmin|cat|programmer|batik|diwali/.test(look); // a special day has no lights on the cable; the torches of muharram and the rabbits of moonfest are the exceptions
 const strong = (page: Page) => page.addInitScript(() => { for (const [k, v] of [['deviceMemory', 8], ['hardwareConcurrency', 8]] as const) Object.defineProperty(navigator, k, { get: () => v, configurable: true }) });
 const errorsOf = (page: Page) => { const l: string[] = []; page.on('pageerror', e => l.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::|stats\.php|ERR_/.test(m.text())) l.push(m.text()) }); return l };
 const see = async (page: Page, sel: string, block: ScrollLogicalPosition = 'center') => { await page.locator(sel).first().waitFor({ state: 'attached', timeout: 30_000 }); await page.evaluate(([s, b]) => document.querySelector(s)!.scrollIntoView({ block: b as ScrollLogicalPosition, behavior: 'instant' as ScrollBehavior }), [sel, block]) }; // a pack arrives a moment after the page
@@ -173,10 +174,10 @@ test('nyepi: nothing decorated, and thirty still seconds bring the stars', async
 
 test('reduced motion: the new themes stand still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); const errors = errorsOf(page);
-  for (const look of ['season-imlek', 'season-ramadan', 'season-lebaran', 'season-2029-02-13', 'season-leap', 'season-adha', 'season-liburan', 'season-muharram', 'season-games', 'season-earthday']) {
+  for (const look of ['season-imlek', 'season-ramadan', 'season-lebaran', 'season-2029-02-13', 'season-leap', 'season-adha', 'season-liburan', 'season-muharram', 'season-games', 'season-earthday', 'season-merdeka', 'season-2027-10-29', 'season-cat', 'season-moonfest']) {
     await page.goto('about:blank'); await page.goto(URL + '#' + look, { waitUntil: 'load' }); await hero(page);
     for (const s of ['#stats', '#work', '#more', '#resume', '#contact', '#playground']) { await see(page, s); await page.waitForTimeout(250) }
-    expect(await page.evaluate(() => document.getAnimations().filter(a => /^s[ahiloprqu][A-Z]/.test((a as CSSAnimation).animationName || '') && a.playState === 'running').map(a => (a as CSSAnimation).animationName)), look).toEqual([]);
+    expect(await page.evaluate(() => document.getAnimations().filter(a => /^s[adghilmopqru][A-Z]/.test((a as CSSAnimation).animationName || '') && a.playState === 'running').map(a => (a as CSSAnimation).animationName)), look).toEqual([]);
   }
   expect(errors, errors.join('\n')).toEqual([]);
 });
@@ -312,4 +313,78 @@ test('the city from april to july: every game can be played from its button', as
   await look('sysadmin', '.su-ck'); await expect(page.locator('.su-ad')).toHaveCount(3, { timeout: 20_000 }); await again('.su-cb', /all awake/); await shot('sysadmin');
   await look('natal', '.ft'); await expect(page.locator('.su-ck, .su-sc, .so-ca, .so-tree, .so-w, .sh-duel, .sa-st, .szc-up')).toHaveCount(0, { timeout: 15_000 });
   expect(errors, errors.join('\n')).toEqual([]);
+});
+
+// ---------- Independence Day, the night of ghosts and the special days of August to October
+test('independence day: the sack race, left and right in turn, by pointer and by keyboard', async ({ page }) => {
+  await openOn(page, '2027-08-17T12:00:00+07:00'); const k = page.locator('.sm-race button'), msg = page.locator('.sm-race p'); await see(page, '.sm-race');
+  await k.nth(0).click(); await k.nth(0).click(); await expect(msg).toContainText('stumble');
+  for (let i = 0; i < 40 && !/First over/.test((await msg.textContent())!); i++) await page.keyboard.press(i % 2 ? 'ArrowLeft' : 'ArrowRight', { delay: 5 });
+  await expect(msg).toContainText('First over the line'); await only(page, 'merdeka-2027');
+});
+
+test('the night of ghosts: the torch comes with its button, five ghosts turn up, and esc brings the light back', async ({ page }) => {
+  await openOn(page, '2027-10-31T19:00:00+07:00'); const b = page.locator('.sg-b'); await expect(page.locator('.sg-dark, .sg-gh')).toHaveCount(0); // never dark by itself
+  await b.click(); await expect(page.locator('.sg-dark')).toHaveCount(1); await page.keyboard.press('Escape'); await expect(page.locator('.sg-dark, .sg-bar, .sg-gh')).toHaveCount(0);
+  await b.click(); await expect(page.locator('.sg-gh')).toHaveCount(5); const bar = (await page.locator('.sg-bar button').boundingBox())!; expect(bar.height).toBeGreaterThanOrEqual(44);
+  for (let i = 0; i < 5; i++) { const g = await reach(page, '.sg-gh:not(.on)'); if (i % 2) await g.click(); else { await g.focus(); await page.keyboard.press('Enter') } await expect(page.locator('.sg-bar span')).toHaveText(`${i + 1} of 5 ghosts`) }
+  await only(page, 'hantu-2027'); await expect(page.locator('.sg-dark')).toHaveCount(0, { timeout: 10_000 });
+});
+
+test('diwali in the week of ghosts: contact keeps its lamps and no ghost comes near', async ({ page }) => {
+  await openOn(page, '2027-10-29T19:00:00+07:00'); await expect(page.locator('#contact.sw-c .sd-r svg')).toHaveCount(7); await page.locator('.sg-b').click();
+  await see(page, '#contact .sd-r', 'start'); await page.waitForTimeout(400); expect(await page.locator('#contact .sg-gh, #contact .szk-s + .sg-gh').count()).toBe(0);
+  expect(await page.evaluate(() => { const t = document.getElementById('contact')!.getBoundingClientRect().top, m = document.querySelector<HTMLElement>('.sg-dark')!.style.clipPath.match(/inset\(0(?:px)? 0(?:px)? ([\d.]+)px/); return m ? Math.abs(+m[1] - Math.max(0, innerHeight - t)) : 999 })).toBeLessThan(3);
+  await page.keyboard.press('Escape'); await see(page, '.sd-p'); await page.locator('.sd-p .c button').nth(3).click(); for (let i = 0; i < 6; i++) await page.locator('.sd-p .b').click();
+  await expect(page.locator('.sd-p p')).toContainText('everyone is welcome'); await only(page, 'diwali-2027');
+});
+
+test('cat day and programmers’ day: five pounces, and three numbers from four switches', async ({ page }) => {
+  await openOn(page, '2027-08-08T10:00:00+07:00'); await expect(page.locator('.su-nap svg')).toHaveCount(1); await see(page, '.su-las button'); const f = page.locator('.su-las button'), msg = page.locator('.su-las p'); await f.focus();
+  await expect.poll(async () => { await page.keyboard.press('ArrowLeft'); return msg.textContent() }, { timeout: 90_000, intervals: [900] }).toContain('Five catches'); await only(page, 'cat-2027');
+  await page.evaluate(() => { location.hash = '#season-programmer' }); await see(page, '.su-bit'); const p = page.locator('.su-bit p'), sw = page.locator('.su-bit button');
+  for (let r = 0; r < 3; r++) { await expect(p).toContainText('Make '); const g = +(await p.textContent())!.match(/\d+/)![0]; for (let i = 0; i < 4; i++) if (g & 8 >> i) await sw.nth(i).click(); await expect(p).toContainText(r < 2 ? `${r + 1} of 3` : 'no calculator') }
+  await expect(page.locator('.su-nap, .su-las')).toHaveCount(0);
+});
+
+test('mid-autumn and batik day: a full box of mooncakes, and a cloth drawn dot by dot', async ({ page }) => {
+  await openOn(page, '2027-09-15T10:00:00+07:00'); await see(page, '.su-mc'); for (let i = 0; i < 4; i++) { await page.locator('.su-mc [role=radio]').nth(i).click(); await page.locator('.su-mc .go').click() }
+  await expect(page.locator('.su-mc p')).toContainText('A full box'); await expect(page.locator('.su-mc li svg')).toHaveCount(4); await only(page, 'moonfest-2027');
+  await see(page, '#work'); await expect(page.locator('#work .szk-h.su')).toHaveCount(16);
+  await page.evaluate(() => { location.hash = '#season-batik' }); await see(page, '.sb-w button'); const b = page.locator('.sb-w button'), n = await page.locator('.sb-w circle').count();
+  for (let i = 0; i < 3; i++) { const c = (await page.locator('.sb-w circle').nth(i * 2).boundingBox())!; await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2) } expect(await page.locator('.sb-w circle.on').count()).toBeGreaterThanOrEqual(3);
+  await b.focus(); for (let i = await page.locator('.sb-w circle.on').count(); i < n; i++) await page.keyboard.press('Enter'); await expect(page.locator('.sb-w p')).toContainText('dyed and dry');
+  await expect.poll(() => page.locator('.stkh .sb-c').count()).toBeGreaterThan(4);
+});
+
+test('the city from august to october: every game can be played from its button', async ({ page }, info) => {
+  test.setTimeout(400_000); await strong(page); const errors = errorsOf(page);
+  await page.route(/piped|audius|itunes|lrclib|komarev|github/, r => r.abort());
+  await page.goto(URL + '#season-2027-08-12', { waitUntil: 'load' }); await see(page, '.ft', 'end');
+  await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.sm-hb2'), null, { timeout: 60_000 });
+  await page.evaluate(() => { const w = window as any, l = document.getElementById('ftL3')!; w.__log = []; new MutationObserver(() => w.__log.push(l.textContent)).observe(l, { childList: true, characterData: true, subtree: true }) });
+  await page.evaluate(() => (document.querySelector('.ft') as any)._city.goTo(6));
+  const has = (re: RegExp) => page.evaluate(r => (window as any).__log.some((t: string) => new RegExp(r).test(t)), re.source), said = (re: RegExp, timeout = 45_000) => expect.poll(() => has(re), { timeout, message: String(re) }).toBe(true);
+  const press = (sel: string) => page.locator(sel).first().dispatchEvent('click'), shot = async (n: string) => info.attach(`city-${n}-${info.project.name}`, { body: await page.screenshot(), contentType: 'image/png' });
+  const look = async (id: string, wait: string) => { await page.evaluate(h => { location.hash = h }, '#season-' + id); await expect(page.locator(wait).first()).toBeAttached({ timeout: 40_000 }) };
+  const again = async (sel: string, re: RegExp, n = 40, gap = 700) => { for (let i = 0; i < n && !(await has(re)); i++) { await press(sel); await page.waitForTimeout(gap) } await said(re) };
+  await expect(page.locator('.sw-m').first()).toBeAttached({ timeout: 30_000 }); await again('.sw-wb', /that makes five/, 90, 500);
+  await expect(page.locator('.sm-ar')).toBeAttached({ timeout: 60_000 }); await shot('merdeka');
+  for (const [i, re] of [[0, /server rack wins the greased pole/], [1, /server rack wins the tug of war/], [2, /wins the cracker eating/]] as const) { await press('.sm-hb2'); await page.locator('.szc-c').nth(i).dispatchEvent('click'); await again('.sm-hb2', re, 90, i === 2 ? 420 : 200) }
+  await page.evaluate(n => { (document.querySelector('.ft') as any)._city.hr = () => n }, 22);
+  await look('hantu', '.sg-po'); await expect(page.locator('.sg-fog')).toHaveCount(1); await expect(page.locator('.sg-ty').first()).toBeAttached({ timeout: 20_000 }); await shot('hantu'); await again('.sg-hb', /every coin is back/, 60, 900);
+  await look('2027-10-29', '.bld.sw-lit'); await expect(page.locator('.sw-lit')).toHaveCount(3); await expect.poll(() => page.locator('.sw-lit .sg-po').evaluateAll(l => l.filter(e => getComputedStyle(e).display !== 'none').length)).toBe(0); await again('.sd-b', /whole block is lit/); await shot('hantu-diwali');
+  await page.evaluate(() => { (document.querySelector('.ft') as any)._city.hr = () => 12 });
+  await look('cat', '.su-cat'); await again('.su-kb', /every cat has been found/); await shot('cat');
+  await look('programmer', '.su-bug'); await again('.su-gb', /zero known bugs/, 60); await shot('programmer');
+  await look('moonfest', '.su-riv'); await shot('moonfest');
+  await look('batik', '.sb-l'); expect(await page.locator('.sb-l i').evaluateAll(l => l.filter(e => getComputedStyle(e).backgroundImage.startsWith('url(')).length)).toBe(4); await press('.sb-b'); const from: Record<string, string> = { kawung: 'Yogyakarta', 'pring sedapur': 'Magetan', 'mega mendung': 'Cirebon', jlamprang: 'Pekalongan' };
+  for (let i = 0; i < 4; i++) { const o = page.locator('.szc-c'), t = (await o.first().getAttribute('aria-label'))!.split(' comes from ')[0]; if (!i) { await o.filter({ hasNotText: from[t] }).dispatchEvent('click'); await said(/look at the pattern again/) } await page.locator('.szc-c', { hasText: from[t] }).dispatchEvent('click') } await said(/four motifs, four cities/); await shot('batik');
+  await look('natal', '.ft'); await expect(page.locator('.sb-l, .sb-s, .su-riv, .su-bug, .su-cat, .sg-fog, .sg-po, .sw-lit, .sd-k, .sm-ar, .sm-way, .sw-sky')).toHaveCount(0, { timeout: 15_000 });
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('17 august at ten in jakarta: the flag goes up on the plaza', async ({ page }) => {
+  await strong(page); await page.route(/piped|audius|itunes|lrclib|komarev|github/, r => r.abort()); await onDay(page, '2027-08-17T10:05:00+07:00'); await page.goto(URL, { waitUntil: 'load' }); await see(page, '.ft', 'end');
+  await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.sm-hb2'), null, { timeout: 60_000 }); await page.evaluate(() => (document.querySelector('.ft') as any)._city.goTo(6)); await expect(page.locator('.sm-mast')).toHaveCount(1, { timeout: 60_000 });
 });

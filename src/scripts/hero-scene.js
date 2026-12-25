@@ -23,7 +23,7 @@ const rim2=new THREE.DirectionalLight(0x2dd4bf,.9);rim2.position.set(6,2,-5);sce
 const SKY={day:[0xffffff,1.7,1.4,1],dawn:[0xffd6b0,1.25,1.5,1.1],dusk:[0xffb27a,1.2,1.8,1.25],night:[0xa9bcff,.5,2.2,1.5]},skyOf=h=>h<5||h>=20?'night':h<7?'dawn':h>=17.5?'dusk':'day';
 const hero=canvas.closest('.hero'),kt=new THREE.Color();let skyK='day',skyW=0,lampX=1,skyL=[12,0];
 let held=null;function setSky(h,w){if(held){skyL=[h,w];h=held==='night'?22:12;w=0}else skyL=[h,w];const k=skyOf(((h%24)+24)%24);skyK=k;skyW=w?1:0;const v=k+(w?' rain':'');if(hero)hero.dataset.sky=v;document.documentElement.dataset.sky=v;lastIn=performance.now();kick()}
-const HOOK={screen:null};
+const HOOK={screen:null,lamp:1};
 const GY=-.6,TEAL=0x2dd4bf,ADD=THREE.AdditiveBlending;
 const mat=(col,o={})=>new THREE.MeshStandardMaterial({color:col,roughness:.45,metalness:.2,...o});
 const glow=(col,op=1)=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,blending:ADD,depthWrite:false,toneMapped:false});
@@ -179,7 +179,7 @@ function frame(){running=false;if(!reduce&&sceneVis&&!document.hidden&&!pace.dra
  if(st(4)>0){let dirty=false;for(let i=0;i<flash.length;i++)if(flash[i]>0){flash[i]=Math.max(0,flash[i]-dt*3.2);keyC.copy(keyBase).lerp(keyHot,flash[i]);keys.setColorAt(i,keyC);dirty=true}if(dirty)keys.instanceColor.needsUpdate=true}
  if(fc%(touch?6:lite?3:2)===0)drawScreen(a,t);
  halo.material.opacity=.16*st(0);deskEdge.material.opacity=.25*live;
- const pw=st(1),rgb=st(2);fans.forEach(({ring,hub,k})=>{hub.rotation.z-=dt*(2+pw*14);hsl.setHSL(((t*.08+k*.12)%1),.9,.6);ring.material.color.copy(hsl);ring.material.opacity=rgb;ring.parent.children[2].material.opacity=rgb*.6});
+ const pw=st(1),rgb=st(2)*HOOK.lamp;fans.forEach(({ring,hub,k})=>{hub.rotation.z-=dt*(2+pw*14);hsl.setHSL(((t*.08+k*.12)%1),.9,.6);ring.material.color.copy(hsl);ring.material.opacity=rgb;ring.parent.children[2].material.opacity=rgb*.6});
  hsl.setHSL((t*.08+.3)%1,.9,.55);strip.material.color.copy(hsl);strip.material.opacity=rgb;pcLight.intensity=rgb*6;pcLight.color.copy(hsl);
  spk.forEach((r,j)=>{hsl.setHSL((t*.08+j*.5)%1,.85,.6);r.material.color.copy(hsl);r.material.opacity=rgb*(.6+.4*Math.sin(t*3+j))});
  ugT.offset.x=(ugT.offset.x+dt*.08)%1;const kbOn=st(3);ug.material.opacity=.55*kbOn;keyGlow.material.opacity=.35*kbOn;padEdge.material.opacity=.8*st(4);mLed.material.opacity=st(4);
@@ -199,7 +199,7 @@ const rt=document.documentElement,theme=()=>{halo.visible=deskEdge.visible=rt.da
 new MutationObserver(()=>{theme();if(reduce)frame();else{lastIn=performance.now();kick()}}).observe(rt,{attributes:true,attributeFilter:['data-theme']});
 // weak device or graphics level 1: one pixel per pixel, 30 frames a second at most, no shadows. Follows the level while the page is open
 const power=()=>{const s=savePower();pace.cap(s?30:0);pace.setRatio(s?1:fullPR);key.castShadow=!lite&&!s;shA=-1;size()};power();onLevel(()=>{power();if(reduce)frame();else kick()});
-// what a yearly theme may do here (season-kit.js): put a voxel object on the desk, draw over the monitor (HOOK.screen),
+// what a yearly theme may do here (season-kit.js): put a voxel object on the desk, draw over the monitor (HOOK.screen), dim the PC's lights (HOOK.lamp),
 // ask for a fresh picture under reduced motion, and know whether the mouse is over something that already does its own thing
 HOOK.add=(pts,{x,z,size,ry=.5})=>{const g=new THREE.Group(),n=pts.length,m=new THREE.InstancedMesh(new THREE.BoxGeometry(.96,.96,.96),mat('#ffffff',{roughness:.7,metalness:0}),n),o=new THREE.Object3D(),c=new THREE.Color(),ax=k=>pts.map(p=>p[k]),lo=[0,1,2].map(k=>Math.min(...ax(k))),hi=[0,1,2].map(k=>Math.max(...ax(k))),u=size/(hi[1]-lo[1]+1);
  pts.forEach((p,i)=>{o.position.set(p[0]-(lo[0]+hi[0])/2,p[1]-lo[1]+.5,p[2]-(lo[2]+hi[2])/2);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(p[3]))});m.scale.setScalar(u);g.add(m);

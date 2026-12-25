@@ -920,7 +920,7 @@ html.fx-low #grid .card.pan .shot img,html.fx-low #work .work.pan .vis img,html.
 @keyframes prIn{from{scale:.4;opacity:0}to{scale:1;opacity:1}}
 .pr-balloon .bob{animation:prBob 1.8s ease-in-out infinite alternate}.pr-kite .sway{animation:prSway 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 .pr-ogoh .sway{animation:prSway 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}.pr-fountain .bob{animation:prBob .7s ease-in-out infinite alternate}
-.pr-ball .bnc{animation:prBnc .55s cubic-bezier(.4,0,.6,1) infinite alternate}.pr-stage .lt{animation:prBlink 1s steps(1) infinite}.pr-stage .l2{animation-delay:.5s}
+.pr-plane .bob,.pr-doves .bob,.pr-chute .bob{animation:prBob 1.8s ease-in-out infinite alternate}.pr-campfire .bob{animation:prBob .4s ease-in-out infinite alternate}.pr-penguins .bnc{animation:prBnc .55s ease-in-out infinite alternate}.pr-ball .bnc{animation:prBnc .55s cubic-bezier(.4,0,.6,1) infinite alternate}.pr-stage .lt{animation:prBlink 1s steps(1) infinite}.pr-stage .l2{animation-delay:.5s}
 .pr-gift .lid{animation:prLid 3s ease-out .8s both}.pr-guitar .nt{animation:prNote 1.8s ease-out infinite}.pr-guitar .n2{animation-delay:.9s}.pr-cart .stm{animation:prNote 2.2s ease-out infinite}
 .pr-easel .pnt{animation:prPaint 2.4s ease-out .5s forwards}.pr-easel .p2{animation:prDot .4s ease-out 2.4s forwards}
 @keyframes prBob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
