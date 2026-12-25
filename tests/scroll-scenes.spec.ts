@@ -11,6 +11,12 @@ const shiftOf = (page: Page, sel: string) => page.evaluate(s => {
   return t === 'none' ? { y: 0, k: 1 } : { y: new DOMMatrix(t).m42, k: new DOMMatrix(t).a };
 }, sel);
 
+// a CI runner with few cores counts as a weak phone, which gets these scenes switched on and still; test the moving version
+test.beforeEach(({ page }) => page.addInitScript(() => {
+  Object.defineProperty(navigator, 'deviceMemory', { get: () => 8, configurable: true });
+  Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8, configurable: true });
+}));
+
 test('every section title has its sticker, and the pictures wait until they are near', async ({ page }) => {
   const urls: string[] = []; page.on('request', r => urls.push(r.url()));
   await page.goto(URL, { waitUntil: 'load' });
@@ -35,13 +41,22 @@ test('the cable comes down with the page and switches each screen on', async ({ 
 test('a section stays in place and shrinks while the next one covers it, and links still land', async ({ page }) => {
   await page.goto(URL, { waitUntil: 'load' });
   const vh = await page.evaluate(() => innerHeight);
-  await jump(page, 'more', -vh / 2); // half of Selected work is covered
-  await expect.poll(async () => (await shiftOf(page, '#work > .unit')).y).toBeGreaterThan(vh * .4);
-  expect((await shiftOf(page, '#work > .unit')).k).toBeLessThan(.99);
+  // half of Selected work is covered; jump again on every try, because the skills list above can still grow while the page loads
+  await expect.poll(async () => { await jump(page, 'more', -vh / 2); await page.waitForTimeout(150); const s = await shiftOf(page, '#work > .unit'); return s.y > vh * .4 && s.k < .98 }, { timeout: 15_000 }).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   // from here, with that section moved out of its place, a link to it goes to its real top
   await page.evaluate(() => document.querySelector<HTMLAnchorElement>('nav ul a[href="#work"]')!.click());
   await expect.poll(() => page.evaluate(() => Math.abs(document.getElementById('work')!.getBoundingClientRect().top))).toBeLessThan(90);
+});
+
+test('a weak phone gets every screen on and nothing pinned', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'phone only');
+  await page.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { get: () => 2, configurable: true }));
+  await page.goto(URL, { waitUntil: 'load' });
+  await jump(page, 'work', 200);
+  await expect(page.locator('#work .work.lit')).toHaveCount(4);
+  await jump(page, 'more', -300);
+  expect((await shiftOf(page, '#work > .unit')).y).toBe(0);
 });
 
 test('reduced motion: every screen is on and nothing is moved', async ({ page }) => {
