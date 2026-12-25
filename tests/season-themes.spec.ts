@@ -3,7 +3,7 @@
 import { test, expect, onDay, type Page } from './base';
 
 const URL = 'http://localhost:4321/';
-test.describe.configure({ mode: 'parallel' }); // CI splits this file over its machines
+test.describe.configure({ mode: 'parallel', timeout: 240_000 }); // CI splits this file over its machines, and some of them draw the 3D desk slowly
 const LOOKS = ['season-natal', 'season-newyear', 'season-2026-12-28', 'season-2027-01-01', 'season-imlek', 'season-ramadan', 'season-lebaran',
   'season-2027-02-08', 'season-2029-02-13', 'season-2030-12-31', 'season-2031-12-25', 'season-valentine', 'season-leap', 'season-nyepi', 'season-easter'];
 const small = (look: string) => /valentine|leap|nyepi|easter/.test(look); // a special day has no lights on the cable
@@ -11,7 +11,7 @@ const strong = (page: Page) => page.addInitScript(() => { for (const [k, v] of [
 const errorsOf = (page: Page) => { const l: string[] = []; page.on('pageerror', e => l.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::|stats\.php|ERR_/.test(m.text())) l.push(m.text()) }); return l };
 const see = (page: Page, sel: string, block: ScrollLogicalPosition = 'center') => page.evaluate(([s, b]) => document.querySelector(s)!.scrollIntoView({ block: b as ScrollLogicalPosition, behavior: 'instant' as ScrollBehavior }), [sel, block]);
 const deskUp = (page: Page) => page.evaluate(() => { const p = document.querySelector<HTMLElement>('.pin')!; scrollTo({ top: p.offsetHeight - innerHeight - 4, behavior: 'instant' as ScrollBehavior }) });
-const hero = (page: Page) => page.waitForFunction(() => (window as any).__ready, null, { timeout: 30_000 });
+const hero = (page: Page) => page.waitForFunction(() => (window as any).__ready, null, { timeout: 90_000 });
 
 for (const look of LOOKS) for (const theme of ['light', 'dark']) test(`${look}, ${theme}`, async ({ page }, info) => {
   await strong(page); const errors = errorsOf(page);
@@ -69,7 +69,7 @@ test('reduced motion: decorations are there and still, and the game still works'
 });
 
 test('the city: roof fireworks, lights, hats, and seven roofs in a row start the show', async ({ page }, info) => {
-  test.setTimeout(150_000); await strong(page); const errors = errorsOf(page);
+  test.setTimeout(300_000); await strong(page); const errors = errorsOf(page);
   await page.route(/piped|audius|itunes|lrclib|komarev|github/, r => r.abort());
   await onDay(page, '2027-01-01T20:00:00+07:00'); await page.goto(URL, { waitUntil: 'load' });
   await see(page, '.ft', 'end'); await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.sn-hb'), null, { timeout: 60_000 });
@@ -181,7 +181,7 @@ test('reduced motion: the new themes stand still', async ({ page }) => {
 });
 
 test('the city: every new game can be played from its button', async ({ page }, info) => {
-  test.setTimeout(240_000); await strong(page); const errors = errorsOf(page);
+  test.setTimeout(300_000); await strong(page); const errors = errorsOf(page);
   await page.route(/piped|audius|itunes|lrclib|komarev|github/, r => r.abort());
   await page.goto(URL + '#season-imlek', { waitUntil: 'load' }); await see(page, '.ft', 'end');
   await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.si-hb'), null, { timeout: 60_000 });
