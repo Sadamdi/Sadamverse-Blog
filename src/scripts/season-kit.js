@@ -85,13 +85,14 @@ export function shelf(cls, title, html) {
   const e = make('section', 'szk-p ' + cls, `<h3>${title}</h3>${html}`); e.setAttribute('aria-label', title); t.after(e); return e;
 }
 // seven places where something can hide, one in every part of the page, each next to a line that has room beside it.
+// None sits at the very end of a section, where the next one slides over it at once.
 // lane 1 stands a little further on, so two themes can hide something in the same place
 export const HIDE = ['stats', 'skills', 'work', 'projects', 'resume', 'contact', 'playground'];
 export function hide(i, cls, svg, label, onFind, lane = 0) {
   const q = s => document.querySelector(s), w = make('span', 'szk-w'), b = make('button', 'szk-f ' + cls, svg);
-  const at = [() => q('#stats .tbar'), () => q('#skills .wrap'), () => q('#work .work:nth-of-type(2) .tag'), () => q('#more .kicker'), () => document.querySelectorAll('#resume .ti .yr')[5], () => q('#contact .links'), () => q('#playground .keys')][i]();
+  const at = [() => q('#stats .tbar'), () => q('#skills .sk-sp'), () => q('#work .work:nth-of-type(2) .tag'), () => q('#more .kicker'), () => document.querySelectorAll('#resume .ti .yr')[5], () => q('#contact .links'), () => q('#playground .keys')][i]();
   if (!at) return () => {};
-  let x = 8; if (i === 1) { w.classList.add('szk-lo'); x = 60 } if (i === 3) { const r = document.createRange(); r.selectNodeContents(at); x = r.getBoundingClientRect().width + 14; w.classList.add('szk-up') }
+  let x = 8; if (i === 3) { const r = document.createRange(); r.selectNodeContents(at); x = r.getBoundingClientRect().width + 14; w.classList.add('szk-up') }
   b.type = 'button'; b.style.left = x + lane * 46 + 'px'; b.title = label; b.setAttribute('aria-label', label); w.append(b); i === 2 || i === 3 ? at.after(w) : at.append(w);
   b.onclick = () => { say(sfx.open); b.disabled = true; b.classList.add('on'); onFind(b); setTimeout(() => w.remove(), 4300) };
   return () => w.remove();
@@ -103,9 +104,9 @@ const CSS = `
 .szk-h{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}.szk-h svg{position:absolute;left:-17px;top:-3px;width:34px;height:44px;overflow:visible}
 .szk-n{align-self:center;padding:6px 10px;border-radius:8px;background:#0b0d0d;color:#e7ecea;font:600 12px/1.4 var(--mono)}
 .szk-b{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--tx);display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation;transition:border-color .2s}.szk-b svg{width:28px;height:28px}.szk-b:hover{border-color:var(--ac)}
-.szk-w{position:relative;display:inline-block;width:0;height:0;vertical-align:middle;z-index:3}.szk-w.szk-lo,.szk-w.szk-up{display:block}.szk-f{position:absolute;top:-22px;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;transition:transform .25s}.szk-f svg{width:28px;height:32px}.szk-lo .szk-f{top:22px}.szk-up .szk-f{top:-34px}
+.szk-w{position:relative;display:inline-block;width:0;height:0;vertical-align:middle;z-index:3}.szk-w.szk-up{display:block}.szk-f{position:absolute;top:-22px;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;transition:transform .25s}.szk-f svg{width:28px;height:32px}.szk-up .szk-f{top:-34px}
 .szk-f:hover{transform:rotate(-8deg) scale(1.12)}.szk-f.on{transform:scale(.8);opacity:.5;cursor:default}.szk-f:focus-visible,.szk-b:focus-visible,.szk-p button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.szk-w .szk-n{position:absolute;left:56px;top:-16px;width:max-content;max-width:210px;z-index:4}.szk-lo .szk-n{left:112px;top:28px}.szk-up .szk-n{left:220px;top:-28px}.links .szk-w{margin-left:-14px}
+.szk-w .szk-n{position:absolute;left:56px;top:-16px;width:max-content;max-width:210px;z-index:4}.szk-up .szk-n{left:220px;top:-28px}.links .szk-w{margin-left:-14px}
 .szk-p{margin:-12px 0 34px;padding:14px 16px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--tx);font:13px/1.5 var(--mono)}.szk-p h3{margin:0 0 4px;font:700 14px/1.4 var(--mono);letter-spacing:0}.szk-p p{margin:0 0 10px;color:var(--mu)}
 @media (max-width:1290px){.tsec .szk-s{right:-8px}}
 @media (max-width:860px){.szk-s{width:46px;top:44px;right:-4px}.tsec .szk-s{width:34px;top:22px;right:-6px}.szk-h svg{left:-10px;top:0;width:20px;height:26px;transform-origin:50% 0;transform:rotate(-55deg)}}

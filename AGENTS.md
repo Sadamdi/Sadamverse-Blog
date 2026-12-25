@@ -45,7 +45,7 @@ Project data is in `public/assets/projects.js` (`window.PROJECTS`) and `public/a
 
 1. `npm ci` once, then `npm run dev` and edit `src/` (or run the generators in `tools/`).
 2. `npm run check:css`, then `npm run build`.
-3. Check desktop and mobile: `npx playwright test` builds nothing itself, so build first. CI runs the same check on every push and pull request and keeps screenshots of the old and new page.
+3. Check desktop and mobile: `npx playwright test` builds nothing itself, so build first. CI runs the same check on every push and pull request, split over three machines (`--shard`), and keeps screenshots of the old and new page.
    The site changes with the calendar, so tests import `test` from `tests/base.ts`, which sets the date to 15 June 2027. Use its `onDay()` for another day.
 4. Commit, then deploy as in `docs/deploy.md`.
 

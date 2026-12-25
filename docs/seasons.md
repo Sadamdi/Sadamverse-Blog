@@ -78,7 +78,7 @@ Coins go through `coins(n, ctx)` (the `gift` event of `city-game.js`). A game's 
 
 A pack exports `{ slots: { cable(ctx) {…}, … } }`; leave out the places the theme doesn't dress. A slot function draws its part and returns a function that removes it. `ctx` has `el` (the place), `mine` (which numbers of a shared place are this theme's), `first`, `random` (the same numbers all day), `season`, `plan`, `reduce`, `city` and `finish()`, which the game calls when it is done.
 
-- To hide something, use `hide(i, …)`: seven places that are checked for finger size and for nothing lying over them. A game that needs room gets a panel from `shelf(…)`, under the terminal in Stats.
+- To hide something, use `hide(i, …)`: seven places that are checked for finger size and for nothing lying over them. Keep a new one away from the last lines of a section: the section stays pinned while the next one slides over it, so what sits there is covered almost at once. A game that needs room gets a panel from `shelf(…)`, under the terminal in Stats.
 - Draw with the voxel shapes or SVG in code. No new image files.
 - Theme colours are for decorations only; text, buttons and the teal accent stay.
 - At most two moving decorations on one screen. Nothing moves with reduced motion, on a weak phone or at graphics level 1, and everything stops off screen.

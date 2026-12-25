@@ -1,8 +1,9 @@
 // Every theme that has a pack, and every pair with its own game: both sizes, light and dark, no errors, no sideways
-// scroll, still under reduced motion. The pictures are in the playwright-report artifact.
+// scroll, still under reduced motion. The pictures are in the playwright-report artifacts.
 import { test, expect, onDay, type Page } from './base';
 
 const URL = 'http://localhost:4321/';
+test.describe.configure({ mode: 'parallel' }); // CI splits this file over its machines
 const LOOKS = ['season-natal', 'season-newyear', 'season-2026-12-28', 'season-2027-01-01', 'season-imlek', 'season-ramadan', 'season-lebaran',
   'season-2027-02-08', 'season-2029-02-13', 'season-2030-12-31', 'season-2031-12-25', 'season-valentine', 'season-leap', 'season-nyepi', 'season-easter'];
 const small = (look: string) => /valentine|leap|nyepi|easter/.test(look); // a special day has no lights on the cable
@@ -87,11 +88,20 @@ test('the city: roof fireworks, lights, hats, and seven roofs in a row start the
 const stampsOf = (page: Page) => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('sv-stamps') || '{"got":{}}').got).sort());
 const coinsOf = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('city-save') || '{}').coins || 0);
 const openOn = async (page: Page, when: string, hash = '') => { await strong(page); await onDay(page, when); await page.goto(URL + hash, { waitUntil: 'load' }); await hero(page) };
-// something hidden in the page: big enough for a finger, inside the window, and nothing lies over it
-const reach = async (page: Page, sel: string) => {
-  const b = page.locator(sel).first(); await b.waitFor({ state: 'attached' }); await b.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior })); await page.waitForTimeout(700);
-  const r = await b.evaluate(e => { const q = e.getBoundingClientRect(), t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { w: (e as HTMLElement).offsetWidth, h: (e as HTMLElement).offsetHeight, in: q.left >= 0 && q.right <= innerWidth, top: !!t && (t === e || e.contains(t)) } });
-  expect(r, sel).toEqual({ w: 44, h: 44, in: true, top: true }); return b;
+// something hidden in the page: big enough for a finger, inside the window, and free over at least 240 px of scrolling.
+// A section that leaves stays pinned while the next one slides over it, so one fixed scroll position would not tell
+const reach = async (page: Page, sel: string, size: [number, number] | null = [44, 44]) => {
+  const b = page.locator(sel).first(); await b.waitFor({ state: 'attached' }); await b.evaluate(e => e.scrollIntoView({ block: 'end', behavior: 'instant' as ScrollBehavior })); await page.waitForTimeout(700);
+  const r = await b.evaluate(async e => {
+    const to = async (top: number) => { scrollTo({ top, behavior: 'instant' as ScrollBehavior }); for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame) };
+    e.scrollIntoView({ block: 'end', behavior: 'instant' as ScrollBehavior }); const y0 = scrollY; let run: number[] = [], best: number[] = [];
+    for (let y = y0; y < y0 + innerHeight; y += 60) {
+      await to(y); const q = e.getBoundingClientRect(), t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+      if (t && (t === e || e.contains(t)) && q.left >= 0 && q.right <= innerWidth && q.top >= 0 && q.bottom <= innerHeight) { run.push(y); if (run.length > best.length) best = run } else run = [];
+    }
+    if (best.length) await to(best[best.length >> 1]); return { w: (e as HTMLElement).offsetWidth, h: (e as HTMLElement).offsetHeight, free: best.length };
+  });
+  if (size) expect([r.w, r.h], sel).toEqual(size); expect(r.free, sel + ' stays free while the page scrolls').toBeGreaterThanOrEqual(5); return b;
 };
 
 test('lunar new year game: a red envelope in all seven parts, coins for the city, and the stamp', async ({ page }) => {
@@ -142,8 +152,7 @@ test('the pairs: parcels to match, houses to light, and lanterns instead of fire
 });
 
 test('valentine: a paper heart in four folds', async ({ page }) => {
-  await openOn(page, '2030-02-14T10:00:00+07:00'); await see(page, '#contact .contact');
-  const f = page.locator('.sq-vb'); for (let i = 0; i < 4; i++) await f.click(); expect(await stampsOf(page)).toEqual(['valentine-2030']);
+  await openOn(page, '2030-02-14T10:00:00+07:00'); const f = await reach(page, '.sq-vb', null); for (let i = 0; i < 4; i++) await f.click(); expect(await stampsOf(page)).toEqual(['valentine-2030']);
 });
 test('leap day: the frog moves on when it is caught, four times', async ({ page }) => {
   await openOn(page, '2028-02-29T10:00:00+07:00');
