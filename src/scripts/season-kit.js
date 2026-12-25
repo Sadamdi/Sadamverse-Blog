@@ -24,6 +24,7 @@ export function iso(pts, { edge = true } = {}) {
 export const sticker = pts => c => { const e = document.createElement('div'); e.className = 'szk-s'; e.innerHTML = iso(pts); c.el.append(e); return () => e.remove() };
 
 // things hung on the cable in Selected work, one at each of this theme's places out of 16. draw(i) gives the SVG.
+// On a phone the cable runs straight down, so they stick out to its right.
 // They sit inside the uncovered part of the cable, so each one comes into view as the plug passes it
 export const hang = (draw, cls = '') => c => {
   let els = [];
@@ -56,9 +57,9 @@ export const stampText = l => l.length ? 'stamp: ' + l.map(s => s.text).join(', 
 const CSS = `
 .szk-s{position:absolute;right:-6px;top:58px;width:64px;z-index:2;transform:rotate(-7deg)}.szk-s svg{display:block;width:100%;height:auto}
 .tsec .szk-s{top:44px;width:46px;right:-40px}.contact .szk-s{top:auto;bottom:0;width:54px}
-.szk-h{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}.szk-h svg{position:absolute;left:-14px;top:-3px;width:28px;height:36px;overflow:visible}
+.szk-h{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}.szk-h svg{position:absolute;left:-17px;top:-3px;width:34px;height:44px;overflow:visible}
 .szk-n{align-self:center;padding:6px 10px;border-radius:8px;background:#0b0d0d;color:#e7ecea;font:600 12px/1.4 var(--mono)}
 @media (max-width:1290px){.tsec .szk-s{right:-8px}}
-@media (max-width:860px){.szk-s{width:46px;top:44px;right:-4px}.tsec .szk-s{width:34px;top:22px;right:-6px}.szk-h svg{left:-9px;width:18px;height:24px}}
+@media (max-width:860px){.szk-s{width:46px;top:44px;right:-4px}.tsec .szk-s{width:34px;top:22px;right:-6px}.szk-h svg{left:-10px;top:0;width:20px;height:26px;transform-origin:50% 0;transform:rotate(-55deg)}}
 @media print{.szk-s,.szk-h{display:none}}`;
 if (typeof document !== 'undefined' && !document.getElementById('szk-css')) { const s = document.createElement('style'); s.id = 'szk-css'; s.textContent = CSS; document.head.append(s) }

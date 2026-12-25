@@ -260,7 +260,7 @@ export function refresh(gentle) {
 }
 
 const CSS = `.term .sz-l{color:#8a9894}
-#szP{position:fixed;z-index:70;left:50%;translate:-50% 0;top:max(64px,calc(env(safe-area-inset-top) + 64px));display:flex;align-items:center;gap:4px;max-width:calc(100vw - 24px);padding:4px;border:1px solid #26302e;border-radius:12px;background:#0b0d0d;color:#d6dcda;font:600 12px/1.4 var(--mono)}
+#szP{position:fixed;z-index:70;left:0;right:0;width:max-content;margin:auto;top:max(64px,calc(env(safe-area-inset-top) + 64px));display:flex;align-items:center;gap:4px;max-width:calc(100vw - 24px);padding:4px;border:1px solid #26302e;border-radius:12px;background:#0b0d0d;color:#d6dcda;font:600 12px/1.4 var(--mono)}
 #szP span{padding:0 6px;min-width:0}#szP button{flex:none;width:40px;height:40px;border:0;border-radius:8px;background:#18201f;color:inherit;font:inherit;font-size:16px;cursor:pointer}#szP button[hidden]{display:none}#szP button:focus-visible{outline:2px solid #2dd4bf}`;
 export default function start(o = {}) {
   opt = o; if (document.getElementById('sz-css')) return;
