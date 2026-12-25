@@ -85,12 +85,12 @@ export function shelf(cls, title, html) {
   const e = make('section', 'szk-p ' + cls, `<h3>${title}</h3>${html}`); e.setAttribute('aria-label', title); t.after(e); return e;
 }
 // seven places where something can hide, one in every part of the page, each next to a line that has room beside it.
-// None sits at the very end of a section, where the next one slides over it at once.
+// The one in the timeline sits on an entry that phones never fold away. None sits at the very end of a section, where the next one slides over it at once.
 // lane 1 stands a little further on, so two themes can hide something in the same place
 export const HIDE = ['stats', 'skills', 'work', 'projects', 'resume', 'contact', 'playground'];
 export function hide(i, cls, svg, label, onFind, lane = 0) {
   const q = s => document.querySelector(s), w = make('span', 'szk-w'), b = make('button', 'szk-f ' + cls, svg);
-  const at = [() => q('#stats .tbar'), () => q('#skills .sk-sp'), () => q('#work .work:nth-of-type(2) .tag'), () => q('#more .kicker'), () => document.querySelectorAll('#resume .ti .yr')[5], () => q('#contact .links'), () => q('#playground .keys')][i]();
+  const at = [() => q('#stats .tbar'), () => q('#skills .sk-sp'), () => q('#work .work:nth-of-type(2) .tag'), () => q('#more .kicker'), () => document.querySelectorAll('#resume .ti .yr')[4], () => q('#contact .links'), () => q('#playground .keys')][i]();
   if (!at) return () => {};
   let x = 8; if (i === 3) { const r = document.createRange(); r.selectNodeContents(at); x = r.getBoundingClientRect().width + 14; w.classList.add('szk-up') }
   b.type = 'button'; b.style.left = x + lane * 46 + 'px'; b.title = label; b.setAttribute('aria-label', label); w.append(b); i === 2 || i === 3 ? at.after(w) : at.append(w);
