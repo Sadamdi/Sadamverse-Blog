@@ -119,7 +119,8 @@ function people(c) {
 function sky(c) { c.el.classList.add('sn-iss'); return () => c.el.classList.remove('sn-iss') }
 // slow confetti over the Moon base, for as long as that world is open
 function moon(c) {
-  return keep(() => { const v = c.el.querySelector('.wl-scn[data-w=moon] .wl-v'); if (!v || v.querySelector('.sn-m')) return; const e = document.createElement('div'); e.className = 'sn-m'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = Array.from({ length: still(c) ? 14 : 22 }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;--t:${i % 7};background:${C[i % 4]};top:${still(c) ? (i * 53) % 80 + 4 + '%' : '-4%'}"></i>`).join(''); v.append(e) }, 1200);
+  const off = keep(() => { const v = c.el.querySelector('.wl-scn[data-w=moon] .wl-v'); if (!v || v.querySelector('.sn-m')) return; const e = document.createElement('div'); e.className = 'sn-m'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = Array.from({ length: still(c) ? 14 : 22 }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;--t:${i % 7};background:${C[i % 4]};top:${still(c) ? (i * 53) % 80 + 4 + '%' : '-4%'}"></i>`).join(''); v.append(e) }, 1200);
+  return () => { off(); c.el.querySelectorAll('.sn-m').forEach(e => e.remove()) };
 }
 // the city's game: every roof has a firework; light seven in a row and the whole city joins in, the launch pad too
 function toyCity(c) {

@@ -25,7 +25,7 @@ const carousel = c => { const p = c.el.querySelector('.p3d'); if (!p) return; co
 const WALL = shape((add, box) => { for (let x = 0; x < 15; x++) { box(x, 5, 0, 1, 5, 1, RED); box(x, 0, 0, 1, 5, 1, WHITE) } });
 function playground(c) {
   const room = document.getElementById('c'), v = c.el.querySelector('.pgv');
-  if (room && room._room) return room._room.add(WALL, { x: -1.9, y: 2.2, z: -4.95, size: .62 });
+  if (room && room._room) return room._room.add(WALL, { x: .12, y: 2.2, z: -4.95, size: .62 });
   if (!v) return; const e = el('i', 'sm-pg', flag(48, 34)); v.append(e); return () => e.remove();
 }
 
