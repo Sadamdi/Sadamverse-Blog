@@ -25,7 +25,7 @@ src/
   scripts/events/perf.js  graphics levels and the weak-device check, shared by the city, the hero and the voxel layer
 public/                   copied to dist/ as is, under the same names
   js/player.js            music player (classic script, uses window.TRACKS)
-  js/mp-window.js         player window: drag, resize, minimise
+  js/mp-window.js         player: a window to drag and resize, a sheet with three heights on phones
   js/transition.js        curtain to and from the playground
   (playground.html is built from src/pages/playground.astro)
   stats.php               live numbers for the stats terminal (GitHub views, repos, commits; cached 1 h)
