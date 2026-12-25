@@ -135,6 +135,23 @@ export function stampsFor(id, s) {
   return { own, pair: pair && `${pair.join('+')}-${pair.map(start).sort()[1].slice(0, 4)}` };
 }
 
+// ---------- editions: every big theme has five or six looks (season-looks.js). A device draws a number once, and the year does the
+// rest: another look every year, none of them twice before all have been, and two devices usually differ. A season keeps its look
+// over New Year. The visitor may pick another one, for that season only (year 0 keeps a pick for good, which the tests use)
+export const EDITIONS = { lebaran: 6, natal: 6, newyear: 6, imlek: 6, ramadan: 6, adha: 5, merdeka: 6, liburan: 6, hantu: 6 };
+const EKEY = 'sv-ed';
+export const startYear = (id, date) => { const w = windowOf(id, dayNo(date)); return +(w ? iso(w[0]) : date).slice(0, 4) };
+export const editionFor = (id, date, n) => 1 + (n + startYear(id, date)) % EDITIONS[id];
+const own = () => { const e = read(EKEY, {}); if (!Number.isInteger(e.n)) { e.n = Math.floor(Math.random() * 60); write(EKEY, e); if (read(EKEY, {}).n !== e.n) e.n = 0 } return e };
+function editionsOf(s, v) {
+  const e = own(), asked = +(v.match(/^[a-z]+-(\d)$/) || [])[1];
+  return Object.fromEntries([s.main, s.second, ...s.guests].filter(Boolean).map(id => { const p = (e.pick || {})[id]; return [id, asked || (p && (!p[0] || p[0] === startYear(id, s.date)) ? p[1] : editionFor(id, s.date, e.n))] }));
+}
+export function pickLook(id, n) {
+  if (/^[a-z]/.test(cur.preview)) return go(`#season-${id}-${n}`);
+  const e = own(); e.pick = { ...e.pick, [id]: [startYear(id, cur.season.date), n] }; write(EKEY, e); refresh();
+}
+
 // ==================== the page ====================
 // the packs, each its own chunk, downloaded only while its theme is on. A big theme is seasons/<id>.js, the special days
 // of one quarter share seasons/special-q<n>.js, and pairs share seasons/pairs-<n>.js. Each resolves to { slots: { cable(ctx) {}, … } };
@@ -159,7 +176,7 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d }
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
 const subs = new Set();
 export const onSeason = f => { subs.add(f); return () => subs.delete(f) };
-let cur = { season: NONE, plan: plan(NONE), preview: '' }, opt = {}, city = null, timer = 0, running = false;
+let cur = { season: NONE, plan: plan(NONE), preview: '', ed: {} }, opt = {}, city = null, timer = 0, running = false, extra = false;
 export const current = () => cur;
 
 // the visitor's choice: auto, off, or one theme
@@ -172,6 +189,7 @@ export function previewOf(hash) {
   const v = (hash.match(/^#season-([\w-]+)$/) || [])[1];
   if (!v) return '';
   if (/^\d{4}-\d\d-\d\d$/.test(v)) return Number.isFinite(dayNo(v)) && iso(dayNo(v)) === v ? v : '';
+  const [, id, n] = v.match(/^([a-z]+)-([1-9])$/) || []; if (id) return EDITIONS[id] >= n ? v : ''; // #season-natal-3: its third edition
   return known(v) ? v : '';
 }
 
@@ -185,10 +203,13 @@ export function finish(id) {
   const b = Object.assign({ got: {}, half: {} }, read(SKEY, {})), add = [];
   const give = k => { if (!b.got[k]) { b.got[k] = Date.now(); add.push(k) } };
   give(f.own);
+  const n = cur.ed[id], a = (b.alb ||= {})[id] ||= []; if (n && !a.includes(n)) a.push(n); // the album: the looks whose game was finished
   if (f.pair) { const h = b.half[f.pair] || (b.half[f.pair] = []); if (!h.includes(id)) h.push(id); if (h.length > 1) { give(f.pair); delete b.half[f.pair] } }
   write(SKEY, b); if (add.length) subs.forEach(fn => fn(cur));
   return stamps().filter(s => add.includes(s.id));
 }
+
+export const album = id => (read(SKEY, {}).alb || {})[id] || [];
 
 // ---- places on the page. A pack fills its place when the visitor gets near it; after a change of day the old decoration
 // stays until its place is off screen, so nothing jumps (New Year's midnight is the exception)
@@ -199,7 +220,7 @@ function unit(key, slot, el, ids, i, own) {
   let u = units.get(key);
   if (!el) return;
   if (!u) { if (!ids.length && !own) return; units.set(key, u = { key, slot, el, i, near: [...units.values()].some(x => x.el === el && x.near), /* an element that is watched already isn't reported again */ have: '', offs: [], run: 0 }); io.observe(el) }
-  u.ids = ids; u.own = own; u.want = ids.length || own ? [cur.plan.level, ids, own || '', cur.season.date].join('|') : '';
+  u.ids = ids; u.own = own; u.want = ids.length || own ? [cur.plan.level, ids, own || '', cur.season.date, ids.map(k => cur.ed[k])].join('|') : '';
   settle(u);
 }
 const clear = u => { u.run++; u.offs.splice(0).forEach(f => { try { f() } catch {} }); u.have = '' };
@@ -207,13 +228,13 @@ async function settle(u, force) {
   if (u.want === u.have) return;
   if (u.have && (force || !u.near)) clear(u);
   if (u.have || !u.want || !u.near) return;
-  u.have = u.want; const run = ++u.run, { season, plan: p, preview } = cur;
+  u.have = u.want; const run = ++u.run, { season, plan: p, preview, ed } = cur;
   if (u.own) u.offs.push(lines(u.own));
   for (const id of new Set(u.ids.filter(k => k && PACKS[k]))) {
-    let pack; try { pack = await PACKS[id]() } catch { continue }
+    let pack, look = null; try { [pack, look] = await Promise.all([PACKS[id](), ed[id] > 1 ? import('./season-looks.js').then(m => m.lookOf(id, ed[id], +season.date.slice(0, 4))) : null]) } catch { continue }
     if (run !== u.run) return;
     const f = pack.slots && pack.slots[u.slot]; if (!f) continue;
-    const off = f({ el: u.el, id, i: u.i, season, plan: p, preview, city, reduce: !!opt.reduce, first: u.ids[0] === id, mine: u.ids.map((k, j) => k === id ? j : -1).filter(j => j >= 0), random: seeded(season.date + u.key + id), finish: () => finish(id) });
+    const off = f({ el: u.el, id, i: u.i, season, plan: p, preview, edition: ed[id] || 1, look, city, reduce: !!opt.reduce, first: u.ids[0] === id, mine: u.ids.map((k, j) => k === id ? j : -1).filter(j => j >= 0), random: seeded(season.date + u.key + id), finish: () => finish(id) });
     if (typeof off === 'function') u.offs.push(off);
   }
 }
@@ -255,21 +276,24 @@ const go = h => { history.replaceState(history.state, '', location.pathname + lo
 function today() {
   const v = previewOf(location.hash), day = /^\d/.test(v), c = choice();
   pretend(day ? v : null);
-  return [v ? (day ? seasonOf(v) : only(v)) : c === 'off' ? NONE : c === 'auto' ? seasonOf() : only(c), v];
+  return [v ? (day ? seasonOf(v) : only(v.replace(/-\d$/, ''))) : c === 'off' ? NONE : c === 'auto' ? seasonOf() : only(c), v];
 }
 // the boot intro plays before anything else is ready, so main.js asks which theme colours it
 export const introTheme = () => plan(today()[0]).intro[0];
 // on screen, a midnight change waits until each place is out of view; anything the visitor picked shows at once
 export function refresh(gentle) {
-  const was = cur.season, [s, v] = today();
+  const was = cur, [s, v] = today(), ed = editionsOf(s, v);
   clearTimeout(timer); timer = setTimeout(() => refresh(true), Math.min(864e5 - (Date.now() + 7 * 36e5) % 864e5 + 50, 36e5)); // midnight, and at least once an hour: a sleeping laptop loses timers
-  if (running && JSON.stringify([s, v]) === JSON.stringify([was, cur.preview])) return;
-  running = true; cur = { season: s, plan: plan(s), preview: v };
+  if (running && JSON.stringify([s, v, ed]) === JSON.stringify([was.season, was.preview, was.ed])) return;
+  running = true; cur = { season: s, plan: plan(s), preview: v, ed };
   const d = document.documentElement.dataset, set = (k, x) => { if (x) d[k] = x; else delete d[k] };
   set('season', s.main); set('season-2', s.second); set('quiet', s.quiet);
   try { sessionStorage.setItem('sv-quiet', s.quiet || '') } catch {} // the music player reads it: on Nyepi nothing starts by itself
   label(); fill(!gentle || (s.date.endsWith('-01-01') && s.main === 'newyear'));
   subs.forEach(f => f(cur));
+  // the menu in the bar and what drifts through the page come last, and only while there is something to show
+  const more = () => import('./season-menu.js').then(m => { extra = true; m.default(cur, opt) }).catch(() => {});
+  if (opt.page !== 'playground' && (extra || s.main || s.special.length)) extra || !window.requestIdleCallback ? more() : requestIdleCallback(more, { timeout: 2500 }); // once it is there it answers at once, also on a busy page
 }
 
 const CSS = `.term .sz-l{color:#8a9894}

@@ -2,8 +2,8 @@
 // On the page a torch button turns the lights off, and five ghosts hide in the dark (Esc turns them on again). In the city
 // a tuyul runs off with some coins; it always gives them back. On Diwali the ghosts stay out of Contact and the lit block.
 import { say, sfx } from '../sfx.js';
-import { shape, flat, sticker, hang, onDesk, withHero, still, sign, stampText, rowBtn, hide, HIDE } from '../season-kit.js';
-import { keep, garland, wear, timers, hudBtn, onTap, peak, roofs, url } from '../season-city.js';
+import { roomThing, shape, flat, sticker, hang, onDesk, withHero, still, sign, stampText, rowBtn, hide, HIDE } from '../season-kit.js';
+import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, roofs, url } from '../season-city.js';
 
 const PUMP = '#f97316', DARK = '#1f2937', SHEET = '#f8fafc';
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; e.setAttribute('aria-hidden', 'true'); return e };
@@ -40,7 +40,7 @@ const SHADOW = flat(['..kkk..', '.kkkkk.', '.kkkkk.', '..kkk..', '.kkkkk.', 'kkk
 function playground(c) {
   const room = document.getElementById('c'), v = c.el.querySelector('.pgv');
   if (room && room._room) {
-    const a = room._room.add(PUMPKIN, { x: -3.45, y: .82, z: -3.86, size: .3, glow: '#fb923c' }), b = room._room.add(SHADOW, { x: 1.2, y: 1.25, z: -4.94, size: 1 }), g = b.g; let t = 0; g.visible = false;
+    const a = room._room.add(roomThing(c, PUMPKIN), { x: -3.45, y: .82, z: -3.86, size: .3, glow: '#fb923c' }), b = room._room.add(SHADOW, { x: 1.2, y: 1.25, z: -4.94, size: 1 }), g = b.g; let t = 0; g.visible = false;
     if (!still(c)) t = setInterval(() => { if (document.hidden) return; const k = performance.now() / 1000 % 24; g.visible = k < 5; if (g.visible) g.position.x = 1.25 + k / 5 * 1.5 }, 50); return () => { clearInterval(t); a(); b() };
   }
   const w = v && v.querySelector('.room .win'); if (!w) return; const e = el('i', 'sg-sh'); w.append(e); return () => e.remove();
@@ -132,4 +132,4 @@ const CSS = `.sg-l{animation:sgLow 5s ease-in-out infinite;animation-delay:calc(
 @media (prefers-reduced-motion:reduce){.sg-l,.sg-gh svg,.sg-fog i,.sg-poc,.sg-ty .lg,.sg-sh{animation:none}.sg-sh{left:20px}}`;
 if (!document.getElementById('sg-css')) { const s = document.createElement('style'); s.id = 'sg-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable, stickers: c => diwali(c) && c.el.closest('#contact') ? undefined : sticker(POCONG)(c), desk: onDesk(PUMPKIN), monitor, terminal, playground, street, sky, people, moon, toyPage, toyCity } };
+export default { slots: { cable, stickers: c => diwali(c) && c.el.closest('#contact') ? undefined : sticker(POCONG)(c), desk: onDesk(PUMPKIN), monitor, terminal, playground, street: inStreet(street), sky, people, moon, toyPage, toyCity } };

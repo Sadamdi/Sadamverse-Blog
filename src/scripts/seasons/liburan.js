@@ -2,8 +2,8 @@
 // beside the timeline. On the page a kite flies on the wind of the visitor's own scrolling; in the city it fights another
 // kite, and the children run after the one that comes loose.
 import { say, sfx } from '../sfx.js';
-import { shape, flat, sticker, hang, onDesk, withHero, still, stampText, shelf } from '../season-kit.js';
-import { keep, garland, wear, timers, hudBtn, onTap, peak, moment, url } from '../season-city.js';
+import { roomThing, shape, flat, sticker, hang, onDesk, withHero, still, stampText, shelf } from '../season-kit.js';
+import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, moment, url } from '../season-city.js';
 
 const C = ['#f43f5e', '#facc15', '#0ea5e9', '#22c55e'];
 const KITE = flat(['....r....', '...rry...', '..rrryy..', '.rrrryyy.', 'bbbbkgggg', '.bbbbggg.', '..bbbgg..', '...bbg...', '....b....', '.....k...', '....r....', '...k.....', '....y....'], { r: C[0], y: C[1], b: C[2], g: C[3], k: '#1f2937' }, 2);
@@ -38,7 +38,7 @@ const mark = (sel, cls) => c => { const e = c.el.matches(sel) ? c.el : c.el.quer
 const player = c => { const m = c.el.querySelector('#mpPc') && c.el; if (!m) return; const e = document.createElement('i'); e.className = 'sh-sun'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = '<svg viewBox="0 0 28 12"><path d="M0 2h28v3h-2l-2 6h-7l-2-6h-2l-2 6H4L2 5H0z" fill="#111827"/><path d="M5 5h4v2H5zM18 5h4v2h-4z" fill="#38bdf8"/></svg>'; m.append(e); return () => e.remove() };
 function playground(c) {
   const room = document.getElementById('c'), v = c.el.querySelector('.pgv');
-  if (room && room._room) return room._room.add(BALL, { x: 5.2, y: 0, z: .3, size: .7 });
+  if (room && room._room) return room._room.add(roomThing(c, BALL), { x: 5.2, y: 0, z: .3, size: .7 });
   if (!v) return; const e = document.createElement('i'); e.className = 'sh-pg'; e.innerHTML = kite(0); v.append(e); return () => e.remove();
 }
 
@@ -128,4 +128,4 @@ const CSS = `.sh-k{animation:shSway 4s ease-in-out infinite alternate;animation-
 @media (prefers-reduced-motion:reduce){.sh-k,.sh-sky i,.sh-duel.cut .ri{animation:none}.sh-duel i{transition:none}}`;
 if (!document.getElementById('sh-css')) { const s = document.createElement('style'); s.id = 'sh-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable, stickers: sticker(KITE), desk: onDesk(BALL), monitor, timeline: mark('.tl', 'sh-foot'), player, playground, street, people, pad, moon, toyPage, toyCity } };
+export default { slots: { cable, stickers: sticker(KITE), desk: onDesk(BALL), monitor, timeline: mark('.tl', 'sh-foot'), player, playground, street: inStreet(street), people, pad, moon, toyPage, toyCity } };

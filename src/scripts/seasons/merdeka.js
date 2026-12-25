@@ -3,7 +3,7 @@
 import { cal } from '../events/calendar.js';
 import { say, sfx } from '../sfx.js';
 import { shape, sticker, hang, onDesk, withHero, still, stampText } from '../season-kit.js';
-import { keep, garland, wear, timers, hudBtn, onTap, peak, moment, choose, url } from '../season-city.js';
+import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, moment, choose, url } from '../season-city.js';
 
 const RED = '#dc2626', WHITE = '#f8fafc', POLE = '#cbd5e1';
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; e.setAttribute('aria-hidden', 'true'); return e };
@@ -111,4 +111,4 @@ const CSS = `.sm-p{animation:smSway 3.6s ease-in-out infinite alternate;animatio
 @media (prefers-reduced-motion:reduce){.sm-p,.sm-ar .ck,.sm-mast .fg{animation:none}.sm-race .trk b,.sm-ar *{transition:none}}`;
 if (!document.getElementById('sm-css')) { const s = document.createElement('style'); s.id = 'sm-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable: hang(pennant), stickers: sticker(FLAG), desk, monitor, carousel, playground, street, people, pad, moon: planted('moon'), mars: planted('mars'), toyPage, toyCity } };
+export default { slots: { cable: hang(pennant), stickers: sticker(FLAG), desk, monitor, carousel, playground, street: inStreet(street), people, pad, moon: planted('moon'), mars: planted('mars'), toyPage, toyCity } };

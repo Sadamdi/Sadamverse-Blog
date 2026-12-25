@@ -2,8 +2,8 @@
 // envelope for Lebaran money, and a city that empties for mudik. The game: green lights for the buses, then THR for the kids.
 import { dayNo, around } from '../events/calendar.js';
 import { say, sfx } from '../sfx.js';
-import { flat, shape, sticker, hang, onDesk, still, sign, stampText, saved, coins, rowBtn } from '../season-kit.js';
-import { keep, garland, wear, timers, hudBtn, onTap, peak, url } from '../season-city.js';
+import { roomThing, flat, shape, sticker, hang, onDesk, still, sign, stampText, saved, coins, rowBtn } from '../season-kit.js';
+import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, url } from '../season-city.js';
 
 const GREEN = '#22c55e', LEAF = '#15803d', GOLD = '#facc15';
 // -1 the night of takbiran, 0 the day itself. A preview of the theme alone counts as the day itself
@@ -28,7 +28,7 @@ function contact(c) { const box = c.el.querySelector('.contact'); if (!box) retu
 const JARS = '<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M6 4h28v9H6z" fill="#dc2626"/><path d="M4 14h32v36H4z" fill="#a5f3fc" opacity=".55"/><g fill="#fbbf24"><path d="M7 38h11v9H7zM21 38h12v9H21zM12 27h12v9H12zM26 27h8v9h-8z"/></g><path d="M8 17h3v28H8z" fill="#fff" opacity=".6"/></svg>';
 function playground(c) {
   const room = document.getElementById('c'), v = c.el.querySelector('.pgv');
-  if (room && room._room) return room._room.add(JAR, { x: -3.45, y: .82, z: -3.86, size: .34 });
+  if (room && room._room) return room._room.add(roomThing(c, JAR), { x: -3.45, y: .82, z: -3.86, size: .34 });
   if (!v) return; const e = document.createElement('i'); e.className = 'sl-jar'; e.innerHTML = JARS; v.append(e); return () => e.remove();
 }
 
@@ -129,4 +129,4 @@ const CSS = `.sl-e{position:absolute;right:72px;bottom:72px;width:132px;transfor
 @media (max-width:860px){.sl-e{right:30px;bottom:28px;width:58px}.sl-jar svg{width:36px;height:46px}}`;
 if (!document.getElementById('sl-css')) { const s = document.createElement('style'); s.id = 'sl-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable: hang(ketupat, 'sl'), stickers: sticker(KETUPAT), desk: onDesk(TINS), terminal, contact, playground, street, people, mars, toyPage, toyCity } };
+export default { slots: { cable: hang(ketupat, 'sl'), stickers: sticker(KETUPAT), desk: onDesk(TINS), terminal, contact, playground, street: inStreet(street), people, mars, toyPage, toyCity } };
