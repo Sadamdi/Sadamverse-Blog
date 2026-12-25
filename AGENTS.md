@@ -46,6 +46,7 @@ Project data is in `public/assets/projects.js` (`window.PROJECTS`) and `public/a
 1. `npm ci` once, then `npm run dev` and edit `src/` (or run the generators in `tools/`).
 2. `npm run check:css`, then `npm run build`.
 3. Check desktop and mobile: `npx playwright test` builds nothing itself, so build first. CI runs the same check on every push and pull request and keeps screenshots of the old and new page.
+   The site changes with the calendar, so tests import `test` from `tests/base.ts`, which sets the date to 15 June 2027. Use its `onDay()` for another day.
 4. Commit, then deploy as in `docs/deploy.md`.
 
 `tools/_shot.py`, `_err.py` and `_pw.py` still read the old single `index.html` and are kept only for reference.
@@ -82,6 +83,7 @@ The server rack in the footer grows into a small city: 11 stages, from one rack 
   - `rail damage` clips a gap into `.trk`; the span and a train can fall, then a crane, a low loader, scaffolding and a new span repair it.
   - A 5 s safety net sends a fire truck to anything left burning.
 - **Game layer:** `src/scripts/city-game.js` is bundled with the site and loaded right after the city module. It never reaches into the city's DOM; it talks to `ft._city` and listens for the `city` event on `.ft`.
+  - The yearly themes (`docs/seasons.md`) draw in the street through `ft._city` too: `wd`, `X`, `put`, `ped`, `move`, `dress` (a set of functions that get every new passer-by) and `boom`. A theme's own pieces start with their pack's prefix (`sn-` for New Year, `sx-` for Christmas).
   - `ft._city` (set by `city/index.js`): `stage()`, `life()`, `sats()`, `time()`, `busy()`, `people()`, `goTo(n)`, `log(t)`, `events()` (the events that can run now, without cheats), `run(name)` (waits for a free tag, resolves `true` when it ran), `canShield()/shield()`, `damage()/repair()`, `zoom(z?)` (read or set the zoom, 1 up to `zmax()`), `pan(dx)`.
   - `ft.dispatchEvent(new CustomEvent('city',{detail:{type}}))` with `type` = `ping`, `stage` (`n`, `jump` when the ⚙ menu jumped), `event`, `launch`, `shot` (`me` when the visitor tapped the meteor), `blocked`, `bankrupt`.
   - Zoom and pan live in `city/index.js`: `Wd.b` is the fit-to-width scale, `Wd.z` the zoom, `Wd.k = b × z` the scale on screen and `Wd.px` the pan in screen px. Everything that converts screen to street units divides by `Wd.k`, so it keeps working when zoomed. Use `Wd.b` (as `MOB()` does), not `Wd.k`, to decide how busy a phone-sized street should be. Input: HUD buttons, ctrl/⌘ + wheel, two-finger pinch, drag or shift + wheel to pan; `.ft.big` has `touch-action: pan-y` so the page still scrolls up and down.
@@ -89,7 +91,7 @@ The server rack in the footer grows into a small city: 11 stages, from one rack 
   - Save: `localStorage['city-save']` = `{stage,best,coins,earned,pings,events,shots,ach}`. With a save at stage 2+, a "▶ continue / start over" bar appears.
   - Meteors and other threats carry `.tap`; a tap takes one HP off them.
   - Worlds (`src/scripts/worlds/`, its own chunk, imported by city-game.js the first time the visitor switches worlds): the 🌍 button appears once `localStorage['city-worlds']` has a Moon or Mars landing (the Moon mission and Mars mission events write it and emit `world`). `worlds/index.js` draws `.wl-w` over `.site`, calls `ft._city.pause(true)` (the loops stop, `.site.wo` hides the street) and plays `ride.js`, the cabin view: full the first time to each world, then the visitor's choice in `localStorage['city-ride']` (`full`, `short` or `skip`), a fade under reduced motion. `scene.js` and `art.js` draw the world in 380-unit-tall world units like the street. Every class starts with `wl-` and every keyframe with `wl` (`.wl` alone is the player's).
-  - Extra events (added to `EVENTS` in `city/index.js`): flood, earthquake, blackout, concert, DevFest, bazar Ramadan, malam takbiran.
+  - Extra events (added to `EVENTS` in `city/index.js`): flood, earthquake, blackout, concert, DevFest, bazar Ramadan (only during Ramadan), malam takbiran (only on the night before Lebaran). The ⚙ menu runs any of them at any time.
 - **Testing:** `#evtest` exposes `window.__ev`:
   - `list()`, `run(name)`, `set(stage, hour)` and `st()`.
   - Jump to a stage with the ⚙ stage menu, then run events.
@@ -115,6 +117,7 @@ Gotchas we hit:
 - `docs/structure.md`: files and every section of the page.
 - `docs/content.md`: projects, screenshots, the stats terminal and the timeline.
 - `docs/player.md`: the music player, songs and lyrics.
+- `docs/seasons.md`: the yearly themes, their dates, previews and how to write one.
 - `docs/deploy.md`: auto deploy and the secrets it needs. Never write the host name or domains into the repo.
 - This file: rules, the footer city, gotchas.
 

@@ -1,5 +1,5 @@
 // The Event Book lists every event on the three worlds and marks the ones that ran, with the campaigns on top; the graphics menu switches power saver.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './base';
 
 test('event book and power saver', async ({ page }) => {
   test.setTimeout(120_000);

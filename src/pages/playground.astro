@@ -107,6 +107,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { pacer } from '../scripts/gl-pace.js';
 import { arrive, leave } from '../scripts/voxel-fx.js';
+import season from '../scripts/season.js';
 const $=id=>document.getElementById(id);
 const touch=matchMedia('(pointer:coarse)').matches, lite=touch||innerWidth<760;
 let wave=0,running=true,lastShadow=0;
@@ -405,6 +406,9 @@ function open(s){openKey=s.key;$('cardK').textContent=s.k;$('cardT').textContent
  if(s.key==='robot')wave=1.6;if(s.key==='bed'&&!night)setNight(true)}
 function close(){card.classList.remove('on');document.body.classList.remove('cardon');openKey=null}
 $('cardX').onclick=close;
+
+// ---------- yearly themes (scripts/season.js); playground.html#season-2027-12-28 previews a day here too
+season({reduce,page:'playground'});
 
 // ---------- day / night
 let night=false;const fairyOn=new THREE.Color(0xffd27a),fairyOff=new THREE.Color(0x5c5040);

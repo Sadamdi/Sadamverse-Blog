@@ -51,6 +51,8 @@ function cable({ sec, unit, reduce }) {
   for (let i = 0; i <= N; i++) { const p = paths[1].getPointAtLength(len * i / N); tab.push([p.x, p.y]) }
   for (const c of cards) { const p = at(c.v); c.y = p.y + c.v.offsetHeight * .3 }
   flow(); kick(true);
+  // the yearly themes hang their lights here (season-kit.js hang): the uncovered layer, and the point at a part of the length
+  sec._cable = { wire, at: f => { const p = point(len * f); return [p[0], p[1]] } }; sec.dispatchEvent(new Event('cabled'));
  }
  // Packets run the whole cable as plain transform animations, one every 420 px; the part not drawn yet hides them
  function flow() {

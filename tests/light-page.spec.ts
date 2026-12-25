@@ -1,6 +1,6 @@
 // The first download stays small, and a weak device gets the lighter hero: see "Light by default" in docs/structure.md.
 import { readFileSync } from 'node:fs';
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './base';
 
 const URL = 'http://localhost:4321/';
 const seen = (page: Page) => { const l: string[] = []; page.on('request', r => l.push(r.url())); return l };

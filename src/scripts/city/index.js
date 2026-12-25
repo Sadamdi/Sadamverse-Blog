@@ -115,7 +115,7 @@ export default function({$,reduce}){
   const tw=wd.querySelector('.campus');if(tw)tw.style.setProperty('--hd',h*30+'deg');if(cmt||ecl||sdec.length)skyTick(h)}
  let speed=1;setInterval(()=>{if(vis&&speed&&wd.classList.contains('day'))dayTick(6*speed)},1000);
  const doors=()=>[...wd.querySelectorAll('.bld.door-on:not(.fire):not(.far)')],doorX=b=>X(b._x)+b._w/2-9;
- const pedAt=(x,cls='')=>dress(actor('ped'+(Math.random()<.4?' brief':'')+cls,PERSON,x,30));
+ const dressers=new Set(),pedAt=(x,cls='')=>{const p=dress(actor('ped'+(Math.random()<.4?' brief':'')+cls,PERSON,x,30));dressers.forEach(f=>f(p));return p};// dressers: a yearly theme's clothes (seasons/)
  // people who walk by on their own can be tapped (an action, below); the ones in a scene cannot
  let tip=0;const ambPed=x=>{const p=pedAt(x);p.classList.add('tp');if(!tip){tip=1;try{if(!localStorage.getItem('sv-tap')){localStorage.setItem('sv-tap','1');setTimeout(()=>log('👆 tip: tap anyone walking down the street and pick what they do','#5eead4'),2000)}}catch{}}return p};
  const goIn=(p,b)=>move(p,doorX(b),34).then(()=>{p.classList.add('in');setTimeout(()=>p.remove(),600)});
@@ -1061,9 +1061,9 @@ await sleep(reduce?0:1200);log('🌳 the front lot is open: a plaza in front of 
    S.fireworks();log('🎆 encore, then fireworks');await sleep(2500);await bye(g);done(st)}],
   ['DevFest',(h,d)=>life>=5&&d>=5&&h>=8&&h<17,async()=>{log('💙 DevFest at Sadamverse · talks, codelabs and too much free merch');const bn=put('dvf eg','<span>DevFest</span><i></i><i></i><i></i><i></i>',560,150);const g=crowd(12,430,760);
    await talk(g,['💻','🎤','🚀','☁️','🤖','🧑‍💻'],6,1900);log('🎤 last talk: how this city was deployed (it crashed ten times)');await sleep(2500);await bye(g);done(bn)}],
-  ['bazar Ramadan',h=>life>=4&&h>=15.5&&h<18.5,async()=>{log('🌙 bazar Ramadan · takjil stalls along the road before iftar');const L=[430,560,690].map(x=>put('kantin eg','<div class="aw"></div><i class="po a"></i><i class="po b"></i><div class="ct"></div>',x,46,'transform:scale(.7);transform-origin:50% 100%'));
+  ['bazar Ramadan',h=>eng.cal().ramadan&&life>=4&&h>=15.5&&h<18.5,async()=>{log('🌙 bazar Ramadan · takjil stalls along the road before iftar');const L=[430,560,690].map(x=>put('kantin eg','<div class="aw"></div><i class="po a"></i><i class="po b"></i><div class="ct"></div>',x,46,'transform:scale(.7);transform-origin:50% 100%'));
    const g=crowd(12,400,760);await talk(g,['🍢','🥤','🍡','🥟','🍧'],6,1900);log('🕌 the adzan for maghrib · iftar time');await sleep(2500);await bye(g);L.forEach(done)}],
-  ['malam takbiran',h=>life>=3&&h>=19&&h<23.5,async()=>{log('🏮 malam takbiran · a lantern parade down the main road');S.bell();const g=[];for(let i=0;i<10;i++){const p=dress(actor('ped',PERSON,-30-i*24,16));g.push(p)}
+  ['malam takbiran',h=>eng.cal().takbiran&&life>=3&&h>=19&&h<23.5,async()=>{log('🏮 malam takbiran · a lantern parade down the main road');S.bell();const g=[];for(let i=0;i<10;i++){const p=dress(actor('ped',PERSON,-30-i*24,16));g.push(p)}
    for(let k=0;k<g.length;k++){const p=g[k];move(p,Wd.w+20,50).then(()=>p.remove());if(k%2)bubble(p,rnd(['🏮','🥁','🏮']),9000)}await sleep(reduce?300:9000);S.fireworks();log('🎆 fireworks over the city · selamat hari raya');await sleep(2500)}]
  );
  // the cheat's event menu: an event that needs a later stage (or more satellites, or the ISS) gets there first
@@ -1550,7 +1550,8 @@ log('🎓 Sadamverse Academy opens. first intake arriving');const st=[];for(let 
  site.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.mus')){e.preventDefault();musPanel()}});
  // what the game layer may read and do; every action goes through the same queue as the settings menu
  const when=e=>{try{return !!e[1](hr(),day%7)}catch{return false}};
- ft._city={STG,stage:()=>crashes,life:()=>life,sats:()=>sats,time:()=>$('clk')?.textContent||'',busy:()=>busy||evOn,people:()=>wd.querySelectorAll('.ac.ped').length,god:()=>god,
+ // wd, X, put, ped, move, dress and boom are for the yearly themes (seasons/), which draw in the street themselves
+ ft._city={wd,X,put,ped:pedAt,move,dress:dressers,boom:()=>S.fireworks(),STG,stage:()=>crashes,life:()=>life,sats:()=>sats,time:()=>$('clk')?.textContent||'',busy:()=>busy||evOn,people:()=>wd.querySelectorAll('.ac.ped').length,god:()=>god,
   goTo:n=>goTo(n),log,fit,zoom:z=>z==null?Wd.z:zoomTo(z),zmax,pan:dx=>panBy(dx),
   acts:()=>loadAc().then(l=>l.map(s=>({k:s.k,n:s.n,i:s.i,kind:s.kd||'city',v:variants(s)}))),acTap:()=>{const p=[...wd.querySelectorAll('.ped.tp')].find(x=>x.getBoundingClientRect().width);if(p)acMenu(p);return !!p},acRun:async k=>{await loadAc();const s=AC.find(x=>x.k===k);if(!s)return false;const p=pedAt(X(500));await acRun(s,p);return true},
   stories:()=>loadSt().then(l=>l.map(s=>({k:s.k,i:s.i,kind:s.kd||'city',v:variants(s)}))),

@@ -1,6 +1,6 @@
 // The crew's stories on the Moon: the pack loads when the world opens, a story plays at the base with its radio log,
 // and the Event Book's Moon tab lists it and counts its variant.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './base';
 
 test('a Moon story plays at the base and lands in the book', async ({ page }) => {
   test.setTimeout(180_000);

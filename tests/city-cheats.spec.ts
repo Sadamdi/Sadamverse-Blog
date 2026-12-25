@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './base';
 
 // The ⚙ menu: jumping stages while scenes play (up and down), the search-and-pick boxes and the graphics levels.
 test('cheats work while events run, and graphics has levels', async ({ page }) => {

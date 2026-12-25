@@ -1,5 +1,5 @@
 // Phone reading: what steps aside on the way down, and the lists that start folded (src/scripts/phone.js).
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './base';
 
 const URL = 'http://localhost:4321/';
 const by = async (page: Page, dy: number, n = 6) => { for (let i = 0; i < n; i++) { await page.evaluate(d => scrollBy({ top: d, behavior: 'instant' }), dy); await page.waitForTimeout(50) } };

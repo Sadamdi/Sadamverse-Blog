@@ -24,7 +24,7 @@ let flipSrc=null,flipPend=null,flipAt=0,flipAn=null;// project panel flip (see f
 {const ov=$('m3i'),drop=()=>{if(!ov||!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>{ov.remove();document.documentElement.classList.remove('m3i-on')},550)};
  // a weak device, or graphics level 1, never downloads the cubes (events/perf.js); the boot log types out and the page opens, or a tap opens it sooner
  const plain=()=>{const s=window.__m3shown;if(!ov||!ov.isConnected||!s)return drop();s(()=>{setTimeout(drop,Math.max(0,(window.__m3at||performance.now())+(window.__m3boot||0)-performance.now()));['pointerdown','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,drop,{once:true,passive:true}))})};
- if(reduce)drop();else import('./events/perf.js').then(p=>p.lite()?plain():import('./voxel-fx.js').then(m=>{if(!m.default({reduce}))drop()})).catch(drop)}
+ if(reduce)drop();else import('./events/perf.js').then(p=>p.lite()?plain():Promise.all([import('./voxel-fx.js'),import('./season.js').then(s=>s.introTheme()).catch(()=>{})]).then(([m,theme])=>{if(!m.default({reduce,theme}))drop()})).catch(drop)}
 
 // ---- nav: the link of the section in view is marked, like the dock on phones
 {const links=[...document.querySelectorAll('nav ul a[href^="#"]')],io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
@@ -315,6 +315,8 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
   .then(({ok,j})=>{if(!ok)throw new Error(j.errors?.map(x=>x.message).join(', ')||'failed');code.textContent='201 Created';st.textContent='delivered, I will reply soon';e.target.reset()})
   .catch(err=>{code.textContent='502 Bad Gateway';st.textContent='not sent: '+err.message+', email me directly'})
   .finally(()=>{setTimeout(()=>e.target.classList.remove('fold'),reduce?0:1500);$('resp').classList.add('on');b.disabled=false;b.textContent='Send request →'})});
+// ---- yearly themes (season.js): marks <html>, writes the season in the terminal and fetches a theme's pack only while it is on
+import('./season.js').then(m=>m.default({reduce})).catch(()=>{});
 // ---- stickers beside the titles and the cable in Selected work (scroll-scenes.js), once the visitor is near the first section
 {const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();import('./scroll-scenes.js').then(m=>m.default({reduce})).catch(()=>{})},{rootMargin:'500px 0px'});['stats','skills','work','more','resume','contact'].forEach(i=>{const e=$(i);if(e)io.observe(e)})}
 // section titles decode like terminal output, and the optional 8-bit click sounds

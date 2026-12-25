@@ -1,5 +1,5 @@
 // Stickers, stacked sections, and the cable that switches the screens on in Selected work: "Scroll scenes" in docs/structure.md.
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './base';
 
 const URL = 'http://localhost:4321/';
 const jump = (page: Page, id: string, by = 0) => page.evaluate(([id, by]) => {

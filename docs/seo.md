@@ -48,7 +48,7 @@ itself shows no preview in WhatsApp, Facebook, X, Telegram, Discord or LinkedIn.
     https://sadamdi.github.io/
 
 It lives in the repo Sadamdi/Sadamdi.github.io. Its `index.html` (kept by hand) carries the title, description and
-image and sends people straight on to sadamverse.wuaze.com, keeping any `#section`, so
+image and sends people straight on to the site's main address, keeping any `#section`, so
 `https://sadamdi.github.io/#projects` works too. Each project also has its own page with its name and summary in the
 preview: `https://sadamdi.github.io/p/soko/` opens Soko's details. Those pages come from `share/index.html` and
 `share/build.mjs` here; the workflow "Project share pages" in that repo rebuilds them from main every 6 hours, or at
