@@ -2,7 +2,7 @@
 // one takjil hidden in the page every day, and a takjil market in the city. Worship itself is never part of a game.
 import { dayNo, around, now } from '../events/calendar.js';
 import { flat, shape, sticker, hang, onDesk, still, sign, stampText, saved, coins, hide, HIDE, withHero, shelf } from '../season-kit.js';
-import { keep, garland, wear, timers, hudBtn, onTap, peak, url } from '../season-city.js';
+import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, url } from '../season-city.js';
 
 const GOLD = '#fbbf24', TEAL = '#0f766e';
 // the first day of this Ramadan and today's number in it, from 0. A preview of the theme alone shows day 12
@@ -134,4 +134,4 @@ const CSS = `.sr .sr-l{opacity:.55;transition:opacity 2s}.sr-on .sr .sr-l{opacit
 @media (prefers-reduced-motion:reduce){.sr .sr-l,.sr-bagb{transition:none}}`;
 if (!document.getElementById('sr-css')) { const s = document.createElement('style'); s.id = 'sr-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable, stickers: sticker(MOON), desk: onDesk(FANOUS), monitor, timeline, playground, street, people, moon, toyPage, toyCity } };
+export default { slots: { cable, stickers: sticker(MOON), desk: onDesk(FANOUS), monitor, timeline, playground, street: inStreet(street), people, moon, toyPage, toyCity } };

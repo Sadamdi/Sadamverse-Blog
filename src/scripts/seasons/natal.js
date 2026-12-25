@@ -1,8 +1,8 @@
 // Christmas, 18 to 31 December. Coloured lights on the cable, a little snow on the frames, and a tree in Contact that waits
 // for its seven ornaments: one hides in every part of the page. In the city a big tree and a choir stand on the plaza, and a
 // gift train crosses the sky. With New Year the ornaments and the train turn to fireworks (pairs-december.js).
-import { shape, sticker, hang, onDesk, withHero, still, sign, stampText, saved, coins, hide, HIDE } from '../season-kit.js';
-import { keep, garland, wear, timers, hudBtn, onTap, peak, url } from '../season-city.js';
+import { roomThing, shape, sticker, hang, onDesk, withHero, still, sign, stampText, saved, coins, hide, HIDE } from '../season-kit.js';
+import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, url } from '../season-city.js';
 
 const RED = '#e11d48', GOLD = '#facc15', BLUE = '#38bdf8', PINK = '#f472b6', GREEN = '#22c55e', C = [RED, GOLD, GREEN, BLUE, PINK];
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; e.setAttribute('aria-hidden', 'true'); return e };
@@ -18,11 +18,12 @@ const bulb = i => `<svg viewBox="0 0 28 36" aria-hidden="true"><path d="M14 0v7"
 
 // ---------- the rest of the page: snow on the frames and the cards, a ribbon down the timeline, a card in Contact
 const mark = cls => c => { c.el.classList.add(cls); return () => c.el.classList.remove(cls) };
-const cable = c => { const off = hang(bulb, 'sx')(c), snow = c.plan.level === 3 ? mark('sx-snow')(c) : () => {}; return () => { off(); snow() } };
+const cable = c => { const off = hang(bulb, 'sx')(c), snow = c.plan.level === 3 && !(c.look && c.look.dry) ? mark('sx-snow')(c) : () => {}; return () => { off(); snow() } };
 // a few flakes drift over the running diagram, and some have settled on the taskbar
 const monitor = withHero((H, c) => {
   const quiet = still(c);
   H.screen = (g, W, h, t = 0) => {
+    if (c.look && c.look.dry) { g.fillStyle = '#7dd3fc'; g.globalAlpha = .5; for (let i = 0; i < 40; i++) g.fillRect((i * 211) % W, quiet ? i * 97 % h : (i * 97 + t * 620) % (h + 40) - 20, 3, 22); g.globalAlpha = 1; return } // rain on the tropical one
     g.fillStyle = '#f8fafc'; for (let i = 0; i < 26; i++) { const v = 34 + i % 5 * 11, y = quiet ? i * 97 % h : (i * 97 + t * v) % (h + 20) - 10, x = (i * 211 + (quiet ? 0 : Math.sin(t * .6 + i) * 16)) % W, s = 5 + i % 3 * 3; g.globalAlpha = .55 + i % 3 * .15; g.fillRect(x, y, s, s) } g.globalAlpha = 1;
     for (let i = 0; i < 24; i++) { const q = 8 + (i * 7 + 3) % 5 * 5; g.fillRect(i * W / 24, h - q, W / 24 + 1, q) }
   };
@@ -40,7 +41,7 @@ function timeline(c) {
 const ROOM = '<svg viewBox="0 0 40 56" aria-hidden="true"><path d="M17 46h6v8h-6z" fill="#78350f"/><path d="M20 6l12 16h-5l8 12h-5l8 13H2l8-13H5l8-12H8z" fill="#16a34a"/><path d="M12 28h4v4h-4zM25 38h4v4h-4z" fill="#e11d48"/><path d="M22 17h4v4h-4zM11 40h4v4h-4z" fill="#facc15"/><path d="M18 0h4v9h-4zM15 3h10v3H15z" fill="#facc15"/></svg>';
 function playground(c) {
   const room = document.getElementById('c'), v = c.el.querySelector('.pgv');
-  if (room && room._room) return room._room.add(TREE, { x: -3.45, y: .82, z: -3.86, size: .5 });
+  if (room && room._room) return room._room.add(roomThing(c, TREE), { x: -3.45, y: .82, z: -3.86, size: .5 });
   if (!v) return; const e = el('i', 'sx-pt', ROOM); v.append(e); return () => e.remove();
 }
 // the free corner of Contact, beside the form's answer: the card and the tree share it
@@ -137,4 +138,4 @@ const CSS = `.sx .sx-b{animation:sxGlow 2.4s steps(3) infinite alternate;animati
 @media print{.sx-y,.sx-bow{display:none}}`;
 if (!document.getElementById('sx-css')) { const s = document.createElement('style'); s.id = 'sx-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable, stickers: sticker(TREE), desk: onDesk(TREE), monitor, terminal, timeline, carousel: mark('sx-snow'), contact, playground, street, people, sky, mars, toyPage, toyCity } };
+export default { slots: { cable, stickers: sticker(TREE), desk: onDesk(TREE), monitor, terminal, timeline, carousel: c => c.look && c.look.dry ? undefined : mark('sx-snow')(c), contact, playground, street: inStreet(street), people, sky, mars, toyPage, toyCity } };

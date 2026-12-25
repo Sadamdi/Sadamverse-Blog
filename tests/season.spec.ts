@@ -3,6 +3,8 @@ import { test, expect, onDay, type Page } from './base';
 // @ts-ignore plain JS modules
 import * as S from '../src/scripts/season.js';
 // @ts-ignore
+import * as L from '../src/scripts/season-looks.js';
+// @ts-ignore
 import { calDay, dayNo, iso, easter, hijri, cal } from '../src/scripts/events/calendar.js';
 
 const URL = 'http://localhost:4321/';
@@ -141,6 +143,25 @@ test.describe('the numbers', () => {
 
   test('preview addresses', () => {
     expect(['#season-natal', '#season-2027-12-28', '#season-2027-02-30', '#season-nothing', '#p/soko', ''].map(S.previewOf)).toEqual(['natal', '2027-12-28', '', '', '', '']);
+  });
+
+  test('editions: another look every year, all of them before one comes back, and one look for the whole season', () => {
+    for (const [id, all] of Object.entries(S.EDITIONS) as [string, number][]) for (const n of [0, 17, 59]) {
+      const looks = Array.from({ length: all }, (_, i) => S.editionFor(id, `${2027 + i}-07-01`, n));
+      expect(new Set(looks).size).toBe(all); expect(Math.min(...looks)).toBe(1); expect(Math.max(...looks)).toBe(all);
+      expect(S.editionFor(id, '2027-07-01', n)).not.toBe(S.editionFor(id, '2027-07-01', n + 1)); // two devices
+    }
+    const week = ['2027-12-28', '2027-12-31', '2028-01-01', '2028-01-03'].map(d => S.editionFor('newyear', d, 4)); expect(new Set(week).size).toBe(1);
+    expect(['#season-natal-3', '#season-natal-7', '#season-adha-5', '#season-adha-6', '#season-valentine-2', '#season-sale11'].map(S.previewOf)).toEqual(['natal-3', '', 'adha-5', '', '', 'sale11']);
+  });
+  test('editions: every one has a name, a picture, something on the cable and something in the air', () => {
+    for (const [id, all] of Object.entries(S.EDITIONS) as [string, number][]) {
+      expect(L.NAMES[id]).toHaveLength(all); expect(L.AIR[id]).toHaveLength(all); expect(new Set(L.NAMES[id]).size).toBe(all);
+      for (let n = 2; n <= all; n++) for (const y of [2027, 2030, 2041]) { const l = L.lookOf(id, n, y); expect(l.thing[0].length).toBeGreaterThan(7); for (let i = 0; i < 4; i++) expect(l.hang(i)).toContain('<path d="M') }
+    }
+    for (const lists of Object.values(L.AIR) as any[]) for (const list of lists) for (const [art] of list) expect(L.ART[art], art).toBeTruthy();
+    const mix = L.airOf(S.seasonOf('2027-12-28'), { natal: 1, newyear: 1 }), part = (id: string) => mix.filter((q: any) => q.id === id).reduce((a: number, q: any) => a + q.w, 0); expect(part('natal')).toBeCloseTo(.75, 1); expect(part('newyear')).toBeCloseTo(.25, 1);
+    expect(L.airOf(S.seasonOf('2027-03-08'), {})).toEqual([]); // nyepi
   });
 });
 

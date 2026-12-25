@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 
-const BUDGET = { initial: 48_000, city: 107_000, 'city-game': 14_000, worlds: 30_000, pack: 45_000, packs: 200_000, season: 10_000, theme: 60_000, special: 45_000 };
+const BUDGET = { initial: 48_000, city: 107_000, 'city-game': 14_000, worlds: 30_000, pack: 45_000, packs: 200_000, season: 11_000, theme: 60_000, special: 45_000 };
 const dir = 'dist/_astro';
 const gz = f => zlib.gzipSync(fs.readFileSync(f)).length;
 const html = fs.readFileSync('dist/index.html', 'utf8');

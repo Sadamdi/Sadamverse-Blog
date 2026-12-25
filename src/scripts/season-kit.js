@@ -24,7 +24,9 @@ export function iso(pts, { edge = true } = {}) {
 }
 
 // a sticker of the season, tucked into the corner of the section's own sticker
-export const sticker = pts => c => { const e = document.createElement('div'); e.className = 'szk-s'; e.innerHTML = iso(pts); c.el.append(e); return () => e.remove() };
+// an edition past the first brings its own picture (season-looks.js), and the pack's own is left out
+const things = new Map(), thing = c => { const t = c.look && c.look.thing; if (!t) return null; if (!things.has(t[0])) things.set(t[0], flat(...t, 3)); return things.get(t[0]) };
+export const sticker = pts => c => { const e = document.createElement('div'); e.className = 'szk-s'; e.innerHTML = iso(thing(c) || pts); c.el.append(e); return () => e.remove() };
 
 // things hung on the cable in Selected work, one at each of this theme's places out of 16. draw(i) gives the SVG.
 // On a phone the cable runs straight down, so they stick out to its right.
@@ -33,7 +35,7 @@ export const hang = (draw, cls = '') => c => {
   let els = [];
   const place = () => {
     const cab = c.el._cable; if (!cab) return;
-    if (!els.length) els = c.mine.map(i => { const e = document.createElement('i'); e.className = 'szk-h ' + cls; e.style.setProperty('--i', i); e.innerHTML = draw(i, c); cab.wire.append(e); return [e, i] });
+    if (!els.length) els = c.mine.map(i => { const e = document.createElement('i'); e.className = 'szk-h ' + cls; e.style.setProperty('--i', i); e.innerHTML = (c.look ? c.look.hang : draw)(i, c); cab.wire.append(e); return [e, i] });
     els.forEach(([e, i]) => { const [x, y] = cab.at((i + .5) / c.plan.cable.length); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` });
   };
   c.el.addEventListener('cabled', place); place();
@@ -47,8 +49,10 @@ export const withHero = (fn) => c => {
   document.addEventListener('hero-ready', go); go();
   return () => { gone = true; document.removeEventListener('hero-ready', go); off && off() };
 };
+// what stands in the playground: the edition's thing, or the pack's own
+export const roomThing = (c, pts) => thing(c) || pts;
 // a voxel object on the desk: the main theme's stands front right, the second one's front left and smaller
-export const onDesk = pts => withHero((H, c) => H.add(pts, c.first ? { x: 2.75, z: 1.05, size: 1.25 } : { x: -2.35, z: 1.2, size: .8 }));
+export const onDesk = pts => withHero((H, c) => H.add(thing(c) || pts, c.first ? { x: 2.75, z: 1.05, size: 1.25 } : { x: -2.35, z: 1.2, size: .8 }));
 
 // a short message beside a button, read out by screen readers; it goes away by itself
 export function sign(btn, text, ms = 4200) {

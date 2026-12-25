@@ -1,18 +1,26 @@
 // New Year, 28 December to 3 January. The hero's monitor counts down to midnight in Jakarta, a tap on the hero sends up a
 // firework (hold for a bigger one), and the same in the city from the roofs. The first two minutes of the year write
 // its number in the sky, in both places. When the new year falls in Ramadan, both send up lanterns instead (lanterns.js).
+// Its editions play differently: 2 drones instead of fireworks, 3 a clock to strike at the right moment, 4 a time capsule
+// that opens on this device next year, 5 a big bulb that comes down with every firework, 6 paper trumpets.
 import { now, dayNo } from '../events/calendar.js';
 import { sfx, say } from '../sfx.js';
 import fireworks from '../fireworks.js';
 import lanterns from '../lanterns.js';
-import { shape, sticker, hang, onDesk, withHero, still, sign, stampText } from '../season-kit.js';
-import { roofs, keep } from '../season-city.js';
+import { roomThing, iso, shape, sticker, hang, onDesk, withHero, still, sign, stampText, saved, shelf } from '../season-kit.js';
+import { inStreet, roofs, keep } from '../season-city.js';
 
 const C = ['#facc15', '#f472b6', '#2dd4bf', '#60a5fa'];
 // the year this season welcomes, and the moment it starts
 const yearOf = c => +c.season.date.slice(0, 4) + (c.season.date.slice(5, 7) === '12' ? 1 : 0);
 const startOf = c => dayNo(yearOf(c) + '-01-01') * 864e5 - 7 * 36e5;
 const calm = c => [c.season.main, c.season.second, ...c.season.guests].includes('ramadan');
+// how this edition plays: null for fireworks
+const kindOf = c => calm(c) ? 'lantern' : ({ 2: 'drone', 6: 'horn' })[c.edition] || null;
+const sparks = (host, c, o) => { const k = kindOf(c); return (k === 'lantern' || k === 'drone' ? lanterns : fireworks)(host, { reduce: c.reduce, ...o, kind: k, paper: k === 'horn' }) };
+const noise = (c, p) => { const k = kindOf(c); if (k === 'drone') say(sfx.note, 392 + p * 390); else if (k === 'horn') say(sfx.toot, p); else if (!k) say(sfx.boom, p) };
+const TIP = { lantern: ['Let a lantern go, hold for more of them', 'Let a lantern go, hold for more of them'], drone: ['Tap for a drone show, hold for a bigger one', 'Send up the drones, hold for a bigger show'], horn: ['Blow the paper trumpet, hold to blow harder', 'Blow the paper trumpet, hold to blow harder'], fire: ['Tap for a firework, hold for a bigger one', 'Launch a firework, hold for a bigger one'] };
+const ICON = { drone: '<path d="M1 5h7v2H1zM12 5h7v2h-7zM4 7h1v2H4zM15 7h1v2h-1zM4 9h12v3H4zM8 12h4v3H8z" fill="currentColor"/>', horn: '<path d="M16 2h2v12h-2zM13 4h3v8h-3zM10 5h3v6h-3zM3 6h7v4H3zM1 5h2v6H1zM5 10h2v4H5z" fill="currentColor"/>' };
 const two = n => String(n).padStart(2, '0');
 const left = c => { const s = Math.max(0, Math.ceil((startOf(c) - now()) / 1000)); return { s, d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, sec: s % 60 } };
 const justNow = c => { const t = now() - startOf(c); return !c.preview && t >= 0 && t < 12e4 };
@@ -57,6 +65,13 @@ function timeline(c) {
   const e = document.createElement('em'); e.className = 'sn-y'; e.setAttribute('aria-hidden', 'true'); e.textContent = left(c).s ? `next stop ${yearOf(c)}` : `now at ${yearOf(c)}`; g.append(e); return () => e.remove();
 }
 
+// ---------- the edition's thing in the 3D room, and beside the picture of it on the page
+function room(c) {
+  const r = document.getElementById('c'), v = c.el.querySelector('.pgv'), pts = roomThing(c, HAT);
+  if (r && r._room) return r._room.add(pts, { x: -3.45, y: .82, z: -3.86, size: .42 });
+  if (!v) return () => {}; const e = document.createElement('i'); e.className = 'sn-pt'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = iso(pts); v.append(e); return () => e.remove();
+}
+const playground = c => { const a = room(c), b = curtain(c); return () => { a(); b() } };
 // ---------- the curtain to and from the playground drops confetti
 function curtain(c) {
   const drop = () => {
@@ -71,17 +86,17 @@ function curtain(c) {
 // ---------- the page's game: tap the hero, or the button beside the links, and hold for a bigger burst. The fifth one writes the year
 function toyPage(c) {
   const hero = document.querySelector('.hero'), cv = document.getElementById('scene'), row = hero && hero.querySelector('.social'); if (!row) return;
-  const soft = calm(c), F = (soft ? lanterns : fireworks)(hero, { reduce: c.reduce, before: cv }), Y = String(yearOf(c)); let n = 0, held = null;
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'sn-b'; b.title = soft ? 'Let a lantern go, hold for more of them' : 'Tap for a firework, hold for a bigger one'; b.setAttribute('aria-label', soft ? 'Let a lantern go, hold for more of them' : 'Launch a firework, hold for a bigger one');
-  b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 1h2v4H9zM9 15h2v4H9zM1 9h4v2H1zM15 9h4v2h-4zM4 4h2v2H4zM14 4h2v2h-2zM4 14h2v2H4zM14 14h2v2h-2zM8 8h4v4H8z" fill="currentColor"/></svg>'; row.append(b);
+  const tip = TIP[kindOf(c) || 'fire'], F = sparks(hero, c, { before: cv }), Y = String(yearOf(c)), bulb = c.edition === 5 && !calm(c) ? ball(hero) : null, panel = c.edition === 3 ? clock(c) : capsule(c); let n = 0, held = null;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sn-b'; b.title = tip[0]; b.setAttribute('aria-label', tip[1]);
+  b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true">' + (ICON[kindOf(c)] || '<path d="M9 1h2v4H9zM9 15h2v4H9zM1 9h4v2H1zM15 9h4v2h-4zM4 4h2v2H4zM14 4h2v2h-2zM4 14h2v2H4zM14 14h2v2h-2zM8 8h4v4H8z" fill="currentColor"/>') + '</svg>'; row.append(b);
   const wide = () => innerWidth > 860, year = () => F.number(Y, F.W() * (wide() ? .7 : .5), F.H() * (wide() ? .24 : .2), Math.min(F.W() * (wide() ? .3 : .62), 420));
   const power = () => held ? Math.min(1, (performance.now() - held.t) / 1100) : 0;
   const start = (x, y, by) => { held = { x, y, by, t: performance.now() }; F.charge(x, y, power) };
   const stop = () => { held = null; F.uncharge() };
   function go() {
     if (!held) return; const p = power(), { x, y } = held; stop();
-    if (!soft) say(sfx.boom, p); F.launch(x, Math.min(y, F.H() * .8), .15 + p * .85);
-    if (++n === 5) { setTimeout(year, F.still() ? 950 : 900); const s = stampText(c.finish()); if (s) sign(b, s) } else if (n > 5 && n % 5 === 0) setTimeout(year, 900);
+    noise(c, p); F.launch(x, Math.min(y, F.H() * .8), .15 + p * .85);
+    if (bulb) bulb(n + 1); if (++n === 5) { setTimeout(year, F.still() ? 950 : 900); const s = stampText(c.finish()); if (s) sign(b, s) } else if (n > 5 && n % 5 === 0) setTimeout(year, 900);
   }
   const spot = () => [F.W() * (wide() ? .56 + Math.random() * .36 : .2 + Math.random() * .6), F.H() * (.14 + Math.random() * .22)];
   // the hero: a tap on the scene itself, never on text, links or something on the desk that already does something
@@ -95,7 +110,35 @@ function toyPage(c) {
   b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') go() }); b.addEventListener('blur', () => { if (held && !held.by) stop() });
   b.addEventListener('click', () => { if (used) { used = 0; return } start(...spot(), null); go() });
   let t = 0; if (justNow(c)) { year(); t = setInterval(() => { if (!justNow(c)) return clearInterval(t); const [x, y] = spot(); F.launch(x, y, .5 + Math.random() * .5) }, 1300) }
-  return () => { clearInterval(t); hero.removeEventListener('pointerdown', down); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', cancel); b.remove(); F.remove() };
+  return () => { clearInterval(t); hero.removeEventListener('pointerdown', down); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', cancel); b.remove(); F.remove(); if (bulb) bulb(-1); if (panel) panel() };
+}
+// edition 5: a big bulb hangs under the bar; every firework lets it down a little, and with the fifth it lights up
+function ball(hero) {
+  const e = document.createElement('div'); e.className = 'sn-bl'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<i></i><svg viewBox="0 0 60 60">${Array.from({ length: 7 }, (_, y) => Array.from({ length: 7 }, (_, x) => Math.hypot(x - 3, y - 3) < 3.7 ? `<path d="M${4 + x * 7.6} ${4 + y * 7.6}h6.600v6.600h-6.600z" fill="${C[(x * 3 + y * 2) % 4]}"/>` : '').join('')).join('')}</svg>`; hero.append(e);
+  return n => { if (n < 0) return e.remove(); e.style.setProperty('--d', Math.min(5, n)); e.classList.toggle('on', n >= 5) };
+}
+// edition 3: the clock tower. The hand runs round; ring the bell while it is at the top, three times, and it strikes midnight.
+// Without motion the hand stands at twelve and every ring counts
+function clock(c) {
+  const p = shelf('sn-ck', 'Strike midnight', `<p>Ring the bell while the hand is at the top. Three times.</p><div class="r"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fdf6e3" stroke="#92400e" stroke-width="6"/><path d="M50 50L36 9.500A43 43 0 0 1 64 9.500z" fill="#facc15"/>${Array.from({ length: 12 }, (_, i) => `<path d="M49 10h2v7h-2z" fill="#1f2937" transform="rotate(${i * 30} 50 50)"/>`).join('')}<path class="h" d="M48 52V14h4v38z" fill="#dc2626"/><circle cx="50" cy="50" r="5" fill="#1f2937"/></svg><button type="button">Ring the bell</button></div>`); if (!p) return null;
+  const hand = p.querySelector('.h'), msg = p.querySelector('p'), b = p.querySelector('button'), quiet = still(c), T0 = performance.now(), LAP = 2600; msg.setAttribute('role', 'status'); let raf = 0, on = false, hits = 0, ts = [], a = 0; // a: where the hand is drawn, so a slow device judges what the visitor sees
+  const tick = () => { raf = 0; a = quiet ? 0 : (performance.now() - T0) % LAP / LAP * 360; hand.setAttribute('transform', `rotate(${a.toFixed(1)} 50 50)`); if (on && !quiet && !document.hidden) raf = requestAnimationFrame(tick) };
+  const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf) tick() }); io.observe(p); const wake = () => { if (on && !raf) tick() }; document.addEventListener('visibilitychange', wake);
+  b.onclick = () => {
+    const off = Math.min(a, 360 - a); if (off > 24) { say(sfx.note, 147); msg.textContent = a > 180 ? 'A little early. Wait for the yellow part.' : 'A little late. It comes round again.'; return }
+    say(sfx.note, 262); if (++hits < 3) { msg.textContent = `Right on time, ${hits} of 3.`; return }
+    b.disabled = true; msg.textContent = 'Twelve strokes, coming up.'; for (let i = 0; i < 12; i++) ts.push(setTimeout(() => say(sfx.note, i % 2 ? 196 : 262), 300 + i * 420)); ts.push(setTimeout(() => { const s = stampText(c.finish()); msg.textContent = `Twelve strokes. Happy ${yearOf(c)}!${s ? ' ' + s : ''}`; b.disabled = false; hits = 0 }, 5500));
+  };
+  return () => { ts.forEach(clearTimeout); cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', wake); p.remove() };
+}
+// edition 4: a line to yourself, kept in this browser only. Whatever look the next new year has, it opens then
+function capsule(c) {
+  const s = saved('capsule', c, {}), Y = yearOf(c), old = Object.keys(s.v).map(Number).filter(y => y < Y && s.v[y]).sort((a, b) => b - a)[0]; if (c.edition !== 4 && !old) return null;
+  const p = shelf('sn-cp', 'Time capsule', `${old ? '<p class="o"></p>' : ''}${c.edition === 4 ? `<p class="m" role="status"></p><form><input maxlength="90" autocomplete="off" aria-label="A line to yourself" placeholder="A line to yourself in ${Y + 1}"><button>Bury it</button></form>` : ''}`); if (!p) return null;
+  if (old) p.querySelector('.o').textContent = `From you, at the start of ${old}: “${s.v[old]}”`;
+  const f = p.querySelector('form'); if (f) { const m = p.querySelector('.m'), i = f.firstElementChild, put = x => { const has = !!s.v[Y]; f.hidden = has; m.textContent = has ? `Buried. It opens in this browser when ${Y + 1} comes near.${x || ''}` : `Write a line to yourself. It stays in this browser and opens when ${Y + 1} comes near.` }; put();
+    f.onsubmit = e => { e.preventDefault(); const v = i.value.trim(); if (!v) return i.focus(); s.v[Y] = v; s.save(); say(sfx.fold); const st = stampText(c.finish()); put(st ? ' ' + st : ''); m.tabIndex = -1; m.focus({ preventScroll: true }) } }
+  return () => p.remove();
 }
 
 // ==================== the footer city ====================
@@ -124,10 +167,10 @@ function moon(c) {
 }
 // the city's game: every roof has a firework; light seven in a row and the whole city joins in, the launch pad too
 function toyCity(c) {
-  const K = c.city, site = c.el.querySelector('.site'), bar = c.el.querySelector('.chud-bar'), soft = calm(c), F = (soft ? lanterns : fireworks)(site, { reduce: c.reduce }), Y = String(yearOf(c)); let row = 0, last = null, at = 0, next = 0, show = false; const ts = new Set();
+  const K = c.city, site = c.el.querySelector('.site'), bar = c.el.querySelector('.chud-bar'), soft = calm(c), kind = kindOf(c), F = sparks(site, c), WHAT = { lantern: ['🏮', 'a lantern'], drone: ['🛸', 'drones'], horn: ['🎺', 'a paper trumpet'] }[kind] || ['🎇', 'firework'], Y = String(yearOf(c)); let row = 0, last = null, at = 0, next = 0, show = false; const ts = new Set();
   const later = (f, ms) => { const t = setTimeout(() => { ts.delete(t); f() }, ms); ts.add(t) };
   const top = b => { const s = site.getBoundingClientRect(), r = b.getBoundingClientRect(); return [r.left - s.left + r.width / 2, r.top - s.top, r.width] };
-  const shoot = (b, p) => { const [x, y] = top(b); F.launch(x + (Math.random() - .5) * 30, Math.max(24, y - 60 - Math.random() * 90), p, y); soft ? K.snd('chime') : K.boom() };
+  const shoot = (b, p) => { const [x, y] = top(b); F.launch(x + (Math.random() - .5) * 30, Math.max(24, y - 60 - Math.random() * 90), p, y); kind ? K.snd(kind === 'horn' ? 'pop' : 'chime') : K.boom() };
   function finale() {
     show = true; K.log(soft ? `🏮 seven roofs in a row · the whole city lets its lanterns go for ${Y}` : `🎆 seven roofs in a row · the whole city joins in for ${Y}`, '#facc15');
     const l = roofs(K), pad = K.wd.querySelector('.pad'); if (pad) l.push(pad, pad);
@@ -138,7 +181,7 @@ function toyCity(c) {
   function light(b) {
     if (show || !b) return; if (b === last && roofs(K).length > 1) { K.log(soft ? '🏮 that roof is lighting its next lantern · try another' : '🎇 that roof is reloading · try the next one'); return }
     row = performance.now() - at < 9000 ? row + 1 : 1; at = performance.now(); last = b; shoot(b, .3);
-    if (row >= 7) finale(); else K.log(soft ? `🏮 a lantern from the roof · ${row} of 7 in a row` : `🎇 firework from the roof · ${row} of 7 in a row`);
+    if (row >= 7) finale(); else K.log(`${WHAT[0]} ${WHAT[1]} from the roof · ${row} of 7 in a row`);
   }
   const click = e => { const t = e.target.closest('.sn-r'); if (!t) return; e.stopPropagation(); light(t.closest('.bld')) }; site.addEventListener('click', click, true);
   const off = keep(() => roofs(K).forEach(b => { let e = b.querySelector('.sn-r'); if (!e) { e = document.createElement('i'); e.className = 'sn-r'; b.append(e) } const k = b.getBoundingClientRect().width / b.offsetWidth || 1; e.style.setProperty('--hit', Math.min(b.offsetWidth, 72, Math.round(40 / k)) + 'px') }), 1500);
@@ -160,7 +203,12 @@ const CSS = `.sn-l{animation:snOn 1.6s steps(2) infinite;animation-delay:calc(va
 .sn-m{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6}.sn-m i{position:absolute;width:6px;height:9px;animation:snFall 26s linear infinite;animation-delay:calc(var(--t)*-3.7s)}@keyframes snFall{to{transform:translate(40px,420px) rotate(400deg)}}
 .fx-low .sn-m i,.fx-low .sn-l,.fx-low .sn-sm,.fx-low .sn-iss .iss svg,.site.off :is(.sn-m i,.sn-sm,.iss svg){animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.sn-l,.sn-sm,.sn-m i,.sn-iss .iss svg{animation:none}}
-@media (max-width:860px){.sn-y{margin-left:6px;padding:4px 9px;font-size:12px}}`;
+.sn-pt{position:absolute;left:14px;bottom:10px;width:56px;pointer-events:none}.sn-pt svg{display:block;width:100%;height:auto}
+.sn-bl{position:absolute;left:46%;top:68px;width:64px;pointer-events:none;z-index:1}.sn-bl i{display:block;width:3px;height:calc(22px + var(--d,0)*24px);margin:0 auto;background:var(--tx);transition:height .7s cubic-bezier(.3,1.4,.5,1)}.sn-bl svg{display:block;width:100%;opacity:.8}.sn-bl.on svg{opacity:1;filter:drop-shadow(0 0 14px #facc15) brightness(1.12)}
+.sn-ck .r{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.sn-ck svg{width:112px;height:112px}.sn-ck button,.sn-cp button{height:44px;margin:0;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:600 13px var(--mono);cursor:pointer}.sn-ck button:hover,.sn-cp button:hover{border-color:var(--ac)}
+.sn-cp form{display:flex;gap:10px;flex-wrap:wrap;padding:0;border:0;margin:0;background:none}.sn-cp form[hidden]{display:none}.sn-cp input{flex:1 1 200px;min-width:0;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:16px var(--sans)}.sn-cp .o{color:var(--tx)}.sn-cp .m{outline:none}
+@media (prefers-reduced-motion:reduce){.sn-bl i{transition:none}}
+@media (max-width:860px){.sn-bl{left:16px;width:46px}.sn-y{margin-left:6px;padding:4px 9px;font-size:12px}}`;
 if (!document.getElementById('sn-css')) { const s = document.createElement('style'); s.id = 'sn-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable: hang(lamp), stickers: sticker(HAT), desk: onDesk(HAT), monitor, terminal, timeline, playground: curtain, street, people, sky, moon, toyPage, toyCity } };
+export default { slots: { cable: hang(lamp), stickers: sticker(HAT), desk: onDesk(HAT), monitor, terminal, timeline, playground, street: inStreet(street), people, sky, moon, toyPage, toyCity } };

@@ -2,8 +2,8 @@
 // (besek) on the desk. On the page one cow has wandered off and is walked back to its pen; in the city the boxes are
 // carried to the houses with a light on. The day's worship and the slaughter are never shown and never part of a game.
 import { dayNo, around } from '../events/calendar.js';
-import { shape, sticker, hang, onDesk, still, sign, stampText, saved, hide, HIDE, shelf } from '../season-kit.js';
-import { keep, garland, wear, timers, hudBtn, onTap, peak, url, roofs } from '../season-city.js';
+import { roomThing, shape, sticker, hang, onDesk, still, sign, stampText, saved, hide, HIDE, shelf } from '../season-kit.js';
+import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, url, roofs } from '../season-city.js';
 
 const STRAW = '#eab308', DRY = '#ca8a04', REED = '#d6b36a', TWINE = '#92400e';
 // -1 the day before, 0 the day itself. A preview of the theme alone counts as the day itself
@@ -29,7 +29,7 @@ function terminal(c) {
 const BOX = '<svg viewBox="0 0 48 36" aria-hidden="true"><path d="M4 12h40v22H4z" fill="#d6b36a"/><path d="M4 12h8v7H4zM20 12h8v7h-8zM36 12h8v7h-8zM12 19h8v8h-8zM28 19h8v8h-8zM4 27h8v7H4zM20 27h8v7h-8zM36 27h8v7h-8z" fill="#b9934a"/><path d="M2 5h44v8H2z" fill="#e5c98a"/><path d="M22 3h4v31h-4z" fill="#92400e"/><path d="M7 13h34v2H7z" fill="#16a34a"/></svg>';
 function playground(c) {
   const room = document.getElementById('c'), v = c.el.querySelector('.pgv');
-  if (room && room._room) return room._room.add(BESEK, { x: -3.45, y: .82, z: -3.86, size: .26 });
+  if (room && room._room) return room._room.add(roomThing(c, BESEK), { x: -3.45, y: .82, z: -3.86, size: .26 });
   if (!v) return; const e = document.createElement('i'); e.className = 'sa-box'; e.innerHTML = BOX; v.append(e); return () => e.remove();
 }
 
@@ -108,4 +108,4 @@ const CSS = `.sa-cow svg{animation:saWalk 5s steps(2) infinite}@keyframes saWalk
 @media (prefers-reduced-motion:reduce){.sa-cow svg,.sa-row i{animation:none}.sa-pen.home b,.sa-pen.home .sa-gate{transition:none}}`;
 if (!document.getElementById('sa-css')) { const s = document.createElement('style'); s.id = 'sa-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable: hang(straw), stickers: sticker(COW), desk: onDesk(BESEK), terminal, playground, street, people, toyPage, toyCity } };
+export default { slots: { cable: hang(straw), stickers: sticker(COW), desk: onDesk(BESEK), terminal, playground, street: inStreet(street), people, toyPage, toyCity } };

@@ -11,7 +11,9 @@ export const onDay = (target: Page | BrowserContext, when = ORDINARY) => target.
     static now() { return Real.now() + off }
   };
 }, Date.parse(when));
+// a device picks one of a theme's editions by chance (season.js); the tests look at the first one unless they ask for another
+export const firstLook = (target: Page | BrowserContext) => target.addInitScript(() => { try { if (!localStorage.getItem('sv-ed')) localStorage.setItem('sv-ed', JSON.stringify({ n: 0, pick: Object.fromEntries(['lebaran', 'natal', 'newyear', 'imlek', 'ramadan', 'adha', 'merdeka', 'liburan', 'hantu'].map(k => [k, [0, 1]])) })) } catch {} });
 
-export const test = base.extend({ page: async ({ page }, use) => { await onDay(page); await use(page) } });
+export const test = base.extend({ page: async ({ page }, use) => { await onDay(page); await firstLook(page); await use(page) } });
 export { expect };
 export type { Page };

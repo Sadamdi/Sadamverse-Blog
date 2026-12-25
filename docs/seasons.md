@@ -6,6 +6,7 @@ The site changes its mood by itself around the holidays, every year, on Jakarta'
 - `src/scripts/season.js`: which themes are on, how two share a day, and the code that fills the page.
 - `src/scripts/seasons/<id>.js`: one theme's pack (up to 60 kB gzip). `special-q<n>.js` holds the special days of a quarter (45 kB), `pairs-<name>.js` the pairs that have something of their own. They are: `newyear.js`, `imlek.js`, `ramadan.js`, `lebaran.js`, `adha.js`, `liburan.js`, `merdeka.js`, `hantu.js`, `natal.js`, `pairs-lunar.js`, `pairs-autumn.js`, `pairs-december.js`, `special-q1.js` (Valentine, leap day, Nyepi, Easter), `special-q2.js` (April Fools, Songkran, Earth Day, Vesak, Islamic new year, World Music Day), `special-q3.js` (summer games, Moon landing, Sysadmin Day, Cat Day, Programmers' Day, Mid-Autumn Festival) and `special-q4.js` (Batik Day, Diwali, 11.11, 12.12).
 - `src/scripts/season-kit.js`: what the packs share on the page (voxel pictures as SVG, lights on the cable, objects on the desk, hiding places, a game's panel, saved progress, coins). `src/scripts/season-city.js`: the same for the footer city. `src/scripts/fireworks.js` and `src/scripts/lanterns.js`: fireworks and paper lanterns on a canvas, with the same calls.
+- `src/scripts/season-looks.js`: the editions of each theme, their pictures and what drifts through the page. `src/scripts/season-air.js` draws the drifting pieces, `src/scripts/season-menu.js` is the button in the top bar. All three are downloaded only while something is on.
 - `src/scripts/events/packs/pack-earth-6.js`: one city scene for each mini day (Kartini, Children's Day, the Perseids, Youth Pledge Day, Heroes' Day, Teachers' Day, the Geminids and Mother's Day are in `pack-earth-3.js`). `day: 1` plays it first on its day.
 - `src/scripts/personal-days.js`: the owner's own dates. Empty; only the owner fills it in.
 
@@ -54,6 +55,48 @@ A theme that is alone shows less when it is weak. Below 0.4: cable, two stickers
 
 A special day inside a big theme takes one sticker, a line in the terminal, one person in five and its game. On its own it also stands on the desk, and the ones in `HUNG` (the torches of the Islamic new year, the rabbit lanterns of the Mid-Autumn Festival) hang on the cable. Nyepi (`quiet: 'full'`) empties every place. On Good Friday, 1 October and 10 November (`quiet: 'calm'`) nothing new can be played.
 
+## Editions
+
+Every big theme has six looks (Iduladha five), so it isn't the same each year or on each device.
+
+    look = 1 + (device number + year the season starts) mod number of looks
+
+The device number is drawn once, from 0 to 59, and kept in `localStorage['sv-ed']` as `{n, pick}`. So a device sees another look every year, all of them before one comes back, and two devices usually differ. The look doesn't change over New Year. Without storage the number is 0. `pick` holds what the visitor chose, as `{natal: [2026, 3]}`, for that season only.
+
+Look 1 is the theme's pack as it is. The others come from `season-looks.js` and replace what hangs on the cable, the stickers, the thing on the desk and what drifts through the page. They also put that thing in the city's street (`inStreet()`), and for some themes in the playground (`roomThing()`). Pictures are rows of letters, one letter a colour from `PAL`; `1` and `2` take the colours of the one that uses them.
+
+| Theme | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Christmas | soft snow | gingerbread house | gift workshop | snow train | tropical christmas (rain, no snow) | candle night |
+| New Year | fireworks | drone show | clock tower | time capsule | the big bulb | paper trumpets |
+| Lunar New Year | barongsai | liong dragon | lantern market | the year's animal | plum blossom garden | potehi puppets |
+| Ramadan | takjil market | lantern village | sahur kitchen | sahur patrol | night rooftop | date palm garden |
+| Lebaran | the way home | the living room | ketupat kitchen | the old village | paper balloons | family photo |
+| Iduladha | woven boxes | the meadow | the delivery truck | food for the neighbours | the village pen | |
+| Summer break | the beach | mountain camp | swimming pool | holiday train | night fair | small island |
+| Independence Day | village games | decorated bikes | the greased pole | boats with flags | open-air cinema | the alley gate |
+| Halloween | pocong and tuyul | the empty house | ghost market | pumpkin field | ghost train | the laboratory |
+
+The animal of Lunar New Year is in `ZODIAC`, up to 2030; a year without one shows a gold medal.
+
+New Year's looks also play differently: 2 sends up drones, 3 has a bell to ring while the hand is at the top, 4 keeps a line to yourself in this browser (`sv-toys`, `capsule`) and opens it next new year in any look, 5 lets a bulb down with every firework, 6 blows paper ribbons. The countdown and the year in the sky are in all of them. A pack reads `ctx.edition` for this. The other themes play the same game in every look for now.
+
+### What drifts through the page
+
+`AIR` lists it per look and for most special days: snow, petals, leaves, confetti, rain, fireflies. Nyepi and the days of remembrance have nothing. Two themes on one day share it by percent. `season-air.js` keeps to these limits:
+
+- at most 64 pieces on a computer and 26 on a phone, fewer at a low graphics level, about a third beside text, and less after half a minute;
+- on a wide page most of it stays in the margins beside text;
+- snow, petals and leaves settle on the frames and cards, and the pointer brushes them off;
+- it stops in a hidden tab, over the footer city, and when the visitor turns it off in the season menu (`sv-air`);
+- under reduced motion, on a weak device or at graphics level 1 a few pieces lie still in the hero.
+
+### Adding a look
+
+1. Add its name to `NAMES`, its `{ thing, charms }` to `LOOKS` and its list to `AIR`, in the same order, and raise the number in `EDITIONS` (`season.js`). Changing that number gives most devices another look.
+2. Draw the thing in `THING`, 9 to 14 letters wide. All rows of one picture have the same length.
+3. Look at it with `#season-<id>-<n>`. `tests/season.spec.ts` checks that nothing is missing, `tests/editions.spec.ts` looks at every one.
+
 ## What is in the packs
 
 | Theme | On the page | In the city |
@@ -97,7 +140,7 @@ Coins go through `coins(n, ctx)` (the `gift` event of `city-game.js`). A game's 
 2. Write `seasons/<id>.js` and add its loader to `PACKS`. The season menu lists it from then on.
 3. Add its preview to `LOOKS` in `tests/season-themes.spec.ts`.
 
-A pack exports `{ slots: { cable(ctx) {…}, … } }`; leave out the places the theme doesn't dress. A slot function draws its part and returns a function that removes it. `ctx` has `el` (the place), `mine` (which numbers of a shared place are this theme's), `first`, `random` (the same numbers all day), `season`, `plan`, `reduce`, `city` and `finish()`, which the game calls when it is done.
+A pack exports `{ slots: { cable(ctx) {…}, … } }`; leave out the places the theme doesn't dress. A slot function draws its part and returns a function that removes it. `ctx` has `el` (the place), `mine` (which numbers of a shared place are this theme's), `first`, `random` (the same numbers all day), `season`, `plan`, `edition` (1 to 6), `look` (what `season-looks.js` has for it, or null), `reduce`, `city` and `finish()`, which the game calls when it is done.
 
 - To hide something, use `hide(i, …)`: seven places that are checked for finger size and for nothing lying over them. Keep a new one away from the last lines of a section: the section stays pinned while the next one slides over it, so what sits there is covered almost at once. A game that needs room gets a panel from `shelf(…)`, under the terminal in Stats.
 - Draw with the voxel shapes or SVG in code. No new image files.
@@ -110,8 +153,9 @@ The page fills a place when the visitor gets near it. At midnight in Jakarta a d
 
 ## Preview, menu and stamps
 
-- `#season-natal` shows one theme; `#season-2027-12-28` shows the whole site as on that day, with its events, and arrows for a day back and on. The playground takes the same addresses. A preview gives no stamps.
-- The season menu is in the footer city under 🎚️: auto, off, or one theme. It lists the themes that have a pack. Saved as `sv-season`.
-- Finishing a theme's game in its season gives a stamp with the year, and both games of a shared day give one for the pair. They show under the achievements (🏆), saved as `sv-stamps`.
+- `#season-natal` shows one theme, `#season-natal-3` its third look; `#season-2027-12-28` shows the whole site as on that day, with its events, and arrows for a day back and on. The playground takes the same addresses. A preview gives no stamps.
+- The button in the top bar shows today's theme while one is on. It has the looks, the album, the switch for the drifting pieces and an address to share a look.
+- The season menu is in the footer city under 🎚️: auto, off, or one theme, and its look. It lists the themes that have a pack. Saved as `sv-season`.
+- Finishing a theme's game in its season gives a stamp with the year, and both games of a shared day give one for the pair. They show under the achievements (🏆), saved as `sv-stamps`. The album beside them counts the looks whose game was finished in season (`alb` in the same key).
 
 `tests/season.spec.ts` checks the counting, `tests/season-themes.spec.ts` looks at every theme that has a pack, and `npm run check:size` checks the sizes.

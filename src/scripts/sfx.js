@@ -41,6 +41,8 @@ export const sfx = {
  fold: () => fold(),
  // one soft note, for the desk piano
  note: f => play([[f, 0, .5]], .07, 'triangle'),
+ // a paper trumpet; p is how hard it is blown
+ toot: (p = .3) => play([[330, 0, .09], [440, .08, .25 + p * .4]], .035, 'sawtooth'),
  // a firework far away: a low thump and a crackle; p is its size, 0 to 1
  boom: (p = .3) => { const c = ctx(); if (!c) return; const t0 = c.currentTime + .5; grain(c, t0, .3 + p * .3, 160, .12 + p * .1, .6); for (let i = 0; i < 9; i++) grain(c, t0 + .12 + Math.random() * .5, .04, 3000 + Math.random() * 2500, .02 + p * .03) },
 };

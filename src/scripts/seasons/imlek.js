@@ -2,7 +2,7 @@
 // every part of the page with coins for the city, and a barongsai on the poles that jumps to the visitor's drum.
 import { dayNo, imlek as newYears } from '../events/calendar.js';
 import { shape, sticker, hang, onDesk, still, sign, stampText, saved, coins, hide, HIDE } from '../season-kit.js';
-import { keep, garland, wear, timers, hudBtn, onTap, peak, release, url } from '../season-city.js';
+import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, release, url } from '../season-city.js';
 
 const RED = '#dc2626', DEEP = '#991b1b', GOLD = '#facc15';
 // how many days past the new year it is; 14 is Cap Go Meh. A preview of the theme alone counts as the day itself
@@ -101,4 +101,4 @@ const CSS = `.si-l{animation:siGlow 3s ease-in-out infinite alternate;animation-
 .fx-low .si-l{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.si-l{animation:none}.si-ln{transition:none}}`;
 if (!document.getElementById('si-css')) { const s = document.createElement('style'); s.id = 'si-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable: hang(lamp), stickers: sticker(LANTERN), desk: onDesk(ORANGES), carousel, player: mark('si-mp'), playground, street, people, sky, pad, toyPage, toyCity } };
+export default { slots: { cable: hang(lamp), stickers: sticker(LANTERN), desk: onDesk(ORANGES), carousel, player: mark('si-mp'), playground, street: inStreet(street), people, sky, pad, toyPage, toyCity } };
