@@ -5,11 +5,12 @@ import { test, expect, onDay, type Page } from './base';
 const URL = 'http://localhost:4321/';
 test.describe.configure({ mode: 'parallel', timeout: 240_000 }); // CI splits this file over its machines, and some of them draw the 3D desk slowly
 const LOOKS = ['season-natal', 'season-newyear', 'season-2026-12-28', 'season-2027-01-01', 'season-imlek', 'season-ramadan', 'season-lebaran',
-  'season-2027-02-08', 'season-2029-02-13', 'season-2030-12-31', 'season-2031-12-25', 'season-valentine', 'season-leap', 'season-nyepi', 'season-easter'];
-const small = (look: string) => /valentine|leap|nyepi|easter/.test(look); // a special day has no lights on the cable
+  'season-2027-02-08', 'season-2029-02-13', 'season-2030-12-31', 'season-2031-12-25', 'season-valentine', 'season-leap', 'season-nyepi', 'season-easter',
+  'season-adha', 'season-liburan', 'season-2029-04-01', 'season-aprilfools', 'season-songkran', 'season-earthday', 'season-waisak', 'season-muharram', 'season-musicday', 'season-games', 'season-moonlanding', 'season-sysadmin'];
+const small = (look: string) => /valentine|leap|nyepi|easter|2029-04|april|songkran|earthday|waisak|musicday|games|moonlanding|sysadmin/.test(look); // a special day has no lights on the cable; the torches of muharram are the exception
 const strong = (page: Page) => page.addInitScript(() => { for (const [k, v] of [['deviceMemory', 8], ['hardwareConcurrency', 8]] as const) Object.defineProperty(navigator, k, { get: () => v, configurable: true }) });
 const errorsOf = (page: Page) => { const l: string[] = []; page.on('pageerror', e => l.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::|stats\.php|ERR_/.test(m.text())) l.push(m.text()) }); return l };
-const see = (page: Page, sel: string, block: ScrollLogicalPosition = 'center') => page.evaluate(([s, b]) => document.querySelector(s)!.scrollIntoView({ block: b as ScrollLogicalPosition, behavior: 'instant' as ScrollBehavior }), [sel, block]);
+const see = async (page: Page, sel: string, block: ScrollLogicalPosition = 'center') => { await page.locator(sel).first().waitFor({ state: 'attached', timeout: 30_000 }); await page.evaluate(([s, b]) => document.querySelector(s)!.scrollIntoView({ block: b as ScrollLogicalPosition, behavior: 'instant' as ScrollBehavior }), [sel, block]) }; // a pack arrives a moment after the page
 const deskUp = (page: Page) => page.evaluate(() => { const p = document.querySelector<HTMLElement>('.pin')!; scrollTo({ top: p.offsetHeight - innerHeight - 4, behavior: 'instant' as ScrollBehavior }) });
 const hero = (page: Page) => page.waitForFunction(() => (window as any).__ready, null, { timeout: 90_000 });
 
@@ -172,10 +173,10 @@ test('nyepi: nothing decorated, and thirty still seconds bring the stars', async
 
 test('reduced motion: the new themes stand still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); const errors = errorsOf(page);
-  for (const look of ['season-imlek', 'season-ramadan', 'season-lebaran', 'season-2029-02-13', 'season-leap']) {
+  for (const look of ['season-imlek', 'season-ramadan', 'season-lebaran', 'season-2029-02-13', 'season-leap', 'season-adha', 'season-liburan', 'season-muharram', 'season-games', 'season-earthday']) {
     await page.goto('about:blank'); await page.goto(URL + '#' + look, { waitUntil: 'load' }); await hero(page);
     for (const s of ['#stats', '#work', '#more', '#resume', '#contact', '#playground']) { await see(page, s); await page.waitForTimeout(250) }
-    expect(await page.evaluate(() => document.getAnimations().filter(a => /^s[ilrpq][A-Z]/.test((a as CSSAnimation).animationName || '') && a.playState === 'running').map(a => (a as CSSAnimation).animationName)), look).toEqual([]);
+    expect(await page.evaluate(() => document.getAnimations().filter(a => /^s[ahiloprqu][A-Z]/.test((a as CSSAnimation).animationName || '') && a.playState === 'running').map(a => (a as CSSAnimation).animationName)), look).toEqual([]);
   }
   expect(errors, errors.join('\n')).toEqual([]);
 });
@@ -207,5 +208,108 @@ test('the city: every new game can be played from its button', async ({ page }, 
   await look('leap', '.sq-lb'); await press('.sq-lb'); await said(/jump into the extra day/);
   await look('nyepi', '.wd.sq-ny'); await expect.poll(() => page.locator('.ft .ped.ac:not(.sq-out)').count(), { timeout: 10_000 }).toBe(0); await shot('nyepi'); await look('imlek', '.si-hb'); await expect(page.locator('.wd.sq-ny')).toHaveCount(0);
   expect(await page.locator('.sr-st, .sl-tl, .sq-k, .sq-eg').count()).toBe(0); // a theme that ends takes everything with it
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+// ---------- Iduladha, the summer break and the special days of April to July
+const only = async (page: Page, stamp: string) => expect.poll(() => stampsOf(page)).toEqual([stamp]);
+
+test('iduladha: the cow walks home in four nudges, and the way is kept', async ({ page }) => {
+  await openOn(page, '2027-05-17T10:00:00+07:00'); await expect(page.locator('.sa-pen p')).toContainText('resume');
+  for (let i = 0; i < 4; i++) { const b = await reach(page, '.sa-cow:not(.on)'); if (i % 2) await b.click(); else { await b.focus(); await page.keyboard.press('Enter') } }
+  await expect(page.locator('.sa-pen.home p')).toHaveText('Back in the pen, with fresh straw.'); await only(page, 'adha-2027');
+  await page.reload({ waitUntil: 'load' }); await hero(page); await expect(page.locator('.sa-pen.home')).toHaveCount(1); await expect(page.locator('.sa-cow')).toHaveCount(0);
+});
+
+test('summer break: the kite touches six clouds, by pointer and by keyboard', async ({ page }) => {
+  await openOn(page, '2027-07-01T10:00:00+07:00'); await see(page, '.sh-fly div'); const msg = page.locator('.sh-fly p'), sky = page.locator('.sh-fly div');
+  const to = () => page.evaluate(() => { const c = document.querySelector('.sh-fly div > i')!.getBoundingClientRect(); return [c.left + c.width / 2, c.top + c.height / 2] as const });
+  for (let i = 1; i <= 3; i++) { const [x, y] = await to(); await page.mouse.move(x - 5, y - 5); await page.mouse.move(x, y); await expect(msg).toContainText(`${i} of 6`, { timeout: 20_000 }) }
+  await sky.focus(); // now with the arrow keys: always towards the cloud
+  await expect.poll(async () => { const k = await page.evaluate(() => { const c = document.querySelector('.sh-fly div > i'), b = document.querySelector('.sh-fly b')!.getBoundingClientRect(); if (!c) return null; const r = c.getBoundingClientRect(); return [r.left + r.width / 2 - b.left - b.width / 2, r.top + r.height / 2 - b.top - b.height / 2] }); if (k) { if (Math.abs(k[0]) > 18) await page.keyboard.press(k[0] > 0 ? 'ArrowRight' : 'ArrowLeft'); if (Math.abs(k[1]) > 14) await page.keyboard.press(k[1] > 0 ? 'ArrowDown' : 'ArrowUp') } return msg.textContent() }, { timeout: 90_000, intervals: [350] }).toContain('Six clouds');
+  await only(page, 'liburan-2027'); await expect(page.locator('.hero')).toHaveAttribute('data-sky', 'day');
+});
+
+test('april fools: the desk is turned back, and the button that runs away is caught', async ({ page }) => {
+  await openOn(page, '2027-04-01T10:00:00+07:00'); await expect(page.locator('#scene.so-flip')).toHaveCount(1);
+  await page.locator('.so-ub').click(); await expect(page.locator('#scene.so-flip')).toHaveCount(0);
+  await see(page, '.so-run'); const b = page.locator('.so-run button'); await b.focus(); for (let i = 0; i < 8 && !(await b.isDisabled()); i++) { await page.keyboard.press('Enter'); await page.waitForTimeout(330) }
+  await expect(page.locator('.so-run p')).toContainText('never any free coins'); await only(page, 'aprilfools-2027');
+});
+
+test('easter on 1 april 2029: one egg hops away before it can be picked up', async ({ page }) => {
+  await openOn(page, '2029-04-01T10:00:00+07:00'); await expect(page.locator('.sq-e')).toHaveCount(7);
+  let hops = 0; for (let i = 0; i < 8; i++) { const b = await reach(page, '.sq-e:not(.on)'); await b.click(); if (await page.locator('.szk-n', { hasText: 'april fool' }).count()) hops++ }
+  expect(hops).toBeGreaterThan(0); expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sv-toys')!)['easter-2029'])).toMatchObject({ hop: 1 }); await only(page, 'easter-2029');
+});
+
+test('songkran, earth day and vesak: wiped dry, in flower, and a lantern without a stamp', async ({ page }) => {
+  await openOn(page, '2027-04-13T10:00:00+07:00'); await see(page, '.so-wet canvas'); await page.locator('.so-wet canvas').focus(); for (let i = 0; i < 7; i++) await page.keyboard.press('Enter');
+  await expect(page.locator('.so-wet p')).toContainText('Dry again'); await only(page, 'songkran-2027');
+  await page.evaluate(() => { location.hash = '#season-earthday' }); const w = page.locator('.so-pot button'); for (let i = 0; i < 5; i++) await w.click(); await expect(page.locator('.so-pot p')).toContainText('It flowers'); await expect(page.locator('.so-vine.bloom')).toHaveCount(1);
+  await page.evaluate(() => { location.hash = '#season-waisak' }); await see(page, '#top', 'start'); await page.locator('.so-vb').click(); await expect(page.locator('.szk-n')).toHaveText('a lantern, for a quiet evening'); await expect(page.locator('.so-pot, .so-vine')).toHaveCount(0);
+  await only(page, 'songkran-2027'); // a preview gives none, and vesak never does
+});
+
+test('islamic new year: the flame goes from torch to torch, in the panel and along the cable', async ({ page }) => {
+  await openOn(page, '2027-06-06T10:00:00+07:00'); const t = page.locator('.so-ob button'); await expect(t).toHaveCount(9); await see(page, '#work'); await expect(page.locator('#work .szk-h.so')).toHaveCount(16);
+  await see(page, '.so-ob'); await t.nth(5).click(); await expect(page.locator('.so-ob p')).toContainText('Too far'); for (let i = 1; i < 9; i++) await t.nth(i).click();
+  await expect(page.locator('.so-ob p')).toContainText('whole road is lit'); await expect(page.locator('#work .szk-h.so.on')).toHaveCount(16); await only(page, 'muharram-2027');
+});
+
+test('music day: the piano plays the tune through', async ({ page }) => {
+  await openOn(page, '2027-06-21T10:00:00+07:00'); await see(page, '.so-pi'); for (let i = 0; i < 10; i++) { await page.locator('.so-pi .next').click(); await page.waitForTimeout(40) }
+  await see(page, '#top', 'start'); await page.locator('.so-mb').click(); await expect(page.locator('.szk-n')).toContainText('stamp: world music day 2027'); await only(page, 'musicday-2027');
+});
+
+test('summer games: six hurdles at a run', async ({ page }) => {
+  await openOn(page, '2028-07-20T10:00:00+07:00'); await see(page, '.su-run button'); await page.locator('.su-run button').click();
+  // jump a fifth of a second before the hurdle, the way a visitor would
+  await page.evaluate(() => { const t = document.querySelector<HTMLElement>('.su-run button')!, h = t.querySelector('u')!, me = t.querySelector('b')!, go = () => { const w = t.clientWidth, x = new DOMMatrix(getComputedStyle(h).transform).m41, y = new DOMMatrix(getComputedStyle(me).transform).m42; if (!y && x > 78 && x < 78 + w * (w > 600 ? .42 : .62) * .22) t.click(); if (!/Six clean/.test(document.querySelector('.su-run p')!.textContent!)) requestAnimationFrame(go) }; go() });
+  await expect(page.locator('.su-run p')).toContainText('Six clean hurdles', { timeout: 90_000 }); await only(page, 'games-2028');
+});
+
+test('moon landing day: a soft landing on the pad, one step at a time', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await openOn(page, '2027-07-20T10:00:00+07:00'); await see(page, '.su-moon .sky'); await page.waitForTimeout(400);
+  // without motion a press is eight steps of the flight, so a way down can be worked out beforehand
+  const way = await page.evaluate(() => {
+    const s = document.querySelector<HTMLElement>('.su-moon .sky')!, m = s.querySelector('b')!, x0 = (new DOMMatrix(getComputedStyle(m).transform).m41 + 20) / s.clientWidth;
+    for (let n = 0; n < 60_000; n++) { let x = x0, y = .08, vx = .05, vy = 0; const keys: string[] = [];
+      while (y < 1 && keys.length < 30) { const k = 'lurru'[Math.random() * 5 | 0]; keys.push(k); for (let i = 0; i < 8 && y < 1; i++) { vy += .16 * .05; if (k === 'u') vy -= .46 * .05; if (k === 'l') vx -= .2 * .05; if (k === 'r') vx += .2 * .05; x = Math.max(.04, Math.min(.96, x + vx * .05)); y = Math.max(0, y + vy * .05); if (!y && vy < 0) vy = 0 } }
+      if (y >= 1 && vy < .22 && x > .7 && x < .8) return keys } return [] });
+  expect(way.length).toBeGreaterThan(0); for (const k of way) await page.locator(`.su-moon [data-k=${k}]`).dispatchEvent('click');
+  await expect(page.locator('.su-moon p')).toContainText('Touchdown'); await only(page, 'moonlanding-2027');
+});
+
+test('sysadmin day: no cable crosses another', async ({ page }) => {
+  await openOn(page, '2027-07-30T10:00:00+07:00'); await see(page, '.su-cab'); const p = page.locator('.su-cab button'), at = () => p.evaluateAll(l => l.map(b => ['db', 'api', 'web', 'cache', 'mail'].indexOf(b.getAttribute('aria-label')!.split(', ')[1].split(' ')[0])));
+  for (let s = 0; s < 5; s++) { const o = await at(); if (o[s] !== s) { await p.nth(s).click(); await p.nth(o.indexOf(s)).click() } }
+  await expect(page.locator('.su-cab p')).toContainText('Tidy enough'); await only(page, 'sysadmin-2027');
+});
+
+test('the city from april to july: every game can be played from its button', async ({ page }, info) => {
+  test.setTimeout(400_000); await strong(page); const errors = errorsOf(page);
+  await page.route(/piped|audius|itunes|lrclib|komarev|github/, r => r.abort());
+  await page.goto(URL + '#season-adha', { waitUntil: 'load' }); await see(page, '.ft', 'end');
+  await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.sa-hb'), null, { timeout: 60_000 });
+  await page.evaluate(() => { const w = window as any, l = document.getElementById('ftL3')!; w.__log = []; new MutationObserver(() => w.__log.push(l.textContent)).observe(l, { childList: true, characterData: true, subtree: true }) });
+  await page.evaluate(() => (document.querySelector('.ft') as any)._city.goTo(6));
+  const said = (re: RegExp, timeout = 45_000) => expect.poll(() => page.evaluate(r => (window as any).__log.some((t: string) => new RegExp(r).test(t)), re.source), { timeout, message: String(re) }).toBe(true);
+  const press = (sel: string) => page.locator(sel).dispatchEvent('click'), shot = async (n: string) => info.attach(`city-${n}-${info.project.name}`, { body: await page.screenshot(), contentType: 'image/png' });
+  const look = async (id: string, wait: string) => { await page.evaluate(h => { location.hash = h }, '#season-' + id); await expect(page.locator(wait).first()).toBeAttached({ timeout: 40_000 }) };
+  const hour = (h: number) => page.evaluate(n => { (document.querySelector('.ft') as any)._city.hr = () => n }, h);
+  const again = async (sel: string, re: RegExp, n = 40, gap = 700) => { for (let i = 0; i < n && !(await page.evaluate(r => (window as any).__log.some((t: string) => new RegExp(r).test(t)), re.source)); i++) { await press(sel); await page.waitForTimeout(gap) } await said(re) };
+  // press whenever the button lights up. A machine slow enough for low-power mode never lights it; there a calm press counts
+  const onLight = async (sel: string, re: RegExp) => { await press(sel); await page.evaluate(([s, r]) => new Promise<void>(ok => { const b = document.querySelector<HTMLElement>(s)!, w = window as any, won = () => w.__log.some((t: string) => new RegExp(r).test(t)); let lit = performance.now(); const o = new MutationObserver(() => { if (b.classList.contains('hit')) { lit = performance.now(); b.click() } }); o.observe(b, { attributes: true }); const end = performance.now() + 60_000, iv = setInterval(() => { if (won() || performance.now() > end) { clearInterval(iv); o.disconnect(); ok() } else if (performance.now() - lit > 5000) b.click() }, 900) }), [sel, re.source]); await said(re) };
+  await expect(page.locator('.sa-on')).toBeAttached({ timeout: 60_000 }); await shot('adha'); await again('.sa-hb', /five boxes, five houses/, 90, 900);
+  await look('liburan', '.sh-duel'); await shot('liburan'); await onLight('.sh-hb', /last kite comes loose/);
+  await look('aprilfools', '.ft.so-ducks');
+  await look('songkran', '.so-w'); await again('.so-hb', /five full buckets/); await shot('songkran');
+  await look('earthday', '.so-eb'); await again('.so-eb', /five green roofs/); await shot('earthday');
+  await hour(19.5); await look('waisak', '.szc-up i'); await shot('waisak'); await look('muharram', '.so-kid'); await shot('muharram'); await hour(12);
+  await look('musicday', '.so-ca'); await again('.so-bb', /four strangers, one song/); await shot('musicday');
+  await look('games', '.su-sc'); await onLight('.su-wb', /wave goes all the way round/); await shot('games');
+  await look('sysadmin', '.su-ck'); await expect(page.locator('.su-ad')).toHaveCount(3, { timeout: 20_000 }); await again('.su-cb', /all awake/); await shot('sysadmin');
+  await look('natal', '.ft'); await expect(page.locator('.su-ck, .su-sc, .so-ca, .so-tree, .so-w, .sh-duel, .sa-st, .szc-up')).toHaveCount(0, { timeout: 15_000 });
   expect(errors, errors.join('\n')).toEqual([]);
 });
