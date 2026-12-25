@@ -38,7 +38,7 @@ export function phase(age, r) {
 function monitor(c) { // main theme only, so two themes never fight over the sky
   const hero = document.querySelector('.hero'); if (!hero) return;
   const n = document.createElement('div'); n.className = 'sr-n'; n.setAttribute('aria-hidden', 'true');
-  n.innerHTML = `<svg viewBox="-20 -20 40 40"><circle r="16" fill="#1e2a4a"/><path d="${phase(moonAge(now()), 16)}" fill="#fef3c7"/></svg>` + [[12, 30], [22, 62], [34, 18], [47, 48], [68, 14], [88, 58], [92, 26], [58, 72]].map(([x, y], i) => `<i style="left:${x}%;top:${y}%;--s:${i % 3 + 2}px"></i>`).join('');
+  n.innerHTML = `<svg viewBox="-20 -20 40 40"><circle r="16" fill="#1e2a4a"/><path d="${phase(moonAge(now()), 16)}" fill="#fef3c7"/></svg>` + [[12, 30], [22, 62], [26, 12], [47, 48], [66, 46], [88, 58], [92, 26], [58, 72]].map(([x, y], i) => `<i style="left:${x}%;top:${y}%;--s:${i % 3 + 2}px"></i>`).join('');
   hero.prepend(n);
   const off = withHero(H => { H.sky('night'); return () => H.sky(null) })(c);
   return () => { off(); n.remove() };
@@ -121,7 +121,7 @@ function toyCity(c) {
 const CSS = `.sr .sr-l{opacity:.55;transition:opacity 2s}.sr-on .sr .sr-l{opacity:1;filter:drop-shadow(0 0 5px #fbbf24)}
 .sr-t{display:inline-block;vertical-align:middle;margin-left:10px}.sr-t svg{display:block;width:24px;height:34px}
 .sr-n{--c:12px;position:absolute;z-index:-1;pointer-events:none;top:84px;right:2.5%;width:51%;height:30%;background:linear-gradient(#0b1230,#1a2550 70%,#2b3a74);box-shadow:inset 0 0 0 4px #33437e;clip-path:polygon(0 var(--c),6px var(--c),6px 6px,var(--c) 6px,var(--c) 0,calc(100% - var(--c)) 0,calc(100% - var(--c)) 6px,calc(100% - 6px) 6px,calc(100% - 6px) var(--c),100% var(--c),100% calc(100% - var(--c)),calc(100% - 6px) calc(100% - var(--c)),calc(100% - 6px) calc(100% - 6px),calc(100% - var(--c)) calc(100% - 6px),calc(100% - var(--c)) 100%,var(--c) 100%,var(--c) calc(100% - 6px),6px calc(100% - 6px),6px calc(100% - var(--c)),0 calc(100% - var(--c)))}
-.sr-n svg{position:absolute;right:16%;top:12%;width:74px;transform:rotate(38deg);filter:drop-shadow(0 0 14px #fde68a66)}.sr-n i{position:absolute;width:var(--s);height:var(--s);background:#fef3c7;opacity:.8}
+.hero:has(>.sr-n) .legend{--tx:#ecebe6;--mu:#b9bed0;--ac:#2dd4bf;--line:#33437e}.sr-n svg{position:absolute;right:16%;top:max(104px,45%);width:74px;transform:rotate(38deg);filter:drop-shadow(0 0 14px #fde68a66)}.sr-n i{position:absolute;width:var(--s);height:var(--s);background:#fef3c7;opacity:.8}
 .sr-pl{position:absolute;top:0;left:50%;margin-left:-20px;pointer-events:none}.sr-pl svg{width:40px;height:56px;filter:drop-shadow(0 0 10px #fbbf24aa)}
 .sr-c ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin:0;padding:0;list-style:none}.sr-c li{height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;color:var(--mu);font-size:12px}.sr-c li svg{width:22px;height:26px}.sr-c li.on{background:color-mix(in srgb,#fbbf24 16%,var(--panel))}.sr-c li.now{border:2px solid var(--ac);color:var(--tx)}.sr-c li.ex{border-style:dashed}
 .sr-g{background-image:${ROOF};background-size:48px 14px}.wd.night .sr-g{filter:drop-shadow(0 0 4px #fbbf24)}
