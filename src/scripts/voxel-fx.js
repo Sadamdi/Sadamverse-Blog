@@ -15,7 +15,7 @@ const N = 420;
 const cache = {}; const shape = k => cache[k] || (cache[k] = SHAPES[k]());
 
 // colours for the intro while a yearly theme is on (season.js); afterwards every cube goes back to its teal
-const PARTY = { newyear: [0xfacc15, 0xf472b6, 0x2dd4bf, 0x60a5fa, 0xfb923c] };
+const PARTY = { newyear: [0xfacc15, 0xf472b6, 0x2dd4bf, 0x60a5fa, 0xfb923c], natal: [0xf8fafc, 0xe2e8f0, 0xf8fafc, 0xe11d48, 0x22c55e] };
 
 export default function voxelFx({ reduce, theme }) {
  if (reduce || lite()) return null;
@@ -34,11 +34,11 @@ export default function voxelFx({ reduce, theme }) {
  // every cube keeps its own teal shade, so a shape always reads as one family; flame and glass override it per shape
  const own = [], col = new THREE.Color(), PAL = [0x2dd4bf, 0x2dd4bf, 0x14b8a6, 0x0f766e, 0x5eead4];
  const paint = pal => { for (let i = 0; i < N; i++) { own[i] = new THREE.Color(pal[(i * 7 + (i >> 3)) % pal.length]); mesh.setColorAt(i, own[i]) } };
- const party = document.getElementById('m3i') && PARTY[theme]; paint(party || PAL);
+ const party = document.getElementById('m3i') && PARTY[theme], snow = party && theme === 'natal'; paint(party || PAL); // at Christmas the cubes come down like snow
  const OVR = [null, 0xf59e0b, 0xe7fdf8, 0x3a4048, 0x5b636d, 0xfacc15, 0xf1efe8, 0xa0703f, 0x0f1514, 0x2dd4bf, 0x0f766e].map(c => c == null ? null : new THREE.Color(c));
  const P = new Float32Array(N * 3), T = new Float32Array(N * 3), S = new Float32Array(N), ST = new Float32Array(N), K = new Float32Array(N), D = new Float64Array(N), AX = [];
  const rnd = (a, b) => a + Math.random() * (b - a);
- for (let i = 0; i < N; i++) { const u = rnd(0, 6.283), v = Math.acos(rnd(-1, 1)), r = rnd(30, 70); P[i * 3] = r * Math.sin(v) * Math.cos(u); P[i * 3 + 1] = r * Math.cos(v); P[i * 3 + 2] = r * Math.sin(v) * Math.sin(u) - 20; AX.push(new THREE.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize()); K[i] = rnd(3, 5.5) }
+ for (let i = 0; i < N; i++) { const u = rnd(0, 6.283), v = Math.acos(rnd(-1, 1)), r = rnd(30, 70); P[i * 3] = r * Math.sin(v) * Math.cos(u); P[i * 3 + 1] = r * Math.cos(v); P[i * 3 + 2] = r * Math.sin(v) * Math.sin(u) - 20; if (snow) { P[i * 3] = rnd(-34, 34); P[i * 3 + 1] = rnd(26, 70); P[i * 3 + 2] = rnd(-10, 14) } AX.push(new THREE.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize()); K[i] = rnd(3, 5.5) }
  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), sc = new THREE.Vector3();
  // send the cubes to a shape; cubes the shape doesn't need shrink away where they are
  let order = [...Array(N).keys()];
@@ -149,7 +149,7 @@ export default function voxelFx({ reduce, theme }) {
   const begin = () => { started = true; t0 = performance.now() / 1000;
    setMode('top'); canvas.classList.add('on'); group.position.set(0, 0, 0); group.rotation.set(0, 0, 0);
    const s = Math.min(visW * .8 / 58, visH * .3 / 14); group.scale.setScalar(s);
-   ov.classList.add('m3go'); morph('text', { delay: .05, wave: .55 }) };
+   ov.classList.add('m3go'); morph('text', snow ? { delay: .02, wave: .35, rate: .8 } : { delay: .05, wave: .55 }) };
   const finish = () => { if (done) return; done = true; onFrame = null; ov.remove(); document.documentElement.classList.remove('m3i-on'); cam.position.z = 60;
    const h1 = document.getElementById('h1'), r = h1 && h1.getBoundingClientRect(), land = !(push && push.skip) && r && r.width && r.bottom > 0 && r.top < vh;
    const end = () => { for (let i = 0; i < N; i++)S[i] = ST[i] = 0; if (party) paint(PAL); intro = false; canvas.classList.remove('on'); setMode('bg'); dispatchEvent(new Event('m3-intro')); if (active) pick(active); kick() };
