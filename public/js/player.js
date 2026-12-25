@@ -18,6 +18,25 @@
    if(id==='TIT2')out.t=dec(d[0],d.subarray(1));else if(id==='TPE1')out.a=dec(d[0],d.subarray(1));
    else if(id==='APIC'&&!out.cover){const e=d[0];let i=1;while(d[i])i++;const mime=dec(0,d.subarray(1,i))||'image/jpeg';i+=2;
     if(e===1||e===2){while(i<d.length-1&&(d[i]||d[i+1]))i+=2;i+=2}else{while(d[i])i++;i++}out.cover=new Blob([d.subarray(i)],{type:mime})}}}catch{}return out}
+ // ---- covers. A download that breaks off halfway can still count as finished: the browser then shows half a picture and
+ // keeps it for 30 days. So a bundled cover is read whole first (the last bytes tell), and fetched again past the cache if
+ // it was cut. A song without a cover, or one that never arrives, gets one drawn from its title.
+ const CV='?v=2',covers=new Map(),drawnBy=new Map();
+ const whole=u=>{let n=u.length;if(n<64)return false;const s=(i,x)=>String.fromCharCode(...u.subarray(i,i+x.length))===x;
+  if(u[0]===255&&u[1]===216){while(n>2&&!u[n-1])n--;return u[n-2]===255&&u[n-1]===217}
+  if(s(1,'PNG'))return s(n-8,'IEND');if(s(0,'RIFF'))return(u[4]|u[5]<<8|u[6]<<16|u[7]<<24)+8<=n;return false};
+ const drawn=t=>{const k=t.id;if(drawnBy.has(k))return drawnBy.get(k);const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d'),s=t.t+'|'+t.a;let h=0;for(const q of s)h=(h*31+q.codePointAt(0))>>>0;
+  x.fillStyle=['#0f766e','#92400e','#1d4ed8','#9f1239','#3f6212','#334155'][h%6];x.fillRect(0,0,300,300);x.fillStyle='#ffffff2b';x.beginPath();x.arc(h%300,(h>>8)%300,130,0,7);x.fill();
+  x.fillStyle='#fff';x.font='700 120px '+(getComputedStyle(document.documentElement).getPropertyValue('--sans')||'sans-serif');x.textAlign='center';x.textBaseline='middle';
+  x.fillText((t.t.match(/[\p{L}\p{N}]+/gu)||['♪']).slice(0,2).map(w=>[...w][0].toUpperCase()).join(''),150,158);const u=c.toDataURL('image/png');drawnBy.set(k,u);return u};
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const cover=t=>{if(covers.has(t.id))return covers.get(t.id);
+  const p=(async()=>{if(!t.c)return'';if(t.local||t.src)return t.c;
+   for(const[ms,cache]of[[0,'default'],[300,'reload'],[1200,'reload']])try{await wait(ms);const r=await fetch(t.c+CV,{cache});if(!r.ok)continue;const b=await r.blob();if(whole(new Uint8Array(await b.arrayBuffer())))return URL.createObjectURL(b)}catch{}
+   covers.delete(t.id);return''})();covers.set(t.id,p);return p};
+ // put a song's cover into some <img>s; the drawn one steps in while a slow one is on its way, or when it can't be shown
+ async function art(imgs,t){const mine=()=>imgs.filter(i=>i._t===t.id);imgs.forEach(i=>{i._t=t.id;i.onerror=()=>{i.onerror=null;i.src=drawn(t)}});
+  const late=setTimeout(()=>mine().forEach(i=>i.src=drawn(t)),350),u=await cover(t);clearTimeout(late);mine().forEach(i=>i.src=u||drawn(t));return u}
  // cover lookup for a dropped song without artwork: iTunes search (JSONP, no key)
  const itunes=q=>new Promise(r=>{const cb='mpIt'+Date.now(),s=document.createElement('script');const end=v=>{window[cb]=()=>{};s.remove();r(v)};
   window[cb]=d=>{const x=d&&d.results&&d.results[0];end(x?x.artworkUrl100.replace('100x100','300x300'):'')};s.onerror=()=>end('');setTimeout(()=>end(""),8000);
@@ -31,10 +50,10 @@
  const clean=s=>s.replace(/\s*\(.*?\)|\s*\[.*?\]/g,'').replace(/\s+(ft|feat)\.?\s.*$/i,'').split(/,| & | x /i)[0].trim();
  const lyCache={};
  const dur=t=>new Promise(r=>{if(isFinite(au.duration)&&cur===t&&au.duration)return r(au.duration);const x=new Audio();x.preload='metadata';x.onloadedmetadata=()=>r(x.duration);x.onerror=()=>r(0);x.src=t.f;setTimeout(()=>r(0),4000)});
- async function lyrics(t){const ly=$('mpLy');lrc=[];lyI=-1;const key=t.a+'|'+t.t;ly.innerHTML='<p class="c">// fetching lyrics from lrclib.net…</p>';offShow();
+ async function lyrics(t){const ly=$('mpLy');lrc=[];lyI=-1;const key=t.a+'|'+t.t;ly.classList.remove('sy','plain');ly.innerHTML='<p class="c">// fetching lyrics from lrclib.net…</p>';offShow();
   // bundled songs ship word-level timings made offline (tools/align_lyrics.py): every word lights up as it is sung
   if(t.ly&&!t.local&&t.f){try{const r=await fetch(t.f.replace(/^music\/(.*)\.mp3$/,'music/lyrics/$1.json')+'?v=1');if(r.ok){const j=await r.json();if(cur!==t)return;
-    lrc=j.l;lrc.w=1;ly.classList.remove('plain');ly.innerHTML=lrc.map((l,i)=>`<p class="wl" data-i="${i}">${l.w.map(w=>`<span>${esc(w[2])}</span>`).join(' ')}</p>`).join('')+'<p class="c">// lyrics: lrclib.net · word timing: forced alignment</p>';follow=true;$('mpSync').hidden=true;ly.scrollTop=0;return}}catch{}}
+    lrc=j.l;lrc.w=1;ly.classList.add('sy');ly.innerHTML=lrc.map((l,i)=>`<p class="wl" data-i="${i}">${l.w.map(w=>`<span>${esc(w[2])}</span>`).join(' ')}</p>`).join('')+'<p class="c">// lyrics: lrclib.net · word timing: forced alignment</p>';top();return}}catch{}}
   // lrclib keeps several versions of a song (album, radio edit, live…); take the synced one whose length is closest to this file
   try{let d=lyCache[key];if(!d){const len=t.d||await dur(t),A=clean(t.a),T=clean(t.t),pick=a=>{const s=a.filter(x=>x.syncedLyrics);return(len&&s.length?s.sort((x,y)=>Math.abs(x.duration-len)-Math.abs(y.duration-len))[0]:s[0])||a.find(x=>x.plainLyrics)||null};
     let r=await fetch(`https://lrclib.net/api/search?artist_name=${encodeURIComponent(A)}&track_name=${encodeURIComponent(T)}`);d=pick(r.ok?await r.json():[]);
@@ -43,15 +62,19 @@
     lyCache[key]=d||{}}
    if(cur!==t)return;
    if(d&&d.syncedLyrics){lrc=d.syncedLyrics.split('\n').map(l=>{const m=l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);return m?{s:+m[1]*60+ +m[2],x:m[3]}:null}).filter(Boolean);
-    ly.classList.remove('plain');ly.innerHTML=lrc.map((l,i)=>`<p data-i="${i}">${esc(l.x)||'♪ ♪ ♪'}</p>`).join('')+'<p class="c">// lyrics: lrclib.net</p>';follow=true;$('mpSync').hidden=true;ly.scrollTop=0;
+    ly.classList.add('sy');ly.innerHTML=lrc.map((l,i)=>`<p data-i="${i}">${esc(l.x)||'♪ ♪ ♪'}</p>`).join('')+'<p class="c">// lyrics: lrclib.net</p>';top();
     if(t.local&&!(key in offs)&&d.duration)autoOff(t,key,d.duration)}
    else if(d&&d.plainLyrics){ly.classList.add('plain');ly.innerHTML=d.plainLyrics.split('\n').map(l=>`<p class="past">${esc(l)||'&nbsp;'}</p>`).join('')+'<p class="c">// lyrics: lrclib.net (not synced)</p>';}
    else ly.innerHTML='<p class="c">// no lyrics found for this one. just vibe ♪</p>'}catch{if(cur===t)ly.innerHTML='<p class="c">// lyrics offline right now</p>'}}
  // lyrics follow the song like a streaming app: the active line fills left to right, the pane glides to keep it in view.
  // Scrolling by hand stops following (the highlight keeps going) until "back to the beat" or a tap on a line.
- let follow=true,lyRaf=0,glide=0;const lyBox=$('mpLy'),syncB=$('mpSync');
- function center(i,inst){const p=lyBox.children[i];if(!p)return;const H=lyBox.clientHeight,k=H<220?.07:H<360?.1:.13,pt=Math.round(H*k)+'px',pb=Math.round(H*(1-k))+'px';if(lyBox.style.paddingTop!==pt){lyBox.style.setProperty('padding-top',pt,'important');lyBox.style.setProperty('padding-bottom',pb,'important')}const to=p.offsetTop-H*k-p.offsetHeight*.2;cancelAnimationFrame(glide);
+ let follow=true,lyRaf=0,glide=0,held=null;const lyBox=$('mpLy'),syncB=$('mpSync'),UP=.12; // the line being sung stands 12% down; the same share is the space above the first line (player.css)
+ const top=()=>{follow=true;syncB.hidden=true;lyBox.scrollTop=0;lyI=-2;syncLy()};
+ function center(i,inst){const H=lyBox.clientHeight,p=lyBox.children[i];if(!H||!lrc.length)return;const to=p?p.offsetTop-H*UP-p.offsetHeight*.2:0;cancelAnimationFrame(glide);
   if(inst||reduce){lyBox.scrollTop=to;return}const from=lyBox.scrollTop,t0=performance.now(),d=480;(function g(n){const q=Math.min(1,(n-t0)/d),e=1-Math.pow(1-q,3);lyBox.scrollTop=from+(to-from)*e;if(q<1)glide=requestAnimationFrame(g)})(t0)}
+ // while the player changes size the line keeps its place: the sung one when following, else the one the visitor was reading
+ lyBox.addEventListener('scroll',()=>{if(follow||!lyBox.clientHeight)return;const y=lyBox.scrollTop,p=[...lyBox.children].find(p=>p.offsetTop+p.offsetHeight>y);held=p&&[p,p.offsetTop-y]},{passive:true});
+ new ResizeObserver(()=>{if(!lyBox.clientHeight||!lrc.length)return;if(follow)center(lyI,true);else if(held&&held[0].isConnected)lyBox.scrollTop=held[0].offsetTop-held[1]}).observe(lyBox);
  // timing shift for this song: the visitor's own (±0.1 s buttons, kept on their device) or the automatic one
  const offs=JSON.parse(localStorage.getItem('ly-off')||'{}'),autoO={},okey=()=>cur?cur.a+'|'+cur.t:'',off=()=>{const k=okey();return k in offs?offs[k]:autoO[k]||0};
  const offShow=()=>{$('mpOffV').textContent=(off()>0?'+':'')+off().toFixed(1)+'s'};
@@ -68,34 +91,41 @@
     if(p._j!==j||i!==lyI){p._j=j;for(let k=0;k<sp.length;k++){sp[k].classList.toggle('d',k<j||(k===j&&s>=L.w[k][1]));sp[k].classList.toggle('n',k===j&&s<L.w[k][1])}}
     if(j>=0&&s<L.w[j][1])sp[j].style.setProperty('--k',Math.max(0,Math.min(1,(s-L.w[j][0])/Math.max(.08,L.w[j][1]-L.w[j][0]))).toFixed(3));else if(j>=0&&sp[j].classList.contains('n')){sp[j].classList.remove('n');sp[j].classList.add('d')}}
    else{const a=L.s,b=(lrc[i+1]||{s:a+4}).s;p.style.setProperty('--k',Math.max(0,Math.min(1,(s-a)/Math.max(.3,b-a))).toFixed(3))}}
+  // before the first line, three dots count the last seconds down
+  const wt=i<0?lrc[0].s-s:0,cd=wt>.3?'●'.repeat(Math.min(3,Math.ceil(wt))):'';if((ps[0].dataset.cd||'')!==cd){if(cd)ps[0].dataset.cd=cd;else delete ps[0].dataset.cd}
   if(i===lyI)return;lyI=i;for(let k=0;k<lrc.length;k++){ps[k].classList.toggle('on',k===i);ps[k].classList.toggle('past',k<i)}
-  if(i>=0&&!mp.hidden&&follow&&!lyBox.hidden)center(i)}
+  if(!mp.hidden&&follow&&!lyBox.hidden)center(i)}
  const lyLoop=()=>{lyRaf=0;if(au.paused||mp.hidden)return;syncLy();lyRaf=requestAnimationFrame(lyLoop)};const lyKick=()=>{if(!lyRaf)lyRaf=requestAnimationFrame(lyLoop)};
  const unfollow=()=>{if(!lrc.length||!follow)return;follow=false;cancelAnimationFrame(glide);syncB.hidden=false};
  ['wheel','touchmove'].forEach(ev=>lyBox.addEventListener(ev,unfollow,{passive:true}));lyBox.addEventListener('keydown',e=>{if(/Arrow|Page|Home|End/.test(e.key))unfollow()});
- lyBox.addEventListener('pointerdown',e=>{if(e.target===lyBox)unfollow()});
- syncB.onclick=()=>{follow=true;syncB.hidden=true;if(lyI>=0)center(lyI)};
+ lyBox.addEventListener('pointerdown',e=>{if(e.target===lyBox&&e.offsetX>=lyBox.clientWidth)unfollow()});
+ syncB.onclick=()=>{follow=true;syncB.hidden=true;center(lyI)};
  lyBox.addEventListener('click',e=>{const p=e.target.closest('p[data-i]');if(!p||!lrc.length)return;au.currentTime=Math.max(0,lrc[+p.dataset.i].s-off());follow=true;syncB.hidden=true;lyI=-2;if(au.paused)play();syncLy()});
  // list
  const tagOf=t=>t.src==='yt'?'<span class="lc yt">youtube</span>':t.src==='audius'?'<span class="lc on">audius</span>':t.src==='itunes'?'<span class="lc prv">preview</span>':t.local?'<span class="lc">local</span>':'';
- function render(){$('mpList').innerHTML=lib.map((t,i)=>`<li data-i="${i}" class="${t===cur?'on':''}"><span class="n">${t===cur&&!au.paused?'▶':String(i+1).padStart(2,'0')}</span><span class="tt"><b>${esc(t.t)}</b> <span>· ${esc(t.a)}</span></span>${t.local||t.src?`<span>${tagOf(t)} <button class="rm" type="button" data-rm="${i}" aria-label="Remove">✕</button></span>`:'<span></span>'}<span class="hd" aria-label="Drag to reorder" title="drag to reorder">⋮⋮</span></li>`).join('')}
+ // The rows are only built again when the songs change: play and pause just repaint them, so the list keeps its place
+ let rows='';const seeCv=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;seeCv.unobserve(e.target);const t=lib[+e.target.closest('li').dataset.i];if(t)art([e.target],t)}),{root:$('mpLs'),rootMargin:'120px 0px'});
+ function render(){const box=$('mpList'),k=lib.map(t=>t.id).join('\n');
+  if(k!==rows){rows=k;seeCv.disconnect();box.innerHTML=lib.map((t,i)=>`<li data-i="${i}"><span class="n"></span><img class="cv" alt="" src="data:,"><span class="tt"><b>${esc(t.t)}</b> <span>· ${esc(t.a)}</span></span>${t.local||t.src?`<span>${tagOf(t)} <button class="rm" type="button" data-rm="${i}" aria-label="Remove">✕</button></span>`:'<span></span>'}<span class="hd" aria-label="Drag to reorder" title="drag to reorder">⋮⋮</span></li>`).join('');box.querySelectorAll('.cv').forEach(i=>seeCv.observe(i))}
+  [...box.children].forEach(li=>{const t=lib[+li.dataset.i];li.classList.toggle('on',t===cur);li.firstChild.textContent=t===cur&&!au.paused?'▶':String(+li.dataset.i+1).padStart(2,'0')})}
  $('mpList').onclick=async e=>{const rm=e.target.closest('[data-rm]');if(rm){const t=lib[+rm.dataset.rm];try{await tx('readwrite',s=>s.delete(t.id))}catch{}
    if(t===cur){au.pause();cur=null}const objs=order.map(i=>lib[i]).filter(o=>o!==t);lib.splice(lib.indexOf(t),1);order=objs.map(o=>lib.indexOf(o));if(!order.length)reorder();saveList();render();return}
   if(e.target.closest('.hd'))return;const li=e.target.closest('li');if(li)play(+li.dataset.i)};
  const reorder=()=>{order=lib.map((_,i)=>i);if(shuffle)shuf(order);pos=0};
  function show(t){$('mpT').textContent=t.t;$('mpA').textContent=t.a;$('mpS').textContent=t.src==='yt'?'~/music/youtube · full track, official player':t.src==='audius'?'~/music/audius · full track, streamed':t.src==='itunes'?'~/music/itunes · 30 s preview':t.local?'~/music/local · on your device':'~/music · bundled';
-  $('mpC').src=t.c||'data:,';$('mpPc').src=t.c||'data:,';$('mpPt').innerHTML=`<b>♪</b> ${esc(t.t)} · ${esc(t.a)}`;
-  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:t.a,artwork:t.c?[{src:t.c,sizes:'300x300'}]:[]})}
+  $('mpPt').innerHTML=`<b>♪</b> ${esc(t.t)} · ${esc(t.a)}`;
+  const meta=src=>{if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:t.a,artwork:src?[{src,sizes:'300x300'}]:[]})};meta('');
+  art([$('mpC'),$('mpPc')],t).then(u=>{if(cur===t)meta(u||drawn(t))})}
  function load(i){cur=lib[i];if(!cur)return;const p=order.indexOf(i);if(p>=0)pos=p;au.crossOrigin=cur.src&&cur.src!=='yt'?'anonymous':null;au.src=cur.src==='yt'?'yt:'+cur.vid:cur.src==='audius'?AU+'/v1/tracks/'+cur.aid+'/stream?app_name=sadamverse':cur.f;show(cur);render();lyFor=null;if(!mp.hidden||played)ensureLy()}
  let lyFor=null,played=false;const ensureLy=()=>{if(cur&&lyFor!==cur){lyFor=cur;lyrics(cur)}};
- function play(i){if(i!=null&&lib[i]!==cur)load(i);if(!cur)load(order[pos]);played=true;ensureLy();viz();au.play().catch(()=>{})}
+ function play(i){if(i!=null&&lib[i]!==cur)load(i);if(!cur)load(order[pos]);played=true;ensureLy();viz();if(ac&&ac.state!=='running')ac.resume().catch(()=>{});au.play().catch(()=>{})}
  const step=d=>{if(!lib.length)return;pos=(pos+d+order.length)%order.length;load(order[pos]);play()};
  // YouTube songs play in YouTube's official embedded player (shown above the tabs); `au` hides which engine is playing
  const yt={p:null,on:false,paused:true,ready:null,vid:'',armed:false},H={},Ls={};
  // The iframe is born muted (autoplay policy); unmute it inside the first real play gesture, then keep it unmuted.
  const ytArm=()=>{try{if(!yt.p||!yt.p.unMute)return;yt.p.unMute();yt.p.setVolume(Math.round((au0.volume||.8)*100));yt.armed=true}catch{}};
  // Dock onto the cover square when it is really on screen; otherwise park off-screen.
- // Measuring the element beats guessing from class names: mini keeps the cover, w-xs hides it.
+ // Measuring the element beats guessing from class names: mini and the small sheet keep the cover.
  const placeYt=()=>{const b=$('mpYtBox');if(!b||b.hidden)return;
   const c=$('mpC');if(!c)return;
   const r=c.getBoundingClientRect();
@@ -107,7 +137,7 @@
  window.placeYt=placeYt; // the drag/resize script below is a separate closure and calls it too
  // the snap glide animates left/top for ~0.5s: follow it frame by frame so the embed doesn't lag behind the card
  let ytRaf=0;mp.addEventListener('transitionrun',()=>{if(ytRaf)return;const t0=performance.now(),f=()=>{placeYt();ytRaf=performance.now()-t0<700?requestAnimationFrame(f):0};f()});
- // any layout class change (mini / w-s / w-xs / h-s / h-xs) or the card opening has to re-place the player,
+ // any layout class change (mini / w-s / h-s / h-c / wide) or the card opening has to re-place the player,
  // because several code paths set those classes and the iframe must never be left inside a display:none box.
  new MutationObserver(()=>placeYt()).observe(mp,{attributes:true,attributeFilter:['class','hidden','style']});
  new ResizeObserver(()=>placeYt()).observe($('mpC'));
@@ -152,6 +182,7 @@
   g.globalAlpha=1;const tt=yt.on&&!an2?(canCap()?'click to read this tab’s audio (Chrome asks which tab)':'YouTube audio can’t be read here, the bars only breathe'):'';if(cv.title!==tt){cv.title=tt;cv.style.cursor=yt.on&&!an2&&canCap()?'pointer':''}
   raf=requestAnimationFrame(draw)}
  const kick=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+ new ResizeObserver(()=>{if(cv.clientHeight)kick()}).observe(cv); // draw() stops when the bars have no room; this starts it again
  // controls
  const ui=()=>{const on=!au.paused;dispatchEvent(new CustomEvent('sv-music',{detail:on}));$('mpPP').textContent=on?'❚❚ pause':'▶ play';$('mpPP').setAttribute('aria-label',on?'Pause':'Play');pill.classList.toggle('on',on);render();if(on)kick()};
  $('mpPP').onclick=()=>{if(ac&&ac.state==='suspended')ac.resume();au.paused?play():au.pause()};$('mpNx').onclick=()=>step(1);$('mpPr').onclick=()=>au.currentTime>4?au.currentTime=0:step(-1);
@@ -165,8 +196,10 @@
  if('mediaSession' in navigator){const ms=navigator.mediaSession;ms.setActionHandler('play',()=>play());ms.setActionHandler('pause',()=>au.pause());ms.setActionHandler('nexttrack',()=>step(1));ms.setActionHandler('previoustrack',()=>step(-1))}
  // open / close
  const open=o=>{mp.hidden=!o;setTimeout(placeYt,0);pill.style.opacity=o?0:1;pill.classList.toggle('m3-off',o);pill.style.pointerEvents=o?'none':'';if(o){ensureLy();kick();lyKick();lyI=-2;follow=true;syncB.hidden=true;syncLy()}};
- pill.onclick=()=>open(true);$('mpX').onclick=()=>open(false);addEventListener('keydown',e=>{if(e.key==='Escape'&&!mp.hidden)open(false)});
- const tab=k=>{document.querySelectorAll('.mp-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k));$('mpLy').hidden=k!=='ly';$('mpLs').hidden=k!=='ls';$('mpSr').hidden=k!=='sr';if(k==='sr'&&!matchMedia('(pointer:coarse)').matches)$('mpQi').focus();document.querySelector('.mp-off').hidden=k!=='ly';if(k!=='ly')syncB.hidden=true;else{follow=true;if(lyI>=0)center(lyI,true)}};
+ pill.onclick=()=>open(true);$('mpX').onclick=()=>{open(false);if(mp.contains(document.activeElement))pill.focus({preventScroll:true})};addEventListener('keydown',e=>{if(e.key==='Escape'&&!mp.hidden)open(false)});
+ const panes={ly:lyBox,ls:$('mpLs'),sr:$('mpSr')},at={};let tabN='ly';
+ const tab=k=>{at[tabN]=panes[tabN].scrollTop;tabN=k;document.querySelectorAll('.mp-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k));for(const n in panes)panes[n].hidden=n!==k;$('mpFt').hidden=k!=='ly';
+  if(k==='sr'&&!matchMedia('(pointer:coarse)').matches)$('mpQi').focus();syncB.hidden=true;if(k==='ly'){follow=true;center(lyI,true)}else panes[k].scrollTop=at[k]||0};
  document.querySelector('.mp-tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)};
  // search: full tracks from Audius (open API, no key) and 30 s previews from iTunes, side by side
  const AU='https://api.audius.co';let found=[],qn=0;
@@ -184,7 +217,7 @@
  const ytq=async q=>{const d=dead();let hs=PIPED.filter(h=>!d[h]);if(!hs.length)hs=PIPED;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),7000);
    try{return await Promise.any(hs.map(h=>ytOne(h,q,ac.signal).catch(e=>{if(!ac.signal.aborted)bury(h);throw e})))}catch{return[]}finally{clearTimeout(tm);ac.abort()}};
  const inLib=id=>lib.find(t=>t.id===id);
- function shR(){$('mpRes').innerHTML=found.length?found.map((t,i)=>`<li data-r="${i}"><img src="${esc(t.c)}" alt="" loading="lazy"><span class="tt"><b>${esc(t.t)}</b> <span>· ${esc(t.a)}</span><br><span class="tg ${t.src==='itunes'?'prv':'full'}">${t.src==='yt'?'full · youtube':t.src==='audius'?'full · audius':'30s preview · itunes'}</span> <span>${fmt(t.d)}</span></span><button type="button" class="ad${inLib(t.id)?' ok':''}" data-ad="${i}" aria-label="Add to playlist">${inLib(t.id)?'✓':'+'}</button></li>`).join(''):'<li class="c">// nothing found. try another spelling</li>'}
+ function shR(){$('mpRes').innerHTML=found.length?found.map((t,i)=>`<li data-r="${i}"><img src="${esc(t.c)||'data:,'}" alt="" loading="lazy"><span class="tt"><b>${esc(t.t)}</b> <span>· ${esc(t.a)}</span><br><span class="tg ${t.src==='itunes'?'prv':'full'}">${t.src==='yt'?'full · youtube':t.src==='audius'?'full · audius':'30s preview · itunes'}</span> <span>${fmt(t.d)}</span></span><button type="button" class="ad${inLib(t.id)?' ok':''}" data-ad="${i}" aria-label="Add to playlist">${inLib(t.id)?'✓':'+'}</button></li>`).join(''):'<li class="c">// nothing found. try another spelling</li>';$('mpRes').querySelectorAll('img').forEach((im,i)=>{const no=()=>{im.onerror=null;im.src=drawn(found[i])};im.onerror=no;if(im.complete&&!im.naturalWidth)no()})}
  $('mpQ').onsubmit=async e=>{e.preventDefault();const q=$('mpQi').value.trim();if(!q)return;const n=++qn;$('mpRes').innerHTML='<li class="c">// searching…</li>';
   const [y,a,b]=await Promise.all([ytq(q),auq(q),itq(q)]);if(n!==qn)return;found=[...y.slice(0,6)];for(let i=0;i<8;i++){if(a[i])found.push(a[i]);if(b[i]&&!y.length)found.push(b[i])}if(y.length)found.push(...b.slice(0,3));shR()};
  // + saves the song (link and info only) to this device's playlist; a tap on the row plays it now
@@ -199,7 +232,7 @@
    const sib=[...L.children].filter(x=>x!==li);for(const o of sib){const q=o.getBoundingClientRect();if(e.clientY<q.top+q.height/2){if(o.previousElementSibling!==li){const y0=li.getBoundingClientRect().top;L.insertBefore(li,o);drag.y+=li.getBoundingClientRect().top-y0}return}}
    if(L.lastElementChild!==li){const y0=li.getBoundingClientRect().top;L.appendChild(li);drag.y+=li.getBoundingClientRect().top-y0}});
   const end=()=>{if(!drag)return;const ids=[...L.children].map(x=>lib[+x.dataset.i]),objs=order.map(i=>lib[i]);drag=null;
-   lib=ids;order=shuffle?objs.map(o=>lib.indexOf(o)):lib.map((_,i)=>i);if(cur)pos=Math.max(0,order.indexOf(lib.indexOf(cur)));saveList();render()};
+   lib=ids;order=shuffle?objs.map(o=>lib.indexOf(o)):lib.map((_,i)=>i);if(cur)pos=Math.max(0,order.indexOf(lib.indexOf(cur)));saveList();rows='';render()};
   L.addEventListener('pointerup',end);L.addEventListener('pointercancel',end)})();
  // adding songs: picker, drop on the panel, or drop anywhere on the page
  const fi=$('mpFile'),dz=$('mpDz');$('mpDrop').onclick=()=>fi.click();$('mpDrop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}};fi.onchange=()=>{add([...fi.files]);fi.value=''};

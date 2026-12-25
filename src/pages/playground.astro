@@ -80,9 +80,9 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 @media (prefers-reduced-motion:reduce){.joy,.joy.on{transition:none}}
 /* music player: same module as the home page, tucked under the top bar here so it never sits on the dock or the stick */
 .pg .mp-pill{left:max(16px,env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));bottom:auto;margin:0;z-index:7}
-.pg .mp{left:max(16px,env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));bottom:auto;margin:0;z-index:7;transform-origin:0 0!important;max-height:min(620px,calc(100dvh - 150px))}
+.pg .mp{left:max(16px,env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));bottom:auto;margin:0;z-index:7;transform-origin:0 0!important;height:min(620px,calc(100dvh - 150px))}
 .pg .mp-ytf{z-index:7}
-@media (max-width:860px){.pg .mp-pill{left:12px;top:calc(60px + env(safe-area-inset-top))}.pg .mp{left:8px;right:8px;top:calc(58px + env(safe-area-inset-top));max-height:calc(100dvh - 140px)}}
+@media (max-width:860px){.pg .mp-pill{left:12px;top:calc(60px + env(safe-area-inset-top))}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
