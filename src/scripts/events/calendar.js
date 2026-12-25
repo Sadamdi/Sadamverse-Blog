@@ -64,8 +64,11 @@ export const around = (kind, n) => { const h = 1448 + Math.floor((n - H0) / (12 
 // Imlek is never taken from Intl's Chinese calendar: some versions are a day off in 2027 and 2030.
 const IMLEK = ['2026-02-17', '2027-02-06', '2028-01-26', '2029-02-13', '2030-02-03', '2031-01-23', '2032-02-11', '2033-01-31',
   '2034-02-19', '2035-02-08', '2036-01-28', '2037-02-15', '2038-02-04', '2039-01-24', '2040-02-12'].map(dayNo);
-const NYEPI = ['2027-03-08'].map(dayNo);
-const WAISAK = ['2027-05-20'].map(dayNo);
+// Nyepi and Waisak: 2027 is from the decree. 2028 to 2030 are forecasts, each found in two or more sources that don't copy each
+// other; put the decree's date in when that year's is out. Waisak is the day of the full moon in Indonesian time (WIB). In 2028
+// and 2029 the moon is full soon after midnight there, so lists that count in UTC are a day early.
+const NYEPI = ['2027-03-08', '2028-03-26', '2029-03-15', '2030-03-05'].map(dayNo);
+const WAISAK = ['2027-05-20', '2028-05-09', '2029-05-28', '2030-05-17'].map(dayNo);
 const DIWALI = ['2027-10-29', '2028-10-17', '2029-11-05', '2030-10-26'].map(dayNo);
 const MOONFEST = ['2027-09-15', '2028-10-03', '2029-09-22', '2030-09-12'].map(dayNo);
 const GAMES = [['2028-07-14', '2028-07-30']].map(r => r.map(dayNo)); // the 2030 World Cup goes here once its full schedule is official

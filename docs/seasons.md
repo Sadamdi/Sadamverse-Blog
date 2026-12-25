@@ -16,9 +16,10 @@ The site changes its mood by itself around the holidays, every year, on Jakarta'
 | Ramadan, Lebaran, Iduladha, 1 Muharram, Maulid, Isra Mikraj | A table by Hijri year. 2027 follows the joint decree (SKB 3 Menteri); 2028 to 2030 are forecasts. A year that isn't in the table is calculated with the browser's `islamic-umalqura` calendar. The table always wins |
 | Imlek | A table to 2040. Never `Intl`'s Chinese calendar: some versions are a day off in 2027 and 2030 |
 | Easter, Good Friday, Ascension | The Gregorian Easter formula |
-| Nyepi, Waisak, Diwali, mid-autumn, the Olympics | Tables. A missing year shows nothing |
+| Nyepi, Waisak | A table. 2027 follows the joint decree; 2028 to 2030 are forecasts, each found in at least two independent sources. A missing year shows nothing |
+| Diwali, mid-autumn, the Olympics | Tables. A missing year shows nothing |
 
-**Every year, when the new SKB 3 Menteri is out, put its dates in the tables** in `calendar.js`: Ramadan, Lebaran, Iduladha, 1 Muharram, Maulid, Isra Mikraj, Imlek, Nyepi and Waisak. The one for 2027 came out on 15 September 2026. Nyepi and Waisak show nothing in a year that isn't filled in. Ramadan is stored as a full range, because it starts twice in 2030 and runs over New Year.
+**Every year, when the new SKB 3 Menteri is out, put its dates in the tables** in `calendar.js`: Ramadan, Lebaran, Iduladha, 1 Muharram, Maulid, Isra Mikraj, Imlek, Nyepi and Waisak. The one for 2027 came out on 15 September 2026. The dates for 2028 to 2030 are forecasts until then, Nyepi and Waisak too; from 2031 on those two show nothing until they are filled in. Waisak is the day of the full moon in Indonesian time (WIB): in 2028 and 2029 the moon is full soon after midnight, so calendars that count in UTC are a day early. Ramadan is stored as a full range, because it starts twice in 2030 and runs over New Year.
 
 A flag that a story already uses never changes its meaning. Add a new one, and add its name to `CAL` in `events/story.js`.
 

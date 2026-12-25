@@ -72,7 +72,11 @@ test.describe('the numbers', () => {
     expect(S.seasonOf('2027-12-26').mini).toEqual(['isra']); expect(S.seasonOf('2027-08-15').mini).toEqual(['maulid']);
     expect([S.MINIS.length, S.SPECIALS.length, S.ORDER.length]).toEqual([47, 20, 9]);
     const seen = new Set<string>(); for (let n = dayNo('2028-01-01'); n < dayNo('2029-01-01'); n++) { const s = S.seasonOf(n); [...s.mini, ...s.special].forEach((k: string) => seen.add(k)) }
-    expect([...S.MINIS, ...S.SPECIALS].filter((k: string) => !seen.has(k))).toEqual(['nyepi', 'waisak']); // no official table for 2028 yet
+    expect([...S.MINIS, ...S.SPECIALS].filter((k: string) => !seen.has(k))).toEqual([]); // every special and mini day comes by in 2028
+    const only = (k: string) => { const l: string[] = []; for (let n = dayNo('2027-01-01'); n < dayNo('2032-01-01'); n++) if (S.seasonOf(n).special.includes(k)) l.push(iso(n)); return l };
+    expect(only('nyepi')).toEqual(['2027-03-08', '2028-03-26', '2029-03-15', '2030-03-05']); // 2028 to 2030 are forecasts, and a year without a date shows nothing
+    expect(only('waisak')).toEqual(['2027-05-20', '2028-05-09', '2029-05-28', '2030-05-17']);
+    expect([S.seasonOf('2028-03-26').quiet, S.seasonOf('2029-03-15').quiet, S.seasonOf('2030-03-05').quiet]).toEqual(['full', 'full', 'full']);
     expect(S.plan(S.seasonOf('2027-10-01')).lines).toEqual(['today: pancasila sanctity day, coffee day']);
     expect([S.seasonOf('2027-05-06').mini, S.seasonOf('2027-10-12').mini]).toEqual([['passday', 'ascension'], ['ada']]);
     expect(S.seasonOf('2027-12-26').personal).toEqual([]);
