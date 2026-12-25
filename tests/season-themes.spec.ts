@@ -10,7 +10,7 @@ const LOOKS = ['season-natal', 'season-newyear', 'season-2026-12-28', 'season-20
 const small = (look: string) => /valentine|leap|nyepi|easter|2029-04|april|songkran|earthday|waisak|musicday|games|moonlanding|sysadmin/.test(look); // a special day has no lights on the cable; the torches of muharram are the exception
 const strong = (page: Page) => page.addInitScript(() => { for (const [k, v] of [['deviceMemory', 8], ['hardwareConcurrency', 8]] as const) Object.defineProperty(navigator, k, { get: () => v, configurable: true }) });
 const errorsOf = (page: Page) => { const l: string[] = []; page.on('pageerror', e => l.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::|stats\.php|ERR_/.test(m.text())) l.push(m.text()) }); return l };
-const see = (page: Page, sel: string, block: ScrollLogicalPosition = 'center') => page.evaluate(([s, b]) => document.querySelector(s)!.scrollIntoView({ block: b as ScrollLogicalPosition, behavior: 'instant' as ScrollBehavior }), [sel, block]);
+const see = async (page: Page, sel: string, block: ScrollLogicalPosition = 'center') => { await page.locator(sel).first().waitFor({ state: 'attached', timeout: 30_000 }); await page.evaluate(([s, b]) => document.querySelector(s)!.scrollIntoView({ block: b as ScrollLogicalPosition, behavior: 'instant' as ScrollBehavior }), [sel, block]) }; // a pack arrives a moment after the page
 const deskUp = (page: Page) => page.evaluate(() => { const p = document.querySelector<HTMLElement>('.pin')!; scrollTo({ top: p.offsetHeight - innerHeight - 4, behavior: 'instant' as ScrollBehavior }) });
 const hero = (page: Page) => page.waitForFunction(() => (window as any).__ready, null, { timeout: 90_000 });
 

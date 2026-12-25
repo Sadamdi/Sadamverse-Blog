@@ -150,8 +150,9 @@ function chain(c) {
 function parade(c) {
   const K = c.city, T = timers(K); let n = 0;
   const go = () => {
-    const h = K.hr(); if (still(c) || K.paused() || K.life() < 3 || (h > 5 && h < 17.5) || c.el.querySelector('.so-kid')) return; if (!n++) K.log('🔥 the islamic new year · children carry torches down the main road', '#fb923c');
-    for (let i = 0; i < 7; i++) { const p = K.ped(-30 - i * 26); p.classList.add('so-kid'); p.append(el('i', 'so-t')); K.move(p, K.wd.clientWidth + 40, 44).then(() => p.remove()).catch(() => p.remove()) }
+    const h = K.hr(), q = still(c), day = h > 5 && h < 17.5; if (day && q) c.el.querySelectorAll('.so-kid').forEach(e => e.remove()); if (day || K.paused() || K.life() < 3 || c.el.querySelector('.so-kid')) return;
+    if (!n++) K.log('🔥 the islamic new year · children carry torches down the main road', '#fb923c'); // without motion they stand by the road
+    for (let i = 0; i < 7; i++) { const p = K.ped(q ? K.X(430) + i * 26 : -30 - i * 26); p.classList.add('so-kid'); p.append(el('i', 'so-t')); if (!q) K.move(p, K.wd.clientWidth + 40, 44).then(() => p.remove()).catch(() => p.remove()) }
   };
   T.later(go, 5000); T.every(go, 32e3); return () => { T.stop(); c.el.querySelectorAll('.so-kid').forEach(e => e.remove()) };
 }
