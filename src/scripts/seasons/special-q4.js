@@ -37,8 +37,8 @@ function canting(c) {
 function regions(c) {
   const K = c.city, T = timers(K), NEED = 4, on = new Set(); let n = 0, k = 0, menu = null, own = null, told = 0;
   const put = p => { if (p.querySelector('.sb-s')) return; const e = el('i', 'sb-s'); e.style.backgroundImage = CLOTH[on.size % 4]; p.append(e); on.add(e) }; K.dress.add(put); K.wd.querySelectorAll('.ac.ped').forEach(put);
-  const off = keep(() => { if (K.life() < 3 || own && own.isConnected) return; own = K.put('sb-l szc-t', CLOTH.map((u, i) => `<i style='background-image:${u}' data-i="${i}"></i>`).join(''), 452, 32); mark(); if (!told++) K.log('🧵 batik day · the whole street wears it, and four pieces of cloth need their city') }, 1500);
   const mark = () => own && own.querySelectorAll('i').forEach((e, i) => { e.classList.toggle('q', !!menu && i === k); e.classList.toggle('ok', i < n) });
+  const off = keep(() => { if (K.life() < 3 || own && own.isConnected) return; own = K.put('sb-l szc-t', CLOTH.map((u, i) => `<i style='background-image:${u}' data-i="${i}"></i>`).join(''), 452, 32); mark(); if (!told++) K.log('🧵 batik day · the whole street wears it, and four pieces of cloth need their city') }, 1500);
   function ask() {
     if (menu) return K.log(`🧵 ${MOTIF[k][0]} · which city is it from?`); if (!own) return K.log('🧵 the cloth comes with the first shops'); if (n >= NEED) n = 0; k = n; const names = MOTIF.map(m => m[1]), l = [names[k], names[(k + 1 + (c.random() * 3 | 0)) % 4]].sort();
     menu = choose(c, l.map(x => [x, `${MOTIF[k][0]} comes from ${x}`]), i => { menu = null; if (l[i] !== names[k]) { mark(); K.log(`🧵 not ${l[i]} · look at the pattern again`); return ask() } n++; mark(); K.snd('chime'); if (n < NEED) { K.log(`🧵 ${MOTIF[k][0]} is from ${names[k]} · ${n} of ${NEED}`); return ask() } const st = stampText(c.finish()); K.snd('cheer'); K.log(`🧵 four motifs, four cities, all of them right${st ? ' · 📮 ' + st : ''}`, '#facc15'); b.focus({ preventScroll: true }) });
