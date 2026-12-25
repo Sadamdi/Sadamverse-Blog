@@ -14,6 +14,8 @@ src/
   pages/playground.astro  the 3D room, built to playground.html; thumb stick on touch, footsteps follow city-snd
   assets/icons/           skill and social logos, written by scripts/vendor-icons.mjs (no CDN at runtime)
   scripts/dock.js         the floating section nav on mobile
+  scripts/scroll-scenes.js  the section stickers and the cable in Selected work (see Scroll scenes)
+  scripts/voxel-shapes.js the voxel objects, shared by voxel-fx.js and tools/build_stickers.mjs
   scripts/phone.js        phone layout: the scroll-direction class (html.scr-dn) and the folded lists
   scripts/events/perf.js  graphics levels and the weak-device check, shared by the city, the hero and the voxel layer
 public/                   copied to dist/ as is, under the same names
@@ -52,7 +54,7 @@ Each row lives in `src/components/` (for example `#skills` is `Skills.astro`); t
 | `#top` | Hero. three.js desk scene that builds on scroll along a smoothed camera curve; lite mode on touch or narrow screens. With a mouse, the monitor flies into the 3D room, the PC tower scrolls to `#more` and the mug lets off steam. Keys light up as the role line types (`herotype` event). The build steps (`.legend`) sit under the nav, above the monitor, in two columns from 01 to 06. The halo behind the monitor and the glowing desk edge show in the dark theme only: light added to the transparent canvas turns white on a light page. From 861 px up the text keeps its own column (`--copy`), and a window that is narrow for its height steps the camera back (`cam.zoom` in `size()`), so the desk stays off the text and the PC stays on screen. Without WebGL the hero shows `assets/hero-desk-2.webp`, sized to the space the text leaves free. That address is served from `public/hero-desk-2.php`, because the host cuts the upload off. |
 | `.tsec .term` | Stats terminal: typed command, then the rows; counters use `data-n`. |
 | `#skills` | Filterable logo carousel. Each logo is scaled by `assets/icons/sizes.json` so wide and full-square ones look equally heavy. |
-| `#work` | Selected work: four featured projects with live visuals. |
+| `#work` | Selected work: four featured projects with live visuals, dark in both themes. A network cable comes down with the scroll and switches each screen on (see Scroll scenes). |
 | `#more` | `#p3d` CSS 3D carousel of project screenshots, plus the `#grid` of every project with filters and search. Phones show the first 6 and a "show all" button; a filter or a search shows every match. |
 | `#dlg` | Project detail dialog: media viewer, overview/README tabs, info. |
 | `#resume` | Timeline `#tl`; `layTL()` interlocks cards; `#tlCube` rotates with scroll progress. Newest entries are on top in each group; phones show 3 of Experience and a "show earlier" button (inside the third entry, so `layTL()` never sees it). |
@@ -71,6 +73,17 @@ Each row lives in `src/components/` (for example `#skills` is `Skills.astro`); t
 - Safari reports 4 cores for anything under 8 and no memory, so without a memory figure a phone counts as weak only at 2 cores or less. Otherwise every iPhone would.
 - Reduced motion alone doesn't make a computer weak: the hero stays sharp and only stops moving.
 - `tests/light-page.spec.ts` checks these.
+
+## Scroll scenes
+
+- **Stacked sections.** Every section holds a `.unit`, which carries the background. While a section leaves the window its unit stays in place, shrinks to 93 % and gets darker, and the next section slides over it. Only the unit moves: put ids, links and observers on the section, which keeps its real position. `#playground` is the last one and doesn't stay. A new section needs the same `<section class="s"><div class="unit"><div class="wrap">` and a higher `z-index` than the one before it.
+- **Screens.** In `#work` each `.vis` stands up from lying flat as it enters.
+- Both are CSS on scroll timelines (`unPin`, `unDim`, `visStand`, `stkDrift` in site.css), so they run off the main thread. Browsers without scroll timelines scroll as usual.
+- **Stickers.** `<Sticker s="rack"/>` beside a title. `node tools/build_stickers.mjs` draws `src/assets/stickers/*.webp` from the shapes in `voxel-shapes.js`. They reach the page as text inside `scroll-scenes.js`, because the host often cuts new picture uploads off.
+- **Cable.** `scroll-scenes.js` loads near the first section and draws one path from the desk sticker past every `.vis` (down the left margin on phones). The path only ever runs downwards; `measure()` relies on that. The plug chases a line two thirds down the window, and a project gets `.lit` when the plug reaches its screen. Its loop stops when the scroll does. The yellow packets are plain transform animations.
+- Reduced motion, a weak device or graphics level 1 show everything switched on and still.
+
+`tests/scroll-scenes.spec.ts` checks these.
 
 ## Phone reading
 

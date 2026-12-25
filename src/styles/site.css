@@ -724,26 +724,56 @@ nav ul a[aria-current]{color:var(--tx);text-decoration:underline;text-decoration
  .chud .chip,.chud-bar button{height:34px;min-height:0;padding:0 9px;font-size:11px;flex:none}.chud .sn{display:none}.chud-cont{left:0;right:auto;top:auto;bottom:40px;max-width:calc(100vw - 72px);white-space:normal}.chud-pop{left:-46px;right:0;top:auto;bottom:42px;width:auto;max-height:60vh;z-index:90}}
 .chud [hidden]{display:none!important}
 
-/* voxel section art: cubes drop in layer by layer, lit cubes pulse, a slow float while on screen */
-.vxh{position:relative;height:0;pointer-events:none}
-/* pixel objects (Pixel.astro): one per section heading, each with one small motion while on screen */
-.px{position:absolute;right:0;top:-6px;height:120px;width:auto;max-width:180px;overflow:visible;filter:drop-shadow(0 10px 14px rgb(15 118 110 / .16))}
-.px .ty{transform-box:fill-box;transform-origin:left center}.px-printer .feed{transform:translateY(5px)}.px-mail .env{transform:translate(1px,1px)}
-.px.on .led{animation:pxBlink 1.4s steps(1) var(--d,0s) infinite}.px.on .cur{animation:pxBlink 1s steps(1) infinite}
-.px.on .ty{animation:pxType 4.8s steps(7,end) calc(var(--i)*.45s) infinite}.px.on .steam{animation:pxSteam 2s steps(4) infinite}
-.px.on .ej{animation:pxEject 3.6s steps(3,end) infinite}.px.on .feed{animation:pxFeed 3.4s steps(12,end) infinite}.px.on .env{animation:pxFly 3.8s steps(12,end) infinite}
-@keyframes pxBlink{50%{opacity:.2}}
-@keyframes pxType{0%{transform:scaleX(0)}30%,88%{transform:scaleX(1)}100%{transform:scaleX(0)}}
-@keyframes pxSteam{0%{opacity:0;transform:none}40%{opacity:1}100%{opacity:0;transform:translateY(-3px)}}
-@keyframes pxEject{0%,55%,100%{transform:none}65%,88%{transform:translateY(-4px)}}
-@keyframes pxFeed{0%{transform:translateY(13px)}85%,100%{transform:translateY(0)}}
-@keyframes pxFly{0%{transform:translate(-6px,16px);opacity:0}12%{opacity:1}45%{transform:translate(1px,0)}75%{transform:translate(8px,11px);opacity:1}82%,100%{transform:translate(8px,11px);opacity:0}}
-html.fx-low .px *{animation:none!important}
-@media (min-width:861px){#more .px{height:104px}.contact .vxh{float:right;width:110px;height:90px;margin:0 0 0 14px}.contact .px{position:static;height:90px}}
-/* phones and narrow windows: the art floats, so a long title wraps beside it instead of running under it */
-@media (max-width:860px){.vxh{float:right;width:112px;height:84px;margin-left:10px}.px{height:84px;max-width:120px;top:-2px}}
-@media (max-width:480px){.vxh{width:80px;height:62px}.px{height:62px;max-width:86px}}
-@media (prefers-reduced-motion:reduce){.px *{animation:none!important}}
+/* ---- scroll scenes: stickers, stacked sections, the cable and the screens in Selected work (scripts/scroll-scenes.js).
+   Each section holds a .unit with the background. While the section leaves, its unit stays, shrinks a little and gets
+   darker, and the next one slides over it like a unit into a rack. Only the unit moves, never the section, so links and
+   observers keep the real positions. All of it runs on scroll timelines, off the main thread; without them it scrolls as usual. */
+section.s,.tsec{position:relative;z-index:1;--pit:color-mix(in srgb,var(--tx) 20%,var(--bg))}:root[data-theme=dark] :is(section.s,.tsec),#work.s{--pit:#262926}#skills{z-index:2}#work{z-index:3}#more{z-index:4}#resume{z-index:5}#contact{z-index:6}#playground{z-index:7}
+section.s{padding:0;background:linear-gradient(transparent 18px,var(--pit) 18px)}.tsec{background:var(--pit);border:0}
+.unit{position:relative;background:var(--bg);color:var(--tx)}.tsec>.unit{display:flow-root;background:var(--panel);border-top:1px solid var(--line)}
+section.s>.unit{padding:126px 0 120px;border-radius:18px 18px 0 0;box-shadow:0 -1px 0 var(--line),0 -20px 44px -20px rgba(20,20,19,.28)}
+/* the dark sides reach under the rounded corners of the section that slides over */
+.tsec,section.s:not(#playground){box-shadow:0 19px 0 var(--pit)}
+#playground>.unit{padding-bottom:96px}#playground{background:none}
+/* the front strip of the rack unit: two screws and two lights */
+section.s>.unit::before{content:"";position:absolute;inset:0 0 auto;height:34px;border-bottom:1px solid var(--line);pointer-events:none;background:radial-gradient(circle at 26px 50%,var(--pit) 5px,transparent 5.6px),radial-gradient(circle at calc(100% - 26px) 50%,var(--pit) 5px,transparent 5.6px),linear-gradient(var(--ac),var(--ac)) 46px 50%/7px 7px no-repeat,linear-gradient(#e0b10e,#e0b10e) 60px 50%/7px 7px no-repeat}
+.unit::after{content:"";position:absolute;inset:auto 0 0;height:min(100%,112vh);z-index:5;background:#050807;opacity:0;pointer-events:none;border-radius:inherit}
+@keyframes unPin{to{transform:translateY(min(100%,100dvh)) scale(.93)}}
+@keyframes unDim{to{opacity:.5}}
+@keyframes stkDrift{from{transform:translateY(26px) rotate(7deg)}to{transform:translateY(-26px) rotate(-1deg)}}
+@keyframes visStand{from{transform:perspective(1300px) translateY(80px) rotateX(46deg) scale(.88)}to{transform:none}}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+.tsec,section.s:not(#playground){view-timeline-name:--unit}
+:is(.tsec,section.s:not(#playground))>.unit{transform-origin:50% max(50%,calc(100% - 50dvh));animation-name:unPin;animation-timing-function:linear;animation-timeline:--unit;animation-range:exit 0% exit 100%}
+:is(.tsec,section.s:not(#playground))>.unit::after{animation-name:unDim;animation-timing-function:linear;animation-timeline:--unit;animation-range:exit 0% exit 100%}
+.stk{animation-name:stkDrift;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:view()}
+#work .work.reveal{animation-name:none}
+#work .vis{transform-origin:50% 100%;animation-name:visStand;animation-timing-function:cubic-bezier(.2,.6,.3,1);animation-fill-mode:backwards;animation-timeline:view();animation-range:entry 0% cover 48%}
+html.fx-low :is(.unit,.stk,#work .vis),html.fx-low .unit::after{animation-name:none!important}
+}}
+/* stickers (Sticker.astro): an empty holder beside the title, so the picture never pushes the text */
+.stkh{position:relative;height:0;pointer-events:none;z-index:1}
+.stk{position:absolute;right:0;top:-42px;height:158px;width:auto;transform:rotate(3deg);user-select:none}
+.stk:not([src]){visibility:hidden}.tsec .stk{height:118px;top:-26px;right:-34px;z-index:2}
+#more .stk{height:138px}.contact .stkh{float:right;width:150px;height:112px;margin:0 0 0 14px}.contact .stk{height:124px;top:-14px}
+@media (max-width:1290px){.tsec .stk{right:-6px}}
+/* phones and narrow windows: the sticker floats, so a long title wraps beside it instead of running under it */
+@media (max-width:860px){.stkh{float:right;width:112px;height:92px;margin-left:10px}.stk,#more .stk{height:112px;top:-22px}.tsec .stkh{float:none;width:auto;height:0;margin:0}.tsec .stk{height:78px;top:-22px;right:-8px}section.s>.unit{padding:88px 0 84px}}
+@media (max-width:480px){.stkh{width:92px;height:76px}.stk,#more .stk{height:94px;top:-14px}.contact .stkh{width:96px;height:76px}.contact .stk{height:78px;top:6px}}
+/* Selected work: dark in both themes, no card boxes, screens on alternating sides with room for the cable between them */
+#work{--bg:#0e1413;--panel:#151d1b;--line:#2a3734;--tx:#e9f0ee;--mu:#9db0ac;--ac:#2dd4bf;--acs:#0f2f2b;--on-ac:#04211d}
+#work .wrap{position:relative}#work .btn.p{color:var(--on-ac)}
+#work .work,#work .work:hover{background:none;border:0;box-shadow:none;transform:none;border-radius:0;padding:0}
+#work .work{gap:60px;grid-template-columns:1fr 1.25fr;margin:0 0 150px}#work .work:last-child{margin-bottom:40px}
+#work .work .vis{position:relative;border:9px solid #1d2624;border-radius:18px;box-shadow:0 0 0 1px #34413e,0 40px 60px -20px #000c}
+#work .vis::after{content:"";position:absolute;inset:0;z-index:4;background:#070b0a;opacity:0;transition:opacity .5s;pointer-events:none}
+#work .tag{transition:background .3s,color .3s}
+#work.cabled .work:not(.lit) .vis::after{opacity:.8}#work.cabled .work:not(.lit) .tag{background:#26302e!important;color:#8fa09c!important}
+@media (min-width:861px){#work .work:nth-of-type(even){grid-template-columns:1.25fr 1fr}#work .work:nth-of-type(even)>.vis{order:-1}}
+@media (max-width:860px){#work .work{grid-template-columns:minmax(0,1fr);gap:26px;margin-bottom:92px;padding-left:32px!important}}
+.cab,.cab>*,.cab-c>*{position:absolute;left:0;top:0;pointer-events:none}.cab,.cab-c,.cab-c>div,.cab-l{width:100%;height:100%}.cab-c{overflow:hidden}
+.cab-c,.cab-c>div,.cab-p{will-change:transform}.cab b{position:absolute;left:0;top:0;width:12px;height:12px;margin:-6px;background:#facc15}.cab-p{margin:-13px 0 0 -11px;transform-origin:11px 13px}
+@media print{.cab,.stk,.unit::after{display:none}#work .vis::after{opacity:0!important}}
 
 /* ---- 3D motion (voxel-fx.js): intro overlay, the cube layer behind the sections, and the opening animations */
 .m3-vx{position:fixed;inset:0;width:100%;height:100%;z-index:57;pointer-events:none;opacity:0;transition:opacity .6s}

@@ -1,0 +1,7 @@
+---
+// A voxel sticker beside a section title. The picture is set by scripts/scroll-scenes.js, which carries it as text;
+// tools/build_stickers.mjs draws it from the same shapes as the floating voxel object.
+interface Props { s: 'rack' | 'desk' | 'floppy' | 'printer' | 'mail' | 'mug' }
+const { s } = Astro.props;
+---
+<div class="stkh" aria-hidden="true"><img class="stk" data-s={s} alt="" draggable="false"></div>

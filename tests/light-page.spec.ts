@@ -60,7 +60,7 @@ test('the top nav keeps the CV button inside from 861 px up, also with a 15 px s
 test('the HIMATIF platform shows a different picture in each place', async ({ page }) => {
   await page.goto(URL, { waitUntil: 'load' });
   await expect(page.locator('#tl .tth img[src*="himatif"]')).toHaveCount(2);
-  const src = await page.evaluate(() => [...document.querySelectorAll('#work img, #grid .card img, #tl .tth img')].map(i => i.getAttribute('src')!).filter(s => s.includes('himatif')));
+  const src = await page.evaluate(() => [...document.querySelectorAll('#work img[src], #grid .card img, #tl .tth img')].map(i => i.getAttribute('src')!).filter(s => s.includes('himatif')));
   expect(src).toHaveLength(4);
   expect(new Set(src).size).toBe(4);
 });

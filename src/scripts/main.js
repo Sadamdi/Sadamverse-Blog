@@ -109,7 +109,7 @@ tl.querySelectorAll('.tc').forEach(c=>{const at=c.querySelector('.at').textConte
  if(m)c.insertAdjacentHTML('afterbegin',`<div class="tth"><img src="${m.src}" alt="" loading="lazy"></div>`);
  c.insertAdjacentHTML('beforeend',`<button class="tmore" type="button">${esc(p.name)} details →</button>`);c.querySelector('.tmore').onclick=()=>open_(i)});layTL()});
 // any card tilts toward the pointer in 3D with a soft glare (mouse/pen only; touch keeps the scroll-in animations), one rAF per frame
-if(!reduce&&matchMedia('(hover:hover) and (pointer:fine)').matches){const SEL='.card,.work,.tc,.stat,.tth';let cur=null,ev=null,raf=0;
+if(!reduce&&matchMedia('(hover:hover) and (pointer:fine)').matches){const SEL='.card,.tc,.stat,.tth';let cur=null,ev=null,raf=0;
  const apply=()=>{raf=0;if(!cur||!ev)return;if(cur.classList.contains('tc')&&!cur.parentNode.classList.contains('in'))return;
   const r=cur.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5,big=r.width>700?.45:1;
   cur.style.transform=`perspective(1000px) rotateY(${x*12*big}deg) rotateX(${-y*10*big}deg) translateZ(10px)`;
@@ -315,8 +315,8 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.t
   .then(({ok,j})=>{if(!ok)throw new Error(j.errors?.map(x=>x.message).join(', ')||'failed');code.textContent='201 Created';st.textContent='delivered, I will reply soon';e.target.reset()})
   .catch(err=>{code.textContent='502 Bad Gateway';st.textContent='not sent: '+err.message+', email me directly'})
   .finally(()=>{setTimeout(()=>e.target.classList.remove('fold'),reduce?0:1500);$('resp').classList.add('on');b.disabled=false;b.textContent='Send request →'})});
-// voxel section art: build once when it comes into view, float only while visible
-{const vxs=document.querySelectorAll('.vx');if(vxs.length){const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.classList.add('in');v.classList.toggle('on',e.isIntersecting)}),{threshold:.3});vxs.forEach(v=>vio.observe(v))}}
+// ---- stickers beside the titles and the cable in Selected work (scroll-scenes.js), once the visitor is near the first section
+{const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();import('./scroll-scenes.js').then(m=>m.default({reduce})).catch(()=>{})},{rootMargin:'500px 0px'});['stats','skills','work','more','resume','contact'].forEach(i=>{const e=$(i);if(e)io.observe(e)})}
 // section titles decode like terminal output, and the optional 8-bit click sounds
 // scroll progress under the nav: CSS fills it where scroll timelines exist, this covers the rest
 {const sb=document.querySelector('.sbar');if(sb&&(reduce||!CSS.supports('animation-timeline','scroll()'))){let q=0;const u=()=>{q=0;const h=document.documentElement.scrollHeight-innerHeight;sb.style.scale=(h>0?Math.min(1,Math.max(0,scrollY/h)):0)+' 1'};addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(u)},{passive:true});addEventListener('resize',u);u()}}
