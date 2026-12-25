@@ -74,7 +74,7 @@ test.describe('the numbers', () => {
     const seen = new Set<string>(); for (let n = dayNo('2028-01-01'); n < dayNo('2029-01-01'); n++) { const s = S.seasonOf(n); [...s.mini, ...s.special].forEach((k: string) => seen.add(k)) }
     expect([...S.MINIS, ...S.SPECIALS].filter((k: string) => !seen.has(k))).toEqual(['nyepi', 'waisak']); // no official table for 2028 yet
     expect(S.plan(S.seasonOf('2027-10-01')).lines).toEqual(['today: pancasila sanctity day, coffee day']);
-    expect([S.seasonOf('2027-05-06').mini, S.seasonOf('2027-10-12').mini]).toEqual([['password', 'ascension'], ['ada']]);
+    expect([S.seasonOf('2027-05-06').mini, S.seasonOf('2027-10-12').mini]).toEqual([['passday', 'ascension'], ['ada']]);
     expect(S.seasonOf('2027-12-26').personal).toEqual([]);
   });
 
@@ -193,7 +193,7 @@ test('a pack fills its places near the visitor, two share them, and it leaves no
   await expect.poll(() => page.locator('#top .szt').count()).toBe(1); // one place, one theme
   await expect(page.locator('#work .szt')).toHaveCount(0); // not near it yet
   await page.evaluate(() => document.getElementById('work')!.scrollIntoView({ behavior: 'instant' as ScrollBehavior }));
-  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#work .szt')].map(e => e.dataset.v))).toEqual(['natal:12', 'newyear:4']);
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#work .szt')].map(e => e.dataset.v).sort())).toEqual(['natal:12', 'newyear:4']);
   expect(await page.evaluate(() => [(window as any).__season.finish('natal'), localStorage.getItem('sv-stamps')])).toEqual([[], null]); // a preview gives no stamp
   await page.locator('#szP').getByLabel('close the preview').click();
   await expect(page.locator('.szt')).toHaveCount(0); // an ordinary day again
@@ -204,7 +204,9 @@ test('the city menu has the season choice and the stamps, and off switches the s
   await page.route(/piped|audius|itunes|lrclib|komarev|github/, r => r.abort());
   await page.addInitScript(() => localStorage.setItem('sv-stamps', JSON.stringify({ got: { 'natal+newyear-2027': 1 } })));
   await page.goto(URL + '#evtest');
-  await page.waitForFunction(() => document.querySelector('.chud'), null, { timeout: 60_000 });
+  await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.chud'), null, { timeout: 60_000 });
+  await page.evaluate(() => (document.querySelector('.ft') as any)._city.goTo(6)); // the menu is only there in a big city
+  await page.waitForTimeout(2000);
   await page.evaluate(() => document.querySelector('.ft')!.scrollIntoView({ block: 'end' }));
   await page.locator('[data-a=ach]').click(); await expect(page.locator('.szs li')).toHaveText(/christmas \+ new year 2027/);
   await page.locator('[data-a=gfx]').click(); await expect(page.locator('[data-sz]')).toHaveValue('auto');

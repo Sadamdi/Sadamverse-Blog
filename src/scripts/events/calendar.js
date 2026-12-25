@@ -149,7 +149,7 @@ function flags(n) {
   c.book = s === '04-23';
   c.labour = s === '05-01';
   c.hardiknas = s === '05-02'; // Hari Pendidikan Nasional
-  c.password = m === 5 && c.dow === 4 && d <= 7; // first Thursday of May
+  c.passday = m === 5 && c.dow === 4 && d <= 7; // first Thursday of May
   c.harkitnas = s === '05-20'; // Hari Kebangkitan Nasional
   c.pancasila = s === '06-01'; // Hari Lahir Pancasila
   c.environment = s === '06-05';

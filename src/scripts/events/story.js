@@ -68,7 +68,7 @@ export const CAL = ['ramadan', 'takbiran', 'mudik', 'lebaran', 'adha', 'imlek', 
   'valentine', 'harbolnas', 'graduation', 'newterm', 'exams', 'durian', 'mango',
   'leap', 'nyepi', 'goodfriday', 'easter', 'ascension', 'aprilfools', 'songkran', 'earthday', 'waisak', 'muharram', 'isra', 'musicday', 'games',
   'moonlanding', 'sysadmin', 'cat', 'programmer', 'moonfest', 'sakti', 'diwali', 'sale11', 'sale12', 'press', 'womensday', 'musiknas',
-  'pi', 'water', 'backup', 'malang', 'spaceflight', 'book', 'labour', 'hardiknas', 'password', 'harkitnas', 'pancasila', 'environment', 'ocean', 'koperasi', 'emoji', 'kebaya', 'friendship', 'hakteknas', 'pramuka', 'maulid', 'linux', 'haornas', 'peace', 'coffee', 'spaceweek', 'tni', 'ada', 'santri', 'internet', 'ayah', 'fibonacci', 'disability'];
+  'pi', 'water', 'backup', 'malang', 'spaceflight', 'book', 'labour', 'hardiknas', 'passday', 'harkitnas', 'pancasila', 'environment', 'ocean', 'koperasi', 'emoji', 'kebaya', 'friendship', 'hakteknas', 'pramuka', 'maulid', 'linux', 'haornas', 'peace', 'coffee', 'spaceweek', 'tni', 'ada', 'santri', 'internet', 'ayah', 'fibonacci', 'disability'];
 // words a story may never use: injuries are fine, deaths are not
 export const BANNED = /\b(die|dies|died|dying|dead|death|deaths|kill|kills|killed|killing|corpse|murder\w*|suicide|blood\w*|fatal\w*)\b/i;
 

@@ -31,7 +31,7 @@ const SPECIAL = {
 // mini days: a city scene and a name in the terminal. The scenes come with the stage of their quarter
 const MINI = Object.fromEntries(Object.entries({
   isra: 'isra mikraj', press: 'national press day', womensday: 'international women’s day', musiknas: 'national music day', pi: 'pi day', water: 'world water day', goodfriday: 'good friday', backup: 'world backup day',
-  malang: 'malang’s birthday', spaceflight: 'human spaceflight day', kartini: 'kartini day', book: 'world book day', labour: 'labour day', hardiknas: 'national education day', password: 'world password day',
+  malang: 'malang’s birthday', spaceflight: 'human spaceflight day', kartini: 'kartini day', book: 'world book day', labour: 'labour day', hardiknas: 'national education day', passday: 'world password day',
   ascension: 'ascension day', harkitnas: 'national awakening day', pancasila: 'birth of pancasila', environment: 'world environment day', ocean: 'world ocean day', koperasi: 'cooperatives day', emoji: 'world emoji day',
   anak: 'national children’s day', kebaya: 'national kebaya day', friendship: 'day of friendship', hakteknas: 'national technology day', perseid: 'perseid meteor shower', pramuka: 'scouts day', maulid: 'the prophet’s birthday',
   linux: 'linux’s birthday', haornas: 'national sports day', peace: 'day of peace', sakti: 'pancasila sanctity day', coffee: 'coffee day', spaceweek: 'world space week', tni: 'armed forces day', ada: 'ada lovelace day',
