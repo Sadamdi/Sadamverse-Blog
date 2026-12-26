@@ -244,7 +244,9 @@ test('iduladha: the cow walks home in four nudges, and the way is kept', async (
 test('summer break: the kite touches six clouds, by pointer and by keyboard', async ({ page }) => {
   await openOn(page, '2027-07-01T10:00:00+07:00'); await see(page, '.sh-fly div'); const msg = page.locator('.sh-fly p'), sky = page.locator('.sh-fly div');
   const to = () => page.evaluate(() => { const c = document.querySelector('.sh-fly div > i')!.getBoundingClientRect(); return [c.left + c.width / 2, c.top + c.height / 2] as const });
-  for (let i = 1; i <= 3; i++) { const [x, y] = await to(); await page.mouse.move(x - 5, y - 5); await page.mouse.move(x, y); await expect(msg).toContainText(`${i} of 6`, { timeout: 20_000 }) }
+  // the page above still grows for a few seconds after the jump down, so the pointer follows the cloud, as a visitor's would
+  const got = async () => parseInt((await msg.textContent())!) || 0;
+  for (let i = 1; i <= 3; i++) await expect.poll(async () => { if (await got() < i) { const [x, y] = await to(); await page.mouse.move(x - 5, y - 5); await page.mouse.move(x, y) } return got() }, { timeout: 30_000, intervals: [900] }).toBeGreaterThanOrEqual(i);
   await sky.focus(); // now with the arrow keys: always towards the cloud
   await expect.poll(async () => { const k = await page.evaluate(() => { const c = document.querySelector('.sh-fly div > i'), b = document.querySelector('.sh-fly b')!.getBoundingClientRect(); if (!c) return null; const r = c.getBoundingClientRect(); return [r.left + r.width / 2 - b.left - b.width / 2, r.top + r.height / 2 - b.top - b.height / 2] }); if (k) { if (Math.abs(k[0]) > 18) await page.keyboard.press(k[0] > 0 ? 'ArrowRight' : 'ArrowLeft'); if (Math.abs(k[1]) > 14) await page.keyboard.press(k[1] > 0 ? 'ArrowDown' : 'ArrowUp') } return msg.textContent() }, { timeout: 90_000, intervals: [350] }).toContain('Six clouds');
   await only(page, 'liburan-2027'); await expect(page.locator('.hero')).toHaveAttribute('data-sky', 'day');
