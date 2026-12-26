@@ -193,7 +193,8 @@ export const AIR = {
   valentine: [[['heart', 'flutter', 1, [['#e11d48', '#fda4af'], [PAL.p, PAL.P]]]]], leap: [[['bubble', 'rise', .6, [['#16a34a', '#bbf7d0']]], ['leaf', 'flutter', .4, GREEN]]], easter: [[['blossom', 'fall', .5, [[PAL.P, PAL.p], [PAL.Y, PAL.w]]], ['petal', 'flutter', .5, [[PAL.P, PAL.p]]]]], aprilfools: [[['bit', 'rise', 1, CONF]]],
   songkran: [[['drop', 'fall', 1, [['#38bdf8', '#e0f2fe']]]]], earthday: [[['leaf', 'flutter', .7, GREEN], ['seed', 'cruise', .3, [['#94a3b8', PAL.g]]]]], waisak: [[['dot', 'glow', 1, WARM]]], muharram: [[['dot', 'glow', 1, WARM]]], musicday: [[['note', 'rise', 1, [['#0d9488'], ['#7c3aed'], ['#e11d48']]]]],
   games: [[['bit', 'flutter', 1, [[PAL.b], [PAL.y], [PAL.k], [PAL.g], [PAL.r]]]]], moonlanding: [[['spark', 'twinkle', 1, [['#94a3b8', PAL.w]]]]], cat: [[['fish', 'fall', 1, [['#94a3b8'], [PAL.o]]]]], moonfest: [[['petal', 'flutter', .6, [['#f59e0b', PAL.Y]]], ['lamp', 'rise', .4, [[PAL.o, PAL.Y]]]]],
-  diwali: [[['flame', 'glow', .5, [[PAL.o, PAL.y]]], ['petal', 'flutter', .5, [[PAL.o, PAL.y]]]]], sale11: [[['ticket', 'flutter', 1]]], sale12: [[['ticket', 'flutter', 1]]],
+  diwali: [[['flame', 'glow', .5, [[PAL.o, PAL.y]]], ['petal', 'flutter', .5, [[PAL.o, PAL.y]]]]], sale11: [[['ticket', 'flutter', 1]]], sale12: [[['ticket', 'flutter', 1]]], isra: [[['dot', 'glow', 1, WARM]]], maulid: [[['petal', 'flutter', 1, [[PAL.p, PAL.P], [PAL.P, PAL.p]]]]],
+  ascension: [[['petal', 'cruise', 1, [[PAL.e, PAL.w]]]]], pancasila: [[['leaf', 'flutter', 1, GREEN]]],
 };
 // the air of one day: the editions of its themes by their share, or that of its special day
 export const airOf = (s, ed) => {

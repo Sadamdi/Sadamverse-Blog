@@ -86,7 +86,7 @@ test.describe('the numbers', () => {
   });
 
   test('the days with a table or a rule of their own', () => {
-    const on = (k: string) => { const l: string[] = []; for (let n = dayNo('2027-01-01'); n < dayNo('2031-01-01'); n++) if (S.seasonOf(n).mini.includes(k)) l.push(iso(n)); return l };
+    const days: [string, any][] = []; for (let n = dayNo('2027-01-01'); n < dayNo('2031-01-01'); n++) days.push([iso(n), calDay(n)]); const on = (k: string) => days.filter(([, c]) => c[k]).map(([d]) => d);
     expect(on('galungan')).toEqual(['2027-01-13', '2027-08-11', '2028-03-08', '2028-10-04', '2029-05-02', '2029-11-28', '2030-06-26']); expect(on('kuningan').slice(0, 4)).toEqual(['2027-01-23', '2027-08-21', '2028-03-18', '2028-10-14']);
     expect([on('kasada'), on('earthhour'), on('holi')]).toEqual([['2027-05-21'], ['2027-03-20'], ['2028-03-11']]); expect(on('nowruz')).toEqual(['2027-03-21', '2028-03-20', '2029-03-20', '2030-03-21']);
     expect(on('thanksgiving')).toEqual(['2027-11-25', '2028-11-23', '2029-11-22', '2030-11-28']); expect([on('hanukkah').length, on('hanukkah')[0], on('hanukkah')[7], on('muertos').length]).toEqual([32, '2027-12-24', '2027-12-31', 8]);

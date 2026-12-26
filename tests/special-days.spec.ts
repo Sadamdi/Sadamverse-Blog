@@ -10,13 +10,15 @@ const open = async (page: Page, hash: string) => { await strong(page); await pag
 const look = async (page: Page, id: string, n: number) => { await page.evaluate(h => { location.hash = h; document.querySelector('#stats .term')!.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior }) }, `#season-${id}-${n}`); await expect(page.locator('#szM .szm-n span')).toContainText(`look ${n} of 5`, { timeout: 30_000 }) };
 const noScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
-const PARTS = Array.from({ length: 6 }, (_, i) => SPECIALS.filter((_, k) => k % 6 === i));
+const PARTS = Array.from({ length: 9 }, (_, i) => SPECIALS.filter((_, k) => k % 9 === i));
 for (const ids of PARTS) test(`five looks each: ${ids.join(', ')}`, async ({ page }, info) => {
   const errors = errorsOf(page); await open(page, `#season-${ids[0]}-1`);
-  for (const id of ids) {
+  for (const id of ids) { // a special day takes the last of the six stickers
     const seen = new Set<string>();
     for (let n = 1; n <= 5; n++) {
-      await look(page, id, n); const s = page.locator('.szk-s').first(); if (id !== 'nyepi') await expect(s).toBeAttached({ timeout: 30_000 }); else await expect(page.locator('.sq-n')).toHaveCount(1, { timeout: 30_000 });
+      await page.evaluate(h => { location.hash = h }, `#season-${id}-${n}`); await expect(page.locator('#szM .szm-n span')).toContainText(`look ${n} of 5`, { timeout: 30_000 });
+      if (n === 1) await page.evaluate(quiet => (quiet ? document.querySelector('#stats .term')! : document.querySelectorAll('.stkh')[5]).scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior }), id === 'nyepi');
+      await expect(page.locator(id === 'nyepi' ? '.sq-n' : '.szk-s').first()).toBeAttached({ timeout: 30_000 });
       await page.waitForTimeout(250); seen.add(await page.evaluate(() => document.querySelector('.szk-s')?.innerHTML || document.querySelector('.sq-n div')!.innerHTML)); expect(await noScroll(page), `${id} ${n}`).toBeLessThanOrEqual(0);
       if (n === 3) await info.attach(`${id}-${n}-${info.project.name}`, { body: await page.screenshot(), contentType: 'image/png' });
     }
@@ -77,7 +79,7 @@ test('the city: the holidays have a game each, and the look of a special day sta
   const errors = errorsOf(page); await open(page, '#season-isra-2'); await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' as ScrollBehavior })); await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.chud'), null, { timeout: 60_000 });
   await page.evaluate(() => { const w = window as any, l = document.getElementById('ftL3')!; w.__log = []; new MutationObserver(() => w.__log.push(l.textContent)).observe(l, { childList: true, characterData: true, subtree: true }) }); await page.evaluate(() => (document.querySelector('.ft') as any)._city.goTo(6));
   const said = (re: RegExp) => expect.poll(() => page.evaluate(r => (window as any).__log.some((t: string) => new RegExp(r).test(t)), re.source), { timeout: 40_000, message: String(re) }).toBe(true);
-  const CITY: [string, RegExp, RegExp][] = [['isra', /whole road is lit/, /one page a night/], ['maulid', /without a box of food$|without a box of food ·/, /banana stem/], ['labour', /whole shift has the afternoon off/, /lunch break/], ['ascension', /five kites over the roofs/, /wind is right for a kite/], ['pancasila', /five flags for the first of June/, /first of the five/]];
+  const CITY: [string, RegExp, RegExp][] = [['isra', /whole road is lit/, /one page a night/], ['maulid', /one more for whoever comes late/, /banana stem/], ['labour', /whole shift has the afternoon off/, /lunch break/], ['ascension', /five kites over the roofs/, /wind is right for a kite/], ['pancasila', /five flags for the first of June/, /first of the five/]];
   for (const [id, end, line] of CITY) {
     await page.evaluate(h => { location.hash = h }, `#season-${id}-2`); await expect(page.locator('.sj-b')).toHaveCount(1, { timeout: 30_000 }); const t = page.locator('.szc-st.szc-t'); await expect(t).toHaveCount(1, { timeout: 30_000 }); await t.dispatchEvent('click'); await said(line);
     await expect(page.locator('.sj-la, .sj-fl, .sj-ki, .sj-w').first()).toBeAttached({ timeout: 30_000 }); await expect.poll(async () => { await page.locator('.sj-b').dispatchEvent('click'); return page.evaluate(r => (window as any).__log.some((t: string) => new RegExp(r).test(t)), end.source) }, { timeout: 60_000, intervals: [900] }).toBe(true);

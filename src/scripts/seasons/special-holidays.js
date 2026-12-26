@@ -75,7 +75,7 @@ const KITE = i => `<svg viewBox="0 0 30 60" width="30" height="60" aria-hidden="
 const nightRoad = row({ cls: 'sj-la', html: () => LANTERN, icon: '🏮', label: 'Light the next lantern', wait: 'the lanterns come with the road', each: 'lanterns are lit', end: 'the whole road is lit, everybody gets home' });
 const flags = row({ cls: 'sj-fl', html: () => FLAG, icon: '🇮🇩', label: 'Raise the next flag', wait: 'the flags come with the road', each: 'flags are up', end: 'five flags for the first of June' });
 const kites = row({ cls: 'sj-ki', html: KITE, icon: '🪁', label: 'Let the next kite up', wait: 'the kites come with the park', each: 'kites are up', end: 'five kites over the roofs, and a day off to watch them', y: 34 });
-const trays = folk({ icon: '🍱', bub: '🍱?', thanks: '🙏', label: 'Hand out a box of food', wait: 'the neighbours come by in a moment', each: 'boxes handed out', end: 'nobody goes home without a box of food' });
+const trays = folk({ icon: '🍱', bub: '🍱?', thanks: '🙏', label: 'Hand out a box of food', wait: 'the neighbours come by in a moment', each: 'boxes handed out', end: 'four neighbours, four boxes, and one more for whoever comes late' });
 const dayOff = folk({ icon: '🛠️', bub: '⏰?', thanks: '🎉', label: 'Give somebody the afternoon off', wait: 'the shift is still at work', each: 'go home early', end: 'the whole shift has the afternoon off', dress: 'sj-ha' });
 
 const thing = cls => tinted(wear(() => el('i', cls)));
