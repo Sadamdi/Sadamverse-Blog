@@ -2,7 +2,7 @@
 // (besek) on the desk. On the page one cow has wandered off and is walked back to its pen; in the city the boxes are
 // carried to the houses with a light on. The day's worship and the slaughter are never shown and never part of a game.
 import { dayNo, around } from '../events/calendar.js';
-import { roomThing, shape, sticker, hang, onDesk, still, sign, stampText, saved, hide, HIDE, shelf } from '../season-kit.js';
+import { byLook, mark, labels, corner, roomThing, shape, sticker, hang, onDesk, still, sign, stampText, saved, hide, HIDE, shelf } from '../season-kit.js';
 import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, url, roofs } from '../season-city.js';
 
 const STRAW = '#eab308', DRY = '#ca8a04', REED = '#d6b36a', TWINE = '#92400e';
@@ -96,7 +96,7 @@ function toyCity(c) {
   return () => { T.stop(); go(); t(); b.remove(); off(); came.forEach(p => p.remove()) };
 }
 
-const CSS = `.sa-cow svg{animation:saWalk 5s steps(2) infinite}@keyframes saWalk{25%{transform:translateX(4px)}50%{transform:translateX(7px) scaleX(-1)}75%{transform:translateX(2px) scaleX(-1)}}
+const CSS = `.sa-mp #mpPc{box-shadow:0 0 0 2px #92400e,0 0 0 4px #eab308}.sa-cow svg{animation:saWalk 5s steps(2) infinite}@keyframes saWalk{25%{transform:translateX(4px)}50%{transform:translateX(7px) scaleX(-1)}75%{transform:translateX(2px) scaleX(-1)}}
 .sa-pen div{position:relative;height:88px;overflow:hidden;border-radius:10px;background:linear-gradient(#bae6fd 0 52px,#84cc16 52px)}.sa-pen div::before{content:"";position:absolute;left:0;right:0;bottom:6px;height:44px;background:repeating-linear-gradient(90deg,#92400e 0 6px,#0000 6px 34px),linear-gradient(#0000 8px,#b45309 8px 13px,#0000 13px 24px,#b45309 24px 29px,#0000 29px);z-index:2}.sa-pen b{position:absolute;left:46%;bottom:14px;width:56px;opacity:0;transform:translateX(120px)}.sa-pen b svg{display:block;width:56px;height:64px}.sa-pen.home b{opacity:1;transform:none;transition:transform 1.6s linear,opacity .3s}
 .sa-gate{position:absolute;right:18%;bottom:6px;width:62px;height:46px;z-index:3;background:linear-gradient(8deg,#0000 46%,#fde68a 46% 54%,#0000 54%),#0000;border:5px solid #ca8a04;transform-origin:0 50%;transform:rotate(-14deg)}.sa-pen.home .sa-gate{transform:none;transition:transform .6s 1.4s}
 .sa-box{position:absolute;left:16px;bottom:12px;pointer-events:none}.sa-box svg{display:block;width:62px;height:46px}
@@ -108,4 +108,4 @@ const CSS = `.sa-cow svg{animation:saWalk 5s steps(2) infinite}@keyframes saWalk
 @media (prefers-reduced-motion:reduce){.sa-cow svg,.sa-row i{animation:none}.sa-pen.home b,.sa-pen.home .sa-gate{transition:none}}`;
 if (!document.getElementById('sa-css')) { const s = document.createElement('style'); s.id = 'sa-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable: hang(straw), stickers: sticker(COW), desk: onDesk(BESEK), terminal, playground, street: inStreet(street), people, toyPage, toyCity } };
+export default { slots: { cable: hang(straw), stickers: sticker(COW), desk: onDesk(BESEK), terminal, timeline: labels(straw), contact: corner(BESEK), player: mark('sa-mp'), playground, street: inStreet(street), people, toyPage: byLook(toyPage, () => import('./games-adha.js')), toyCity } };

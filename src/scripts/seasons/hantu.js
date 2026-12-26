@@ -2,7 +2,7 @@
 // On the page a torch button turns the lights off, and five ghosts hide in the dark (Esc turns them on again). In the city
 // a tuyul runs off with some coins; it always gives them back. On Diwali the ghosts stay out of Contact and the lit block.
 import { say, sfx } from '../sfx.js';
-import { roomThing, shape, flat, sticker, hang, onDesk, withHero, still, sign, stampText, rowBtn, hide, HIDE } from '../season-kit.js';
+import { byLook, mark, labels, corner, roomThing, shape, flat, sticker, hang, onDesk, withHero, still, sign, stampText, rowBtn, hide, HIDE } from '../season-kit.js';
 import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, roofs, url } from '../season-city.js';
 
 const PUMP = '#f97316', DARK = '#1f2937', SHEET = '#f8fafc';
@@ -112,7 +112,7 @@ function toyCity(c) {
   return () => { T.stop(); tap(); b.remove(); all.forEach(e => e.remove()) };
 }
 
-const CSS = `.sg-l{animation:sgLow 5s ease-in-out infinite;animation-delay:calc(var(--i)*-1.7s)}@keyframes sgLow{0%,62%,100%{opacity:.9}70%{opacity:.35}76%{opacity:.8}84%{opacity:.4}}
+const CSS = `.sg-mp #mpPc{box-shadow:0 0 0 2px #4c1d95,0 0 0 4px #f97316}.sg-l{animation:sgLow 5s ease-in-out infinite;animation-delay:calc(var(--i)*-1.7s)}@keyframes sgLow{0%,62%,100%{opacity:.9}70%{opacity:.35}76%{opacity:.8}84%{opacity:.4}}
 .sg-dim .cab-l{opacity:.55}
 .sg-sh{position:absolute;left:-24px;bottom:0;width:20px;height:32px;background:#0b1020;clip-path:polygon(30% 0,70% 0,80% 25%,100% 45%,86% 100%,14% 100%,0 45%,20% 25%);opacity:.8;animation:sgPass 14s linear infinite}.room .win{overflow:hidden}@keyframes sgPass{0%,60%{transform:none}90%,100%{transform:translateX(110px)}}
 .sg-dark{position:fixed;inset:0;z-index:60;pointer-events:none;background:radial-gradient(circle at var(--x) var(--y),#0000 0 88px,#05070be0 170px,#05070bf5 260px)}
@@ -131,4 +131,4 @@ const CSS = `.sg-l{animation:sgLow 5s ease-in-out infinite;animation-delay:calc(
 @media (prefers-reduced-motion:reduce){.sg-l,.sg-gh svg,.sg-fog i,.sg-ty .lg,.sg-sh{animation:none}.sg-sh{left:20px}}`;
 if (!document.getElementById('sg-css')) { const s = document.createElement('style'); s.id = 'sg-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable, stickers: c => diwali(c) && c.el.closest('#contact') ? undefined : sticker(POCONG)(c), desk: onDesk(PUMPKIN), monitor, terminal, playground, street: inStreet(street), sky, people, toyPage, toyCity } };
+export default { slots: { cable, stickers: c => diwali(c) && c.el.closest('#contact') ? undefined : sticker(POCONG)(c), desk: onDesk(PUMPKIN), monitor, terminal, timeline: labels(bulb), contact: c => diwali(c) ? undefined : corner(PUMPKIN)(c), player: mark('sg-mp'), playground, street: inStreet(street), sky, people, toyPage: byLook(toyPage, () => import('./games-hantu.js')), toyCity } };

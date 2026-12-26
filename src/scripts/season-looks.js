@@ -3,7 +3,7 @@
 // desk and what drifts through the page. All of it is small pictures written as rows of letters, no files.
 //   NAMES   what the menu calls each edition
 //   LOOKS   per theme, edition 2 and up: { thing, charms } (a big picture and what hangs on the cable). dry: no snow lies about;
-//           ride: what comes down the city's street now and then, and after a tap on the thing: [how, pictures, the line in the log];
+//           ride: what comes down the city's street now and then, and after a tap on the thing: [how, pictures, the line in the log]. It goes to the left, and '<' in front of a name turns that picture round;
 //           fly: in the street it hangs in the air
 //   AIR     per theme or special day: what drifts through the page, one list per edition (season-air.js draws it)
 export const PAL = {
@@ -12,6 +12,7 @@ export const PAL = {
 };
 // ---------- the small pictures: they hang on the cable and drift through the page. 1 and 2 take the colours of the one that uses them
 export const ART = {
+  cow: ['y.y.........', 'www.........', 'wkwwwwwwww.k', 'ppwkwwwkkw.k', '..wkkwwkkw..', '..wwwwwwww..', '..w.w..w.w..', '..k.k..k.k..'],
   tree: ['....y....', '....g....', '...ggg...', '...grg...', '..ggggg..', '..gyggg..', '.gggggrg.', '....g....', '.grgggyg.', 'gggggggGg', '....n....', '....n....'],
   flake: ['...1...', '.1.1.1.', '..111..', '1111111', '..111..', '.1.1.1.', '...1...'], flake2: ['..1..', '1.1.1', '.111.', '1.1.1', '..1..'], dot: ['11', '11'], bit: ['111', '111'], strip: ['1', '1', '1', '1', '1', '1'],
   ribbon: ['11..', '.22.', '..11', '.22.', '11..', '.22.', '..11'], petal: ['.11.', '1112', '1221', '.11.'], blossom: ['..1.1..', '.11111.', '1121211', '.12y21.', '1121211', '.11111.', '..1.1..'],
@@ -123,24 +124,24 @@ const LOOKS = {
     { thing: 'dates', charms: [['date'], ['frond', PAL.g, PAL.n], ['moon']], ride: ['cart', ['dates', 'date', 'dates'], '🌴 dates from the garden, still on the tree'] },
   ],
   lebaran: [
-    { thing: 'jars', charms: [['cookie'], ['ketupat'], ['blossom', PAL.w, PAL.e]] },
-    { thing: 'opor', charms: [['ketupat'], ['blade', PAL.l, PAL.g], ['ketupat'], ['leaf', PAL.g, PAL.l]] },
-    { thing: 'bike', charms: [['leaf', PAL.o, PAL.n], ['ketupat'], ['wheel', PAL.t, PAL.y]] },
-    { thing: 'balloon', charms: [['air', PAL.r, PAL.y], ['air', PAL.g, PAL.w], ['air', PAL.b, PAL.y], ['ketupat']], fly: true },
-    { thing: 'camera', charms: [['shot'], ['ketupat'], ['blossom', PAL.p, PAL.P]] },
+    { thing: 'jars', charms: [['cookie'], ['ketupat'], ['blossom', PAL.w, PAL.e]], ride: ['cart', ['jars', 'jars'], '🍪 biscuit jars on tour · take two, everybody does'] },
+    { thing: 'opor', charms: [['ketupat'], ['blade', PAL.l, PAL.g], ['ketupat'], ['leaf', PAL.g, PAL.l]], ride: ['walk', ['ketupat', 'ketupat', 'ketupat', 'ketupat', 'ketupat'], '🌿 ketupat for the whole street, still warm'] },
+    { thing: 'bike', charms: [['leaf', PAL.o, PAL.n], ['ketupat'], ['wheel', PAL.t, PAL.y]], ride: ['cycle', ['bike', 'bike', 'bike'], '🚲 the whole family on bikes, from house to house'] },
+    { thing: 'balloon', charms: [['air', PAL.r, PAL.y], ['air', PAL.g, PAL.w], ['air', PAL.b, PAL.y], ['ketupat']], fly: true, ride: ['walk', [['air', PAL.r, PAL.y], ['air', PAL.g, PAL.w], ['air', PAL.b, PAL.y], ['air', PAL.p, PAL.w]], '🎈 paper balloons, every one on a string'] },
+    { thing: 'camera', charms: [['shot'], ['ketupat'], ['blossom', PAL.p, PAL.P]], ride: ['cart', ['camera', 'shot', 'camera'], '📷 the photographer is here · everybody look this way'] },
   ],
   adha: [
-    { thing: 'fence', charms: [['blossom', PAL.w, PAL.y], ['leaf', PAL.g, PAL.l], ['seed', PAL.e, PAL.g]] },
-    { thing: 'truck', charms: [['box'], ['leaf', PAL.g, PAL.l], ['wheel', PAL.y, PAL.b]] },
-    { thing: 'tiffin', charms: [['box'], ['lamp', PAL.o, PAL.Y], ['cookie']] },
-    { thing: 'cowbell', charms: [['bell'], ['straw'], ['leaf', PAL.g, PAL.l]] },
+    { thing: 'fence', charms: [['blossom', PAL.w, PAL.y], ['leaf', PAL.g, PAL.l], ['seed', PAL.e, PAL.g]], ride: ['roll', ['cow', 'cow', 'cow', 'cow'], '🐄 the herd walks to the meadow, in no hurry at all'] },
+    { thing: 'truck', charms: [['box'], ['leaf', PAL.g, PAL.l], ['wheel', PAL.y, PAL.b]], ride: ['roll', ['<truck', '<truck'], '🚚 two trucks full of boxes, one for every street'] },
+    { thing: 'tiffin', charms: [['box'], ['lamp', PAL.o, PAL.Y], ['cookie']], ride: ['walk', ['tiffin', 'box', 'tiffin', 'box', 'tiffin'], '🍱 food for the neighbours, carried door to door'] },
+    { thing: 'cowbell', charms: [['bell'], ['straw'], ['leaf', PAL.g, PAL.l]], ride: ['cart', ['straw', 'cowbell', 'straw'], '🔔 fresh straw for the pen, and a new bell'] },
   ],
   liburan: [
-    { thing: 'tent', charms: [['tent', PAL.o, PAL.Y], ['star', PAL.Y], ['flame', PAL.o, PAL.y], ['leaf', PAL.g, PAL.l]] },
-    { thing: 'ring', charms: [['duck'], ['bubble', PAL.s, PAL.w], ['ball']] },
-    { thing: 'bag', charms: [['ticket'], ['leaf', PAL.g, PAL.l], ['cone', PAL.p, PAL.P]] },
-    { thing: 'ferris', charms: [['cone', PAL.p, PAL.P], ['star', PAL.y], ['ticket'], ['cone', PAL.s, PAL.w]] },
-    { thing: 'boat', charms: [['fish', PAL.o], ['shell'], ['frond', PAL.g, PAL.n], ['fish', PAL.t]] },
+    { thing: 'tent', charms: [['tent', PAL.o, PAL.Y], ['star', PAL.Y], ['flame', PAL.o, PAL.y], ['leaf', PAL.g, PAL.l]], ride: ['cart', [['tent', PAL.o, PAL.Y], ['flame', PAL.o, PAL.y], ['tent', PAL.g, PAL.l]], '⛺ off to the mountains, tent and all'] },
+    { thing: 'ring', charms: [['duck'], ['bubble', PAL.s, PAL.w], ['ball']], ride: ['cart', ['ring', 'duck', 'duck', 'ball'], '🦆 make way for the ducks'] },
+    { thing: 'bag', charms: [['ticket'], ['leaf', PAL.g, PAL.l], ['cone', PAL.p, PAL.P]], ride: ['cart', ['bag', 'bag', 'bag', 'ticket'], '🧳 the luggage arrives first, as always'] },
+    { thing: 'ferris', charms: [['cone', PAL.p, PAL.P], ['star', PAL.y], ['ticket'], ['cone', PAL.s, PAL.w]], ride: ['walk', [['cone', PAL.p, PAL.P], ['cone', PAL.s, PAL.w], ['cone', PAL.y, PAL.o], ['cone', PAL.l, PAL.w], ['cone', PAL.p, PAL.P]], '🍦 ice cream for everybody, before it melts'] },
+    { thing: 'boat', charms: [['fish', PAL.o], ['shell'], ['frond', PAL.g, PAL.n], ['fish', PAL.t]], ride: ['cart', ['boat', ['fish', PAL.o], ['fish', PAL.t]], '⛵ a boat on wheels, with today’s catch'] },
   ],
   merdeka: [
     { thing: 'parade', charms: [['wheel', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w], ['ribbon', PAL.r, PAL.w]], ride: ['bike', ['parade', 'parade', 'parade'], '🚲 the decorated bikes ride by'] },
@@ -150,11 +151,11 @@ const LOOKS = {
     { thing: 'gate', charms: [['lamp', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w], ['lamp', PAL.w, PAL.r]], ride: ['walk', [['pennon', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w]], '🚩 flags for the alley gate'] },
   ],
   hantu: [
-    { thing: 'manor', charms: [['bat', PAL.v], ['candle'], ['moon']] },
-    { thing: 'ghost', charms: [['ghost'], ['lamp', PAL.v, PAL.l], ['coin']] },
-    { thing: 'field', charms: [['pump'], ['leaf', PAL.o, PAL.n], ['pump'], ['flame', PAL.o, PAL.y]] },
-    { thing: 'spook', charms: [['ghost'], ['ticket'], ['flame', PAL.l, PAL.w]] },
-    { thing: 'lab', charms: [['flask', PAL.l], ['flask', PAL.p], ['flask', PAL.t], ['bat', PAL.v]] },
+    { thing: 'manor', charms: [['bat', PAL.v], ['candle'], ['moon']], ride: ['walk', [['bat', PAL.v], 'candle', ['bat', PAL.d], 'candle', ['bat', PAL.v]], '🦇 somebody is moving into the empty house'] },
+    { thing: 'ghost', charms: [['ghost'], ['lamp', PAL.v, PAL.l], ['coin']], ride: ['walk', ['ghost', ['lamp', PAL.v, PAL.l], 'ghost', ['lamp', PAL.v, PAL.l], 'ghost'], '👻 the sellers of the ghost market pack up, politely'] },
+    { thing: 'field', charms: [['pump'], ['leaf', PAL.o, PAL.n], ['pump'], ['flame', PAL.o, PAL.y]], ride: ['cart', ['pump', 'field', 'pump', 'pump'], '🎃 the harvest from the pumpkin field'] },
+    { thing: 'spook', charms: [['ghost'], ['ticket'], ['flame', PAL.l, PAL.w]], ride: ['roll', ['spook', 'ghost', 'ghost'], '🚂 the ghost train takes the road tonight'] },
+    { thing: 'lab', charms: [['flask', PAL.l], ['flask', PAL.p], ['flask', PAL.t], ['bat', PAL.v]], ride: ['cart', ['lab', ['flask', PAL.p], ['flask', PAL.t]], '🧪 careful, the mixture is still warm'] },
   ],
 };
 // letters to a real palette, with colour 1 and 2 filled in
@@ -167,7 +168,7 @@ const charm = l => i => { const [rows, pal] = rowsOf(l[i % l.length]), W = Math.
 // one edition, or null when it is the pack's own look. year is the year on the calendar, for the animal of Lunar New Year
 export function lookOf(id, n, year) {
   const l = LOOKS[id] && LOOKS[id][n - 2]; if (!l) return null; const t = l.thing === 'zodiac' ? ZODIAC[year] || 'medal' : l.thing;
-  return { thing: [THING[t], PAL], hang: charm(l.charms), dry: !!l.dry, fly: !!l.fly, ride: l.ride && [l.ride[0], l.ride[1].map(x => { const [n, a, b] = [].concat(x === 'zodiac' ? t : x); return [ART[n] || THING[n], tint(a, b)] }), l.ride[2]] };
+  return { thing: [THING[t], PAL], hang: charm(l.charms), dry: !!l.dry, fly: !!l.fly, ride: l.ride && [l.ride[0], l.ride[1].map(x => { const [q, a, b] = [].concat(x === 'zodiac' ? t : x), n = q.replace('<', ''), l = ART[n] || THING[n], w = Math.max(...l.map(r => r.length)); return [q === n ? l : l.map(r => [...r.padEnd(w, '.')].reverse().join('')), tint(a, b)] }), l.ride[2]] };
 }
 
 // ---------- what drifts through the page: [picture, way of moving, share, [colour 1, colour 2] choices, size]

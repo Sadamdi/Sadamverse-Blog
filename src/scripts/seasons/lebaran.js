@@ -2,7 +2,7 @@
 // envelope for Lebaran money, and a city that empties for mudik. The game: green lights for the buses, then THR for the kids.
 import { dayNo, around } from '../events/calendar.js';
 import { say, sfx } from '../sfx.js';
-import { roomThing, flat, shape, sticker, hang, onDesk, still, sign, stampText, saved, coins, rowBtn } from '../season-kit.js';
+import { byLook, mark, labels, roomThing, flat, shape, sticker, hang, onDesk, still, sign, stampText, saved, coins, rowBtn } from '../season-kit.js';
 import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, url } from '../season-city.js';
 
 const GREEN = '#22c55e', LEAF = '#15803d', GOLD = '#facc15';
@@ -115,7 +115,7 @@ function toyCity(c) {
   return () => { run = ''; T.stop(); off(); t1(); t2(); tidy(); b.remove(); if (el) el.remove() };
 }
 
-const CSS = `.sl-e{position:absolute;right:72px;bottom:72px;width:132px;transform:rotate(-6deg);pointer-events:none}.sl-e svg{display:block;width:100%}
+const CSS = `.sl-mp #mpPc{box-shadow:0 0 0 2px #15803d,0 0 0 4px #facc15}.sl-e{position:absolute;right:72px;bottom:72px;width:132px;transform:rotate(-6deg);pointer-events:none}.sl-e svg{display:block;width:100%}
 .sl-jar{position:absolute;left:16px;bottom:12px;pointer-events:none}.sl-jar svg{display:block;width:46px;height:60px}
 .sl-g{background-image:${ROOF};background-size:36px 14px}
 .sl-koko,.sl-gown,.sl-bag{position:absolute;pointer-events:none}.sl-koko{left:4px;top:-2px;width:9px;height:4px;background:#111827;border-radius:1px}.sl-gown{left:2.5px;top:10px;width:12px;height:24px;background:var(--k);clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}.sl-bag{right:-7px;bottom:1px;width:9px;height:12px;background:#b45309;border-top:3px solid #78350f;border-radius:1px}
@@ -126,4 +126,4 @@ const CSS = `.sl-e{position:absolute;right:72px;bottom:72px;width:132px;transfor
 @media (max-width:860px){.sl-e{right:30px;bottom:28px;width:58px}.sl-jar svg{width:36px;height:46px}}`;
 if (!document.getElementById('sl-css')) { const s = document.createElement('style'); s.id = 'sl-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable: hang(ketupat, 'sl'), stickers: sticker(KETUPAT), desk: onDesk(TINS), terminal, contact, playground, street: inStreet(street), people, toyPage, toyCity } };
+export default { slots: { cable: hang(ketupat, 'sl'), stickers: sticker(KETUPAT), desk: onDesk(TINS), terminal, timeline: labels(ketupat), contact, player: mark('sl-mp'), playground, street: inStreet(street), people, toyPage: byLook(toyPage, () => import('./games-lebaran.js')), toyCity } };
