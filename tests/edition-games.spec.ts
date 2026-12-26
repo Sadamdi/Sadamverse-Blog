@@ -58,8 +58,8 @@ for (const reduce of [false, true]) for (const id of Object.keys(END)) test(`${i
   await page.goto(`${URL}#season-${id}-2`, { waitUntil: 'load' }); await page.waitForFunction(() => (window as any).__ready || matchMedia('(prefers-reduced-motion:reduce)').matches, null, { timeout: 90_000 }); await page.evaluate(() => document.getElementById('m3i')?.remove());
   for (let n = 2; n <= 6; n++) await test.step(`${id} ${n}`, async () => {
     await open(page, id, n); if (!reduce) await info.attach(`${id}-${n}-game-${info.project.name}`, { body: await page.locator('.szg').screenshot(), contentType: 'image/png' });
-    // big enough to press, and nothing sticks out
-    expect(await page.evaluate(() => Math.min(...[...document.querySelectorAll('.szg button:not([hidden])')].map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height) })))).toBeGreaterThanOrEqual(43.5); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    // big enough to press (as laid out: the section itself shrinks a little while it scrolls away), and nothing sticks out
+    expect(await page.evaluate(() => Math.min(...[...document.querySelectorAll('.szg button:not([hidden])')].map(b => Math.min((b as HTMLElement).offsetWidth, (b as HTMLElement).offsetHeight))))).toBeGreaterThanOrEqual(44); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     expect(await play(page, `${id}-${n}`)).toMatch(END[id][n - 2]); const again = page.locator('.szg-a'); await expect(again).toBeVisible(); if (n === 2) { await again.click(); await expect(again).toBeHidden(); await expect(page.locator('.szg.won')).toHaveCount(0) }
   });
   expect(errors, errors.join('\n')).toEqual([]);
