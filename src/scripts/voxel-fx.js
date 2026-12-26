@@ -1,9 +1,8 @@
-// Voxel layer: one three.js canvas of small cubes, shared by three moments.
-//  - intro: on the first page of a visit, after the boot log, the cubes fly in and spell SADAM, then the camera pushes through them (#m3i)
+// Voxel layer: one three.js canvas of small cubes, shared by two moments.
 //  - scroll: the cubes regroup into each section's object while you scroll: the same objects as the stickers
 //    beside the section titles (Sticker.astro). The object turns as the page scrolls, and
 //    a drag on it (mouse or finger) spins it any way you like, all the way round, with a little momentum. Not on phones
-//    (860 px and below): there it covered the text, so only the intro and the playground burst play
+//    (860 px and below): there it covered the text, so only the playground burst plays
 //  - leaving for the playground: the cubes burst out from where you clicked; the playground builds a cube from them while it loads
 // It draws only while cubes move or the page scrolls, stops in hidden tabs, and main.js never loads it under reduced motion,
 // on a weak device or on graphics level 1 (lite() in events/perf.js).
@@ -14,10 +13,7 @@ import { SHAPES } from './voxel-shapes.js';
 const N = 420;
 const cache = {}; const shape = k => cache[k] || (cache[k] = SHAPES[k]());
 
-// colours for the intro while a yearly theme is on (season.js); afterwards every cube goes back to its teal
-const PARTY = { newyear: [0xfacc15, 0xf472b6, 0x2dd4bf, 0x60a5fa, 0xfb923c], natal: [0xf8fafc, 0xe2e8f0, 0xf8fafc, 0xe11d48, 0x22c55e] };
-
-export default function voxelFx({ reduce, theme }) {
+export default function voxelFx({ reduce }) {
  if (reduce || lite()) return null;
  const coarse = matchMedia('(pointer:coarse)').matches;
  // the scroll layer: wide screens show the object in the margin, narrower windows let it peek in the corner (see pick)
@@ -34,11 +30,11 @@ export default function voxelFx({ reduce, theme }) {
  // every cube keeps its own teal shade, so a shape always reads as one family; flame and glass override it per shape
  const own = [], col = new THREE.Color(), PAL = [0x2dd4bf, 0x2dd4bf, 0x14b8a6, 0x0f766e, 0x5eead4];
  const paint = pal => { for (let i = 0; i < N; i++) { own[i] = new THREE.Color(pal[(i * 7 + (i >> 3)) % pal.length]); mesh.setColorAt(i, own[i]) } };
- const party = document.getElementById('m3i') && PARTY[theme], snow = party && theme === 'natal'; paint(party || PAL); // at Christmas the cubes come down like snow
+ paint(PAL);
  const OVR = [null, 0xf59e0b, 0xe7fdf8, 0x3a4048, 0x5b636d, 0xfacc15, 0xf1efe8, 0xa0703f, 0x0f1514, 0x2dd4bf, 0x0f766e].map(c => c == null ? null : new THREE.Color(c));
  const P = new Float32Array(N * 3), T = new Float32Array(N * 3), S = new Float32Array(N), ST = new Float32Array(N), K = new Float32Array(N), D = new Float64Array(N), AX = [];
  const rnd = (a, b) => a + Math.random() * (b - a);
- for (let i = 0; i < N; i++) { const u = rnd(0, 6.283), v = Math.acos(rnd(-1, 1)), r = rnd(30, 70); P[i * 3] = r * Math.sin(v) * Math.cos(u); P[i * 3 + 1] = r * Math.cos(v); P[i * 3 + 2] = r * Math.sin(v) * Math.sin(u) - 20; if (snow) { P[i * 3] = rnd(-34, 34); P[i * 3 + 1] = rnd(26, 70); P[i * 3 + 2] = rnd(-10, 14) } AX.push(new THREE.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize()); K[i] = rnd(3, 5.5) }
+ for (let i = 0; i < N; i++) { const u = rnd(0, 6.283), v = Math.acos(rnd(-1, 1)), r = rnd(30, 70); P[i * 3] = r * Math.sin(v) * Math.cos(u); P[i * 3 + 1] = r * Math.cos(v); P[i * 3 + 2] = r * Math.sin(v) * Math.sin(u) - 20; AX.push(new THREE.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize()); K[i] = rnd(3, 5.5) }
  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), sc = new THREE.Vector3();
  // send the cubes to a shape; cubes the shape doesn't need shrink away where they are
  let order = [...Array(N).keys()];
@@ -54,7 +50,7 @@ export default function voxelFx({ reduce, theme }) {
  // put every cube at a point at once (for the burst, which starts from the click)
  function jump(x, y, z, s = 1) { for (let i = 0; i < N; i++) { P[i * 3] = x + rnd(-1.5, 1.5); P[i * 3 + 1] = y + rnd(-1.5, 1.5); P[i * 3 + 2] = z + rnd(-1.5, 1.5); S[i] = s } }
 
- // ---- layout: 'top' sits above the page for the intro and the burst, 'bg' sits behind the sections
+ // ---- layout: 'top' sits above the page for the burst, 'bg' sits behind the sections
  let mode = 'bg', vw = 1, vh = 1, visH = 1, visW = 1;
  const size = () => { vw = innerWidth; vh = innerHeight; renderer.setSize(vw, vh, false); cam.aspect = vw / vh; cam.updateProjectionMatrix(); visH = 2 * 60 * Math.tan(THREE.MathUtils.degToRad(17.5)); visW = visH * cam.aspect; place(); if (narrow() && mode === 'bg' && canvas.classList.contains('on')) { key = null; canvas.classList.remove('on'); grab.hidden = true } kick() };
  const narrow = () => vw <= 860;
@@ -103,9 +99,9 @@ export default function voxelFx({ reduce, theme }) {
 
  // ---- scroll layer: the section across the middle of the screen picks the shape; the hero and the footer city have their own scenes
  const SEC = { stats: 'chart', skills: 'rack', work: 'desk', more: 'floppy', resume: 'printer', contact: 'mail', playground: 'rocket' };
- let active = null, intro = !!document.getElementById('m3i');
+ let active = null;
  let peekT = 0;
- const pick = id => { active = id; if (intro || mode !== 'bg' || !bgOK || lite()) return; const k = narrow() ? null : SEC[id] || null;
+ const pick = id => { active = id; if (mode !== 'bg' || !bgOK || lite()) return; const k = narrow() ? null : SEC[id] || null;
   if (wide()) { clearTimeout(peekT); canvas.classList.toggle('on', !!k); if (k && k !== key) { key = k; morph(k) } else if (!k) kick(700); return }
   // no margin: show the new shape for a moment, then let it fade and the loop stop. It never covers a title: if one sits
   // in the corner right now the figure waits for the next section
@@ -113,7 +109,7 @@ export default function voxelFx({ reduce, theme }) {
   if (!k || k === key) { if (!k) { key = null; canvas.classList.remove('on'); kick(700) } return }
   key = k; morph(k); canvas.classList.add('on'); clearTimeout(peekT); peekT = setTimeout(() => { if (mode === 'bg') { canvas.classList.remove('on'); kick(700) } }, 2600) };
  // level 1 picked while the page is open: the figure leaves and stays away until another level is picked
- onLevel(() => { if (mode !== 'bg' || intro) return; if (lite()) { clearTimeout(peekT); key = null; canvas.classList.remove('on'); grab.hidden = true; kick(700) } else if (active) pick(active) });
+ onLevel(() => { if (mode !== 'bg' ) return; if (lite()) { clearTimeout(peekT); key = null; canvas.classList.remove('on'); grab.hidden = true; kick(700) } else if (active) pick(active) });
  // the corner the peeking figure uses on phones, and whether any title's text lines are in it
  const TXT = [...document.querySelectorAll('main h2, section h2, .kicker, .work h3')], rg = document.createRange();
  const overText = () => { const px = narrow() ? 70 : 96, cx = vw - px * .72 - 12, cy = vh - px * .8 - (narrow() ? 20 : 28), h = px * .62, b = [cx - h, cy - h, cx + h, cy + h];
@@ -139,37 +135,6 @@ export default function voxelFx({ reduce, theme }) {
    if (!wide()) { clearTimeout(peekT); peekT = setTimeout(() => { if (mode === 'bg') { canvas.classList.remove('on'); kick(700) } }, 2600) } };
   grab.addEventListener('pointerup', up); grab.addEventListener('pointercancel', up); grab.addEventListener('lostpointercapture', up);
  }
-
- // ---- intro: the boot log (Intro.astro) types first, then SADAM in cubes, then the camera flies through the letters into the page
- function runIntro() {
-  const ov = document.getElementById('m3i'); if (!ov) return;
-  // the log started when the overlay came on screen (window.__m3at); the cubes wait until it has typed out
-  const bootEnd = (window.__m3at || performance.now()) + (window.__m3boot || 0);
-  let t0 = 0, push = null, done = false, started = false;
-  const begin = () => { started = true; t0 = performance.now() / 1000;
-   setMode('top'); canvas.classList.add('on'); group.position.set(0, 0, 0); group.rotation.set(0, 0, 0);
-   const s = Math.min(visW * .8 / 58, visH * .3 / 14); group.scale.setScalar(s);
-   ov.classList.add('m3go'); morph('text', snow ? { delay: .02, wave: .35, rate: .8 } : { delay: .05, wave: .55 }) };
-  const finish = () => { if (done) return; done = true; onFrame = null; ov.remove(); document.documentElement.classList.remove('m3i-on'); cam.position.z = 60;
-   const h1 = document.getElementById('h1'), r = h1 && h1.getBoundingClientRect(), land = !(push && push.skip) && r && r.width && r.bottom > 0 && r.top < vh;
-   const end = () => { for (let i = 0; i < N; i++)S[i] = ST[i] = 0; if (party) paint(PAL); intro = false; canvas.classList.remove('on'); setMode('bg'); dispatchEvent(new Event('m3-intro')); if (active) pick(active); kick() };
-   if (!land) return end();
-   // the letters land on the name: the cubes burst out of the heading as it lights up
-   h1.classList.add('m3land'); setTimeout(() => h1.classList.remove('m3land'), 1300);
-   const x = r.left + r.width / 2, y = r.top + r.height / 2, wx = (x / vw - .5) * visW, wy = (.5 - y / vh) * visH;
-   group.position.set(0, 0, 0); group.rotation.set(0, 0, 0); group.scale.setScalar(1); jump(wx, wy, 0, .2); morph(null, { burst: { x: wx, y: wy }, rate: .55 }); kick(); setTimeout(end, 520) };
-  // a tap during the log skips straight to the page; a tap once the cubes are up flies through them fast
-  const go = (fast) => { if (push) return; ov.classList.add('out'); if (!started) { push = { skip: 1 }; setTimeout(finish, 460); return } push = { t: performance.now() / 1000, d: fast ? .45 : .8 } };
-  onFrame = now => { if (push && push.skip) return;
-   if (!started) { if (now * 1000 >= bootEnd) begin(); return }
-   const t = now - t0; if (!push && t > 1.55) go(false);
-   if (push) { const p = Math.min(1, (now - push.t) / push.d), e = p * p * p; cam.position.z = 60 - e * 66; if (p >= 1) finish() }
-   else { group.rotation.y = Math.sin(t * 1.3) * .08; group.rotation.x = Math.sin(t * .9) * .05 } };
-  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => go(true), { once: true, passive: true }));
-  kick() }
- // start only once the page is on screen (Intro.astro's helper), so a prerendered page or a background tab doesn't play it unseen
- const start = () => { if (document.fonts && document.fonts.ready) Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 400))]).then(runIntro); else runIntro() };
- if (intro) (window.__m3shown || (f => f()))(start)
 
  let leaveT = 0;
  // ---- leaving for the playground (nav link, teaser or the monitor dive): the cubes burst out of the click

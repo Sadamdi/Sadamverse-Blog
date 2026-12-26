@@ -95,7 +95,7 @@ export function deal(n, s) {
 }
 
 // ---------- which theme fills which place. Every pack uses these same names, so two themes on one day need no code of their own
-export const SLOTS = ['cable', 'stickers', 'desk', 'monitor', 'terminal', 'intro', 'timeline', 'carousel', 'contact', 'player', 'playground', 'sky', 'street', 'people', 'pad', 'moon', 'mars', 'toyPage', 'toyCity'];
+export const SLOTS = ['cable', 'stickers', 'desk', 'monitor', 'terminal', 'timeline', 'carousel', 'contact', 'player', 'playground', 'sky', 'street', 'people', 'pad', 'moon', 'mars', 'toyPage', 'toyCity'];
 export const COUNT = { cable: 16, stickers: 6, street: 12, people: 20 }; // the places that are shared out; people is a pattern of 20 that repeats
 // how much a theme that is alone shows: 1 a hint, 2 more, 3 everything. Two themes together always show everything
 export const levelOf = s => !s.main ? 0 : s.second ? 3 : s.strength < .4 ? 1 : s.strength <= .8 ? 2 : 3;
@@ -109,7 +109,7 @@ export function plan(s) {
     const stick = deal(COUNT.stickers, s), thin = (l, keep) => l.map((x, i) => keep(i) ? x : null);
     P.cable = deal(COUNT.cable, s); P.stickers = L === 3 ? stick : thin(stick, i => i < 2); P.street = L === 3 ? deal(COUNT.street, s) : thin(deal(COUNT.street, s), i => i % 2 === 0);
     if (L >= 2) { P.playground = P.moon = P.mars = [main]; P.people = deal(COUNT.people, s); P.desk = [main, s.second].filter(Boolean); P.terminal = [main, s.second].filter(Boolean); P.timeline = [main] }
-    if (L === 3) for (const k of ['monitor', 'intro', 'carousel', 'contact', 'player', 'sky', 'pad']) P[k] = [main];
+    if (L === 3) for (const k of ['monitor', 'carousel', 'contact', 'player', 'sky', 'pad']) P[k] = [main];
     if (s.combos.includes('natal+newyear')) P.monitor = ['newyear']; // the monitor counts down from 28 December, whichever is stronger
     if (L >= 2) P.lines.push('season: ' + (s.second ? percent(s).map((p, i) => `${nameOf(i ? s.second : main)} ${p}%`).join(' + ') : nameOf(main)));
   }
@@ -216,7 +216,7 @@ export const album = id => (read(SKEY, {}).alb || {})[id] || [];
 
 // ---- places on the page. A pack fills its place when the visitor gets near it; after a change of day the old decoration
 // stays until its place is off screen, so nothing jumps (New Year's midnight is the exception)
-const AT = { cable: '#work', desk: '#top', monitor: '#top', terminal: '#stats', intro: '#m3i', timeline: '#resume', carousel: '#more', contact: '#contact', player: '#mpPill', playground: '#playground', toyPage: 'body' };
+const AT = { cable: '#work', desk: '#top', monitor: '#top', terminal: '#stats', timeline: '#resume', carousel: '#more', contact: '#contact', player: '#mpPill', playground: '#playground', toyPage: 'body' };
 const units = new Map();
 const io = typeof IntersectionObserver === 'function' && new IntersectionObserver(es => es.forEach(e => { for (const u of units.values()) if (u.el === e.target) { u.near = e.isIntersecting; settle(u) } }), { rootMargin: '400px 0px' });
 function unit(key, slot, el, ids, i, own) {
@@ -283,8 +283,8 @@ function today() {
   pretend(day ? v : null);
   return [v ? (day ? seasonOf(v) : only(v.replace(/-\d$/, ''))) : c === 'off' ? NONE : c === 'auto' ? seasonOf() : only(c), v];
 }
-// the boot intro plays before anything else is ready, so main.js asks which theme colours it
-export const introTheme = () => plan(today()[0]).intro[0];
+// the arrival animation plays before anything else is ready, so main.js asks what today is
+export function introToday() { const [s, v] = today(); return { season: s, ed: editionsOf(s, v) } }
 // on screen, a midnight change waits until each place is out of view; anything the visitor picked shows at once
 export function refresh(gentle) {
   const was = cur, [s, v] = today(), ed = editionsOf(s, v);
