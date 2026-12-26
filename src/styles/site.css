@@ -778,20 +778,29 @@ html.fx-low :is(.unit,.stk,#work .vis),html.fx-low .unit::after{animation-name:n
 /* ---- 3D motion (voxel-fx.js): intro overlay, the cube layer behind the sections, and the opening animations */
 .m3-vx{position:fixed;inset:0;width:100%;height:100%;z-index:57;pointer-events:none;opacity:0;transition:opacity .6s}
 .m3-vx.on{opacity:1}.m3-vx.top{z-index:401;transition:opacity .3s}
-/* arrival (Intro.astro; a wheel, key or tap ends it, so the page needn't be locked): a caret types SADAM, the letters fly into the name, the rest of the hero follows */
+/* arrival (Intro.astro; a wheel, key or tap ends it, so the page needn't be locked): the screen powers on, a boot log runs, a caret types the word, its letters fly into the logo and the hero follows */
 .m3i{position:fixed;inset:0;z-index:400;display:grid;place-items:center;overflow:hidden;cursor:pointer;color:var(--ac);transition:opacity .2s}
 .m3i.out{pointer-events:none}.m3i-b{position:absolute;inset:0;background:var(--bg)}
-.m3i-w{position:relative;margin:0;font:400 clamp(60px,20vw,168px)/1 var(--pix);white-space:nowrap}
+.m3i-w{position:relative;margin:0;font:400 clamp(38px,12.4vw,168px)/1 var(--pix);white-space:nowrap}
 .m3i-w span{display:inline-block;transform-origin:0 0;opacity:0;will-change:transform}
 .m3i-w i{position:absolute;left:0;top:.14em;width:.5em;height:.72em;background:var(--ac);opacity:0}
-.m3i.run span{animation:m3Key .01s forwards}
-.m3i.run span:nth-child(1){animation-delay:.2s}.m3i.run span:nth-child(2){animation-delay:.28s}.m3i.run span:nth-child(3){animation-delay:.36s}.m3i.run span:nth-child(4){animation-delay:.44s}.m3i.run span:nth-child(5){animation-delay:.52s}
-.m3i.run i{opacity:1}.m3i.run .m3i-w i{animation:m3Caret .4s .12s steps(5) forwards,m3Blink .8s .9s steps(1) infinite}
-.m3i.again.run span{animation:m3Key .14s forwards;animation-delay:0s}.m3i.again .m3i-w i,.m3i.out .m3i-w i{display:none}
-@keyframes m3Key{to{opacity:1}}@keyframes m3Caret{to{transform:translateX(5ch)}}@keyframes m3Blink{50%{opacity:0}}
+.m3i.on .m3i-w span{animation:m3Key .01s forwards}
+.m3i.on .m3i-w span:nth-child(1){animation-delay:.16s}.m3i.on .m3i-w span:nth-child(2){animation-delay:.21s}.m3i.on .m3i-w span:nth-child(3){animation-delay:.26s}.m3i.on .m3i-w span:nth-child(4){animation-delay:.31s}.m3i.on .m3i-w span:nth-child(5){animation-delay:.36s}.m3i.on .m3i-w span:nth-child(6){animation-delay:.41s}.m3i.on .m3i-w span:nth-child(7){animation-delay:.46s}.m3i.on .m3i-w span:nth-child(8){animation-delay:.51s}.m3i.on .m3i-w span:nth-child(9){animation-delay:.56s}.m3i.on .m3i-w span:nth-child(10){animation-delay:.61s}
+.m3i.on .m3i-w i{opacity:1;animation:m3Caret .5s .11s steps(10) forwards,m3Blink .8s .8s steps(1) infinite}
+.m3i.again.on .m3i-w span{animation:m3Key .14s forwards;animation-delay:0s}.m3i.again .m3i-w i,.m3i.out .m3i-w i,.m3i.again .m3i-log{display:none}
+@keyframes m3Key{to{opacity:1}}@keyframes m3Caret{to{transform:translateX(10ch)}}@keyframes m3Blink{50%{opacity:0}}
+.m3i-log{position:absolute;inset:0;padding:clamp(24px,5vw,56px);background:#0a0f12;color:#a9bcbb;font:400 clamp(13px,3.9vw,22px)/1.6 var(--pix);transition:opacity .22s}
+.m3i.on .m3i-log,.m3i.out .m3i-log{opacity:0}
+.m3i-log p{margin:0;white-space:nowrap;opacity:0}.m3i-log b{font-weight:400;color:#f2f6f5}.m3i-log em{font-style:normal;color:#2dd4bf}
+.m3i.run .m3i-log p{animation:m3Key .01s forwards}
+.m3i.run .m3i-log p:nth-of-type(1){animation-delay:.3s}.m3i.run .m3i-log p:nth-of-type(2){animation-delay:.4s}.m3i.run .m3i-log p:nth-of-type(3){animation-delay:.56s}.m3i.run .m3i-log p:nth-of-type(4){animation-delay:.66s}.m3i.run .m3i-log p:nth-of-type(5){animation-delay:.76s}.m3i.run .m3i-log p:nth-of-type(6){animation-delay:.88s}.m3i.run .m3i-log p:nth-of-type(7){animation-delay:1s}.m3i.run .m3i-log p:nth-of-type(8){animation-delay:1.12s}
+.m3i-log p:nth-of-type(3),.m3i-log p:last-child{margin-top:1.6em}.m3i-log p:last-child{color:#f2f6f5}
+.m3i-log u{display:inline-block;width:.55em;height:.8em;margin-left:.4em;vertical-align:-.08em;background:#2dd4bf}.m3i.run .m3i-log u{animation:m3Blink .5s 1.5s steps(1) infinite}
+.m3i-log>i{position:absolute;inset:0;background:#d6fff6;opacity:0}.m3i.run .m3i-log>i{animation:m3Power .34s linear}
+@keyframes m3Power{0%{opacity:1;transform:scale(0,.004)}45%{opacity:1;transform:scale(1,.004);animation-timing-function:cubic-bezier(.23,1,.32,1)}100%{opacity:0;transform:none}}
 html.m3i-on .hero .copy>*{opacity:0}
 html.m3i-in .hero .copy>*{opacity:1;animation:m3Up .5s calc(var(--m3t,680ms) - 60ms + var(--n,0) * 50ms) cubic-bezier(.23,1,.32,1) backwards}
-html.m3i-in .hero .copy>h1{animation:m3Show .26s var(--m3t,680ms) linear backwards}
+html.m3i-in nav .logo{animation:m3Show .26s var(--m3t,680ms) linear backwards}
 .hero .copy>:nth-child(4){--n:1}.hero .copy>:nth-child(5){--n:2}.hero .copy>:nth-child(6){--n:3}.hero .copy>:nth-child(7){--n:4}
 @keyframes m3Up{from{opacity:0;transform:translateY(10px)}}@keyframes m3Show{from{opacity:0}}
 /* the pixel town behind the letters (intro-scene.js): every canvas has one pixel to a cell */

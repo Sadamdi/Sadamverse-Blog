@@ -1,11 +1,11 @@
-<div class="m3i" id="m3i" aria-hidden="true"><div class="m3i-b"></div><p class="m3i-w"><span>S</span><span>A</span><span>D</span><span>A</span><span>M</span><i></i></p></div>
-<script is:inline>/* Arrival animation: a caret types SADAM in the middle of the screen, then each letter flies to its own place in the name below (S to Sulthan, ADAM to Adam) while the page opens behind it.
+<div class="m3i" id="m3i" aria-hidden="true"><div class="m3i-b"></div><p class="m3i-w">{[...'sadamverse'].map(c => <span>{c}</span>)}<i></i></p><div class="m3i-log"><i></i><p><b>SADAMVERSE</b> BIOS v1</p><p>cpu 1 dev · coffee ok · ram 640K</p><p><em>[ ok ]</em> mount /projects</p><p><em>[ ok ]</em> start city.service</p><p><em>[ ok ]</em> tune radio.mp3</p><p><em>[ ok ]</em> link moon + mars</p><p class="m3i-n"><em>[ .. ]</em> load theme <span></span></p><p>$ boot sadamverse<u></u></p></div></div>
+<script is:inline>/* Arrival animation: the page starts like a computer. The screen powers on, a boot log runs, "sadamverse" is typed over a pixel town in the colours of the day (intro-scene.js), then the word flies letter by letter into the logo in the bar while the page opens behind it.
  One visit is a run of page views with less than 30 minutes between them (localStorage 'sv-visit' holds the last one).
- - first page of a visit, arriving from outside (search, link, typed address): the word is typed first while a pixel town in the colours of the day rises behind it (intro-scene.js), about 3 s in all
- - a reload, or coming back from outside within the same visit: the same town, but the word is there at once and flies after a moment
+ - first page of a visit, arriving from outside (search, link, typed address): all of it, about 4 s. The town and the 3D desk are built while the log runs, and the log waits for them
+ - a reload, or coming back from outside within the same visit: no log, the word is there at once and flies after a moment
  - nothing when moving inside the site (back from the playground, links between the two Sadamverse domains, back/forward), for deep links (#..., but a #season- preview gets the full one), reduced motion and crawlers.
  The host sends a new browser through a check page first, which comes back to this same address with ?i=1. The referrer is then this very page: that is an arrival from outside, not a move inside the site.
- A prerendered page or a background tab starts only once it is on screen. Without the bundled scripts the letters play alone, and the content underneath is in the page all along */
+ A prerendered page or a background tab starts only once it is on screen. Without the bundled scripts the log and the word play alone, and the content underneath is in the page all along */
 (function () {
   var o = document.getElementById('m3i'), d = document.documentElement, K = 'sv-visit', demo = /^#season-/.test(location.hash), now = Date.now(), last = 0;
   try { last = +localStorage.getItem(K) || 0; localStorage.setItem(K, now) } catch (e) {}
@@ -16,7 +16,7 @@
     if (/^\?i=\d$/.test(location.search)) history.replaceState(history.state, '', location.pathname + location.hash); // so a copied link stays clean
     if (sessionStorage.getItem('pt') || ty === 'back_forward' || (own && ty !== 'reload') || (location.hash.length > 1 && !demo) || navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent) || matchMedia('(prefers-reduced-motion: reduce)').matches) { o.remove(); return }
   } catch (e) { o.remove(); return }
-  var again = !demo && last && now - last < 18e5, gone = 0, L = [].slice.call(o.querySelectorAll('span')), OUT = 'cubic-bezier(.23,1,.32,1)', IO = 'cubic-bezier(.77,0,.175,1)';
+  var again = !demo && last && now - last < 18e5, gone = 0, L = [].slice.call(o.querySelectorAll('.m3i-w span')), OUT = 'cubic-bezier(.23,1,.32,1)', IO = 'cubic-bezier(.77,0,.175,1)';
   d.classList.add('m3i-on'); if (again) o.classList.add('again');
   var shown = function (f) {
     if (document.prerendering) return document.addEventListener('prerenderingchange', function () { shown(f) }, { once: true });
@@ -24,13 +24,12 @@
     f()
   };
   var end = function () { o.remove(); d.classList.remove('m3i-on'); dispatchEvent(new Event('m3-intro')); setTimeout(function () { d.classList.remove('m3i-in') }, 1200) };
-  // where the five letters belong in the heading; null when it is off screen (a reload further down the page)
+  // where the letters belong in the logo; null when it isn't on screen
   var places = function () {
-    var h = document.getElementById('h1'), at = [], tw = h && document.createTreeWalker(h, NodeFilter.SHOW_TEXT), all = 0, t, r = document.createRange(), from = h ? h.textContent.indexOf('Adam') : -1, want = [0, from, from + 1, from + 2, from + 3];
-    if (from < 0) return null;
-    while ((t = tw.nextNode())) { want.forEach(function (w, i) { if (w >= all && w < all + t.data.length) { r.setStart(t, w - all); r.setEnd(t, w - all + 1); at[i] = r.getBoundingClientRect() } }); all += t.data.length }
-    for (var i = 0; i < 5; i++) if (!at[i] || !at[i].height || at[i].top < 0 || at[i].bottom > innerHeight) return null;
-    return at
+    var t = document.querySelector('nav .logo'), r = document.createRange(), at; t = t && t.firstChild;
+    if (!t || t.nodeType !== 3 || t.data.trim() !== L.map(function (s) { return s.textContent }).join('')) return null;
+    at = L.map(function (s, i) { r.setStart(t, i); r.setEnd(t, i + 1); return r.getBoundingClientRect() });
+    return at.every(function (x) { return x.height && x.top >= 0 && x.left >= 0 && x.right <= innerWidth }) ? at : null
   };
   var fly = function (skip) {
     if (gone) return; gone = 1;
@@ -42,17 +41,20 @@
     d.classList.add('m3i-in'); if (o._exit) o._exit(T); d.style.setProperty('--m3t', T + 'ms');
     L.forEach(function (s, i) {
       var k = to[i].height / a[i][0].height, ox = a[i][0].left - a[i][1].left, oy = a[i][0].top - a[i][1].top;
-      s.animate([{ transform: 'none' }, { transform: 'translate(' + (to[i].left - a[i][1].left - ox * k) + 'px,' + (to[i].top - a[i][1].top - oy * k) + 'px) scale(' + k + ')' }], { duration: T - 120 + i * 30, easing: IO, fill: 'forwards' });
+      s.animate([{ transform: 'none' }, { transform: 'translate(' + (to[i].left - a[i][1].left - ox * k) + 'px,' + (to[i].top - a[i][1].top - oy * k) + 'px) scale(' + k + ')' }], { duration: T - 126 + i * 14, easing: IO, fill: 'forwards' });
       s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: T, easing: 'linear', fill: 'forwards' })
     });
     b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T * .7, delay: T * .3, easing: OUT, fill: 'forwards' });
     setTimeout(end, T + 280)
   };
   shown(function () {
+    // on: the log is over and the town lights up (o._start, when it is built; o._hold is until when it wants to be seen)
+    var on = function () { o._on = 1; o.classList.add('on'); if (o._start) o._start(); var t0 = performance.now();
+      (function wait() { var n = performance.now(), t = n - t0; if (gone) return; if (o._hold ? n > o._hold : t > (!again ? 1300 : o._wait ? 3000 : 700)) return fly(); setTimeout(wait, 50) })() };
     var go = function () {
-      o.classList.add('run'); var t0 = performance.now();
-      // o._hold: until when the town wants to be seen. Without one by 2.2 s (0.7 s on a reload, 3 s once it is known to be on its way) the letters fly anyway; the desk may take 0.7 s more
-      (function wait() { var n = performance.now(), t = n - t0; if (o._hold ? n > o._hold && (again || window.__ready || n > o._hold + 700) : t > (o._wait ? 3000 : again ? 700 : 2200)) return fly(); setTimeout(wait, 50) })()
+      o.classList.add('run'); if (again) return on(); var t0 = performance.now();
+      // the log takes 1.35 s, then waits for the town (o._wait is 0 when none is coming) and for the 3D desk, whose loading would make the town stutter: 2.8 s for the desk, 3.8 s in all
+      (function log() { var t = performance.now() - t0; if (gone) return; if (t > 3800 || t > 1350 && (o._start || o._wait === 0) && (window.__ready || t > 2800)) return on(); setTimeout(log, 40) })()
     };
     try { Promise.race([document.fonts.load('40px "Departure Mono"'), new Promise(function (r) { setTimeout(r, 400) })]).then(go, go) } catch (e) { go() }
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (t) { addEventListener(t, function () { fly(true) }, { once: true, passive: true }) })
@@ -61,5 +63,5 @@
 <script>
 // the town has a script of its own, so it doesn't wait for the rest of the page
 const ov: any = document.getElementById('m3i');
-if (ov) { ov._wait = 1; Promise.all([import('../scripts/intro-scene.js'), import('../scripts/season.js')]).then(([m, s]) => m.default(ov, s.introToday())).catch(() => { ov._wait = 0 }) }
+if (ov) { ov._wait = 1; Promise.all([import('../scripts/intro-scene.js'), import('../scripts/season.js')]).then(([m, s]) => { if (!m.default(ov, s.introToday(), s.nameOf)) ov._wait = 0 }).catch(() => { ov._wait = 0 }) }
 </script>

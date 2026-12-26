@@ -4,7 +4,7 @@
 // string and what drifts by, so every edition gets another picture without anything to draw here.
 //   - everything is drawn once on small canvases, one pixel to a cell, and only moved with transforms and opacity after that,
 //     so it stays smooth while the 3D desk is being built
-//   - Nyepi and the days of remembrance (season.quiet) get no town, only the letters
+//   - Nyepi and the days of remembrance (season.quiet) get no town, only the log and the letters
 import { ART, THINGS, PAL, airOf, introOf, tint } from './season-looks.js';
 import { lite } from './events/perf.js';
 
@@ -24,19 +24,19 @@ const SKY = {
   festive: [['#8ed0b9', '#a9ddc6', '#c6e9d4', '#e0f3de', '#f7f7dd'], '#a3d0b4', '#4f9078', '#22513f', '#fff3c4'],
   beach: [['#2fb0e3', '#5cc5ea', '#8dd8ee', '#c0ebf0', '#fdf1c8'], '#7fc4cf', '#2f8c8c', '#e2c48a', '#fff3c4'],
 };
-// per theme: the sky by light and dark page, the far and the near town, and the colours of the five letters with their edge
+// per theme: the sky by light and dark page, the far and the near town, and the colours the letters take in turn with their edge
 const L = (f, e) => [f, e], TOWN = [['tower'], ['tower', 'rack', 'tower', 'gable', 'rack']], KAMPUNG = [['tower', 'hill'], ['gable', 'dome', 'gable', 'palm', 'gable']];
 const LOOK = {
-  natal: [['winter', 'snowy'], [['tower', 'pine'], ['gable', 'pine', 'pine', 'gable', 'pine']], L([PAL.r, PAL.g, PAL.r, PAL.g, PAL.r], '#ffffff')],
+  natal: [['winter', 'snowy'], [['tower', 'pine'], ['gable', 'pine', 'pine', 'gable', 'pine']], L([PAL.r, PAL.g], '#ffffff')],
   newyear: [['dusk', 'night'], TOWN, L([PAL.y, PAL.p, PAL.t, '#60a5fa', PAL.o], '#1e1b4b')],
   imlek: [['lantern', 'lantern'], [['tower', 'pagoda'], ['pagoda', 'gable', 'pagoda', 'gable']], L([PAL.y], '#7c2d12')],
   ramadan: [['fasting', 'fasting'], KAMPUNG, L([PAL.Y], '#92400e')],
-  lebaran: [['festive', 'fasting'], KAMPUNG, L(['#ffffff', PAL.Y, '#ffffff', PAL.Y, '#ffffff'], '#166534')],
+  lebaran: [['festive', 'fasting'], KAMPUNG, L(['#ffffff', PAL.Y], '#166534')],
   adha: [['festive', 'fasting'], [['hill'], ['gable', 'tree', 'hill', 'tree']], L(['#ffffff'], '#166534')],
-  liburan: [['beach', 'dusk'], [['hill'], ['palm', 'gable', 'palm', 'palm']], L(['#ffffff', PAL.Y, '#ffffff', PAL.Y, '#ffffff'], '#0e7490')],
-  merdeka: [['day', 'dusk'], [['tower', 'hill'], ['gable', 'flag', 'gable', 'palm', 'flag']], L([PAL.r, '#ffffff', PAL.r, '#ffffff', PAL.r], '#7f1d1d')],
+  liburan: [['beach', 'dusk'], [['hill'], ['palm', 'gable', 'palm', 'palm']], L(['#ffffff', PAL.Y], '#0e7490')],
+  merdeka: [['day', 'dusk'], [['tower', 'hill'], ['gable', 'flag', 'gable', 'palm', 'flag']], L([PAL.r, '#ffffff'], '#7f1d1d')],
   hantu: [['haunt', 'haunt'], [['bare', 'hill'], ['crooked', 'bare', 'crooked', 'bare']], L([PAL.o], '#431407')],
-  valentine: [['dawn', 'dusk'], TOWN, L(['#ffffff', '#fecdd3', '#ffffff', '#fecdd3', '#ffffff'], '#9f1239')], diwali: [['dusk', 'dusk'], TOWN, L([PAL.y], '#7c2d12')], moonfest: [['dusk', 'night'], [['tower'], ['pagoda', 'gable', 'pagoda', 'tree']], L([PAL.Y], '#78350f')],
+  valentine: [['dawn', 'dusk'], TOWN, L(['#ffffff', '#fecdd3'], '#9f1239')], diwali: [['dusk', 'dusk'], TOWN, L([PAL.y], '#7c2d12')], moonfest: [['dusk', 'night'], [['tower'], ['pagoda', 'gable', 'pagoda', 'tree']], L([PAL.Y], '#78350f')],
   ...Object.fromEntries(['isra', 'maulid', 'muharram'].map(k => [k, [['fasting', 'fasting'], KAMPUNG, L([PAL.Y], '#92400e')]])), easter: [['festive', 'dusk'], [['hill'], ['gable', 'tree', 'gable', 'hill']], L(['#ffffff'], '#166534')], earthday: [['festive', 'night'], [['hill'], ['tree', 'gable', 'tree', 'hill']], L(['#ffffff'], '#166534')],
 };
 // the first look of a theme is its own pack, which keeps its drawings to itself: [the thing, what hangs, it flies]
@@ -71,8 +71,8 @@ function sky(bands, c) { const g = c.getContext('2d'), im = g.createImageData(c.
   for (let y = 0; y < c.height; y++) { const t = Math.min(.9999, y / end) * (bands.length - 1), k = t | 0, f = Math.round((t - k) * 16) - .5; for (let x = 0; x < c.width; x++) { const v = rgb[f > BAYER[(y & 3) * 4 + (x & 3)] ? k + 1 : k], i = (y * c.width + x) * 4; im.data[i] = v[0]; im.data[i + 1] = v[1]; im.data[i + 2] = v[2]; im.data[i + 3] = 255 } } g.putImageData(im, 0, 0) }
 const art = p => { const [n, a, b] = [].concat(p); return [ART[n] || THINGS[n], tint(a || PAL.e, b || a || PAL.d)] };
 
-export default function introScene(ov, { season: s, ed }) {
-  const year = +s.date.slice(0, 4);
+export default function introScene(ov, { season: s, ed }, nameOf) {
+  const year = +s.date.slice(0, 4), note = ov.querySelector('.m3i-n'); if (note) note.firstChild.textContent = '[ ok ]', note.lastElementChild.textContent = [s.main || s.special[0], s.second].filter(Boolean).map(nameOf).join(' + ').toLowerCase() || (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   const box = ov.querySelector('.m3i-b'); if (s.quiet || !box || ov.classList.contains('out')) return false;
   const W = innerWidth, H = innerHeight, small = W <= 860, u = small ? Math.max(3, Math.round(W / 125)) : Math.max(4, Math.round(W / 290)), cw = Math.ceil(W / u), ch = Math.ceil(H / u);
   const dark = document.documentElement.dataset.theme === 'dark', hr = new Date().getHours(), again = ov.classList.contains('again'), q = again ? .45 : 1; // q: a reload shows the same town in less time
@@ -123,6 +123,8 @@ export default function introScene(ov, { season: s, ed }) {
   box.append(w); show(w, '', 260, 0);
   // the page opens: the town sinks, the string goes up
   ov._exit = T => outs.forEach(([el, y]) => el.animate([{ transform: 'none' }, { transform: `translateY(${y}px)` }], { duration: T, easing: IO, fill: 'forwards' }));
-  ov._hold = performance.now() + (again ? 750 : 1900);
+  // everything stands still until the boot log is over
+  const all = w.getAnimations({ subtree: true }), start = () => { ov._start = null; all.forEach(x => x.play()); ov._hold = performance.now() + (again ? 750 : 1800) };
+  if (ov._on) start(); else { all.forEach(x => x.pause()); ov._start = start }
   return true;
 }
