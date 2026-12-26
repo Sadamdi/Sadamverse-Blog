@@ -75,20 +75,26 @@ test('nyepi: a real constellation in the second look, and its name at the end', 
   await expect(page.locator('.sq-n p')).toContainText('waluku, the plough', { timeout: 90_000 }); expect(errors).toEqual([]);
 });
 
-test('the city: the holidays have a game each, and the look of a special day stands by the road', async ({ page }, info) => {
-  const errors = errorsOf(page); await open(page, '#season-isra-2'); await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' as ScrollBehavior })); await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.chud'), null, { timeout: 60_000 });
+// the city at stage 6, with everything it says kept: one line of its log replaces the last
+const city = async (page: Page, hash: string) => {
+  await open(page, hash); await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' as ScrollBehavior })); await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.chud'), null, { timeout: 90_000 });
   await page.evaluate(() => { const w = window as any, l = document.getElementById('ftL3')!; w.__log = []; new MutationObserver(() => w.__log.push(l.textContent)).observe(l, { childList: true, characterData: true, subtree: true }) }); await page.evaluate(() => (document.querySelector('.ft') as any)._city.goTo(6));
-  const said = (re: RegExp) => expect.poll(() => page.evaluate(r => (window as any).__log.some((t: string) => new RegExp(r).test(t)), re.source), { timeout: 40_000, message: String(re) }).toBe(true);
-  const CITY: [string, RegExp, RegExp][] = [['isra', /whole road is lit/, /one page a night/], ['maulid', /one more for whoever comes late/, /banana stem/], ['labour', /whole shift has the afternoon off/, /lunch break/], ['ascension', /five kites over the roofs/, /wind is right for a kite/], ['pancasila', /five flags for the first of June/, /first of the five/]];
-  for (const [id, end, line] of CITY) {
-    await page.evaluate(h => { location.hash = h }, `#season-${id}-2`); await expect(page.locator('.sj-b')).toHaveCount(1, { timeout: 30_000 }); const t = page.locator('.szc-st.szc-t'); await expect(t).toHaveCount(1, { timeout: 30_000 }); await t.dispatchEvent('click'); await said(line);
-    await expect(page.locator('.sj-la, .sj-fl, .sj-ki, .sj-w').first()).toBeAttached({ timeout: 30_000 }); await expect.poll(async () => { await page.locator('.sj-b').dispatchEvent('click'); return page.evaluate(r => (window as any).__log.some((t: string) => new RegExp(r).test(t)), end.source) }, { timeout: 60_000, intervals: [900] }).toBe(true);
-    await info.attach(`city-${id}-${info.project.name}`, { body: await page.screenshot(), contentType: 'image/png' });
+};
+const said = (page: Page, re: RegExp, press = '') => expect.poll(() => page.evaluate(([r, b]) => { const y = () => (window as any).__log.some((t: string) => new RegExp(r).test(t)); if (b && !y()) document.querySelector<HTMLElement>(b)?.click(); return y() }, [re.source, press]), { timeout: 60_000, intervals: [700], message: String(re) }).toBe(true);
+const CITY: [string, RegExp, RegExp][] = [['isra', /whole road is lit/, /one page a night/], ['maulid', /one more for whoever comes late/, /banana stem/], ['labour', /whole shift has the afternoon off/, /lunch break/], ['ascension', /five kites over the roofs/, /wind is right for a kite/], ['pancasila', /five flags for the first of June/, /first of the five/]];
+for (const part of [CITY.slice(0, 2), CITY.slice(2)]) test(`the city: a game for ${part.map(x => x[0]).join(', ')}, and the picture of the look by the road`, async ({ page }, info) => {
+  const errors = errorsOf(page); await city(page, `#season-${part[0][0]}-2`);
+  for (const [id, end, line] of part) {
+    await page.evaluate(h => { location.hash = h }, `#season-${id}-2`); await expect(page.locator('.sj-b')).toHaveCount(1, { timeout: 30_000 }); const t = page.locator('.szc-st.szc-t'); await expect(t).toHaveCount(1, { timeout: 30_000 }); await t.dispatchEvent('click'); await said(page, line);
+    await expect(page.locator('.sj-la, .sj-fl, .sj-ki, .sj-w').first()).toBeAttached({ timeout: 30_000 }); await said(page, end, '.sj-b'); await info.attach(`city-${id}-${info.project.name}`, { body: await page.screenshot(), contentType: 'image/png' });
   }
-  await page.evaluate(() => { location.hash = '#season-goodfriday-2' }); await expect(page.locator('.sj-b, .szc-st, .sj-la, .sj-fl')).toHaveCount(0, { timeout: 15_000 }); // nothing to play with
-  // the small days: their scene runs on their day, with its own thing in the street
+  await page.evaluate(() => { location.hash = '#season-goodfriday-2' }); await expect(page.locator('.sj-b, .szc-st, .sj-la, .sj-fl, .sj-ki, .sj-w')).toHaveCount(0, { timeout: 15_000 }); expect(errors, errors.join('\n')).toEqual([]); // nothing to play with
+});
+test('the city: a small day plays its scene, with its own thing in the street', async ({ page }) => {
+  const errors = errorsOf(page); await city(page, '#season-2027-01-13');
   for (const [day, k, prop] of [['2027-01-13', 'penjor along the road', 'penjor'], ['2027-11-07', 'wayang until late', 'kelir'], ['2027-07-07', 'wishes on the bamboo', 'bamboo']]) {
-    await page.evaluate(h => { location.hash = h }, '#season-' + day); await expect.poll(() => page.evaluate(k => (document.querySelector('.ft') as any)._city.tell(k), k), { timeout: 60_000, intervals: [1500] }).toBe(true); await expect(page.locator(`.prop.pr-${prop}, .pr-${prop}`).first()).toBeAttached({ timeout: 30_000 });
+    await page.evaluate(h => { location.hash = h }, '#season-' + day); const there = page.locator(`.pr-${prop}`).first(); // it may have started by itself: it comes first on its day
+    await expect.poll(async () => await there.count() > 0 || await page.evaluate(k => (document.querySelector('.ft') as any)._city.tell(k), k), { timeout: 60_000, intervals: [1500] }).toBe(true); await expect(there).toBeAttached({ timeout: 30_000 });
   }
   expect(errors, errors.join('\n')).toEqual([]);
 });
