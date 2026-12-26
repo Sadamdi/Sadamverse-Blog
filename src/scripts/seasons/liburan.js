@@ -87,7 +87,6 @@ function street(c) {
 const people = wear((p, n) => { p.style.setProperty('--c', C[n % 4]); const e = document.createElement('i'); e.className = 'sh-hat'; return e });
 // tours leave the pad more often than usual
 function pad(c) { const K = c.city, T = timers(K); T.every(() => { if (!K.busy() && !K.paused()) K.run('rocket launch') }, 150e3); return T.stop }
-const moon = c => { const off = keep(() => { const v = c.el.querySelector('.wl-scn[data-w=moon] .wl-v'); if (!v || v.querySelector('.sh-ball')) return; const e = document.createElement('i'); e.className = 'sh-ball'; e.setAttribute('aria-hidden', 'true'); v.append(e) }, 1200); return () => { off(); c.el.querySelectorAll('.sh-ball').forEach(e => e.remove()) } };
 
 // the city's game: two kites over the park. When the strings cross the button lights up: that is the moment to pull. Three
 // strings cut and the children run after the last loose kite. Without motion there is no moment to see, so any calm tap counts
@@ -122,10 +121,10 @@ const CSS = `.sh-k{animation:shSway 4s ease-in-out infinite alternate;animation-
 .sh-g{background-image:${ROOF};background-size:64px 22px;height:22px!important;top:-20px!important}.sh-ice{position:absolute;width:58px;height:50px;z-index:4}
 .sh-sky{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}.sh-sky i{position:absolute;width:22px;height:28px;animation:shFly 9s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-2.3s)}.sh-sky svg{width:22px;height:28px}.sh-sky .sh-k,.sh-duel .sh-k{animation:none}@keyframes shFly{to{transform:translate(26px,-14px) rotate(9deg)}}.sh-sky i:nth-child(n+3){animation:none}
 .sh-hat{position:absolute;left:1px;top:-4px;width:15px;height:4px;pointer-events:none;background:#fcd34d;border-radius:2px}.sh-hat::before{content:"";position:absolute;left:3px;top:-3px;width:9px;height:4px;border-radius:3px 3px 0 0;background:#fde68a;border-bottom:1px solid #b45309}.sh-kid .bd{scale:.78;transform-origin:50% 100%}
-.sh-ball{position:absolute;left:58%;bottom:74px;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#f8fafc 0 8%,#0000 9%),conic-gradient(#f43f5e 0 60deg,#f8fafc 0 120deg,#facc15 0 180deg,#f8fafc 0 240deg,#0ea5e9 0 300deg,#f8fafc 0);box-shadow:inset -10px -12px 0 #0002}
+
 .sh-duel{position:absolute;width:120px;height:74px;z-index:5}.sh-duel i{position:absolute;top:10px;width:26px;height:34px;transition:transform .5s ease-in-out}.sh-duel svg{width:26px;height:34px}.sh-duel .me{left:10px}.sh-duel .ri{right:10px}.sh-duel i::after{content:"";position:absolute;left:13px;top:26px;width:1px;height:74px;background:#e2e8f0aa}.sh-duel.x .me{transform:translateX(34px) rotate(16deg)}.sh-duel.x .ri{transform:translateX(-34px) rotate(-16deg)}.sh-duel.cut .ri{animation:shCut 1.5s ease-in}@keyframes shCut{70%{transform:translate(90px,70px) rotate(140deg);opacity:1}71%{opacity:0}72%{transform:none;opacity:0}to{opacity:1}}
 .fx-low :is(.sh-k,.sh-sky i){animation-play-state:paused}@media (max-width:860px){.sh-foot::before{left:11px;opacity:.4;width:22px;margin-left:-11px;background-size:22px 40px}.sh-bd{width:40px}.sh-fly div{height:180px}.sh-pg svg{width:34px;height:44px}}
 @media (prefers-reduced-motion:reduce){.sh-k,.sh-sky i,.sh-duel.cut .ri{animation:none}.sh-duel i{transition:none}}`;
 if (!document.getElementById('sh-css')) { const s = document.createElement('style'); s.id = 'sh-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable, stickers: sticker(KITE), desk: onDesk(BALL), monitor, timeline: mark('.tl', 'sh-foot'), player, playground, street: inStreet(street), people, pad, moon, toyPage, toyCity } };
+export default { slots: { cable, stickers: sticker(KITE), desk: onDesk(BALL), monitor, timeline: mark('.tl', 'sh-foot'), player, playground, street: inStreet(street), people, pad, toyPage, toyCity } };

@@ -84,9 +84,6 @@ function street(c) {
 }
 const people = wear((p, n) => { const e = el('i', 'sx-sc'); e.style.setProperty('--k', C[n % 5]); return e });
 const sky = mark('sx-iss'); // the space station carries a star
-// a snowman, as far as Mars allows
-const MAN = '<svg viewBox="0 0 40 56" width="40" height="56"><circle cx="20" cy="42" r="13" fill="#c2653a"/><circle cx="20" cy="22" r="9" fill="#d97a4a"/><path d="M12 15h16v3H12zM14 6h12v10H14z" fill="#1f2937"/><path d="M14 12h12v3H14z" fill="#e11d48"/><path d="M16 20h2v2h-2zM22 20h2v2h-2zM19 36h2v2h-2zM19 42h2v2h-2z" fill="#1c0f0a"/><path d="M20 23h9v3h-9z" fill="#f97316"/><path d="M12 29h16v4H12zM24 32h4v9h-4z" fill="#16a34a"/><path d="M7 38L0 30M33 38l7-9" stroke="#8a8f98" stroke-width="2"/></svg>';
-const mars = c => { const off = keep(() => { const v = c.el.querySelector('.wl-scn[data-w=mars] .wl-v'); if (v && !v.querySelector('.sx-man')) v.append(el('div', 'sx-man', MAN)) }, 1200); return () => { off(); c.el.querySelectorAll('.sx-man').forEach(e => e.remove()) } };
 
 // the city's game: a train of gifts crosses the sky. Let one go above somebody who waves; the button lights up when the
 // train is over them. Without motion the train waits and every gift finds somebody. A pair may take a drop over: it stops
@@ -130,7 +127,7 @@ const CSS = `.sx .sx-b{animation:sxGlow 2.4s steps(3) infinite alternate;animati
 .sx-mrt .train::after{content:"";position:absolute;left:2px;right:2px;top:1px;height:8px;background:${LIGHTS} 0 0/42px 8px repeat-x}
 .sx-iss .iss::before{content:"";position:absolute;left:50%;top:-20px;width:16px;height:16px;margin-left:-8px;background:${STAR};filter:drop-shadow(0 0 6px #fde047)}
 .sx-sc{position:absolute;left:4px;top:10px;width:10px;height:4px;border-radius:2px;background:var(--k)}.sx-sc::after{content:"";position:absolute;right:0;top:3px;width:3px;height:8px;background:var(--k)}
-.sx-man{position:absolute;left:62%;bottom:56px;width:40px;height:56px;pointer-events:none}
+
 .sx-gt{width:190px;height:36px;z-index:6;filter:drop-shadow(0 6px 8px #0006)}.sx-gt .r{display:none}.sx-gf{width:16px;height:16px;z-index:7}
 .fx-low :is(.sx-b,.sx-tree.lit .o,.sx-big .b,.sx-ch .n),.site.off :is(.sx-big .b,.sx-ch .n){animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.sx .sx-b,.sx-tree.lit .o,.sx-big .b,.sx-ch .n{animation:none!important}}
@@ -138,4 +135,4 @@ const CSS = `.sx .sx-b{animation:sxGlow 2.4s steps(3) infinite alternate;animati
 @media print{.sx-y,.sx-bow{display:none}}`;
 if (!document.getElementById('sx-css')) { const s = document.createElement('style'); s.id = 'sx-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable, stickers: sticker(TREE), desk: onDesk(TREE), monitor, terminal, timeline, carousel: c => c.look && c.look.dry ? undefined : mark('sx-snow')(c), contact, playground, street: inStreet(street), people, sky, mars, toyPage, toyCity } };
+export default { slots: { cable, stickers: sticker(TREE), desk: onDesk(TREE), monitor, terminal, timeline, carousel: c => c.look && c.look.dry ? undefined : mark('sx-snow')(c), contact, playground, street: inStreet(street), people, sky, toyPage, toyCity } };

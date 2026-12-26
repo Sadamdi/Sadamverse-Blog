@@ -15,7 +15,7 @@ export const rideMode = (m) => { let r = {}; try { r = JSON.parse(localStorage.g
 
 export default function worlds({ ft, C, reduce, onChange }) {
   const site = ft.querySelector('.site');
-  let cur = 'city', busy = false, wrap = null, sc = null, ms = null, st = null;
+  let cur = 'city', busy = false, wrap = null, sc = null, ms = null, st = null, th = null;
   const emit = () => onChange && onChange(cur);
   // phones give a world a taller frame (worlds.css), which moves the page's bottom; keep the frame in view while it grows
   const keep = () => { if (innerWidth > 860) return; const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 140; if (!atEnd) return;
@@ -33,6 +33,7 @@ export default function worlds({ ft, C, reduce, onChange }) {
     if (!wrap) { wrap = document.createElement('div'); wrap.className = 'wl-w'; site.appendChild(wrap) }
     if (from === 'city') { if (C.zoom() > 1) C.zoom(1); C.pause(true); ft.classList.add('inw'); document.documentElement.classList.add('wl-in'); keep() }
     try { await ride(wrap, { from, to, mode, reduce }) } catch (e) { console.warn('ride', e) }
+    if (th) { th.destroy(); th = null }
     if (st) { st.destroy(); st = null }
     if (ms) { ms.destroy(); ms = null }
     if (sc) { sc.destroy(); sc = null }
@@ -43,6 +44,8 @@ export default function worlds({ ft, C, reduce, onChange }) {
       ms = (to === 'moon' ? moon : mars)(sc, { ft, worlds: ws, reduce, home: () => go('city') });
       // the crew's small scenes from the world's event pack (stories.js), between the mission's own events
       st = stories(sc, { ft, reduce, n: ws[to] });
+      // the yearly theme's things to look at and play with, its own chunk
+      const here = ms; import('../season-worlds.js').then(m => { if (ms === here) th = m.default(sc, here.P, { reduce }) }).catch(() => {});
       if (!seen[to]) { seen[to] = 1; r.seen = seen; try { localStorage.setItem(RKEY, JSON.stringify(r)) } catch {} }
     }
     cur = to; busy = false; emit(); return true;

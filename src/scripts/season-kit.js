@@ -26,7 +26,8 @@ export function iso(pts, { edge = true } = {}) {
 // a sticker of the season, tucked into the corner of the section's own sticker
 // an edition past the first brings its own picture (season-looks.js), and the pack's own is left out
 const things = new Map(), thing = c => { const t = c.look && c.look.thing; if (!t) return null; if (!things.has(t[0])) things.set(t[0], flat(...t, 3)); return things.get(t[0]) };
-export const sticker = pts => c => { const e = document.createElement('div'); e.className = 'szk-s'; e.innerHTML = iso(thing(c) || pts); c.el.append(e); return () => e.remove() };
+// (.pts is the shape itself, for the stand in the 3D room, season-rooms.js)
+export const sticker = pts => Object.assign(c => { const e = document.createElement('div'); e.className = 'szk-s'; e.innerHTML = iso(thing(c) || pts); c.el.append(e); return () => e.remove() }, { pts });
 
 // things hung on the cable in Selected work, one at each of this theme's places out of 16. draw(i) gives the SVG.
 // On a phone the cable runs straight down, so they stick out to its right.
@@ -52,7 +53,7 @@ export const withHero = (fn) => c => {
 // what stands in the playground: the edition's thing, or the pack's own
 export const roomThing = (c, pts) => thing(c) || pts;
 // a voxel object on the desk: the main theme's stands front right, the second one's front left and smaller
-export const onDesk = pts => withHero((H, c) => H.add(thing(c) || pts, c.first ? { x: 2.75, z: 1.05, size: 1.25 } : { x: -2.35, z: 1.2, size: .8 }));
+export const onDesk = pts => Object.assign(withHero((H, c) => H.add(thing(c) || pts, c.first ? { x: 2.75, z: 1.05, size: 1.25 } : { x: -2.35, z: 1.2, size: .8 })), { pts });
 
 // a short message beside a button, read out by screen readers; it goes away by itself
 export function sign(btn, text, ms = 4200) {

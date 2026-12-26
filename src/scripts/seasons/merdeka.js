@@ -65,7 +65,6 @@ function street(c) {
 }
 const people = wear((p, n) => { if (n % 3 === 0) p.style.setProperty('--c', RED); else if (n % 3 === 1) p.style.setProperty('--c', WHITE); return el('i', 'sm-hb') });
 const pad = c => { const off = keep(() => c.el.querySelectorAll('.pad').forEach(p => p.classList.add('sm-pad'))); return () => { off(); c.el.querySelectorAll('.sm-pad').forEach(p => p.classList.remove('sm-pad')) } };
-const planted = w => c => { const off = keep(() => { const v = c.el.querySelector(`.wl-scn[data-w=${w}] .wl-v`); if (v && !v.querySelector('.sm-wf')) v.append(el('div', 'sm-wf', `<i></i>${flag(34, 24)}`)) }, 1200); return () => { off(); c.el.querySelectorAll('.sm-wf').forEach(e => e.remove()) } };
 
 // the city's game: pick a contest, then beat the building next door. Climbing and pulling want a quick finger, the
 // cracker wants the right moment
@@ -104,11 +103,11 @@ const CSS = `.sm-p{animation:smSway 3.6s ease-in-out infinite alternate;animatio
 .sm-mast{position:absolute;width:44px;height:130px;z-index:4}.sm-mast .fg{animation:smUp 26s linear both}@keyframes smUp{from{transform:translateY(88px)}to{transform:none}}
 .sm-hb{position:absolute;left:4px;top:1px;width:10px;height:4px;background:linear-gradient(#dc2626 50%,#f8fafc 50%)}
 .sm-pad::after{content:"";position:absolute;left:2px;top:26px;width:26px;height:70px;background:repeating-linear-gradient(#dc2626 0 6px,#f8fafc 6px 12px);opacity:.55;mix-blend-mode:multiply;pointer-events:none}
-.sm-wf{position:absolute;left:34%;bottom:58px;width:40px;height:60px;pointer-events:none}.sm-wf i{position:absolute;left:0;top:0;width:3px;height:60px;background:#cbd5e1}.sm-wf svg{position:absolute;left:3px;top:2px}
+
 .sm-ar{position:absolute;width:140px;height:92px;z-index:5;--me:0;--ri:0}.sm-ar svg{display:block;overflow:visible}.sm-ar :is(.me,.ri,.rope,.cr,.cq){transition:transform .2s}.sm-ar .me{transform:translateY(calc(var(--me)*-54px))}.sm-ar .ri{transform:translateY(calc(var(--ri)*-54px))}.sm-ar .rope{transform:translateX(calc((var(--ri) - var(--me))*26px))}.sm-ar .ck{animation:smCk 1.3s ease-in-out infinite alternate}.sm-ar .b{animation-delay:-.5s}@keyframes smCk{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}.sm-ar .cr circle{transform:scale(calc(1 - var(--me)*.8))}.sm-ar .cq circle{transform:scale(calc(1 - var(--ri)*.8))}.sm-ar.near .a circle{stroke:#dc2626;stroke-width:2}
 .fx-low :is(.sm-p,.ck){animation-play-state:paused}@media (max-width:860px){.sm-pg{left:58px}.sm-pg svg{width:36px;height:26px}}
 @media (max-width:860px){.sm-race h3{padding-left:30px}}
 @media (prefers-reduced-motion:reduce){.sm-p,.sm-ar .ck,.sm-mast .fg{animation:none}.sm-race .trk b,.sm-ar *{transition:none}}`;
 if (!document.getElementById('sm-css')) { const s = document.createElement('style'); s.id = 'sm-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable: hang(pennant), stickers: sticker(FLAG), desk, monitor, carousel, playground, street: inStreet(street), people, pad, moon: planted('moon'), mars: planted('mars'), toyPage, toyCity } };
+export default { slots: { cable: hang(pennant), stickers: sticker(FLAG), desk, monitor, carousel, playground, street: inStreet(street), people, pad, toyPage, toyCity } };

@@ -105,8 +105,8 @@ export function plan(s) {
   if (main) {
     const stick = deal(COUNT.stickers, s), thin = (l, keep) => l.map((x, i) => keep(i) ? x : null);
     P.cable = deal(COUNT.cable, s); P.stickers = L === 3 ? stick : thin(stick, i => i < 2); P.street = L === 3 ? deal(COUNT.street, s) : thin(deal(COUNT.street, s), i => i % 2 === 0);
-    if (L >= 2) { P.people = deal(COUNT.people, s); P.desk = [main, s.second].filter(Boolean); P.terminal = [main, s.second].filter(Boolean); P.timeline = [main] }
-    if (L === 3) for (const k of ['monitor', 'intro', 'carousel', 'contact', 'player', 'playground', 'sky', 'pad', 'moon', 'mars']) P[k] = [main];
+    if (L >= 2) { P.playground = P.moon = P.mars = [main]; P.people = deal(COUNT.people, s); P.desk = [main, s.second].filter(Boolean); P.terminal = [main, s.second].filter(Boolean); P.timeline = [main] }
+    if (L === 3) for (const k of ['monitor', 'intro', 'carousel', 'contact', 'player', 'sky', 'pad']) P[k] = [main];
     if (s.combos.includes('natal+newyear')) P.monitor = ['newyear']; // the monitor counts down from 28 December, whichever is stronger
     if (L >= 2) P.lines.push('season: ' + (s.second ? percent(s).map((p, i) => `${nameOf(i ? s.second : main)} ${p}%`).join(' + ') : nameOf(main)));
   }
@@ -115,7 +115,7 @@ export function plan(s) {
     // a guest and a special day each take one sticker, from the last one up; a special day also dresses one person in five
     [...s.guests, ...small].forEach((id, i) => { if (!P.stickers.length) P.stickers = Array(COUNT.stickers).fill(null); P.stickers[COUNT.stickers - 1 - i] = id });
     if (small.length) { if (!P.people.length) P.people = Array(COUNT.people).fill(null); for (let i = 0; i < COUNT.people; i += 5) P.people[i + 2] = small[(i / 5) % small.length] }
-    if (!main && small.length) P.desk = [small[0]];
+    if (!main && small.length) P.desk = P.playground = [small[0]];
     for (const k of HUNG) if (!main && small.includes(k)) P.cable = Array(COUNT.cable).fill(k);
   }
   const names = [...[...small, ...(full ? [] : s.mini)].map(nameOf), ...s.personal];
@@ -230,12 +230,14 @@ async function settle(u, force) {
   if (u.have || !u.want || !u.near) return;
   u.have = u.want; const run = ++u.run, { season, plan: p, preview, ed } = cur;
   if (u.own) u.offs.push(lines(u.own));
+  // in the 3D room itself a theme does a lot more than beside its picture on the page
+  const room = u.slot === 'playground' && opt.page === 'playground' ? await import('./season-rooms.js').catch(() => null) : null; if (run !== u.run) return;
   for (const id of new Set(u.ids.filter(k => k && PACKS[k]))) {
     let pack, look = null; try { [pack, look] = await Promise.all([PACKS[id](), ed[id] > 1 ? import('./season-looks.js').then(m => m.lookOf(id, ed[id], +season.date.slice(0, 4))) : null]) } catch { continue }
     if (run !== u.run) return;
-    const f = pack.slots && pack.slots[u.slot]; if (!f) continue;
-    const off = f({ el: u.el, id, i: u.i, season, plan: p, preview, edition: ed[id] || 1, look, city, reduce: !!opt.reduce, first: u.ids[0] === id, mine: u.ids.map((k, j) => k === id ? j : -1).filter(j => j >= 0), random: seeded(season.date + u.key + id), finish: () => finish(id) });
-    if (typeof off === 'function') u.offs.push(off);
+    const f = pack.slots && pack.slots[u.slot]; if (!f && !room) continue;
+    const ctx = { el: u.el, id, i: u.i, season, plan: p, preview, edition: ed[id] || 1, look, city, reduce: !!opt.reduce, first: u.ids[0] === id, mine: u.ids.map((k, j) => k === id ? j : -1).filter(j => j >= 0), random: seeded(season.date + u.key + id), finish: () => finish(id) };
+    for (const off of [f && f(ctx), room && room.default(ctx, pack)]) if (typeof off === 'function') u.offs.push(off);
   }
 }
 function fill(force) {
