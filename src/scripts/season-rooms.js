@@ -252,11 +252,12 @@ const ROOMS = {
     const f = k.group(0, 0, 0); for (const x of [1.35, 3.95]) { k.box(.07, 2.3, .07, '#d6a86c', x, 1.15, 3.15, f); k.block(x, 3.15, .06) } k.box(2.75, .06, .06, '#d6a86c', 2.65, 2.28, 3.15, f); for (let i = 0; i < 11; i++) k.box(.15, .14, .02, i % 2 ? R : W, 1.5 + i * .23, 2.17, 3.15, f);
     const CR = shape(add => { for (let x = -5; x <= 5; x++) for (let y = -5; y <= 5; y++) { const d = hypot(x, y); if (d <= 5.3 && ((x * 3 + y * 5 + 90) % 7 || d > 4)) add(x, y, 0, (x + y + 20) % 3 ? '#fdf6e3' : '#fde68a') } }), crisp = [[2.05, 1.5], [3.2, 1.28]].map(([x, y]) => { const g = k.group(x, 2.25, 2.98); f.add(g); k.box(.012, 2.05 - y, .012, '#f8fafc', 0, -(2.05 - y) / 2, 0, g); const p = k.group(0, y - 2.25, 0); g.add(p); k.add(CR, { x: 0, y: -.17, z: 0, size: .36, to: p }); return { g, p } });
     k.add(POLE, { x: -5.2, y: 0, z: -4.2, size: 2.5, ry: U, block: .3 }); k.add(TIN, { x: 2.6, y: 0, z: -.3, size: .62, ry: U, block: .28 }); k.add(pic('sack', ['.n....n.', 'aaaaaaaa', 'aaaaaaaa', 'aarrrraa', 'aawwwwaa', 'aaaaaaaa', 'aaaaaaaa', '.aaaaaa.'], 5), { x: T[0], y: 0, z: T[1], size: .75, ry: U, block: .3 });
-    const NEED = 14; let on = false, me = 0, bot = 0, t1 = 0, wins = 0; const size = () => { crisp[0].p.scale.setScalar(max(.02, 1 - me / NEED)); crisp[1].p.scale.setScalar(max(.02, 1 - bot / NEED)) };
+    const NEED = 14; let on = false, me = 0, bot = 0, t1 = 0, rest = 0; const size = () => { crisp[0].p.scale.setScalar(max(.02, 1 - me / NEED)); crisp[1].p.scale.setScalar(max(.02, 1 - bot / NEED)) };
     k.tick((dt, t) => { if (!k.reduce) crisp.forEach((x, i) => { x.g.rotation.x = sin(t * 2 + i) * .05 + (on ? sin(t * 9 + i * 2) * .06 : 0) }); if (!on) return; t1 -= dt; if (t1 <= 0) { bot++; t1 = .42 + random() * .34; size(); k.wave(); if (bot >= NEED) end(false) } });
-    function end(ok) { on = false; s.name('Race again'); if (ok) { wins++; won(k, c, `You finished first! ${bot} of ${NEED} bites for the robot.`, [R, W], [2, 1.5, 2.8]) } else { k.say('The robot ate it first. Again?', 4200); k.snd('close') } k.later(() => { if (!on) { me = bot = 0; size() } }, 2600) }
+    // who is still pressing fast when it ends sees the result first, not a new race
+    function end(ok) { on = false; rest = performance.now() + 1500; s.name('Race again'); if (ok) { won(k, c, `You finished first! ${bot} of ${NEED} bites for the robot.`, [R, W], [2, 1.5, 2.8]) } else { k.say('The robot ate it first. Again?', 4200, true); k.snd('close') } k.later(() => { if (!on) { me = bot = 0; size() } }, 2600) }
     const s = k.use({ label: 'Cracker race with the robot', at: [2.05, 2.5], tag: [2.65, 2.6, 3.1], parts: [f], act() {
-      if (!on) { me = bot = 0; size(); on = true; t1 = 1.2; k.say('no hands! press as fast as you can', 2200); k.snd('toggle'); s.name('Bite!'); return }
+      if (!on) { if (performance.now() < rest) return; me = bot = 0; size(); on = true; t1 = 1.2; k.say('no hands! press as fast as you can', 2200); k.snd('toggle'); s.name('Bite!'); return }
       me++; size(); k.snd('click'); if (me % 5 === 0) k.say(`${me} of ${NEED} bites, the robot has ${bot}`, 1400); if (me >= NEED) end(true);
     } });
   },

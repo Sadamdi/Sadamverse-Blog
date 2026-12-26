@@ -15,12 +15,21 @@ const room = async (page: Page, hash: string) => {
 };
 const toy = (page: Page) => page.locator('#dock .szn');
 const press = (page: Page) => toy(page).evaluate((b: HTMLElement) => b.click()); // Adam walks there first, then every press uses it
+// keeps pressing until the toy says its last line, then presses once more: the line has to stay. It runs inside the page,
+// because a slow CI machine draws so few frames that a line can come and go between two looks from outside
+const play = (page: Page, end: string, wait: boolean) => page.evaluate(({ end, wait }) => new Promise<string>((ok, no) => {
+  const say = document.querySelector('.pg-say')!, btn = () => document.querySelector<HTMLElement>('#dock .szn'), re = new RegExp(end), heard: string[] = [];
+  const stop = () => { clearInterval(iv); clearTimeout(to); mo.disconnect() };
+  const mo = new MutationObserver(() => { const t = say.textContent || ''; if (heard[heard.length - 1] !== t) heard.push(t); if (re.test(t)) { stop(); btn()?.click(); setTimeout(() => ok(say.textContent || ''), 50) } });
+  const iv = setInterval(() => { if (!wait || !say.classList.contains('on')) btn()?.click() }, 300), to = setTimeout(() => { stop(); no(new Error('it only said: ' + heard.join(' | '))) }, 110_000);
+  mo.observe(say, { childList: true, characterData: true, subtree: true });
+}), { end, wait });
 // the toys that only need pressing: [theme, what it says at the end]
-const ROOM = { natal: 'The tree is ready', imlek: 'Gong xi fa cai', ramadan: 'time to break the fast', adha: 'Six boxes by the door', merdeka: /You finished first|The robot ate it first/, newyear: 'Happy 20' };
+const ROOM = { natal: 'The tree is ready', imlek: 'Gong xi fa cai', ramadan: 'time to break the fast', adha: 'Six boxes by the door', merdeka: 'You finished first|The robot ate it first', newyear: 'Happy 20' };
 for (const [id, end] of Object.entries(ROOM)) test(`the room, ${id}: the toy plays to its end`, async ({ page }, info) => {
   const errors = errorsOf(page); await page.emulateMedia({ reducedMotion: 'reduce' }); await room(page, '#season-' + id); // reduced motion only makes the waits short
   await expect(toy(page)).toBeVisible({ timeout: 60_000 }); await info.attach(`${id}-${info.project.name}`, { body: await page.screenshot(), contentType: 'image/png' });
-  await expect(async () => { if (id !== 'newyear' || !await page.locator('.pg-say.on').count()) await press(page); await expect(page.locator('.pg-say')).toContainText(end, { timeout: 400 }) }).toPass({ timeout: 100_000, intervals: [100] });
+  expect(await play(page, end, id === 'newyear')).toMatch(new RegExp(end)); // the countdown runs by itself
   expect(await wide(page)).toBeLessThanOrEqual(0); expect(errors, errors.join('\n')).toEqual([]);
 });
 test('the room, lebaran: a guest empties a jar, and it can be filled again', async ({ page }) => {
