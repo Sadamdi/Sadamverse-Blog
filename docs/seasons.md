@@ -81,7 +81,26 @@ Look 1 is the theme's pack as it is. The others come from `season-looks.js` and 
 
 The animal of Lunar New Year is in `ZODIAC`, up to 2030; a year without one shows a gold medal.
 
-New Year's looks also play differently: 2 sends up drones, 3 has a bell to ring while the hand is at the top, 4 keeps a line to yourself in this browser (`sv-toys`, `capsule`) and opens it next new year in any look, 5 lets a bulb down with every firework, 6 blows paper ribbons. The countdown and the year in the sky are in all of them. A pack reads `ctx.edition` for this. The other themes play the same game in every look for now.
+New Year's looks also play differently: 2 sends up drones, 3 has a bell to ring while the hand is at the top, 4 keeps a line to yourself in this browser (`sv-toys`, `capsule`) and opens it next new year in any look, 5 lets a bulb down with every firework, 6 blows paper ribbons. The countdown and the year in the sky are in all of them. A pack reads `ctx.edition` for this.
+
+Christmas, Lunar New Year, Ramadan and Independence Day have a page game of their own in every look. Look 1 plays the pack's own (ornaments, red envelopes, takjil card, sack race), the others a panel under the terminal in Stats:
+
+| Look | Christmas | Lunar New Year | Ramadan | Independence Day |
+|---|---|---|---|---|
+| 2 | make the gingerbread house like the recipe | steer the dragon to six pearls | carry a flame past ten houses, each one once | keep the bicycle upright for a hundred metres |
+| 3 | presents down the chute with their mark | five lantern riddles | three pans off the fire in time | up the greased pole without losing grip |
+| 4 | turn the tracks into one loop | the twelve animals in order | knock on ten dark windows | a boat through the gaps between the logs |
+| 5 | an umbrella over the present that gets rained on | six pairs of buds | four things to find with a telescope | six film frames in order |
+| 6 | six candles, each changes its neighbours | repeat the puppets' bows | bunches of dates that add up exactly | stack the beams of the gate |
+
+- They are in `seasons/games-<id>.js`, downloaded only for look 2 and up. `byLook()` in `season-kit.js` picks one. On a day that two themes share with a game of their own, the first look's game stays too, because that game builds on it (the ornaments go up as fireworks, an envelope holds a takjil).
+- `season-games.js` has the tools: `game(title, text, build)` makes the panel, and everything that goes through `g` stops off screen, after the win and when the theme ends. Every game has to work with `g.quiet` (no motion), with a finger, a mouse and the keyboard, and it never holds the scroll. `lanes()` is shared by the umbrella and the boat.
+- A won game gives the theme's stamp and its place in the album, and 10 coins once a year for each look.
+- `tests/edition-games.spec.ts` plays all twenty to the end, with and without motion. A new game needs a player there.
+
+Every look of these four also sends a parade down the city's street, `ride` in `LOOKS`: about once a minute, and after a tap on the look's thing. `rideSvg()` in `season-city.js` draws it on carts, on wheels, carried by people or as one long dragon. Flags are always red above white, also the small ones.
+
+Lebaran, Iduladha, summer break and Halloween play the same game in every look for now.
 
 ### What drifts through the page
 
@@ -95,7 +114,7 @@ New Year's looks also play differently: 2 sends up drones, 3 has a bell to ring 
 
 ### Adding a look
 
-1. Add its name to `NAMES`, its `{ thing, charms }` to `LOOKS` and its list to `AIR`, in the same order, and raise the number in `EDITIONS` (`season.js`). Changing that number gives most devices another look.
+1. Add its name to `NAMES`, its `{ thing, charms, ride }` to `LOOKS` and its list to `AIR`, in the same order, and raise the number in `EDITIONS` (`season.js`). Changing that number gives most devices another look.
 2. Draw the thing in `THING`, 9 to 14 letters wide. All rows of one picture have the same length.
 3. Look at it with `#season-<id>-<n>`. `tests/season.spec.ts` checks that nothing is missing, `tests/editions.spec.ts` looks at every one.
 
@@ -104,7 +123,7 @@ New Year's looks also play differently: 2 sends up drones, 3 has a bell to ring 
 | Theme | On the page | In the city |
 |---|---|---|
 | New Year | countdown, fireworks from the hero | fireworks from seven roofs in a row |
-| Lunar New Year | a red envelope in each of seven parts, 5 coins each | drum on the beat for the barongsai; Cap Go Meh lanterns on the last evening |
+| Lunar New Year | a red envelope in each of seven parts, 5 coins each (this table is about look 1) | drum on the beat for the barongsai; Cap Go Meh lanterns on the last evening |
 | Ramadan | one takjil a day on a card, seven for the stamp; the hero stays night, with the moon in its real phase | catch the orders that fall off the takjil cart |
 | Lebaran | the biscuit tin | traffic light for the mudik buses, then THR; `hush(.55)` keeps the street half empty for four days |
 | Iduladha | walk the cow back to its pen, four nudges | straw, animals in a row the day before, boxes of food to the houses with a light on |

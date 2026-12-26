@@ -55,6 +55,23 @@ export const roomThing = (c, pts) => thing(c) || pts;
 // a voxel object on the desk: the main theme's stands front right, the second one's front left and smaller
 export const onDesk = pts => Object.assign(withHero((H, c) => H.add(thing(c) || pts, c.first ? { x: 2.75, z: 1.05, size: 1.25 } : { x: -2.35, z: 1.2, size: .8 })), { pts });
 
+// the page's game by look: the first look plays the pack's own, the others one of seasons/games-<id>.js. On a day that two themes
+// share with a game of their own, the first one stays as well, because that game builds on it
+export const byLook = (toy, load) => c => {
+  const n = c.edition, offs = [n === 1 || c.season.combos.length ? toy(c) : null]; let gone = false;
+  if (n > 1) load().then(m => { if (!gone && m.default[n]) offs.push(m.default[n](c)) }).catch(() => {});
+  return () => { gone = true; offs.forEach(f => f && f()) };
+};
+// ---------- small things for the places a pack has nothing special for
+// a class on the place itself
+export const mark = cls => c => { c.el.classList.add(cls); return () => c.el.classList.remove(cls) };
+// a line in the terminal
+export const line = text => c => { const last = c.el.querySelector('.cmd.last'); if (!last) return; const p = document.createElement('p'); p.className = 'cmd sz-l'; p.textContent = '# ' + text; last.before(p); return () => p.remove() };
+// a small picture beside every label of the timeline
+export const labels = svg => c => { const l = [...c.el.querySelectorAll('.tl-g')].map((g, i) => { const e = make('em', 'szk-t', svg(i)); e.setAttribute('aria-hidden', 'true'); g.append(e); return e }); return () => l.forEach(e => e.remove()) };
+// the look's thing in the free corner of Contact, beside the form
+export const corner = pts => c => { const box = c.el.querySelector('.contact'); if (!box) return; const e = make('div', 'szk-y', iso(thing(c) || pts)); e.setAttribute('aria-hidden', 'true'); box.append(e); return () => e.remove() };
+
 // a short message beside a button, read out by screen readers; it goes away by itself
 export function sign(btn, text, ms = 4200) {
   let s = btn.parentNode.querySelector('.szk-n'); if (!s) { s = document.createElement('span'); s.className = 'szk-n'; s.setAttribute('role', 'status'); btn.after(s) }
@@ -107,6 +124,8 @@ const CSS = `
 .szk-s{position:absolute;right:-6px;top:58px;width:64px;z-index:2;transform:rotate(-7deg)}.szk-s svg{display:block;width:100%;height:auto}
 .tsec .szk-s{top:44px;width:46px;right:-40px}.contact .szk-s{top:auto;bottom:0;width:54px}
 .szk-h{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}.szk-h svg{position:absolute;left:-17px;top:-3px;width:34px;height:44px;overflow:visible}
+.szk-t{display:inline-block;vertical-align:middle;margin-left:10px;line-height:0}.szk-t svg{width:26px;height:34px}
+.szk-y{align-self:end;justify-self:end;width:132px;padding:0 24px 22px 0;line-height:0}.szk-y svg{display:block;width:100%;height:auto}@media (min-width:861px){.contact:has(.szk-y)>:nth-child(2){grid-column:2;grid-row:1}.szk-y{grid-column:2;grid-row:1}}
 .szk-n{align-self:center;padding:6px 10px;border-radius:8px;background:#0b0d0d;color:#e7ecea;font:600 12px/1.4 var(--mono)}
 .szk-b{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--tx);display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation;transition:border-color .2s}.szk-b svg{width:28px;height:28px}.szk-b:hover{border-color:var(--ac)}
 .szk-w{position:relative;display:inline-block;width:0;height:0;vertical-align:middle;z-index:3}.szk-w.szk-up{display:block}.szk-f{position:absolute;top:-22px;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;transition:transform .25s}.szk-f svg{width:28px;height:32px}.szk-up .szk-f{top:-34px}
@@ -114,7 +133,7 @@ const CSS = `
 .szk-w .szk-n{position:absolute;left:56px;top:-16px;width:max-content;max-width:210px;z-index:4}.szk-up .szk-n{left:220px;top:-28px}.links .szk-w{margin-left:-14px}
 .szk-p{margin:-12px 0 34px;padding:14px 16px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--tx);font:13px/1.5 var(--mono)}.szk-p h3{margin:0 0 4px;font:700 14px/1.4 var(--mono);letter-spacing:0}.szk-p p{margin:0 0 10px;color:var(--mu)}
 @media (max-width:1290px){.tsec .szk-s{right:-8px}}@media (min-width:861px){#more .szk-s{top:26px;right:-14px}}
-@media (max-width:860px){.szk-s{width:46px;top:44px;right:-4px}.tsec .szk-s{width:34px;top:22px;right:-6px}.szk-h svg{left:-10px;top:0;width:20px;height:26px;transform-origin:50% 0;transform:rotate(-55deg)}}
+@media (max-width:860px){.szk-y{width:88px;padding:0}.szk-t{margin-left:6px}.szk-t svg{width:20px;height:28px}.szk-s{width:46px;top:44px;right:-4px}.tsec .szk-s{width:34px;top:22px;right:-6px}.szk-h svg{left:-10px;top:0;width:20px;height:26px;transform-origin:50% 0;transform:rotate(-55deg)}}
 @media (prefers-reduced-motion:reduce){.szk-f,.szk-b{transition:none}}
-@media print{.szk-s,.szk-h,.szk-w,.szk-p,.szk-b{display:none}}`;
+@media print{.szk-t,.szk-y,.szk-s,.szk-h,.szk-w,.szk-p,.szk-b{display:none}}`;
 if (typeof document !== 'undefined' && !document.getElementById('szk-css')) { const s = document.createElement('style'); s.id = 'szk-css'; s.textContent = CSS; document.head.append(s) }

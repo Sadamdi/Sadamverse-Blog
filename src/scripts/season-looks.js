@@ -3,6 +3,7 @@
 // desk and what drifts through the page. All of it is small pictures written as rows of letters, no files.
 //   NAMES   what the menu calls each edition
 //   LOOKS   per theme, edition 2 and up: { thing, charms } (a big picture and what hangs on the cable). dry: no snow lies about;
+//           ride: what comes down the city's street now and then, and after a tap on the thing: [how, pictures, the line in the log];
 //           fly: in the street it hangs in the air
 //   AIR     per theme or special day: what drifts through the page, one list per edition (season-air.js draws it)
 export const PAL = {
@@ -11,6 +12,7 @@ export const PAL = {
 };
 // ---------- the small pictures: they hang on the cable and drift through the page. 1 and 2 take the colours of the one that uses them
 export const ART = {
+  tree: ['....y....', '....g....', '...ggg...', '...grg...', '..ggggg..', '..gyggg..', '.gggggrg.', '....g....', '.grgggyg.', 'gggggggGg', '....n....', '....n....'],
   flake: ['...1...', '.1.1.1.', '..111..', '1111111', '..111..', '.1.1.1.', '...1...'], flake2: ['..1..', '1.1.1', '.111.', '1.1.1', '..1..'], dot: ['11', '11'], bit: ['111', '111'], strip: ['1', '1', '1', '1', '1', '1'],
   ribbon: ['11..', '.22.', '..11', '.22.', '11..', '.22.', '..11'], petal: ['.11.', '1112', '1221', '.11.'], blossom: ['..1.1..', '.11111.', '1121211', '.12y21.', '1121211', '.11111.', '..1.1..'],
   leaf: ['....1', '..111', '.1121', '.1211', '.211.', '2....'], blade: ['...1', '..11', '.12.', '.1..', '12..', '1...'], frond: ['1......', '11.1...', '.11.1..', '1.111.1', '.1.1111', '..1..12', '......2'],
@@ -93,11 +95,11 @@ export const NAMES = {
 // what hangs on the cable: [picture, colour 1, colour 2] in turn along the cable
 const LOOKS = {
   natal: [
-    { thing: 'ginger', charms: [['cane'], ['gman'], ['star', PAL.y]] },
-    { thing: 'present', charms: [['gift', PAL.r, PAL.y], ['ribbon', PAL.g, PAL.r], ['gift', PAL.b, PAL.w], ['bell']] },
-    { thing: 'loco', charms: [['bell'], ['gift', PAL.g, PAL.r], ['flake', '#93c5fd']] },
-    { thing: 'palm', charms: [['frond', PAL.g, PAL.n], ['star', PAL.y], ['ball']], dry: true },
-    { thing: 'candle', charms: [['candle'], ['star', PAL.Y], ['candle'], ['bell']] },
+    { thing: 'ginger', charms: [['cane'], ['gman'], ['star', PAL.y]], ride: ['walk', ['gman', 'cane', 'gman', 'cane', 'gman'], '🍪 the gingerbread men are out for a walk'] },
+    { thing: 'present', charms: [['gift', PAL.r, PAL.y], ['ribbon', PAL.g, PAL.r], ['gift', PAL.b, PAL.w], ['bell']], ride: ['cart', ['present', ['gift', PAL.g, PAL.y], 'present', ['gift', PAL.b, PAL.w]], '🎁 a delivery from the gift workshop'] },
+    { thing: 'loco', charms: [['bell'], ['gift', PAL.g, PAL.r], ['flake', '#93c5fd']], ride: ['roll', ['loco', ['gift', PAL.r, PAL.y], ['gift', PAL.g, PAL.r], ['gift', PAL.b, PAL.w]], '🚂 the snow train takes the road today'] },
+    { thing: 'palm', charms: [['frond', PAL.g, PAL.n], ['star', PAL.y], ['ball']], dry: true, ride: ['cart', ['palm', ['gift', PAL.r, PAL.y], 'palm'], '🌴 a palm with lights on, delivered to the plaza'] },
+    { thing: 'candle', charms: [['candle'], ['star', PAL.Y], ['candle'], ['bell']], ride: ['walk', ['candle', 'candle', 'candle', 'candle', 'candle', 'candle'], '🕯️ candles on their way through the street'] },
   ],
   newyear: [
     { thing: 'drone', charms: [['drone', PAL.t], ['drone', PAL.p], ['drone', PAL.y]], fly: true },
@@ -107,18 +109,18 @@ const LOOKS = {
     { thing: 'horn', charms: [['horn', PAL.r, PAL.y], ['corn'], ['horn', PAL.b, PAL.p], ['ribbon', PAL.t, PAL.p]] },
   ],
   imlek: [
-    { thing: 'dragon', charms: [['coin'], ['lamp', PAL.r, PAL.y], ['flame', PAL.r, PAL.y]] },
-    { thing: 'stall', charms: [['lamp', PAL.r, PAL.y], ['lamp', PAL.y, PAL.r], ['lamp', PAL.p, PAL.y], ['lamp', PAL.o, PAL.Y]] },
-    { thing: 'zodiac', charms: [['letter'], ['coin'], ['lamp', PAL.r, PAL.y]] },
-    { thing: 'plum', charms: [['blossom', PAL.p, PAL.P], ['blossom', PAL.P, PAL.p], ['blossom', PAL.r, PAL.p]] },
-    { thing: 'puppet', charms: [['lamp', PAL.v, PAL.y], ['coin'], ['lamp', PAL.r, PAL.y]] },
+    { thing: 'dragon', charms: [['coin'], ['lamp', PAL.r, PAL.y], ['flame', PAL.r, PAL.y]], ride: ['liong', ['dragon'], '🐉 the liong winds its way down the street'] },
+    { thing: 'stall', charms: [['lamp', PAL.r, PAL.y], ['lamp', PAL.y, PAL.r], ['lamp', PAL.p, PAL.y], ['lamp', PAL.o, PAL.Y]], ride: ['walk', [['lamp', PAL.r, PAL.y], ['lamp', PAL.y, PAL.r], ['lamp', PAL.p, PAL.y], ['lamp', PAL.o, PAL.Y], ['lamp', PAL.r, PAL.y]], '🏮 lanterns for the market'] },
+    { thing: 'zodiac', charms: [['letter'], ['coin'], ['lamp', PAL.r, PAL.y]], ride: ['cart', ['zodiac', 'coin', 'letter'], '🧧 the animal of the year rides through town'] },
+    { thing: 'plum', charms: [['blossom', PAL.p, PAL.P], ['blossom', PAL.P, PAL.p], ['blossom', PAL.r, PAL.p]], ride: ['cart', ['plum', 'plum'], '🌸 plum trees in bloom, for the whole street'] },
+    { thing: 'puppet', charms: [['lamp', PAL.v, PAL.y], ['coin'], ['lamp', PAL.r, PAL.y]], ride: ['walk', ['puppet', 'puppet', 'puppet'], '🎭 the potehi stage is on tour'] },
   ],
   ramadan: [
-    { thing: 'home', charms: [['lamp', PAL.o, PAL.Y], ['lamp', PAL.g, PAL.Y], ['lamp', PAL.b, PAL.Y]] },
-    { thing: 'stove', charms: [['cookie'], ['moon'], ['drop', PAL.s, PAL.w], ['star', PAL.Y]] },
-    { thing: 'kentong', charms: [['note', PAL.y], ['moon'], ['lamp', PAL.o, PAL.Y]] },
-    { thing: 'scope', charms: [['star', PAL.Y], ['moon'], ['spark', PAL.s, PAL.w]] },
-    { thing: 'dates', charms: [['date'], ['frond', PAL.g, PAL.n], ['moon']] },
+    { thing: 'home', charms: [['lamp', PAL.o, PAL.Y], ['lamp', PAL.g, PAL.Y], ['lamp', PAL.b, PAL.Y]], ride: ['walk', [['lamp', PAL.o, PAL.Y], ['lamp', PAL.g, PAL.Y], ['lamp', PAL.b, PAL.Y], ['lamp', PAL.o, PAL.Y], ['lamp', PAL.p, PAL.Y]], '🏮 children with lanterns, one for every door'] },
+    { thing: 'stove', charms: [['cookie'], ['moon'], ['drop', PAL.s, PAL.w], ['star', PAL.Y]], ride: ['cart', ['stove', 'tiffin', 'tiffin'], '🍳 breakfast on wheels, before the sun is up'] },
+    { thing: 'kentong', charms: [['note', PAL.y], ['moon'], ['lamp', PAL.o, PAL.Y]], ride: ['walk', ['kentong', ['note', PAL.y], 'kentong', ['note', PAL.t], 'kentong'], '🥁 the sahur patrol has found its rhythm'] },
+    { thing: 'scope', charms: [['star', PAL.Y], ['moon'], ['spark', PAL.s, PAL.w]], ride: ['cart', ['scope', ['star', PAL.Y], 'moon'], '🔭 a telescope on its way to the rooftop'] },
+    { thing: 'dates', charms: [['date'], ['frond', PAL.g, PAL.n], ['moon']], ride: ['cart', ['dates', 'date', 'dates'], '🌴 dates from the garden, still on the tree'] },
   ],
   lebaran: [
     { thing: 'jars', charms: [['cookie'], ['ketupat'], ['blossom', PAL.w, PAL.e]] },
@@ -141,11 +143,11 @@ const LOOKS = {
     { thing: 'boat', charms: [['fish', PAL.o], ['shell'], ['frond', PAL.g, PAL.n], ['fish', PAL.t]] },
   ],
   merdeka: [
-    { thing: 'parade', charms: [['wheel', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w], ['ribbon', PAL.r, PAL.w]] },
-    { thing: 'pole', charms: [['gift', PAL.r, PAL.w], ['crisp'], ['pennon', PAL.r, PAL.w]] },
-    { thing: 'flagboat', charms: [['pennon', PAL.r, PAL.w], ['fish', PAL.r], ['pennon', PAL.r, PAL.w]] },
-    { thing: 'cinema', charms: [['ticket'], ['corn'], ['star', PAL.r], ['pennon', PAL.r, PAL.w]] },
-    { thing: 'gate', charms: [['lamp', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w], ['lamp', PAL.w, PAL.r]] },
+    { thing: 'parade', charms: [['wheel', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w], ['ribbon', PAL.r, PAL.w]], ride: ['bike', ['parade', 'parade', 'parade'], '🚲 the decorated bikes ride by'] },
+    { thing: 'pole', charms: [['gift', PAL.r, PAL.w], ['crisp'], ['pennon', PAL.r, PAL.w]], ride: ['cart', ['pole', ['gift', PAL.r, PAL.w], ['gift', PAL.b, PAL.w]], '🎋 a fresh pole for the climb, well greased'] },
+    { thing: 'flagboat', charms: [['pennon', PAL.r, PAL.w], ['fish', PAL.r], ['pennon', PAL.r, PAL.w]], ride: ['cart', ['flagboat', 'flagboat'], '⛵ the flag boats are carried to the river'] },
+    { thing: 'cinema', charms: [['ticket'], ['corn'], ['star', PAL.r], ['pennon', PAL.r, PAL.w]], ride: ['cart', ['cinema', 'corn', 'corn'], '🎬 the open-air cinema sets up tonight, bring a mat'] },
+    { thing: 'gate', charms: [['lamp', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w], ['lamp', PAL.w, PAL.r]], ride: ['walk', [['pennon', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w], ['pennon', PAL.r, PAL.w]], '🚩 flags for the alley gate'] },
   ],
   hantu: [
     { thing: 'manor', charms: [['bat', PAL.v], ['candle'], ['moon']] },
@@ -165,7 +167,7 @@ const charm = l => i => { const [rows, pal] = rowsOf(l[i % l.length]), W = Math.
 // one edition, or null when it is the pack's own look. year is the year on the calendar, for the animal of Lunar New Year
 export function lookOf(id, n, year) {
   const l = LOOKS[id] && LOOKS[id][n - 2]; if (!l) return null; const t = l.thing === 'zodiac' ? ZODIAC[year] || 'medal' : l.thing;
-  return { thing: [THING[t], PAL], hang: charm(l.charms), dry: !!l.dry, fly: !!l.fly };
+  return { thing: [THING[t], PAL], hang: charm(l.charms), dry: !!l.dry, fly: !!l.fly, ride: l.ride && [l.ride[0], l.ride[1].map(x => { const [n, a, b] = [].concat(x === 'zodiac' ? t : x); return [ART[n] || THING[n], tint(a, b)] }), l.ride[2]] };
 }
 
 // ---------- what drifts through the page: [picture, way of moving, share, [colour 1, colour 2] choices, size]

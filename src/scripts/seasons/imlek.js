@@ -1,7 +1,7 @@
 // Lunar New Year, five days before to Cap Go Meh. Red lanterns on the cable and along the road, a red envelope hidden in
 // every part of the page with coins for the city, and a barongsai on the poles that jumps to the visitor's drum.
 import { dayNo, imlek as newYears } from '../events/calendar.js';
-import { shape, sticker, hang, onDesk, still, sign, stampText, saved, coins, hide, HIDE } from '../season-kit.js';
+import { byLook, mark, line, labels, corner, shape, sticker, hang, onDesk, still, sign, stampText, saved, coins, hide, HIDE } from '../season-kit.js';
 import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, release, url } from '../season-city.js';
 
 const RED = '#dc2626', DEEP = '#991b1b', GOLD = '#facc15';
@@ -23,7 +23,6 @@ const ANGPAO = '<svg viewBox="0 0 28 32" aria-hidden="true"><path d="M4 2h20v28H
 const lamp = () => '<svg viewBox="0 0 28 36" aria-hidden="true"><path d="M14 0v6" stroke="#2a3734" stroke-width="3"/><path d="M9 6h10v3H9zM9 24h10v3H9z" fill="#facc15"/><g class="si-l"><path d="M7 9h14l4 4v7l-4 4H7l-4-4v-7z" fill="#dc2626"/><path d="M9 9h3v15H9zM16 9h3v15h-3z" fill="#f87171" opacity=".6"/></g><path d="M13 27h2v7h-2z" fill="#facc15"/></svg>';
 
 // ---------- the rest of the page: paper rolls beside the carousel's hint, a red frame round the cover, a lantern at the room's door
-const mark = cls => c => { c.el.classList.add(cls); return () => c.el.classList.remove(cls) };
 const carousel = c => { const e = c.el.querySelector('.p3d .hint'); if (!e) return; e.classList.add('si-roll'); return () => e.classList.remove('si-roll') };
 function playground(c) {
   const room = document.getElementById('c'), v = c.el.querySelector('.pgv');
@@ -101,4 +100,4 @@ const CSS = `.si-l{animation:siGlow 3s ease-in-out infinite alternate;animation-
 .fx-low .si-l{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.si-l{animation:none}.si-ln{transition:none}}`;
 if (!document.getElementById('si-css')) { const s = document.createElement('style'); s.id = 'si-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable: hang(lamp), stickers: sticker(LANTERN), desk: onDesk(ORANGES), carousel, player: mark('si-mp'), playground, street: inStreet(street), people, sky, pad, toyPage, toyCity } };
+export default { slots: { cable: hang(lamp), stickers: sticker(LANTERN), desk: onDesk(ORANGES), terminal: line('gong xi fa cai · the one week a red build is good luck'), timeline: labels(lamp), contact: corner(ORANGES), carousel, player: mark('si-mp'), playground, street: inStreet(street), people, sky, pad, toyPage: byLook(toyPage, () => import('./games-imlek.js')), toyCity } };

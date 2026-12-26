@@ -2,7 +2,7 @@
 // contest against the building next door. On the 17th there is a flag ceremony at 10:00 in Jakarta.
 import { cal } from '../events/calendar.js';
 import { say, sfx } from '../sfx.js';
-import { shape, sticker, hang, onDesk, withHero, still, stampText } from '../season-kit.js';
+import { byLook, mark, line, labels, corner, shape, sticker, hang, onDesk, withHero, still, stampText } from '../season-kit.js';
 import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, moment, choose, url } from '../season-city.js';
 
 const RED = '#dc2626', WHITE = '#f8fafc', POLE = '#cbd5e1';
@@ -96,7 +96,7 @@ function toyCity(c) {
 const CSS = `.sm-p{animation:smSway 3.6s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.5s);transform-origin:14px 2px}@keyframes smSway{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
 .sm-dk{position:absolute;right:-3px;top:-5px;line-height:0;pointer-events:none;transform:rotate(8deg);filter:drop-shadow(0 0 1px #0008)}
 .p3d .sm-tl{position:absolute;left:10px;bottom:14px;width:30px;height:min(150px,46%);pointer-events:none;z-index:2}.p3d .sm-tl.r{left:auto;right:10px;transform:scaleX(-1)}.sm-tl svg{width:100%;height:100%;display:block}
-.sm-pg{position:absolute;left:84px;top:14px;pointer-events:none;line-height:0}
+.sm-mp #mpPc{box-shadow:0 0 0 2px #f8fafc,0 0 0 4px #dc2626}.sm-pg{position:absolute;left:84px;top:14px;pointer-events:none;line-height:0}
 .sm-race{position:relative;z-index:2;margin-bottom:26px;color:var(--tx);font:13px/1.5 var(--mono)}.sm-race h3{margin:0 0 4px;font:700 14px/1.4 var(--mono);letter-spacing:0}.sm-race p{margin:0 0 10px;color:var(--mu)}.sm-race .trk{position:relative;height:112px;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(90deg,#0000 0 46px,#ffffff30 46px 48px),linear-gradient(#a3a36b 0 54px,#92925c 54px 58px,#a3a36b 58px)}.sm-race .trk b{position:absolute;left:0;top:6px;width:30px;height:44px;margin-left:8px;transition:left .22s}.sm-race .trk .r1{top:62px}.sm-race .trk svg{display:block;width:30px;height:44px}.sm-race .up{translate:0 -6px}.sm-race u{position:absolute;right:10px;top:0;bottom:0;width:12px;background:repeating-conic-gradient(#111827 0 25%,#f8fafc 0 50%) 0 0/12px 12px}
 .sm-race .keys{display:flex;gap:10px;margin-top:10px}.sm-race button{flex:1;max-width:220px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--tx);font:700 14px var(--mono);cursor:pointer;touch-action:manipulation}.sm-race button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .sm-g{background-image:${ROOF};background-size:36px 14px}.sm-way{position:absolute;left:0;right:0;bottom:32px;height:84px;z-index:1;pointer-events:none;background:${WAY} 0 0/132px 84px repeat-x}.sm-gate{position:absolute;width:120px;height:92px;z-index:3;pointer-events:none}
@@ -110,4 +110,4 @@ const CSS = `.sm-p{animation:smSway 3.6s ease-in-out infinite alternate;animatio
 @media (prefers-reduced-motion:reduce){.sm-p,.sm-ar .ck,.sm-mast .fg{animation:none}.sm-race .trk b,.sm-ar *{transition:none}}`;
 if (!document.getElementById('sm-css')) { const s = document.createElement('style'); s.id = 'sm-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable: hang(pennant), stickers: sticker(FLAG), desk, monitor, carousel, playground, street: inStreet(street), people, pad, toyPage, toyCity } };
+export default { slots: { cable: hang(pennant), stickers: sticker(FLAG), desk, monitor, terminal: line('merdeka · independent since 17.08.1945'), timeline: labels(() => pennant(0)), contact: corner(FLAG), player: mark('sm-mp'), carousel, playground, street: inStreet(street), people, pad, toyPage: byLook(toyPage, () => import('./games-merdeka.js')), toyCity } };

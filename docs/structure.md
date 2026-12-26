@@ -21,7 +21,8 @@ src/
   scripts/seasons/<id>.js one theme's decorations and games, downloaded only while it is on (special-q1.js to -q4.js: special days, pairs-*.js: pairs)
   scripts/season-kit.js   what the themes share on the page, scripts/season-city.js in the city; fireworks.js and lanterns.js draw them
   scripts/season-rooms.js the themes in the 3D room (its tools: room-kit.js), scripts/season-worlds.js on the Moon and Mars
-  scripts/season-looks.js the five or six looks of every theme; season-air.js what drifts through the page, season-menu.js the season button
+  scripts/season-looks.js the five or six looks of every theme; season-air.js what drifts through the page, season-menu.js the season button;
+                          season-games.js the tools for the games of the second look and up (seasons/games-<id>.js)
   scripts/personal-days.js  the owner's own dates for the terminal, empty
   scripts/events/calendar.js  Jakarta's calendar: Ramadan, Lebaran, Imlek and the other days
   scripts/events/perf.js  graphics levels and the weak-device check, shared by the city, the hero and the voxel layer
