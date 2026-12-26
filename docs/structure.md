@@ -18,7 +18,7 @@ src/
   scripts/voxel-shapes.js the voxel objects, shared by voxel-fx.js and tools/build_stickers.mjs
   scripts/phone.js        phone layout: the scroll-direction class (html.scr-dn) and the folded lists
   scripts/season.js       yearly themes: which one is on, and what it fills (docs/seasons.md)
-  scripts/seasons/<id>.js one theme's decorations and games, downloaded only while it is on (special-q1.js to -q4.js: special days, pairs-*.js: pairs)
+  scripts/seasons/<id>.js one theme's decorations and games, downloaded only while it is on (special-q1.js to -q4.js and special-holidays.js: special days, pairs-*.js: pairs)
   scripts/season-kit.js   what the themes share on the page, scripts/season-city.js in the city; fireworks.js and lanterns.js draw them
   scripts/season-rooms.js the themes in the 3D room (its tools: room-kit.js), scripts/season-worlds.js on the Moon and Mars
   scripts/season-looks.js the five or six looks of every theme; season-air.js what drifts through the page, season-menu.js the season button;

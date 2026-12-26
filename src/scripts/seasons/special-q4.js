@@ -1,8 +1,8 @@
 // The special days of October to December: Batik Day, Diwali, 11.11 and 12.12. season.js loads this file on those days only.
 // Prefix sb- for batik, sd- for diwali, sk- for the two days of parcels.
 import { say, sfx } from '../sfx.js';
-import { shape, sticker, onDesk, still, stampText, shelf } from '../season-kit.js';
-import { keep, wear, timers, hudBtn, onTap, choose, url, roofs } from '../season-city.js';
+import { shape, sticker, onDesk, still, stampText, shelf, turn } from '../season-kit.js';
+import { keep, wear, timers, hudBtn, onTap, choose, url, roofs, dayCity, tinted } from '../season-city.js';
 
 const done = st => st ? ' ' + st[0].toUpperCase() + st.slice(1) + '.' : '';
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e };
@@ -26,7 +26,7 @@ const DOTS = [ // one motif a day, in a box of 100 x 100
   { n: 'mega mendung', p: 'M10 74h80M16 74q0-18 18-18 2-20 22-20 18 0 20 18 14 2 14 20M34 74q0-10 10-10 2-12 14-12 10 0 12 10 8 2 8 12', d: [[10, 74], [18, 60], [34, 56], [40, 40], [56, 36], [70, 42], [76, 54], [88, 62], [90, 74], [70, 74], [50, 74], [30, 74], [44, 64], [58, 52], [70, 62]] },
 ];
 function canting(c) {
-  const off = cloths(), M = DOTS[c.random() * DOTS.length | 0], p = shelf('sb-w', 'Draw with the canting', `<p role="status">Go over the dots, the wax does the rest. Enter works too.</p><button type="button" aria-label="Cloth, press to wax the next dot"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="k" d="M0 0h100v100H0z"/><path class="l" d="${M.p}" pathLength="100"/>${M.d.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6"/>`).join('')}</svg></button>`); if (!p) return off;
+  const off = cloths(), M = DOTS[c.edition > 1 ? c.edition % DOTS.length : c.random() * DOTS.length | 0], p = shelf('sb-w', 'Draw with the canting', `<p role="status">Go over the dots, the wax does the rest. Enter works too.</p><button type="button" aria-label="Cloth, press to wax the next dot"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="k" d="M0 0h100v100H0z"/><path class="l" d="${M.p}" pathLength="100"/>${M.d.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6"/>`).join('')}</svg></button>`); if (!p) return off;
   const b = p.querySelector('button'), s = p.querySelector('svg'), line = p.querySelector('.l'), dot = [...p.querySelectorAll('circle')], msg = p.querySelector('p'); let n = 0;
   const show = () => { line.style.strokeDashoffset = 100 - 100 * n / dot.length }, reset = () => { n = 0; dot.forEach(d => d.classList.remove('on')); b.classList.remove('ok'); show() };
   const wax = i => { if (i < 0 || dot[i].classList.contains('on')) return; dot[i].classList.add('on'); n++; show(); say(sfx.click); if (n < dot.length) { msg.textContent = `${n} of ${dot.length} dots`; return } b.classList.add('ok'); say(sfx.open); msg.textContent = `${M.n[0].toUpperCase() + M.n.slice(1)}, dyed and dry.` + done(stampText(c.finish())) };
@@ -57,9 +57,9 @@ const PETAL = ['M50 50q5-9 0-15-5 6 0 15z', 'M46 34h8l-4-8z', 'M50 26q8-6 0-14-8
 function rangoli(c) {
   const s = document.querySelector('#contact .wrap') || document.getElementById('contact'), row = el('div', 'sd-r' + (still(c) ? ' st' : ''), LAMP.repeat(7)); row.setAttribute('aria-hidden', 'true'); if (s) s.prepend(row);
   const p = shelf('sd-p', 'Rangoli', `<p role="status">Pick a powder and tap the circle. Six taps make one.</p><div><div class="c" role="radiogroup" aria-label="Powder">${POW.map((k, i) => `<button type="button" role="radio" aria-checked="${!i}" aria-label="${['red', 'yellow', 'green', 'blue', 'purple', 'orange'][i]}" style="--k:${k}"></button>`).join('')}</div><button type="button" class="b" aria-label="Lay the next ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/><g></g></svg></button></div>`); if (!p) return () => row.remove();
-  const g = p.querySelector('g'), msg = p.querySelector('p'), col = [...p.querySelectorAll('.c button')]; let k = 0, n = 0; const pick = i => { k = i; col.forEach((b, j) => { b.setAttribute('aria-checked', i === j); b.tabIndex = i === j ? 0 : -1 }) }; pick(0);
+  const g = p.querySelector('g'), msg = p.querySelector('p'), col = [...p.querySelectorAll('.c button')]; let k = 0, n = 0; const petals = turn(c, [8, 6, 10, 12, 9]), pick = i => { k = i; col.forEach((b, j) => { b.setAttribute('aria-checked', i === j); b.tabIndex = i === j ? 0 : -1 }) }; pick(c.edition - 1);
   col.forEach((b, i) => { b.onclick = () => { pick(i); say(sfx.click) }; b.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); pick((k + d + 6) % 6); col[k].focus() } } });
-  p.querySelector('.b').onclick = () => { if (n > 5) { n = 0; g.innerHTML = ''; msg.textContent = 'A clean floor. Again.'; return } g.insertAdjacentHTML('beforeend', `<g fill="${POW[k]}">${Array.from({ length: 8 }, (_, i) => `<path d="${PETAL[n]}" transform="rotate(${i * 45} 50 50)"/>`).join('')}</g>`); n++; say(sfx.paper); msg.textContent = n < 6 ? `Ring ${n} of 6.` : 'A rangoli by the door, everyone is welcome.' + done(stampText(c.finish())) };
+  p.querySelector('.b').onclick = () => { if (n > 5) { n = 0; g.innerHTML = ''; msg.textContent = 'A clean floor. Again.'; return } g.insertAdjacentHTML('beforeend', `<g fill="${POW[k]}">${Array.from({ length: petals }, (_, i) => `<path d="${PETAL[n]}" transform="rotate(${i * 360 / petals} 50 50)"/>`).join('')}</g>`); n++; say(sfx.paper); msg.textContent = n < 6 ? `Ring ${n} of 6.` : 'A rangoli by the door, everyone is welcome.' + done(stampText(c.finish())) };
   return () => { row.remove(); p.remove() };
 }
 // lamps in the windows of every building, and one row on the pavement that the neighbours light together
@@ -83,10 +83,13 @@ const marigold = wear((p, n) => { p.style.setProperty('--c', ['#be185d', '#0f766
 // the same day twice, in other colours; the second time drones help
 const HUE = { sale11: ['#c2410c', '#fdba74', '#7c2d12'], sale12: ['#7e22ce', '#d8b4fe', '#4c1d95'] };
 const boxes = k => { const [a, b, d] = HUE[k]; return shape((add, box) => { const pack = (x, y, z, w, h, t, m) => { box(x, y, z, w, h, t, m); box(x + (w >> 1), y, z, 1, h, t, b); box(x + (w >> 1), y + h - 1, z, 1, 1, t, '#fef3c7') }; pack(-5, 0, -2, 6, 5, 5, a); pack(2, 0, -1, 5, 4, 4, d); pack(-4, 5, -1, 4, 3, 3, d); pack(1, 5, -1, 3, 3, 3, a); pack(-2, 8, 0, 3, 2, 2, b) }) };
-// the truck: eight parcels, dropped into one of six rows. Each list fits with room to spare; [wide, high]
+// the truck: eight parcels, dropped into one of six rows. Each list fits with room to spare; [wide, high]. The other looks have the same parcels in another order
 const LOAD = { sale11: [[2, 2], [3, 1], [1, 2], [3, 1], [2, 1], [1, 1], [2, 2], [1, 2]], sale12: [[3, 1], [1, 2], [2, 2], [3, 1], [1, 1], [2, 1], [1, 2], [2, 2]] };
+const SIZE = [[1, 1], [2, 1], [3, 1], [1, 2], [2, 2]], ORDER = {
+  sale11: [[1, 0, 4, 2, 2, 3, 4, 3], [4, 0, 2, 4, 1, 2, 3, 3], [2, 4, 1, 3, 3, 2, 0, 4], [0, 2, 2, 3, 4, 4, 1, 3]], sale12: [[4, 4, 3, 3, 2, 1, 0, 2], [1, 2, 3, 0, 3, 4, 2, 4], [3, 3, 2, 1, 4, 0, 4, 2], [0, 2, 1, 2, 4, 4, 3, 3]],
+};
 const truck = id => c => {
-  const [a, b, d] = HUE[id], list = LOAD[id], p = shelf('sk-p', 'Pack the truck', `<p role="status">Eight parcels, one truck. Pick the row where the next one goes.</p><div class="n" aria-hidden="true"></div><div class="t"><div class="l"></div><div class="c"></div><i></i><u></u><u></u></div>`); if (!p) return; p.style.cssText = `--a:${a};--b:${b};--d:${d}`;
+  const [a, b, d] = HUE[id], list = c.edition > 1 ? ORDER[id][c.edition - 2].map(i => SIZE[i]) : LOAD[id], p = shelf('sk-p', 'Pack the truck', `<p role="status">Eight parcels, one truck. Pick the row where the next one goes.</p><div class="n" aria-hidden="true"></div><div class="t"><div class="l"></div><div class="c"></div><i></i><u></u><u></u></div>`); if (!p) return; p.style.cssText = `--a:${a};--b:${b};--d:${d}`;
   const load = p.querySelector('.l'), cols = p.querySelector('.c'), nx = p.querySelector('.n'), msg = p.querySelector('p'); let h = [0, 0, 0, 0, 0, 0], n = 0, over = false;
   const top = (x, w) => Math.max(...h.slice(x, x + w)), fits = (x, [w, t]) => x + w <= 6 && top(x, w) + t <= 4, one = ([w, t], x, y) => `<b style="--w:${w};--h:${t};--x:${x};--y:${y}"></b>`;
   const show = () => { nx.innerHTML = over ? '' : 'next: ' + one(list[n], 0, 0); btn.forEach((q, i) => { q.disabled = !over && !fits(i, list[n]); q.setAttribute('aria-label', over ? 'Unload the truck' : `Row ${i + 1}, ${4 - h[i]} free${n < 8 ? `, next parcel ${list[n][0]} wide and ${list[n][1]} high` : ''}`) }) };
@@ -125,7 +128,7 @@ const deliver = id => c => {
   return () => { T.stop(); off(); t(); shut(); b.remove(); sign.forEach(e => e.remove()); all.forEach(e => e.remove()) };
 };
 const vest = id => wear(p => { p.style.setProperty('--c', HUE[id][0]); const e = el('i', 'sk-v'); e.style.setProperty('--b', HUE[id][1]); return e });
-const sale = id => { const B = boxes(id); return { slots: { stickers: sticker(B), desk: onDesk(B), people: vest(id), toyPage: truck(id), toyCity: deliver(id) } } };
+const sale = id => { const B = boxes(id); return { slots: { stickers: sticker(B), desk: onDesk(B), people: tinted(vest(id)), toyPage: truck(id), toyCity: dayCity(deliver(id)) } } };
 
 const WIN = url(26, 26, "<path d='M4 18h8q-1 4-4 4t-4-4z' fill='#b45309'/><path d='M8 11q3 4 1 7H7q-2-3 1-7z' fill='#fde047'/>");
 const CSS = `.sb-c{position:absolute;right:6px;top:4px;width:96px;height:64px;background-size:24px 24px;border-radius:4px;transform:rotate(6deg);box-shadow:0 2px 8px #0003;z-index:-1}.contact .sb-c{right:20px;top:30px}@media (max-width:860px){.sb-c{width:64px;height:44px}.tsec .sb-c{right:0;top:20px;width:48px;height:32px}}
@@ -146,8 +149,8 @@ const CSS = `.sb-c{position:absolute;right:6px;top:4px;width:96px;height:64px;ba
 if (!document.getElementById('sq4-css')) { const s = document.createElement('style'); s.id = 'sq4-css'; s.textContent = CSS; document.head.append(s) }
 
 export default {
-  batik: { slots: { stickers: sticker(ROLL), desk: onDesk(ROLL), toyPage: canting, toyCity: regions } },
-  diwali: { slots: { stickers: sticker(DIYA), desk: onDesk(DIYA), people: marigold, toyPage: rangoli, toyCity: lights } },
+  batik: { slots: { stickers: sticker(ROLL), desk: onDesk(ROLL), toyPage: canting, toyCity: dayCity(regions) } },
+  diwali: { slots: { stickers: sticker(DIYA), desk: onDesk(DIYA), people: tinted(marigold), toyPage: rangoli, toyCity: dayCity(lights) } },
   sale11: sale('sale11'),
   sale12: sale('sale12'),
 };
