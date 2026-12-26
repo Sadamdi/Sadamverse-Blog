@@ -71,6 +71,15 @@ const NYEPI = ['2027-03-08', '2028-03-26', '2029-03-15', '2030-03-05'].map(dayNo
 const WAISAK = ['2027-05-20', '2028-05-09', '2029-05-28', '2030-05-17'].map(dayNo);
 const DIWALI = ['2027-10-29', '2028-10-17', '2029-11-05', '2030-10-26'].map(dayNo);
 const MOONFEST = ['2027-09-15', '2028-10-03', '2029-09-22', '2030-09-12'].map(dayNo);
+// Days that need a table or a rule of their own. A date is only here when two sources give the same one; a missing year shows nothing.
+const GALUNGAN = dayNo('2027-01-13'); // every 210 days, the pawukon year of Bali; Kuningan is ten days later
+const KASADA = ['2027-05-21'].map(dayNo); // the park office of Bromo closes the caldera around it (20 to 23 May 2027) and says when, a year at a time
+const HOLI = ['2028-03-11'].map(dayNo); // 2027 (22 or 23 March), 2029 and 2030: the sources are a day apart
+const NOWRUZ = ['2027-03-21', '2028-03-20', '2029-03-20', '2030-03-21'].map(dayNo);
+const HANUKKAH = ['2027-12-24', '2028-12-12', '2029-12-01', '2030-12-20'].map(dayNo); // the evening of the first candle
+const EARTHHOUR = ['2027-03-20'].map(dayNo); // named year by year by its organiser; not always the last Saturday of March
+// eclipses that can be seen from Indonesia, on the Jakarta date of their middle; the faint penumbral ones are left out
+const SUNCLIPSE = ['2028-07-22'].map(dayNo), MOONCLIPSE = ['2028-07-07', '2028-12-31', '2029-12-21', '2030-06-16'].map(dayNo);
 const GAMES = [['2028-07-14', '2028-07-30']].map(r => r.map(dayNo)); // the 2030 World Cup goes here once its full schedule is official
 export const imlek = n => IMLEK.filter(d => Math.abs(d - n) < 60);
 
@@ -177,6 +186,31 @@ function flags(n) {
   c.ayah = s === '11-12'; // Hari Ayah
   c.fibonacci = s === '11-23';
   c.disability = s === '12-03';
+  c.galungan = (n - GALUNGAN) % 210 === 0;
+  c.kuningan = (n - GALUNGAN - 10) % 210 === 0;
+  c.kasada = KASADA.includes(n);
+  c.privacy = s === '01-28';
+  c.womenscience = s === '02-11';
+  c.stpatrick = s === '03-17';
+  c.earthhour = EARTHHOUR.includes(n);
+  c.nowruz = NOWRUZ.includes(n);
+  c.holi = HOLI.includes(n);
+  c.film = s === '03-30'; // Hari Film Nasional
+  c.towel = s === '05-25';
+  c.jakarta = s === '06-22'; // the city's birthday
+  c.bhayangkara = s === '07-01'; // Hari Bhayangkara
+  c.tanabata = s === '07-07';
+  c.tani = s === '09-24'; // Hari Tani Nasional
+  c.food = s === '10-16';
+  c.listrik = s === '10-27'; // Hari Listrik Nasional
+  c.muertos = s === '11-01' || s === '11-02';
+  c.wayang = s === '11-07'; // Hari Wayang Nasional
+  c.thanksgiving = m === 11 && c.dow === 4 && d > 21 && d < 29; // the fourth Thursday
+  c.pohon = s === '11-28'; // Hari Menanam Pohon Indonesia
+  c.nusantara = s === '12-13'; // Hari Nusantara
+  c.hanukkah = near(n, HANUKKAH, 0, 7); // eight evenings
+  c.sunclipse = SUNCLIPSE.includes(n);
+  c.moonclipse = MOONCLIPSE.includes(n);
   return c;
 }
 let last = null;

@@ -71,17 +71,28 @@ test.describe('the numbers', () => {
     expect([sp('2027-07-30'), sp('2027-07-23')]).toEqual([['sysadmin'], []]);
     expect([sp('2027-09-15'), sp('2028-07-14'), sp('2028-07-31'), sp('2027-06-06'), sp('2027-05-20')]).toEqual([['moonfest'], ['games'], [], ['muharram'], ['waisak']]);
     expect([S.seasonOf('2027-03-08').quiet, S.seasonOf('2027-03-26').quiet, S.seasonOf('2027-10-01').quiet, S.seasonOf('2027-11-10').quiet, S.seasonOf('2027-11-09').quiet]).toEqual(['full', 'calm', 'calm', 'calm', null]);
-    expect(S.seasonOf('2027-12-26').mini).toEqual(['isra']); expect(S.seasonOf('2027-08-15').mini).toEqual(['maulid']);
-    expect([S.MINIS.length, S.SPECIALS.length, S.ORDER.length]).toEqual([47, 20, 9]);
+    expect([sp('2027-12-26'), sp('2027-08-15'), sp('2027-03-26'), sp('2027-05-01'), sp('2027-05-06'), sp('2027-06-01')]).toEqual([['isra'], ['maulid'], ['goodfriday'], ['labour'], ['ascension'], ['pancasila']]);
+    expect([S.plan(S.seasonOf('2027-03-26')).toyPage, S.plan(S.seasonOf('2027-03-26')).toyCity, S.plan(S.seasonOf('2027-05-01')).toyPage]).toEqual([[], [], ['labour']]); // Good Friday has nothing to play with
+    expect([S.MINIS.length, S.SPECIALS.length, S.ORDER.length]).toEqual([66, 26, 9]);
     const seen = new Set<string>(); for (let n = dayNo('2028-01-01'); n < dayNo('2029-01-01'); n++) { const s = S.seasonOf(n); [...s.mini, ...s.special].forEach((k: string) => seen.add(k)) }
-    expect([...S.MINIS, ...S.SPECIALS].filter((k: string) => !seen.has(k))).toEqual([]); // every special and mini day comes by in 2028
+    expect([...S.MINIS, ...S.SPECIALS].filter((k: string) => !seen.has(k))).toEqual(['kasada', 'earthhour']); // every special and mini day comes by in 2028, but these two are announced a year at a time
     const only = (k: string) => { const l: string[] = []; for (let n = dayNo('2027-01-01'); n < dayNo('2032-01-01'); n++) if (S.seasonOf(n).special.includes(k)) l.push(iso(n)); return l };
     expect(only('nyepi')).toEqual(['2027-03-08', '2028-03-26', '2029-03-15', '2030-03-05']); // 2028 to 2030 are forecasts, and a year without a date shows nothing
     expect(only('waisak')).toEqual(['2027-05-20', '2028-05-09', '2029-05-28', '2030-05-17']);
     expect([S.seasonOf('2028-03-26').quiet, S.seasonOf('2029-03-15').quiet, S.seasonOf('2030-03-05').quiet]).toEqual(['full', 'full', 'full']);
     expect(S.plan(S.seasonOf('2027-10-01')).lines).toEqual(['today: pancasila sanctity day, coffee day']);
-    expect([S.seasonOf('2027-05-06').mini, S.seasonOf('2027-10-12').mini]).toEqual([['passday', 'ascension'], ['ada']]);
+    expect([S.seasonOf('2027-05-06').mini, S.seasonOf('2027-10-12').mini]).toEqual([['passday'], ['ada']]);
     expect(S.seasonOf('2027-12-26').personal).toEqual([]);
+  });
+
+  test('the days with a table or a rule of their own', () => {
+    const on = (k: string) => { const l: string[] = []; for (let n = dayNo('2027-01-01'); n < dayNo('2031-01-01'); n++) if (S.seasonOf(n).mini.includes(k)) l.push(iso(n)); return l };
+    expect(on('galungan')).toEqual(['2027-01-13', '2027-08-11', '2028-03-08', '2028-10-04', '2029-05-02', '2029-11-28', '2030-06-26']); expect(on('kuningan').slice(0, 4)).toEqual(['2027-01-23', '2027-08-21', '2028-03-18', '2028-10-14']);
+    expect([on('kasada'), on('earthhour'), on('holi')]).toEqual([['2027-05-21'], ['2027-03-20'], ['2028-03-11']]); expect(on('nowruz')).toEqual(['2027-03-21', '2028-03-20', '2029-03-20', '2030-03-21']);
+    expect(on('thanksgiving')).toEqual(['2027-11-25', '2028-11-23', '2029-11-22', '2030-11-28']); expect([on('hanukkah').length, on('hanukkah')[0], on('hanukkah')[7], on('muertos').length]).toEqual([32, '2027-12-24', '2027-12-31', 8]);
+    expect([on('sunclipse'), on('moonclipse')]).toEqual([['2028-07-22'], ['2028-07-07', '2028-12-31', '2029-12-21', '2030-06-16']]);
+    // Nowruz again from the browser's own Persian calendar
+    const persian = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { timeZone: 'UTC', month: 'numeric', day: 'numeric' }); for (const d of on('nowruz')) expect(persian.format(dayNo(d) * 864e5), d).toMatch(/^1\/1( AP)?$/);
   });
 
   test('pairs with their own game', () => {
@@ -94,7 +105,7 @@ test.describe('the numbers', () => {
     const p = S.plan(S.seasonOf('2027-12-28')), n = (l: string[], id: string) => l.filter(x => x === id).length;
     expect([n(p.cable, 'natal'), n(p.cable, 'newyear')]).toEqual([12, 4]);
     expect(Math.max(...p.cable.join(' ').split('newyear').map((t: string) => t.trim().split(' ').filter(Boolean).length))).toBeLessThanOrEqual(3);
-    expect(p.lines).toEqual(['season: christmas 75% + new year 25%']);
+    expect(p.lines).toEqual(['season: christmas 75% + new year 25%', 'today: hanukkah']);
     expect([p.desk, p.monitor, p.sky]).toEqual([['natal', 'newyear'], ['newyear'], ['natal']]);
     expect(p.toyPage).toEqual(['natal', 'newyear', 'natal+newyear']);
     for (let d = dayNo('2027-01-01'); d < dayNo('2032-01-01'); d++) { const s = S.seasonOf(d); expect(S.plan(s)).toEqual(S.plan(S.seasonOf(d))); if (s.second) for (const [k, c] of Object.entries(S.COUNT)) if (k === 'cable' || k === 'street') expect(n(S.plan(s)[k], s.second), `${iso(d)} ${k}`).toBe(Math.round((c as number) * (1 - s.share))) }
@@ -152,12 +163,16 @@ test.describe('the numbers', () => {
       expect(S.editionFor(id, '2027-07-01', n)).not.toBe(S.editionFor(id, '2027-07-01', n + 1)); // two devices
     }
     const week = ['2027-12-28', '2027-12-31', '2028-01-01', '2028-01-03'].map(d => S.editionFor('newyear', d, 4)); expect(new Set(week).size).toBe(1);
-    expect(['#season-natal-3', '#season-natal-7', '#season-adha-5', '#season-adha-6', '#season-valentine-2', '#season-sale11'].map(S.previewOf)).toEqual(['natal-3', '', 'adha-5', '', '', 'sale11']);
+    expect(['#season-natal-3', '#season-natal-7', '#season-adha-5', '#season-adha-6', '#season-valentine-2', '#season-valentine-6', '#season-sale11', '#season-sale11-5', '#season-emoji-2'].map(S.previewOf)).toEqual(['natal-3', '', 'adha-5', '', 'valentine-2', '', 'sale11', 'sale11-5', '']);
   });
   test('editions: every one has a name, a picture, something on the cable and something in the air', () => {
-    for (const [id, all] of Object.entries(S.EDITIONS) as [string, number][]) {
+    for (const [id, all] of Object.entries(S.EDITIONS).filter(([id]) => S.ORDER.includes(id)) as [string, number][]) {
       expect(L.NAMES[id]).toHaveLength(all); expect(L.AIR[id]).toHaveLength(all); expect(new Set(L.NAMES[id]).size).toBe(all);
       for (let n = 2; n <= all; n++) for (const y of [2027, 2030, 2041]) { const l = L.lookOf(id, n, y); expect(l.thing[0].length).toBeGreaterThan(7); for (let i = 0; i < 4; i++) expect(l.hang(i)).toContain('<path d="M') }
+    }
+    for (const id of S.SPECIALS) { // the special days: a name, a picture, something to say, and on two of them the cable
+      expect(L.NAMES[id]).toHaveLength(5); expect(new Set(L.NAMES[id]).size).toBe(5); if (L.AIR[id]) expect([1, 5]).toContain(L.AIR[id].length); if (id === 'nyepi') continue;
+      for (let n = 2; n <= 5; n++) { const l = L.lookOf(id, n, 2027), rows = l.thing[0], used = new Set(rows.join('').replace(/\./g, '')); expect(new Set(rows.map((r: string) => r.length)).size, `${id} ${n}`).toBe(1); for (const k of used) expect(l.thing[1][k as string], `${id} ${n} ${k}`).toMatch(/^#/); if (id !== 'goodfriday') { expect(l.talk).toHaveLength(3); expect(l.log.length).toBeGreaterThan(12); expect(l.tone).toHaveLength(3) } expect(!!l.hang).toBe(['muharram', 'moonfest'].includes(id)) }
     }
     for (const lists of Object.values(L.AIR) as any[]) for (const list of lists) for (const [art] of list) expect(L.ART[art], art).toBeTruthy();
     const mix = L.airOf(S.seasonOf('2027-12-28'), { natal: 1, newyear: 1 }), part = (id: string) => mix.filter((q: any) => q.id === id).reduce((a: number, q: any) => a + q.w, 0); expect(part('natal')).toBeCloseTo(.75, 1); expect(part('newyear')).toBeCloseTo(.25, 1);

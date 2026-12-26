@@ -4,11 +4,11 @@ The site changes its mood by itself around the holidays, every year, on Jakarta'
 
 - `src/scripts/events/calendar.js`: the dates. `cal()` gives the flags of one day; the city's stories use the same ones.
 - `src/scripts/season.js`: which themes are on, how two share a day, and the code that fills the page.
-- `src/scripts/seasons/<id>.js`: one theme's pack (up to 60 kB gzip). `special-q<n>.js` holds the special days of a quarter (45 kB), `pairs-<name>.js` the pairs that have something of their own. They are: `newyear.js`, `imlek.js`, `ramadan.js`, `lebaran.js`, `adha.js`, `liburan.js`, `merdeka.js`, `hantu.js`, `natal.js`, `pairs-lunar.js`, `pairs-autumn.js`, `pairs-december.js`, `special-q1.js` (Valentine, leap day, Nyepi, Easter), `special-q2.js` (April Fools, Songkran, Earth Day, Vesak, Islamic new year, World Music Day), `special-q3.js` (summer games, Moon landing, Sysadmin Day, Cat Day, Programmers' Day, Mid-Autumn Festival) and `special-q4.js` (Batik Day, Diwali, 11.11, 12.12).
+- `src/scripts/seasons/<id>.js`: one theme's pack (up to 60 kB gzip). `special-q<n>.js` holds the special days of a quarter (45 kB), `special-holidays.js` six holidays that came later (Isra Mikraj, Maulid, Good Friday, Labour Day, Ascension Day, the birth of Pancasila), `pairs-<name>.js` the pairs that have something of their own. They are: `newyear.js`, `imlek.js`, `ramadan.js`, `lebaran.js`, `adha.js`, `liburan.js`, `merdeka.js`, `hantu.js`, `natal.js`, `pairs-lunar.js`, `pairs-autumn.js`, `pairs-december.js`, `special-q1.js` (Valentine, leap day, Nyepi, Easter), `special-q2.js` (April Fools, Songkran, Earth Day, Vesak, Islamic new year, World Music Day), `special-q3.js` (summer games, Moon landing, Sysadmin Day, Cat Day, Programmers' Day, Mid-Autumn Festival) and `special-q4.js` (Batik Day, Diwali, 11.11, 12.12).
 - `src/scripts/season-kit.js`: what the packs share on the page (voxel pictures as SVG, lights on the cable, objects on the desk, hiding places, a game's panel, saved progress, coins). `src/scripts/season-city.js`: the same for the footer city. `src/scripts/fireworks.js` and `src/scripts/lanterns.js`: fireworks and paper lanterns on a canvas, with the same calls.
 - `src/scripts/season-rooms.js`: the nine themes in the 3D room, with the tools of `room-kit.js`. `src/scripts/season-worlds.js`: the same for the Moon and Mars. Each is downloaded only when that place is open.
-- `src/scripts/season-looks.js`: the editions of each theme, their pictures and what drifts through the page. `src/scripts/season-air.js` draws the drifting pieces, `src/scripts/season-menu.js` is the button in the top bar. All three are downloaded only while something is on.
-- `src/scripts/events/packs/pack-earth-6.js`: one city scene for each mini day (Kartini, Children's Day, the Perseids, Youth Pledge Day, Heroes' Day, Teachers' Day, the Geminids and Mother's Day are in `pack-earth-3.js`). `day: 1` plays it first on its day.
+- `src/scripts/season-looks.js`: the editions of each theme, their pictures and what drifts through the page. `src/scripts/season-days.js`: the five lighter looks of every special day. `src/scripts/season-air.js` draws the drifting pieces, `src/scripts/season-menu.js` is the button in the top bar. All three are downloaded only while something is on.
+- `src/scripts/events/packs/pack-earth-6.js` and `pack-earth-7.js`: one city scene for each mini day (Kartini, Children's Day, the Perseids, Youth Pledge Day, Heroes' Day, Teachers' Day, the Geminids and Mother's Day are in `pack-earth-3.js`). `day: 1` plays it first on its day.
 - `src/scripts/personal-days.js`: the owner's own dates. Empty; only the owner fills it in.
 
 ## Dates
@@ -20,6 +20,11 @@ The site changes its mood by itself around the holidays, every year, on Jakarta'
 | Easter, Good Friday, Ascension | The Gregorian Easter formula |
 | Nyepi, Waisak | A table. 2027 follows the joint decree; 2028 to 2030 are forecasts, each found in at least two independent sources. A missing year shows nothing |
 | Diwali, mid-autumn, the Olympics | Tables. A missing year shows nothing |
+| Galungan, Kuningan | Every 210 days from 13 January 2027 (the pawukon year); Kuningan ten days later |
+| Yadnya Kasada, Earth Hour | Announced a year at a time by the park office of Bromo and by the organiser of Earth Hour. Only 2027 is in |
+| Holi, Nowruz, Hanukkah | Tables, only the years on which the sources agree. Holi has 2028 only: for 2027, 2029 and 2030 they are a day apart |
+| Eclipses | The ones that can be seen from Indonesia, on the Jakarta date of their middle, without the faint penumbral ones. From NASA's list and a second one for Jakarta; the Indonesian weather office publishes its own only shortly before |
+| Thanksgiving | The fourth Thursday of November |
 
 **Every year, when the new SKB 3 Menteri is out, put its dates in the tables** in `calendar.js`: Ramadan, Lebaran, Iduladha, 1 Muharram, Maulid, Isra Mikraj, Imlek, Nyepi and Waisak. The one for 2027 came out on 15 September 2026. The dates for 2028 to 2030 are forecasts until then, Nyepi and Waisak too; from 2031 on those two show nothing until they are filled in. Waisak is the day of the full moon in Indonesian time (WIB): in 2028 and 2029 the moon is full soon after midnight, so calendars that count in UTC are a day early. Ramadan is stored as a full range, because it starts twice in 2030 and runs over New Year.
 
@@ -109,6 +114,16 @@ The other eight themes have a page game of their own in every look. Look 1 plays
 
 Every look past the first of these eight also sends a parade down the city's street, `ride` in `LOOKS`: about once a minute, and after a tap on the look's thing. `rideSvg()` in `season-city.js` draws it on carts, on wheels, carried by people or as one long dragon. Flags are always red above white, also the small ones.
 
+### The looks of the special days
+
+Every special day has five looks, chosen the same way as those of the themes, and lighter: `DAYS` in `season-days.js` has one line for each, with its name, its picture, three colours, what drifts through the page, three things people say and the line in the city's log. The picture is the sticker, the thing on the desk and on the stand in the 3D room, and it stands by the road in the city, where it answers a tap (`dayCity()` in `season-city.js`). `tinted()` gives the clothes the colours of the look.
+
+The game stays the same, but starts another way in each look: `turn(c, [...])` in `season-kit.js` picks one of five. The piano has five tunes, the torches start in another place, the truck gets the same parcels in another order (each order is checked: it fits), the cables are tangled differently, the hurdles are five to eight. On Nyepi only the stars change: from the second look on they are Orion, Scorpius, the Southern Cross and the Pleiades, with the name they have in Java.
+
+Good Friday stays quiet like the days of remembrance (`CALM`): a sticker and a thing on the desk, no game, nothing in the air and nothing in the street.
+
+To add a look, add a line to `DAYS` and draw its picture in `DRAW` (all rows of one picture have the same length). Look at it with `#season-<id>-<n>`.
+
 ### What drifts through the page
 
 `AIR` lists it per look and for most special days: snow, petals, leaves, confetti, rain, fireflies. Nyepi and the days of remembrance have nothing. Two themes on one day share it by percent. `season-air.js` keeps to these limits:
@@ -149,6 +164,8 @@ Every look past the first of these eight also sends a parade down the city's str
 | Diwali | lamps along Contact, a rangoli in six taps | a lamp in every window, light one block together |
 | Christmas | an ornament in each of seven parts for the tree in Contact, which lights up with the last one | a gift train in the sky: let one go above somebody who waves |
 | 11.11, 12.12 | eight parcels into one truck | five parcels to the building with the right sign (`choose()`); on 12.12 drones fly along |
+| Isra Mikraj, the Prophet's birthday | seven stars from small to big; ten eggs in three colours, no two alike side by side | light five lanterns; boxes of food for four neighbours |
+| Labour Day, Ascension Day, birth of Pancasila | the right tool for six people; four shapes in the clouds; the five symbols in their order | four people get the afternoon off; five kites; five flags, red above white |
 | Nyepi | 30 seconds without moving | `hush(1)`: no lights, people, events or sound; music never resumes by itself |
 | Lunar New Year + Ramadan | an envelope also holds a takjil | one market, two sellers |
 | Lebaran + Lunar New Year | match ketupat and kue keranjang | two parades give way to each other |
@@ -197,7 +214,7 @@ A pack exports `{ slots: { cable(ctx) {…}, … } }`; leave out the places the 
 - Theme colours are for decorations only; text, buttons and the teal accent stay.
 - At most two moving decorations on one screen. Nothing moves with reduced motion, on a weak phone or at graphics level 1, and everything stops off screen.
 - A game never covers content, never holds the scroll, and works with finger, mouse and keyboard.
-- Worship, places of worship and slaughter are never a game or a joke. When two holidays meet, their symbols stand side by side.
+- Worship, places of worship and slaughter are never a game or a joke. The games of the days of faith are about lamps, food, neighbours and the sky. When two holidays meet, their symbols stand side by side.
 
 The page fills a place when the visitor gets near it. At midnight in Jakarta a decoration on screen stays until it is out of view, except on New Year's Eve.
 

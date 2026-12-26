@@ -17,20 +17,20 @@ async function share(b, id, n) {
   const url = `${location.origin}${location.pathname}#season-${id}-${n}`, say = t => { b.textContent = t; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'share this look' }, 2600) };
   try { if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share({ url }); await navigator.clipboard.writeText(url); say('address copied') } catch (e) { if (!e || e.name !== 'AbortError') say('could not copy it') }
 }
-// one theme of today: ‹ its look ›, and a mark for every look whose game was finished
+// one theme or special day of today: ‹ its look ›, and a mark for every look whose game was finished (Good Friday has no game)
 function row(id) {
-  const n = cur.ed[id], all = EDITIONS[id], got = album(id), e = h('div', 'szm-r'), at = h('div', 'szm-n'), step = d => pickLook(id, (n - 1 + d + all) % all + 1);
+  const n = cur.ed[id], all = EDITIONS[id], got = album(id), plays = cur.plan.toyPage.includes(id), e = h('div', 'szm-r'), at = h('div', 'szm-n'), step = d => pickLook(id, (n - 1 + d + all) % all + 1);
   at.append(h('b', '', NAMES[id][n - 1]), h('span', '', `${nameOf(id)}, look ${n} of ${all}`)); at.setAttribute('aria-live', 'polite');
   const [l, r] = [['‹', 'Previous look', -1], ['›', 'Next look', 1]].map(([t, a, d]) => { const b = h('button', 'szm-a', t); b.type = 'button'; b.dataset.k = id + d; b.setAttribute('aria-label', `${a} for ${nameOf(id)}`); b.onclick = () => step(d); return b });
-  const dots = h('div', 'szm-d'); for (let i = 1; i <= all; i++) { const m = h('i', (got.includes(i) ? 'on' : '') + (i === n ? ' at' : '')); dots.append(m) } dots.append(h('span', '', `${got.length} of ${all} in your album`));
+  const dots = h('div', 'szm-d'); if (plays) for (let i = 1; i <= all; i++) { const m = h('i', (got.includes(i) ? 'on' : '') + (i === n ? ' at' : '')); dots.append(m) } if (plays) dots.append(h('span', '', `${got.length} of ${all} in your album`));
   const sh = h('button', 'szm-s', 'share this look'); sh.type = 'button'; sh.onclick = () => share(sh, id, n);
   e.append(l, at, r, dots, sh); return e;
 }
 function paint() {
-  const [btn, pop] = box, s = cur.season, ids = [s.main, s.second].filter(Boolean), one = ids[0] || s.special[0], focus = document.activeElement && pop.contains(document.activeElement) && document.activeElement.dataset.k;
-  btn.textContent = one === 'merdeka' ? '' : iconOf(one); if (one === 'merdeka') btn.append(h('i', 'szm-f')); /* Windows shows the flag emoji as two letters */ btn.title = nameOf(one) + ': the look of today'; btn.setAttribute('aria-label', `Season: ${ids.length ? ids.map(nameOf).join(' and ') : nameOf(one)}`);
+  const [btn, pop] = box, s = cur.season, ids = [s.main, s.second, ...s.special].filter(Boolean), one = ids[0], focus = document.activeElement && pop.contains(document.activeElement) && document.activeElement.dataset.k;
+  btn.textContent = one === 'merdeka' ? '' : iconOf(one); if (one === 'merdeka') btn.append(h('i', 'szm-f')); /* Windows shows the flag emoji as two letters */ btn.title = nameOf(one) + ': the look of today'; btn.setAttribute('aria-label', `Season: ${ids.map(nameOf).join(' and ')}`);
   const t = h('label', 'szm-t'), c = h('input'); c.type = 'checkbox'; c.checked = !isOff(); c.dataset.k = 'air'; c.onchange = () => { try { c.checked ? localStorage.removeItem(OFF) : localStorage.setItem(OFF, '0') } catch {} blow() }; t.append(c, h('span', '', 'pieces drifting over the page'));
-  pop.replaceChildren(...(ids.length ? ids.map(row) : [h('b', 'szm-o', nameOf(one))]), t, ...(ids.length ? [h('p', '', 'Your device gets another look every year. Finish a game of the season to keep its look in the album.')] : []));
+  pop.replaceChildren(...ids.map(row), t, h('p', '', 'Your device gets another look every year.' + (cur.plan.toyPage.length ? ' Finish a game of the season to keep its look in the album.' : '')));
   if (focus) { const f = pop.querySelector(`[data-k="${focus}"]`); if (f) f.focus({ preventScroll: true }) }
 }
 function build() {
@@ -53,7 +53,7 @@ const CSS = `.sza{position:fixed;inset:0;width:100%;height:100%;pointer-events:n
 .szm-a{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font-size:20px;line-height:1;cursor:pointer}.szm-a:hover{border-color:var(--ac)}
 .szm-d{grid-column:1/-1;display:flex;align-items:center;gap:6px}.szm-d i{width:12px;height:12px;border:2px solid var(--line);border-radius:3px}.szm-d i.at{border-color:var(--tx)}.szm-d i.on{background:var(--ac);border-color:var(--ac)}.szm-d span{margin-left:auto;color:var(--mu);font-size:12px}
 .szm-s{grid-column:1/-1;height:44px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font:600 13px var(--mono);cursor:pointer}.szm-s:hover{border-color:var(--ac)}
-.szm-t{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.szm-t input{width:20px;height:20px;margin:0;accent-color:var(--ac)}.szm p{margin:6px 0 0;color:var(--mu);font-size:12px}.szm-o{display:block;font:700 15px/1.3 var(--sans);margin-bottom:4px}
+.szm-t{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.szm-t input{width:20px;height:20px;margin:0;accent-color:var(--ac)}.szm p{margin:6px 0 0;color:var(--mu);font-size:12px}
 .szm-b:focus-visible,.szm button:focus-visible,.szm input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 /* room for one more button in the bar */
 @media (min-width:861px) and (max-width:1180px){nav .wrap:has(.szm-b){gap:14px}nav .r:has(.szm-b){gap:7px}}@media (min-width:861px) and (max-width:900px){nav .wrap:has(.szm-b) ul{gap:11px}}

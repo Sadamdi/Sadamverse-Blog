@@ -25,7 +25,7 @@ export function iso(pts, { edge = true } = {}) {
 
 // a sticker of the season, tucked into the corner of the section's own sticker
 // an edition past the first brings its own picture (season-looks.js), and the pack's own is left out
-const things = new Map(), thing = c => { const t = c.look && c.look.thing; if (!t) return null; if (!things.has(t[0])) things.set(t[0], flat(...t, 3)); return things.get(t[0]) };
+const things = new Map(), thing = c => { const t = c.look && c.look.thing; if (!t) return null; const k = t[0].join() + t[1][1] + t[1][2]; if (!things.has(k)) things.set(k, flat(...t, 3)); return things.get(k) };
 // (.pts is the shape itself, for the stand in the 3D room, season-rooms.js)
 export const sticker = pts => Object.assign(c => { const e = document.createElement('div'); e.className = 'szk-s'; e.innerHTML = iso(thing(c) || pts); c.el.append(e); return () => e.remove() }, { pts });
 
@@ -62,6 +62,8 @@ export const byLook = (toy, load) => c => {
   if (n > 1) load().then(m => { if (!gone && m.default[n]) offs.push(m.default[n](c)) }).catch(() => {});
   return () => { gone = true; offs.forEach(f => f && f()) };
 };
+// one of five: the variant of a special day's game that belongs to its look
+export const turn = (c, l) => l[(c.edition - 1) % l.length];
 // ---------- small things for the places a pack has nothing special for
 // a class on the place itself
 export const mark = cls => c => { c.el.classList.add(cls); return () => c.el.classList.remove(cls) };

@@ -1,8 +1,8 @@
 // The special days of April to June: April Fools, Songkran, Earth Day, Vesak, the Islamic new year and World Music Day. Each
 // has a sticker, something on the desk, a small game and a scene in the city. season.js loads this file on those days only.
 import { say, sfx } from '../sfx.js';
-import { shape, sticker, hang, onDesk, withHero, still, sign, stampText, saved, rowBtn, shelf } from '../season-kit.js';
-import { keep, wear, timers, hudBtn, onTap, roofs, release } from '../season-city.js';
+import { shape, sticker, hang, onDesk, withHero, still, sign, stampText, saved, rowBtn, shelf, turn } from '../season-kit.js';
+import { keep, wear, timers, hudBtn, onTap, roofs, release, dayCity, tinted } from '../season-city.js';
 import lanterns from '../lanterns.js';
 
 const year = c => c.season.date.slice(0, 4);
@@ -17,6 +17,8 @@ const DUCK = shape((add, box) => {
 const DUCKS = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'><path d='M2 13h4v3h12v-3h2V9h-3V3h2V1h7v2h2v10h-1v7h-3v3H6v-3H3v-3H2z' fill='%23facc15'/><path d='M27 7h3v3h-3z' fill='%23f97316'/><path d='M23 5h2v2h-2z' fill='%23111827'/><path d='M8 14h8v4H8z' fill='%23eab308'/></svg>";
 // the desk hangs upside down until somebody taps it (or uses the button); the picture that stands in for the 3D desk too.
 // And a button that only wants to be left alone: it is a copy, the page's own buttons never move
+const CATCH = [['Free coins, one click', 'Just press the button.', 'There were never any free coins.'], ['A peeled banana', 'One click and it is yours.', 'It was a drawing of a banana.'], ['Open the box', 'Nothing can jump out. Promise.', 'The spring was on the button all along.'],
+  ['Turn it over', 'There is a fish on the back of this page. Press to look.', 'The fish is on your back, not on the page.'], ['Stop the snow', 'One click and it falls down again.', 'It stops by itself, tomorrow.']];
 function fools(c) {
   const s = saved('aprilfools-' + year(c), c, { up: 0 }), offs = [], cv = document.getElementById('scene'), hero = document.querySelector('.hero');
   if (!s.v.up && cv && hero) {
@@ -26,12 +28,12 @@ function fools(c) {
     if (b) b.onclick = up; hero.addEventListener('pointerdown', tap, true);
     offs.push(() => { cv.classList.remove('so-flip'); hero.removeEventListener('pointerdown', tap, true); if (b) b.remove() });
   }
-  const p = shelf('so-run', 'Free coins, one click', '<p role="status">Just press the button.</p><div><button type="button">Claim now</button></div>');
+  const trick = turn(c, CATCH), p = shelf('so-run', trick[0], `<p role="status">${trick[1]}</p><div><button type="button">${turn(c, ['Claim now', 'Take it', 'Open', 'Turn over', 'Stop'])}</button></div>`);
   if (p) {
     const b = p.querySelector('button'), msg = p.querySelector('p'), SAY = ['Almost.', 'So close.', 'It saw you coming.', 'Try from the other side.', 'It is getting tired.', 'One more.']; let n = 0, last = 0;
-    const away = () => { const now = performance.now(); if (now - last < 260) return; last = now; n++; b.style.left = [62, 8, 70, 30, 74, 4][n % 6] + '%'; b.style.top = [62, 8, 34, 66, 6, 46][n % 6] + 'px'; msg.textContent = SAY[Math.min(n, SAY.length) - 1]; say(sfx.click) };
+    const away = () => { const now = performance.now(); if (now - last < 260) return; last = now; n++; b.style.left = [62, 8, 70, 30, 74, 4][(n + c.edition - 1) % 6] + '%'; b.style.top = [62, 8, 34, 66, 6, 46][(n + c.edition - 1) % 6] + 'px'; msg.textContent = SAY[Math.min(n, SAY.length) - 1]; say(sfx.click) };
     b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && n < 6) away() });
-    b.onclick = () => { if (n < 6) return away(); if (b.disabled) return; b.disabled = true; b.textContent = 'fine, you win'; say(sfx.open); msg.textContent = 'Caught. There were never any free coins.' + done(stampText(c.finish())) };
+    b.onclick = () => { if (n < 6) return away(); if (b.disabled) return; b.disabled = true; b.textContent = 'fine, you win'; say(sfx.open); msg.textContent = `Caught. ${trick[2]}` + done(stampText(c.finish())) };
     offs.push(() => p.remove());
   }
   return () => offs.forEach(f => f());
@@ -100,8 +102,8 @@ function grow(c) {
   const fit = () => { const m = document.documentElement.scrollHeight - innerHeight; v.style.setProperty('--g', still(c) ? 1 : Math.min(1, .04 + scrollY / Math.max(1, m)).toFixed(3)) }; fit(); addEventListener('scroll', fit, { passive: true });
   const p = shelf('so-pot', 'Grow something', '<p role="status"></p><div><svg viewBox="0 0 80 100" aria-hidden="true"><g></g><path d="M22 68h36v7H22z" fill="#92400e"/><path d="M25 75h30l-4 23H29z" fill="#b45309"/></svg><button type="button">Water it</button></div>');
   if (p) {
-    const b = p.querySelector('button'), msg = p.querySelector('p'), TXT = ['One seed, dry soil.', 'Something green.', 'Two leaves.', 'It leans towards the monitor.', 'A bud.', 'It flowers.'];
-    const show = st => { const n = s.v.n; p.querySelector('g').innerHTML = STAGE[n]; msg.textContent = TXT[n] + done(st); v.classList.toggle('bloom', n === 5); b.disabled = n === 5 }; show('');
+    const b = p.querySelector('button'), msg = p.querySelector('p'), TXT = ['One seed, dry soil.', 'Something green.', 'Two leaves.', 'It leans towards the monitor.', 'A bud.', turn(c, ['It flowers.', 'It flowers, and the first bee is already here.', 'It flowers, on nothing but sun.', 'It flowers in the front basket of a bicycle.', 'It flowers by the river.'])];
+    const show = st => { const n = s.v.n; const f = p.querySelector('g'); f.innerHTML = STAGE[n]; f.style.filter = n === 5 ? `hue-rotate(${(c.edition - 1) * 62}deg)` : ''; msg.textContent = TXT[n] + done(st); v.classList.toggle('bloom', n === 5); b.disabled = n === 5 }; show('');
     b.onclick = () => { if (s.v.n >= 5) return; s.v.n++; s.save(); say(sfx.paper); show(s.v.n === 5 ? stampText(c.finish()) : '') };
   }
   return () => { removeEventListener('scroll', fit); v.remove(); if (p) p.remove() };
@@ -128,7 +130,7 @@ function vesak(c) {
   const hero = document.querySelector('.hero'), cv = document.getElementById('scene'); if (!hero) return; const F = lanterns(hero, { reduce: c.reduce, before: cv }); let t = 0;
   const go = p => F.launch(F.W() * (innerWidth > 860 ? .55 + Math.random() * .38 : .15 + Math.random() * .7), F.H() * (.14 + Math.random() * .2), p);
   const b = rowBtn('so-vb', '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M8 5h12l3 5v9l-3 4H8l-3-4v-9z" fill="#fbbf24"/><path d="M11 5h2v18h-2zM16 5h2v18h-2z" fill="#f59e0b"/><path d="M11 23h6v3h-6z" fill="#92400e"/><path d="M12 12h4v5h-4z" fill="#fff7ed"/></svg>', 'Let a lantern go');
-  if (b) b.onclick = () => { go(.05); sign(b, 'a lantern, for a quiet evening', 2600) };
+  if (b) b.onclick = () => { go(.05); sign(b, turn(c, ['a lantern, for a quiet evening', 'and one more, for the street', 'a small light, passed on', 'light as a leaf', 'up to the full moon']), 2600) };
   if (!still(c)) t = setInterval(() => { if (!document.hidden && scrollY < innerHeight) go(0) }, 9000); go(0);
   return () => { clearInterval(t); if (b) b.remove(); F.remove() };
 }
@@ -139,12 +141,12 @@ const white = wear(p => { p.style.setProperty('--c', '#f8fafc'); return null });
 const TORCH = shape((add, box) => { box(0, 0, 0, 2, 9, 2, '#a16207'); box(-1, 9, -1, 4, 2, 4, '#78350f'); box(-1, 11, -1, 4, 2, 4, '#f97316'); box(0, 13, 0, 2, 2, 2, '#facc15'); add(0, 15, 0, '#fef9c3'); add(1, 9, 3, '#fbbf24') });
 const FLAME = '<path class="fl" d="M14 1l5 6v6l-3 3h-4l-3-3V8z" fill="#f97316"/><path class="fl" d="M14 6l3 4v3l-2 2h-2l-2-2v-3z" fill="#fde047"/>';
 const torch = i => `<svg viewBox="0 0 28 44" class="so-to" style="--i:${i}" aria-hidden="true">${FLAME}<path d="M10 16h8v5h-8z" fill="#78350f"/><path d="M12 21h4v22h-4z" fill="#a16207"/></svg>`;
-// pass the flame on: only the torch beside a burning one catches. The row on the cable lights up with it
+// pass the flame on: only the torch beside a burning one catches, and every look starts it somewhere else. The row on the cable lights up with it
 function chain(c) {
-  const N = 9, p = shelf('so-ob', 'Pass the flame along', `<p role="status">The first torch is lit. Tap the next one.</p><div>${Array.from({ length: N }, (_, i) => `<button type="button" aria-label="torch ${i + 1}">${torch(i)}</button>`).join('')}</div>`); if (!p) return;
-  const l = [...p.querySelectorAll('button')], msg = p.querySelector('p'); let n = 1;
-  const show = () => { l.forEach((b, i) => { b.classList.toggle('on', i < n); b.setAttribute('aria-pressed', i < n) }); document.documentElement.style.setProperty('--so-n', Math.round(n / N * 16)); document.querySelectorAll('#work .szk-h.so').forEach(e => e.classList.toggle('on', +e.style.getPropertyValue('--i') < n / N * 16)) };
-  l.forEach((b, i) => b.onclick = () => { if (i < n) return; if (i > n) { msg.textContent = 'Too far for the flame. Take the one beside it.'; return } n++; say(sfx.click); show(); msg.textContent = n < N ? `${n} of ${N} are burning.` : 'The whole road is lit. A happy new year.' + done(stampText(c.finish())) });
+  const N = 9, p = shelf('so-ob', 'Pass the flame along', `<p role="status">${turn(c, ['The first torch is lit. Tap the next one.', 'The last torch is lit. Tap the one before it.', 'The one in the middle is lit. It can go both ways.', 'Both ends are lit. Let them meet.', 'Two torches are lit. Tap one beside them.'])}</p><div>${Array.from({ length: N }, (_, i) => `<button type="button" aria-label="torch ${i + 1}">${torch(i)}</button>`).join('')}</div>`); if (!p) return;
+  const l = [...p.querySelectorAll('button')], msg = p.querySelector('p'), lit = new Set(turn(c, [[0], [8], [4], [0, 8], [2, 6]])); let n = lit.size;
+  const show = () => { l.forEach((b, i) => { b.classList.toggle('on', lit.has(i)); b.setAttribute('aria-pressed', lit.has(i)) }); document.documentElement.style.setProperty('--so-n', Math.round(n / N * 16)); document.querySelectorAll('#work .szk-h.so').forEach(e => e.classList.toggle('on', +e.style.getPropertyValue('--i') < n / N * 16)) };
+  l.forEach((b, i) => b.onclick = () => { if (lit.has(i)) return; if (!lit.has(i - 1) && !lit.has(i + 1)) { msg.textContent = 'Too far for the flame. Take the one beside it.'; return } lit.add(i); n++; say(sfx.click); show(); msg.textContent = n < N ? `${n} of ${N} are burning.` : 'The whole road is lit. A happy new year.' + done(stampText(c.finish())) });
   show(); const iv = setInterval(show, 1500); return () => { clearInterval(iv); document.documentElement.style.removeProperty('--so-n'); p.remove() };
 }
 function parade(c) {
@@ -159,10 +161,12 @@ function parade(c) {
 
 // ==================== World Music Day ====================
 const PIANO = shape((add, box) => { box(-7, 0, -2, 15, 2, 6, '#1f2937'); for (let i = 0; i < 7; i++) box(-7 + i * 2, 2, 0, 2, 1, 4, i % 2 ? '#e5e7eb' : '#f8fafc'); [0, 1, 3, 4, 5].forEach(i => box(-6 + i * 2, 3, 0, 1, 1, 2, '#111827')); box(-7, 2, -2, 15, 3, 2, '#374151'); box(-5, 5, -2, 3, 5, 1, '#f8fafc'); box(-4, 7, -1, 1, 1, 1, '#111827') });
-const NOTES = [261.6, 293.7, 329.6, 349.2, 392, 440, 493.9, 523.3], NAMES = 'CDEFGABC', KEYS = 'asdfghjk', TUNE = [0, 2, 4, 2, 5, 4, 2, 1, 0, 4, 7];
+const NOTES = [261.6, 293.7, 329.6, 349.2, 392, 440, 493.9, 523.3], NAMES = 'CDEFGABC', KEYS = 'asdfghjk', 
+  // look 1 has a tune of its own; the others are old ones that belong to everybody: Twinkle Twinkle, Ode to Joy, Frère Jacques and Au clair de la lune
+  TUNES = [[0, 2, 4, 2, 5, 4, 2, 1, 0, 4, 7], [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0], [2, 2, 3, 4, 4, 3, 2, 1, 0, 0, 1, 2, 2, 1, 1], [0, 1, 2, 0, 0, 1, 2, 0, 2, 3, 4, 2, 3, 4], [0, 0, 0, 1, 2, 1, 0, 2, 1, 1, 0]];
 // the desk's keyboard as a piano: eight keys, and a short tune that lights up key by key. The button in the hero plays the next note too
 function piano(c) {
-  const p = shelf('so-pi', 'Desk piano', `<p role="status">Follow the lit key, or play what you like. Keys A to K work too.</p><div>${NOTES.map((_, i) => `<button type="button" aria-label="note ${NAMES[i]}${i === 7 ? ', high' : ''}"><i>${NAMES[i]}</i></button>`).join('')}</div>`); let at = 0;
+  const p = shelf('so-pi', 'Desk piano', `<p role="status">Follow the lit key, or play what you like. Keys A to K work too.</p><div>${NOTES.map((_, i) => `<button type="button" aria-label="note ${NAMES[i]}${i === 7 ? ', high' : ''}"><i>${NAMES[i]}</i></button>`).join('')}</div>`); const TUNE = turn(c, TUNES); let at = 0;
   const l = p ? [...p.querySelectorAll('button')] : [], msg = p && p.querySelector('p');
   const show = () => l.forEach((b, i) => b.classList.toggle('next', i === TUNE[at]));
   const hit = i => { say(sfx.note, NOTES[i]); const b = l[i]; if (b) { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 160) } if (i !== TUNE[at]) return; at++; if (at < TUNE.length) return show(); at = 0; show(); const st = stampText(c.finish()); if (msg) msg.textContent = 'That was the whole tune. Once more?' + done(st); return st };
@@ -208,10 +212,10 @@ const CSS = `#scene{transition:scale .8s cubic-bezier(.3,1.4,.6,1)}#scene.so-fli
 if (!document.getElementById('so-css')) { const s = document.createElement('style'); s.id = 'so-css'; s.textContent = CSS; document.head.append(s) }
 
 export default {
-  aprilfools: { slots: { stickers: sticker(DUCK), desk: onDesk(DUCK), people: backwards, toyPage: fools, toyCity: duckCity } },
-  songkran: { slots: { stickers: sticker(BUCKET), desk: onDesk(BUCKET), people: wetPeople, toyPage: wipe, toyCity: waterCity } },
-  earthday: { slots: { stickers: sticker(SPROUT), desk: onDesk(SPROUT), people: leafy, toyPage: grow, toyCity: plant } },
-  waisak: { slots: { stickers: sticker(LOTUS), desk: onDesk(LOTUS), people: white, toyPage: vesak, toyCity: vesakCity } },
-  muharram: { slots: { cable: hang(torch, 'so'), stickers: sticker(TORCH), desk: onDesk(TORCH), toyPage: chain, toyCity: parade } },
-  musicday: { slots: { stickers: sticker(PIANO), desk: onDesk(PIANO), people: phones, toyPage: piano, toyCity: band } },
+  aprilfools: { slots: { stickers: sticker(DUCK), desk: onDesk(DUCK), people: tinted(backwards), toyPage: fools, toyCity: dayCity(duckCity) } },
+  songkran: { slots: { stickers: sticker(BUCKET), desk: onDesk(BUCKET), people: tinted(wetPeople), toyPage: wipe, toyCity: dayCity(waterCity) } },
+  earthday: { slots: { stickers: sticker(SPROUT), desk: onDesk(SPROUT), people: tinted(leafy), toyPage: grow, toyCity: dayCity(plant) } },
+  waisak: { slots: { stickers: sticker(LOTUS), desk: onDesk(LOTUS), people: white, toyPage: vesak, toyCity: dayCity(vesakCity) } },
+  muharram: { slots: { cable: hang(torch, 'so'), stickers: sticker(TORCH), desk: onDesk(TORCH), toyPage: chain, toyCity: dayCity(parade) } },
+  musicday: { slots: { stickers: sticker(PIANO), desk: onDesk(PIANO), people: tinted(phones), toyPage: piano, toyCity: dayCity(band) } },
 };

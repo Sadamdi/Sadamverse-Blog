@@ -5,7 +5,9 @@
 //   LOOKS   per theme, edition 2 and up: { thing, charms } (a big picture and what hangs on the cable). dry: no snow lies about;
 //           ride: what comes down the city's street now and then, and after a tap on the thing: [how, pictures, the line in the log]. It goes to the left, and '<' in front of a name turns that picture round;
 //           fly: in the street it hangs in the air
+//   the special days have lighter looks, in season-days.js; the end of this file adds them to NAMES, LOOKS and AIR
 //   AIR     per theme or special day: what drifts through the page, one list per edition (season-air.js draws it)
+import { DRAW, DAYS, HANG } from './season-days.js';
 export const PAL = {
   r: '#dc2626', R: '#991b1b', o: '#f97316', y: '#facc15', Y: '#fde68a', g: '#16a34a', G: '#166534', l: '#a3e635', t: '#2dd4bf', b: '#3b82f6', B: '#1e3a8a', s: '#7dd3fc', p: '#f472b6', P: '#fbcfe8',
   v: '#7c3aed', n: '#92400e', N: '#5b3413', a: '#d6a86c', m: '#e8c39e', c: '#fdf6e3', w: '#f8fafc', e: '#cbd5e1', d: '#64748b', k: '#1f2937',
@@ -160,14 +162,14 @@ const LOOKS = {
 };
 // letters to a real palette, with colour 1 and 2 filled in
 export const tint = (c1 = '#fff', c2 = c1) => ({ ...PAL, 1: c1, 2: c2 });
-export const rowsOf = ([name, a, b]) => [ART[name], tint(a, b)];
+export const rowsOf = ([name, a, b]) => [ART[name] || THING[name], tint(a, b)];
 // a flat picture as SVG squares, row by row; w and h in cells
 export const flatSvg = (rows, pal, x = 0, y = 0, u = 1) => rows.map((r, j) => { let out = ''; for (let i = 0; i < r.length;) { let n = 1; while (r[i + n] === r[i]) n++; if (pal[r[i]]) out += `<path d="M${+(x + i * u).toFixed(2)} ${+(y + j * u).toFixed(2)}h${+(n * u).toFixed(2)}v${+u.toFixed(2)}h-${+(n * u).toFixed(2)}z" fill="${pal[r[i]]}"/>`; i += n } return out }).join('');
 // what hangs at place i of the cable, in the 28 x 36 box the packs use
 const charm = l => i => { const [rows, pal] = rowsOf(l[i % l.length]), W = Math.max(...rows.map(r => r.length)), u = Math.min(25 / W, 25 / rows.length, 4); return `<svg viewBox="0 0 28 36" shape-rendering="crispEdges" aria-hidden="true"><path d="M13 0h2v8h-2z" fill="#2a3734"/>${flatSvg(rows, pal, 14 - W * u / 2, 7, u)}</svg>` };
 // one edition, or null when it is the pack's own look. year is the year on the calendar, for the animal of Lunar New Year
 export function lookOf(id, n, year) {
-  const l = LOOKS[id] && LOOKS[id][n - 2]; if (!l) return null; const t = l.thing === 'zodiac' ? ZODIAC[year] || 'medal' : l.thing;
+  const l = LOOKS[id] && LOOKS[id][n - 2]; if (!l || !l.thing) return null; if (l.day) return { ...l.day, thing: l.thing, hang: l.charms && charm(l.charms) }; const t = l.thing === 'zodiac' ? ZODIAC[year] || 'medal' : l.thing;
   return { thing: [THING[t], PAL], hang: charm(l.charms), dry: !!l.dry, fly: !!l.fly, ride: l.ride && [l.ride[0], l.ride[1].map(x => { const [q, a, b] = [].concat(x === 'zodiac' ? t : x), n = q.replace('<', ''), l = ART[n] || THING[n], w = Math.max(...l.map(r => r.length)); return [q === n ? l : l.map(r => [...r.padEnd(w, '.')].reverse().join('')), tint(a, b)] }), l.ride[2]] };
 }
 
@@ -195,8 +197,20 @@ export const AIR = {
 };
 // the air of one day: the editions of its themes by their share, or that of its special day
 export const airOf = (s, ed) => {
-  const one = (id, k) => { const l = AIR[id]; return l ? l[(ed[id] || 1) - 1].map(([a, m, w, c = [[]], z]) => ({ art: a, how: m, w: w * k, col: c, z, id })) : [] };
+  const one = (id, k) => { const l = (AIR[id] || [])[(ed[id] || 1) - 1]; return l ? l.map(([a, m, w, c = [[]], z]) => ({ art: a, how: m, w: w * k, col: c, z, id })) : [] };
   if (s.quiet) return []; // Nyepi and the days of remembrance stay still
   return s.main ? [...one(s.main, s.share), ...(s.second ? one(s.second, 1 - s.share) : [])] : s.special.length ? one(s.special[0], 1) : [];
 };
 export const THINGS = THING;
+// ---------- the special days (season-days.js) in the same form. day: what season-city.js needs for the street
+Object.assign(THING, DRAW);
+// a picture given as a name alone is one of the big ones if there is one, with colours it is a small one
+const col = ([a, b]) => [PAL[a], PAL[b]], one = p => { const [name, a, b] = [].concat(p); return [name, PAL[a], PAL[b]] };
+// 'heart flutter rp pP petal fall Pp' to the lists of AIR, each picture with the same share
+const airs = t => { const out = []; for (const w of t.split(' ').filter(Boolean)) if (HOWS.has(w)) out.push([out.name, w, 1]); else if (ART[w]) out.name = w; else { const l = out[out.length - 1]; if (w === 'snow') l[3] = SNOW; else (l[3] ||= []).push(col(w)) } return out.map(([a, m, , c]) => [a, m, 1 / out.length, c]) };
+const HOWS = new Set(['fall', 'flutter', 'gust', 'blow', 'rain', 'rise', 'glow', 'cruise', 'twinkle']);
+for (const [id, l] of Object.entries(DAYS)) {
+  NAMES[id] = l.map(x => x[0]);
+  LOOKS[id] = l.slice(1).map(([, thing, tone, , talk, log], i) => thing ? { thing: typeof thing === 'string' && THING[thing] ? [THING[thing], PAL] : rowsOf(one(thing)), charms: HANG[id] && HANG[id][i].map(one), day: { tone: tone && [...tone].map(k => PAL[k]), talk: talk && talk.split(' | '), log } } : {});
+  if (l[1][3] != null) AIR[id] = [...(AIR[id] || [[]]).slice(0, 1), ...l.slice(1).map(x => airs(x[3]))];
+}

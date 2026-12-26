@@ -51,6 +51,16 @@ export const inStreet = street => c => {
   const tap = onTap(c, '.szc-st', q => { if (q !== e) return; K.snd(n++ % 3 ? 'pop' : 'chime'); P.go(); if (!still(c)) q.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(-14px) scale(.98,1.04)' }, { transform: 'scale(1.05,.95)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }) });
   return () => { up(); tap(); P.stop(); if (e) e.remove(); if (typeof off === 'function') off() };
 };
+// a special day past its first look: its picture stands by the road, the people it dresses wear its colours, and now and then
+// somebody in the street says something about it. A tap on the picture gives the line of that look
+export const dayCity = toy => c => {
+  const off = toy(c), l = c.look; if (!l || !l.thing) return off; const K = c.city, T = timers(K), [rows, pal] = l.thing, u = Math.min(5, 56 / rows.length, 60 / rows[0].length), w = rows[0].length * u, h = rows.length * u; let e = null, n = Math.floor(c.random() * 3);
+  const up = keep(() => { if ((e && e.isConnected) || K.life() < 2) return; e = K.put('szc-st szc-t', `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges" aria-hidden="true">${flatSvg(rows, pal, 0, 0, u)}</svg>`, 330, 32) });
+  const talk = () => { const p = [...K.wd.querySelectorAll('.ac.ped:not(.szc-t)')].filter(q => !q.querySelector('.bub')); if (p.length && !K.paused()) K.say(p[Math.random() * p.length | 0], l.talk[n++ % 3], 2600) };
+  const tap = onTap(c, '.szc-st', q => { if (q !== e) return; K.snd('chime'); K.log(l.log, '#facc15'); talk(); if (!still(c)) q.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(-12px)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' }) });
+  T.later(talk, 5000); T.every(talk, 13e3); return () => { up(); tap(); T.stop(); if (e) e.remove(); if (typeof off === 'function') off() };
+};
+export const tinted = people => c => { const off = people(c), t = c.look && c.look.tone; if (!t) return off; const off2 = wear((p, n) => { p.style.setProperty('--c', t[n % t.length]) })(c); return () => { off(); off2() } };
 // clothes for this theme's share of the people. draw(p, n) dresses one of them and may return an element to add
 export const wear = draw => c => {
   let n = 0; const mine = new Set(c.mine), all = c.plan.people.length, on = [];

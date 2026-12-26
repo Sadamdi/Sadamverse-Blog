@@ -37,7 +37,8 @@ export const VEH = ['police', 'ambulance', 'taxi', 'ojol', 'van', 'firetruck', '
 export const POSES = ['wave', 'dance', 'jump', 'cheer', 'clap', 'photo', 'sit', 'point', 'bow', 'shrug', 'phone', 'eat'];
 // props a world can put down at a place (each world draws its own)
 export const PROPS = {
-  earth: ['balloon', 'kite', 'stall', 'stage', 'ball', 'umbrella', 'gift', 'guitar', 'cart', 'flowers', 'easel', 'tent', 'ogoh', 'pie', 'fountain', 'angkot', 'flag', 'whale', 'plane', 'gunungan', 'penguins', 'doves', 'chute', 'engine', 'campfire', 'rebana', 'rod', 'ramp'],
+  earth: ['balloon', 'kite', 'stall', 'stage', 'ball', 'umbrella', 'gift', 'guitar', 'cart', 'flowers', 'easel', 'tent', 'ogoh', 'pie', 'fountain', 'angkot', 'flag', 'whale', 'plane', 'gunungan', 'penguins', 'doves', 'chute', 'engine', 'campfire', 'rebana', 'rod', 'ramp',
+    'penjor', 'kelir', 'bamboo', 'ofrenda', 'hanukkiah', 'haftsin', 'scope', 'sapling'],
   moon: ['flag', 'telescope', 'sample', 'antenna', 'cake', 'ball'],
   mars: ['flag', 'telescope', 'sample', 'antenna', 'cake', 'ball', 'plant'],
 };
@@ -69,7 +70,9 @@ export const CAL = ['ramadan', 'takbiran', 'mudik', 'lebaran', 'adha', 'imlek', 
   'valentine', 'harbolnas', 'graduation', 'newterm', 'exams', 'durian', 'mango',
   'leap', 'nyepi', 'goodfriday', 'easter', 'ascension', 'aprilfools', 'songkran', 'earthday', 'waisak', 'muharram', 'isra', 'musicday', 'games',
   'moonlanding', 'sysadmin', 'cat', 'programmer', 'moonfest', 'sakti', 'diwali', 'sale11', 'sale12', 'press', 'womensday', 'musiknas',
-  'pi', 'water', 'backup', 'malang', 'spaceflight', 'book', 'labour', 'hardiknas', 'passday', 'harkitnas', 'pancasila', 'environment', 'ocean', 'koperasi', 'emoji', 'kebaya', 'friendship', 'hakteknas', 'pramuka', 'maulid', 'linux', 'haornas', 'peace', 'coffee', 'spaceweek', 'tni', 'ada', 'santri', 'internet', 'ayah', 'fibonacci', 'disability', 'ogoh'];
+  'pi', 'water', 'backup', 'malang', 'spaceflight', 'book', 'labour', 'hardiknas', 'passday', 'harkitnas', 'pancasila', 'environment', 'ocean', 'koperasi', 'emoji', 'kebaya', 'friendship', 'hakteknas', 'pramuka', 'maulid', 'linux', 'haornas', 'peace', 'coffee', 'spaceweek', 'tni', 'ada', 'santri', 'internet', 'ayah', 'fibonacci', 'disability', 'ogoh',
+  'galungan', 'kuningan', 'kasada', 'privacy', 'womenscience', 'stpatrick', 'earthhour', 'nowruz', 'holi', 'film', 'towel', 'jakarta', 'bhayangkara', 'tanabata', 'tani', 'food', 'listrik', 'muertos',
+  'wayang', 'thanksgiving', 'pohon', 'nusantara', 'hanukkah', 'sunclipse', 'moonclipse'];
 // words a story may never use: injuries are fine, deaths are not
 export const BANNED = /\b(die|dies|died|dying|dead|death|deaths|kill|kills|killed|killing|corpse|murder\w*|suicide|blood\w*|fatal\w*)\b/i;
 
