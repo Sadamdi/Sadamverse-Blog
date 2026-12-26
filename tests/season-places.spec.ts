@@ -46,12 +46,20 @@ test('the room: a theme that ends takes its toy along, and a special day puts it
 });
 
 // ---------- the Moon and Mars
-const world = async (page: Page, w: 'moon' | 'mars', hash: string) => {
+const world = async (page: Page, w: 'moon' | 'mars', hash: string, dressed = true) => {
   await quiet(page); await page.addInitScript(() => { localStorage.setItem('city-worlds', JSON.stringify({ moon: 1, mars: 1 })); localStorage.setItem('city-ride', JSON.stringify({ seen: { moon: 1, mars: 1 }, mode: 'skip' })) });
   await page.goto(URL + hash, { waitUntil: 'load' }); await page.evaluate(() => { document.getElementById('m3i')?.remove(); scrollTo({ top: 1e6, behavior: 'instant' as ScrollBehavior }) });
   await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.chud'), null, { timeout: 60_000 });
   await page.evaluate(() => (document.querySelector('.ft') as any)._city.goTo(3)); await page.waitForTimeout(1000);
-  await page.locator('[data-a=wld]').click(); await page.locator(`[data-w=${w}]`).first().click(); await expect(page.locator(`.wl-scn[data-w=${w}] .szw-gl`)).toHaveCount(1, { timeout: 60_000 });
+  await page.locator('[data-a=wld]').click(); await page.locator(`[data-w=${w}]`).first().click(); await expect(page.locator(dressed ? `.wl-scn[data-w=${w}] .szw-gl` : `.wl-scn[data-w=${w}]`)).toHaveCount(1, { timeout: 60_000 });
+};
+// walks until the thing is in reach. On a slow machine the astronaut can pass it before the key is up, and then turns back
+const reach = async (page: Page, key: 'a' | 'd', text: string) => {
+  const tip = page.locator('.wl-tip').filter({ hasText: text }); let k: string = key;
+  await expect(async () => {
+    if (!await tip.isVisible()) { await page.keyboard.down(k); await tip.waitFor({ timeout: 60_000 }).finally(() => page.keyboard.up(k)); k = k === 'a' ? 'd' : 'a' }
+    await page.waitForTimeout(300); expect(await tip.isVisible()).toBe(true);
+  }).toPass({ timeout: 100_000, intervals: [50] });
 };
 const THINGS = ['newyear', 'natal', 'imlek', 'ramadan', 'lebaran', 'adha', 'liburan', 'merdeka', 'hantu'];
 // the crew that stands at the base, not somebody walking by in a story (.wl-np)
@@ -72,17 +80,21 @@ for (const w of ['moon', 'mars'] as const) test(`${w}: every theme has lamps, ha
 });
 test('mars, independence day: walk west and raise the flag', async ({ page }) => {
   await world(page, 'mars', '#season-merdeka'); await page.locator('[data-b=free]').click();
-  await page.keyboard.down('a'); await expect(page.locator('.wl-tip')).toContainText('raise the flag', { timeout: 60_000 }); await page.keyboard.up('a');
+  await reach(page, 'a', 'raise the flag');
   await expect(async () => { await page.keyboard.down('e'); await page.waitForTimeout(1800); await page.keyboard.up('e'); await expect(page.locator('.wl-say')).toContainText('Dirgahayu Indonesia', { timeout: 300 }) }).toPass({ timeout: 90_000, intervals: [50] });
 });
 test('mars, lebaran: the call from home gets an answer', async ({ page }) => {
   await world(page, 'mars', '#season-lebaran'); await page.locator('[data-b=free]').click();
-  await page.keyboard.down('a'); await expect(page.locator('.wl-tip')).toContainText('answer the call', { timeout: 60_000 }); await page.keyboard.up('a'); await page.keyboard.press('e');
+  await reach(page, 'a', 'answer the call'); await page.keyboard.press('e');
   await page.locator('.szw-call button').nth(1).click(); await expect(page.locator('.szw-call')).toHaveCount(0); await expect(page.locator('.wl-say')).toContainText('a whole pot', { timeout: 30_000 });
+});
+test('mars: what E does is only shown while the thing is in reach', async ({ page }) => {
+  await world(page, 'mars', '#season-2027-06-15', false); await page.locator('[data-b=free]').click(); await reach(page, 'd', 'drive the rover');
+  await page.keyboard.down('d'); await expect(page.locator('.wl-tip').filter({ hasText: 'drive the rover' })).toBeHidden({ timeout: 30_000 }); await page.keyboard.up('d');
 });
 test('mars, iduladha: the rover picks the crates up and brings them to the greenhouse', async ({ page }) => {
   await world(page, 'mars', '#season-adha'); await page.locator('[data-b=free]').click();
-  await page.keyboard.down('d'); await expect(page.locator('.wl-tip')).toContainText('drive the rover', { timeout: 60_000 }); await page.keyboard.up('d'); await page.keyboard.press('e'); await expect(page.locator('.wl-rov')).toHaveClass(/wl-in/);
+  await reach(page, 'd', 'drive the rover'); await page.keyboard.press('e'); await expect(page.locator('.wl-rov')).toHaveClass(/wl-in/);
   await page.keyboard.down('a'); await expect(page.locator('.szw-cargo svg')).toBeVisible({ timeout: 60_000 }); await page.keyboard.up('a');
   await page.keyboard.down('d'); await expect(page.locator('.wl-say')).toContainText('Eid mubarak', { timeout: 60_000 }); await page.keyboard.up('d'); await expect(page.locator('.szw-cargo')).toBeHidden();
 });
