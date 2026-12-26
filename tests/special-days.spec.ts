@@ -94,6 +94,7 @@ test('the city: a small day plays its scene, with its own thing in the street', 
   const errors = errorsOf(page); await city(page, '#season-2027-01-13');
   for (const [day, k, prop] of [['2027-01-13', 'penjor along the road', 'penjor'], ['2027-11-07', 'wayang until late', 'kelir'], ['2027-07-07', 'wishes on the bamboo', 'bamboo']]) {
     await page.evaluate(h => { location.hash = h }, '#season-' + day); const there = page.locator(`.pr-${prop}`).first(); // it may have started by itself: it comes first on its day
+    await page.evaluate(() => (document.querySelector('.ft') as any)._city.goTo(6)); // clears the street, or another scene may hold the place
     await expect.poll(async () => await there.count() > 0 || await page.evaluate(k => (document.querySelector('.ft') as any)._city.tell(k), k), { timeout: 60_000, intervals: [1500] }).toBe(true); await expect(there).toBeAttached({ timeout: 30_000 });
   }
   expect(errors, errors.join('\n')).toEqual([]);
