@@ -1,7 +1,7 @@
 // Christmas, 18 to 31 December. Coloured lights on the cable, a little snow on the frames, and a tree in Contact that waits
 // for its seven ornaments: one hides in every part of the page. In the city a big tree and a choir stand on the plaza, and a
 // gift train crosses the sky. With New Year the ornaments and the train turn to fireworks (pairs-december.js).
-import { roomThing, shape, sticker, hang, onDesk, withHero, still, sign, stampText, saved, coins, hide, HIDE } from '../season-kit.js';
+import { byLook, mark, iso, roomThing, shape, sticker, hang, onDesk, withHero, still, sign, stampText, saved, coins, hide, HIDE } from '../season-kit.js';
 import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, url } from '../season-city.js';
 
 const RED = '#e11d48', GOLD = '#facc15', BLUE = '#38bdf8', PINK = '#f472b6', GREEN = '#22c55e', C = [RED, GOLD, GREEN, BLUE, PINK];
@@ -17,7 +17,6 @@ const TREE = shape((add, box) => {
 const bulb = i => `<svg viewBox="0 0 28 36" aria-hidden="true"><path d="M14 0v7" stroke="#2a3734" stroke-width="3"/><rect x="10" y="6" width="8" height="6" fill="#3f4a48"/><path class="sx-b" d="M9 12h10l3 7-3 9-5 6-5-6-3-9z" fill="${C[i % 5]}"/><path d="M11 15h3v7h-3z" fill="#fff" opacity=".55"/></svg>`;
 
 // ---------- the rest of the page: snow on the frames and the cards, a ribbon down the timeline, a card in Contact
-const mark = cls => c => { c.el.classList.add(cls); return () => c.el.classList.remove(cls) };
 const cable = c => { const off = hang(bulb, 'sx')(c), snow = c.plan.level === 3 && !(c.look && c.look.dry) ? mark('sx-snow')(c) : () => {}; return () => { off(); snow() } };
 // a few flakes drift over the running diagram, and some have settled on the taskbar
 const monitor = withHero((H, c) => {
@@ -48,7 +47,8 @@ function playground(c) {
 const yard = () => { const box = document.querySelector('#contact .contact'); if (!box) return null; let y = box.querySelector('.sx-y'); if (!y) { y = document.createElement('div'); y.className = 'sx-y'; box.append(y) } return y };
 const leave = e => { const y = e.parentNode; e.remove(); if (y && !y.children.length) y.remove() };
 const CARD = '<svg viewBox="0 0 96 70" aria-hidden="true"><path d="M2 4h92v62H2z" fill="#7f1d1d"/><path d="M6 8h84v54H6z" fill="#b91c1c"/><path d="M48 14l9 13h-5l7 11h-6l7 11H36l7-11h-6l7-11h-5z" fill="#15803d"/><path d="M46 49h4v6h-4z" fill="#78350f"/><path d="M47 10h2v6h-2zM45 12h6v2h-6z" fill="#facc15"/><g fill="#f8fafc"><path d="M14 16h3v3h-3zM24 30h3v3h-3zM15 44h3v3h-3zM76 18h3v3h-3zM68 32h3v3h-3zM80 46h3v3h-3z"/><path d="M6 57q12-6 24-2t26 0 34-1v8H6z"/></g></svg>';
-const contact = () => { const y = yard(); if (!y) return; const e = el('div', 'sx-cd', CARD); y.prepend(e); return () => leave(e) };
+// (past the first look its thing stands beside the card, where the tree would be)
+const contact = c => { const y = yard(); if (!y) return; const e = el('div', 'sx-cd', CARD), t = c.look && !c.season.combos.length ? el('div', 'sx-lk', iso(roomThing(c, TREE))) : null; y.prepend(e); if (t) y.append(t); return () => { if (t) leave(t); leave(e) } };
 
 // ---------- the page's game: seven ornaments for the tree
 const BALL = i => `<svg viewBox="0 0 28 32" aria-hidden="true"><path d="M12 1h4v5h-4z" fill="#a16207"/><path d="M9 6h10v3h4v4h3v10h-3v4h-4v3H9v-3H5v-4H2V13h3V9h4z" fill="${C[i % 5]}"/><path d="M8 11h5v3H8zM7 14h3v4H7z" fill="#fff" opacity=".6"/><path d="M2 17h24v3H2z" fill="#fff" opacity=".35"/></svg>`;
@@ -119,7 +119,7 @@ const CSS = `.sx .sx-b{animation:sxGlow 2.4s steps(3) infinite alternate;animati
 #more.sx-snow .card{position:relative}#more.sx-snow .card::before{content:"";position:absolute;left:14px;right:14px;top:-3px;height:14px;z-index:3;background:${SNOW} repeat-x;pointer-events:none;filter:drop-shadow(0 1px 0 #94a3b8)}
 .sx-rib .tl-line{box-shadow:0 0 0 3px #dc2626,0 0 0 4px #facc15}.sx-bow{display:inline-block;width:40px;margin-left:10px;vertical-align:middle;line-height:0}.sx-bow svg{width:100%;height:auto}
 .sx-pt{position:absolute;left:16px;bottom:12px;pointer-events:none}.sx-pt svg{display:block;width:46px;height:64px}
-.sx-th{visibility:hidden}@media (min-width:861px){.contact:has(.sx-y)>:nth-child(2){grid-column:2;grid-row:1}}.sx-y{grid-column:2;grid-row:1;align-self:end;justify-self:end;display:flex;align-items:flex-end;gap:18px;padding:0 24px 22px 0}.sx-cd{width:120px;transform:rotate(-6deg);line-height:0}.sx-tree{width:128px;line-height:0}.sx-cd svg,.sx-tree svg{display:block;width:100%;height:auto}
+.sx-th{visibility:hidden}@media (min-width:861px){.contact:has(.sx-y)>:nth-child(2){grid-column:2;grid-row:1}}.sx-y{grid-column:2;grid-row:1;align-self:end;justify-self:end;display:flex;align-items:flex-end;gap:18px;padding:0 24px 22px 0}.sx-cd{width:120px;transform:rotate(-6deg);line-height:0}.sx-tree,.sx-lk{width:128px;line-height:0}.sx-lk svg{display:block;width:100%;height:auto}.sx-mp #mpPc{box-shadow:0 0 0 2px #15803d,0 0 0 4px #e11d48}.sx-cd svg,.sx-tree svg{display:block;width:100%;height:auto}
 .sx-tree .o circle{opacity:.16}.sx-tree .o.on circle{opacity:1}.sx-tree .o path{opacity:0}.sx-tree .o.on path{opacity:.7}.sx-tree .o.up{opacity:.15}.sx-tree .s{fill:#64748b}.sx-tree.lit .s{fill:#facc15;filter:drop-shadow(0 0 8px #facc15)}.sx-tree.lit .o{animation:sxOn 2.2s steps(3) infinite alternate;animation-delay:calc(var(--i)*-.4s)}@keyframes sxOn{to{filter:brightness(1.7)}}
 .sx-g{background-image:${ROOF};background-size:50px 14px}.wd.night .sx-g{filter:drop-shadow(0 0 4px #facc15)}
 .sx-big{position:absolute;width:104px;height:150px;z-index:3;pointer-events:none}.wd.night .sx-big{filter:drop-shadow(0 0 12px #fde68a88)}.sx-big .b{animation:sxGlow 1.8s steps(2) infinite alternate;animation-delay:calc(var(--i)*-.37s)}
@@ -131,8 +131,8 @@ const CSS = `.sx .sx-b{animation:sxGlow 2.4s steps(3) infinite alternate;animati
 .sx-gt{width:190px;height:36px;z-index:6;filter:drop-shadow(0 6px 8px #0006)}.sx-gt .r{display:none}.sx-gf{width:16px;height:16px;z-index:7}
 .fx-low :is(.sx-b,.sx-tree.lit .o,.sx-big .b,.sx-ch .n),.site.off :is(.sx-big .b,.sx-ch .n){animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.sx .sx-b,.sx-tree.lit .o,.sx-big .b,.sx-ch .n{animation:none!important}}
-@media (max-width:860px){.sx-y{grid-column:1;grid-row:auto;padding:0;gap:14px}.sx-cd{width:88px}.sx-tree{width:96px}.sx-bow{width:32px;margin-left:6px}.sx-rib .tl-line{box-shadow:0 0 0 2px #dc2626}.sx-pt svg{width:36px;height:50px}}
+@media (max-width:860px){.sx-y{grid-column:1;grid-row:auto;padding:0;gap:14px}.sx-cd{width:88px}.sx-tree,.sx-lk{width:96px}.sx-bow{width:32px;margin-left:6px}.sx-rib .tl-line{box-shadow:0 0 0 2px #dc2626}.sx-pt svg{width:36px;height:50px}}
 @media print{.sx-y,.sx-bow{display:none}}`;
 if (!document.getElementById('sx-css')) { const s = document.createElement('style'); s.id = 'sx-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable, stickers: sticker(TREE), desk: onDesk(TREE), monitor, terminal, timeline, carousel: c => c.look && c.look.dry ? undefined : mark('sx-snow')(c), contact, playground, street: inStreet(street), people, sky, toyPage, toyCity } };
+export default { slots: { cable, stickers: sticker(TREE), desk: onDesk(TREE), monitor, terminal, timeline, carousel: c => c.look && c.look.dry ? undefined : mark('sx-snow')(c), contact, player: mark('sx-mp'), playground, street: inStreet(street), people, sky, toyPage: byLook(toyPage, () => import('./games-natal.js')), toyCity } };
