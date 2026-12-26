@@ -2,7 +2,7 @@
 // beside the timeline. On the page a kite flies on the wind of the visitor's own scrolling; in the city it fights another
 // kite, and the children run after the one that comes loose.
 import { say, sfx } from '../sfx.js';
-import { roomThing, shape, flat, sticker, hang, onDesk, withHero, still, stampText, shelf } from '../season-kit.js';
+import { byLook, line, corner, roomThing, shape, flat, sticker, hang, onDesk, withHero, still, stampText, shelf } from '../season-kit.js';
 import { inStreet, keep, garland, wear, timers, hudBtn, onTap, peak, moment, url } from '../season-city.js';
 
 const C = ['#f43f5e', '#facc15', '#0ea5e9', '#22c55e'];
@@ -127,4 +127,4 @@ const CSS = `.sh-k{animation:shSway 4s ease-in-out infinite alternate;animation-
 @media (prefers-reduced-motion:reduce){.sh-k,.sh-sky i,.sh-duel.cut .ri{animation:none}.sh-duel i{transition:none}}`;
 if (!document.getElementById('sh-css')) { const s = document.createElement('style'); s.id = 'sh-css'; s.textContent = CSS; document.head.append(s) }
 
-export default { slots: { cable, stickers: sticker(KITE), desk: onDesk(BALL), monitor, timeline: mark('.tl', 'sh-foot'), player, playground, street: inStreet(street), people, pad, toyPage, toyCity } };
+export default { slots: { cable, stickers: sticker(KITE), desk: onDesk(BALL), monitor, terminal: line('out of office · the cache is warm, and so is the sea'), timeline: mark('.tl', 'sh-foot'), contact: corner(BALL), player, playground, street: inStreet(street), people, pad, toyPage: byLook(toyPage, () => import('./games-liburan.js')), toyCity } };

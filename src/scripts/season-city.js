@@ -14,7 +14,7 @@ export const garland = (c, cls) => {
   const off = keep(() => roofs(c.city).forEach((b, i) => { if (b.querySelector('.' + cls)) return; [0, 1].forEach(h => { if (!mine.has((i * 2 + h) % 12)) return; const e = document.createElement('i'); e.className = 'szc-g ' + cls; e.style[h ? 'right' : 'left'] = '0'; b.append(e) }) }));
   return () => { off(); c.el.querySelectorAll('.' + cls).forEach(e => e.remove()) };
 };
-// what a look sends down the street: its pictures on a cart, on their own wheels ('roll', and 'bike' with somebody on it), carried by people ('walk'), or as
+// what a look sends down the street: its pictures on a cart, on their own wheels ('roll', and with somebody on it 'cycle', or 'bike' in a red and white cap), carried by people ('walk'), or as
 // one long dragon on poles ('liong'). It comes from the right, the first picture in front
 const CLOTH = ['#0d9488', '#b91c1c', '#1d4ed8', '#b45309', '#7e22ce', '#15803d'];
 const carrier = (x, i, y = 40) => `<g transform="translate(${x} ${y})"><path d="M3 0h9v9H3z" fill="#d9a77c"/><path d="M3 0h9v3H3z" fill="#1f2937"/><path d="M1 9h13v14H1z" fill="${CLOTH[i % 6]}"/><g class="szc-lg" style="--i:${i}"><path d="M3 23h4v13H3z" fill="#1f2937"/><path d="M8 23h4v13H8z" fill="#374151"/></g></g>`;
@@ -28,7 +28,7 @@ export function rideSvg([how, pics]) {
   pics.forEach((p, i) => {
     const [u, w, h] = size(p);
     if (how === 'walk') { const W = Math.max(w, 20); out += carrier(x + W / 2 - 7, i) + `<path d="M${x + W / 2 - 1} 28h2v24h-2z" fill="#a16207"/>` + flatSvg(...p, x + (W - w) / 2, 32 - h, u); x += W + 8; return }
-    if (how === 'bike') { out += `<g transform="translate(${x + w / 2 - 8} ${H - h - 20})"><path d="M3 0h9v9H3z" fill="#d9a77c"/><path d="M3 0h9v3H3z" fill="#dc2626"/><path d="M3 3h9v1.500H3z" fill="#f8fafc"/><path d="M1 9h13v14H1z" fill="${CLOTH[i % 6]}"/><path d="M-9 12H3v4H-9z" fill="${CLOTH[i % 6]}"/></g>` + flatSvg(...p, x, H - h, u); x += w + 10; return }
+    if (how === 'bike' || how === 'cycle') { out += `<g transform="translate(${x + w / 2 - 8} ${H - h - 20})"><path d="M3 0h9v9H3z" fill="#d9a77c"/><path d="M3 0h9v3H3z" fill="${how === 'bike' ? '#dc2626' : '#1f2937'}"/>${how === 'bike' ? '<path d="M3 3h9v1.500H3z" fill="#f8fafc"/>' : ''}<path d="M1 9h13v14H1z" fill="${CLOTH[i % 6]}"/><path d="M-9 12H3v4H-9z" fill="${CLOTH[i % 6]}"/></g>` + flatSvg(...p, x, H - h, u); x += w + 10; return }
     if (how === 'roll' && h > 30) { out += flatSvg(...p, x, H - h, u); x += w + 8; return }
     const W = Math.max(w + 6, 34); out += flatSvg(...p, x + (W - w) / 2, H - 14 - h, u) + `<path d="M${x} ${H - 14}h${W}v5h-${W}z" fill="#92400e"/><path d="M${x + W} ${H - 12}h8v2h-8z" fill="#475569"/>` + wheel(x + 8) + wheel(x + W - 8); x += W + 8;
   });

@@ -1,5 +1,5 @@
-// The game of every look of Christmas, Lunar New Year, Ramadan and Independence Day is played to its end, with and without
-// motion. The players run inside the page, so a slow machine can't miss the right moment.
+// The game of every look of the big themes (New Year’s are in editions.spec.ts and season-themes.spec.ts) is played to its end, with and without motion.
+// The players run inside the page, so a slow machine can't miss the right moment.
 import { test, expect, onDay, type Page } from './base';
 
 const URL = 'http://localhost:4321/';
@@ -33,12 +33,31 @@ const PLAYERS = () => {
     'merdeka-4': lane,
     'merdeka-5': (p: any, m: any) => { const o = ['at the bottom', 'just off the ground', 'below the middle', 'above the middle', 'nearly at the top', 'at the top'], b = all(p, '.szg-fi button'), at = b.map(e => o.indexOf(label(e).split('the flag is ')[1])); if (m.to != null) { b[m.to].click(); m.to = null; return } const k = at.findIndex((v, j) => v !== j); if (k < 0) return; b[k].click(); m.to = at.indexOf(k) },
     'merdeka-6': (p: any) => { const l = all(p, '.szg-ga i:not(.mv)'), mv = p.querySelector('.mv'); if (mv && Math.abs(parseFloat(mv.style.left) - parseFloat(l[l.length - 1].style.left)) < 2.4) p.querySelector('.dr').click() },
+    'lebaran-2': (p: any, m: any) => { const K = ['nastar', 'kastengel', 'putri salju'], b = all(p, '.szg-ja button'); if (!m.way) { const s0 = b.map(e => /empty/.test(label(e)) ? '' : label(e).split('top: ')[1].split(', ').map(n => K.indexOf(n)).reverse().join('')), done = (s: string[]) => s.every(j => j === '' || (j.length === 3 && new Set(j).size === 1)), seen = new Set([s0.join('|')]), q: [string[], number[]][] = [[s0, []]]; while (q.length) { const [s, w] = q.shift()!; if (done(s)) { m.way = w; break } for (let a = 0; a < 4; a++) for (let c = 0; c < 4; c++) if (a !== c && s[a] && s[c].length < 4) { const n = [...s]; n[c] += s[a].slice(-1); n[a] = s[a].slice(0, -1); const k = n.join('|'); if (!seen.has(k)) { seen.add(k); q.push([n, [...w, a, c]]) } } } } const k = m.way.shift(); if (k != null) b[k].click() },
+    'lebaran-3': (p: any) => { const b = all(p, '.szg-we button'), off = b.map((e, k) => /flat/.test(label(e)) !== (k % 2 === 0)), n = off.filter(Boolean).length, k = off.indexOf(n <= 12); if (k >= 0) b[k].click() },
+    'lebaran-4': (p: any) => all(p, '.szg-po2 button').find(b => label(b) === p.querySelector('.szg-sa span').textContent)!.click(),
+    'lebaran-5': (p: any, m: any) => { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return p.querySelector('.heat').click(); const y = +p.querySelector('.szg-bl').dataset.y, t = performance.now(), v = m.t ? (y - m.y) / (t - m.t) * 1000 : 0; m.y = y; m.t = t; if (y + v * .4 < .54 && t - (m.p || 0) > 180) { m.p = t; p.querySelector('.heat').click() } },
+    'lebaran-6': (p: any) => { const ok = p.querySelector('.szg-fo').dataset.ok === '1', w = p.querySelector('.wait'); if (ok) p.querySelector('.snap').click(); else w?.click() },
+    'adha-2': (p: any, m: any) => { m.way ||= ['i1', 'go', 'i1', 'go', 'i0', 'go', 'i0', 'i1', 'go', 'i1', 'i2', 'go', 'i2', 'go', 'i1', 'go', 'i1']; const k = m.way.shift(); if (k) p.querySelector(k === 'go' ? '.go' : i(+k[1])).click() },
+    'adha-3': (p: any) => { const b = all(p, '.szg-tk button').sort((x, y) => +x.dataset.i! - +y.dataset.i!), v = b.map(e => +e.textContent!), s = v.reduce((a, n) => a + n), R = b.map(e => /right/.test(label(e))); for (let k = 0; k < 128; k++) if (v.reduce((a, n, j) => a + (k >> j & 1 ? n : 0), 0) * 2 === s) return b[R.findIndex((r, j) => r !== !!(k >> j & 1))]?.click() },
+    'adha-4': (p: any, m: any) => { const ok = p.querySelector('.ok'); if (!ok.hidden) { m.w = [...p.querySelector('.szg-ti').dataset.want]; return ok.click() } p.querySelector(i(+m.w.shift())).click() },
+    'adha-5': (p: any) => { const S = 7, b = all(p, '.szg-co button'), wall = new Set(b.map((e, k) => /fence/.test(label(e)) ? k : -1)), at = b.findIndex(e => /cow/.test(label(e))), out = (w: Set<number>) => { const d = new Map([[at, 0]]), q = [at]; while (q.length) { const k = q.shift()!, x = k % S, y = Math.floor(k / S); if (!x || !y || x === S - 1 || y === S - 1) return d.get(k)!; for (const j of [k - 1, k + 1, k - S, k + S]) if (!w.has(j) && !d.has(j)) { d.set(j, d.get(k)! + 1); q.push(j) } } return 99 }; let best = -1, to = 0; b.forEach((_, k) => { if (k === at || wall.has(k)) return; const v = out(new Set([...wall, k])); if (v > best) { best = v; to = k } }); b[to].click() },
+    'liburan-2': (p: any, m: any) => { const box = p.querySelector('.szg-sk'); if (m.n !== box.dataset.n) { m.n = box.dataset.n; const b = all(p, '.szg-sk button'), E = b.flatMap((e, k) => label(e).match(/lines to ([\d, ]+)/)![1].split(',').map(Number).filter(n => n).map(n => [k, n - 1]).filter(([a, c]) => a < c)); const go = (w: number[], u: Set<number>): number[] | null => { if (u.size === E.length) return w; for (let k = 0; k < E.length; k++) if (!u.has(k) && E[k].includes(w[w.length - 1])) { const r = go([...w, E[k][0] === w[w.length - 1] ? E[k][1] : E[k][0]], new Set([...u, k])); if (r) return r } return null }; m.way = b.map((_, k) => go([k], new Set())).find(Boolean) } const k = m.way.shift(); if (k != null) p.querySelector(i(k)).click() },
+    'liburan-3': (p: any) => { const e = p.querySelector('.szg-pl'), W = 6, H = 5, wall = new Set(e.dataset.wall.split(',').map(Number)), to = +e.dataset.to, D = [[0, -1], [-1, 0], [0, 1], [1, 0]], q: [number, number][] = [[+e.dataset.at, -1]], seen = new Set([+e.dataset.at]); while (q.length) { const [a, f] = q.shift()!; if (a === to) return steer(p, f); D.forEach(([dx, dy], d) => { let x = a % W, y = Math.floor(a / W); while (x + dx >= 0 && y + dy >= 0 && x + dx < W && y + dy < H && !wall.has((y + dy) * W + x + dx)) { x += dx; y += dy } const j = y * W + x; if (!seen.has(j)) { seen.add(j); q.push([j, f < 0 ? d : f]) } }) } },
+    'liburan-4': (p: any) => { const g = p.querySelector('.szg-rl').dataset.gap; if (g === '') return; if (Math.abs(+g) < .03) p.querySelector('.br').click(); else p.querySelector('.on')?.click() },
+    'liburan-5': (p: any) => { const d = p.querySelector('.szg-fw').dataset; if (d.low === d.want) p.querySelector('.op').click(); else p.querySelector('.tn')?.click() },
+    'liburan-6': (p: any) => { const b = all(p, '.szg-is button'), far = (a: number, c: number) => Math.abs(a % 6 - c % 6) + Math.abs(Math.floor(a / 6) - Math.floor(c / 6)), dug = b.map((e, k) => [k, +(label(e).match(/(\d+) steps? away/) || [0, 0])[1]]).filter(([, d]) => d), free = b.map((e, k) => /sand/.test(label(e)) && dug.every(([a, d]) => far(a, k) >= d) ? k : -1).filter(k => k >= 0); const next = free.find(k => dug.some(([a, d]) => far(a, k) === d)) ?? free[0]; b[next].click() },
+    'hantu-2': (p: any, m: any) => { m.bad ||= new Set(); const b = all(p, '.szg-ha button').filter((e: any) => !e.disabled).find(e => !m.bad.has(e.dataset.i))!, was = msg(p); b.click(); if (/^Creak/.test(msg(p)) && msg(p) !== was || /^Creak/.test(msg(p))) m.bad.add(b.dataset.i) },
+    'hantu-3': (p: any) => { const d = p.querySelector('.szg-mk').dataset, go = p.querySelector('.go'); if (d.pick === '1') p.querySelector(i(+d.coin)).click(); else if (!go.hidden) go.click() },
+    'hantu-4': (p: any) => all(p, '.szg-cv button').find(b => /is carved/.test(label(b)) !== (b.getAttribute('aria-pressed') === 'true'))?.click(),
+    'hantu-5': (p: any) => { const d = p.querySelector('.szg-gt').dataset, w = +d.want, need = [w >> 1, w & 1], s = [...d.sw].map(Number); if (s[0] !== need[0]) return p.querySelector(i(0)).click(); if (s[1 + need[0]] !== need[1]) return p.querySelector(i(1 + need[0])).click(); const go = p.querySelector('.go'); if (!go.hidden) go.click() },
+    'hantu-6': (p: any, m: any) => { if (m.q?.length) return p.querySelector(i(m.q.shift())).click(); m.log ||= []; const li = p.querySelector('.szg-lo li'); if (li && li.dataset.r !== m.log[m.log.length - 1]) m.log.push(li.dataset.r); const all3: number[][] = []; for (let a = 0; a < 5; a++) for (let c = 0; c < 5; c++) for (let d = 0; d < 5; d++) if (a !== c && c !== d && a !== d) all3.push([a, c, d]); m.q = all3.find(k => m.log.every((r: string) => { const [t, v] = r.split(':'), n = [...t].map(Number), at = n.filter((x, j) => k[j] === x).length; return `${at}${n.filter(x => k.includes(x)).length - at}` === v }))!.slice(); p.querySelector(i(m.q.shift())).click() },
   } as Record<string, (p: any, m: any) => void>;
 };
 const play = (page: Page, key: string) => page.evaluate(({ src, key }) => new Promise<string>((ok, no) => {
   const step = (0, eval)(`(${src})()`)[key], p = document.querySelector('.szg')!, m = {}, t0 = performance.now(); let busy = 0;
   // every frame where something moves, and slower for the games that only listen
-  const every = /natal-5|merdeka-[46]|ramadan-3|imlek-6/.test(key) ? 16 : 70, iv = setInterval(() => {
+  const every = /natal-5|merdeka-[46]|ramadan-3|imlek-6|lebaran-5|liburan-[45]/.test(key) ? 16 : 70, iv = setInterval(() => {
     if (p.classList.contains('won')) { clearInterval(iv); return ok(p.querySelector('p')!.textContent || '') }
     if (performance.now() - t0 > 100_000) { clearInterval(iv); return no(new Error(`${key} is not won: ${p.querySelector('p')!.textContent}`)) }
     if (busy) return; busy = 1; try { step(p, m) } catch (e) { clearInterval(iv); no(e) } busy = 0;
@@ -52,11 +71,13 @@ const open = async (page: Page, id: string, n: number) => {
 const END: Record<string, RegExp[]> = {
   natal: [/like the recipe/, /right sack/, /goes round the tree/, /dry enough/, /All six are lit/], imlek: [/as long as the street/, /market is bright/, /All twelve are across/, /garden is in bloom/, /general bows twice/],
   ramadan: [/whole village is lit/, /all in time/, /nobody missed sahur/, /one clear night/, /last date/], merdeka: [/every flag still on/, /At the top/, /flag is still dry/, /whole field stands/, /The gate stands/],
+  lebaran: [/guests can come/, /Into the pot/, /five pairs/, /still on its rope/, /everybody looks good/], adha: [/still friends/, /not one box moves/, /full of cake/, /after the grass/],
+  liburan: [/still going/, /very proud duck/, /enjoy the coast/, /whole fair below/, /fill them again/], hantu: [/up from its book/, /see-through/, /whole field glows/, /to get out/, /robot under a sheet/],
 };
 for (const reduce of [false, true]) for (const id of Object.keys(END)) test(`${id}${reduce ? ', without motion' : ''}: the game of every look can be won`, async ({ page }, info) => {
   await strong(page); const errors = errorsOf(page); if (reduce) await page.emulateMedia({ reducedMotion: 'reduce' }); await page.route(/piped|audius|itunes|lrclib|komarev|github/, r => r.abort());
   await page.goto(`${URL}#season-${id}-2`, { waitUntil: 'load' }); await page.waitForFunction(() => (window as any).__ready || matchMedia('(prefers-reduced-motion:reduce)').matches, null, { timeout: 90_000 }); await page.evaluate(() => document.getElementById('m3i')?.remove());
-  for (let n = 2; n <= 6; n++) await test.step(`${id} ${n}`, async () => {
+  for (let n = 2; n < END[id].length + 2; n++) await test.step(`${id} ${n}`, async () => {
     await open(page, id, n); if (!reduce) await info.attach(`${id}-${n}-game-${info.project.name}`, { body: await page.locator('.szg').screenshot(), contentType: 'image/png' });
     // big enough to press (as laid out: the section itself shrinks a little while it scrolls away), and nothing sticks out
     expect(await page.evaluate(() => Math.min(...[...document.querySelectorAll('.szg button:not([hidden])')].map(b => Math.min((b as HTMLElement).offsetWidth, (b as HTMLElement).offsetHeight))))).toBeGreaterThanOrEqual(44); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -77,10 +98,10 @@ test('a look’s game gives its stamp, its place in the album and coins once a y
 test('the city: every look sends its own parade down the street', async ({ page }, info) => {
   await strong(page); const errors = errorsOf(page); await page.route(/piped|audius|itunes|lrclib|komarev|github/, r => r.abort()); await page.goto(URL + '#season-natal-2', { waitUntil: 'load' }); await page.evaluate(() => { document.getElementById('m3i')?.remove(); scrollTo({ top: 1e6, behavior: 'instant' as ScrollBehavior }) });
   await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.chud'), null, { timeout: 60_000 }); await page.evaluate(() => (document.querySelector('.ft') as any)._city.goTo(4)); const seen = new Set<string>();
-  for (const id of ['natal', 'imlek', 'ramadan', 'merdeka']) for (let n = 2; n <= 6; n++) {
+  for (const id of Object.keys(END)) for (let n = 2; n < END[id].length + 2; n++) {
     await page.evaluate(h => { location.hash = h }, `#season-${id}-${n}`); await expect(page.locator('#szM .szm-n span')).toContainText(`look ${n} of`, { timeout: 30_000 }); const t = page.locator('.szc-st.szc-t'); await expect(t).toHaveCount(1, { timeout: 20_000 });
     await t.dispatchEvent('click'); await expect(page.locator('.szc-rd')).toHaveCount(1, { timeout: 10_000 }); seen.add(await page.locator('.szc-rd').innerHTML());
   }
-  expect(seen.size).toBe(20); await info.attach(`parade-${info.project.name}`, { body: await page.screenshot(), contentType: 'image/png' });
+  expect(seen.size).toBe(39); await info.attach(`parade-${info.project.name}`, { body: await page.screenshot(), contentType: 'image/png' });
   await page.evaluate(() => { location.hash = '#season-2027-06-15' }); await expect(page.locator('.szc-rd, .szc-st.szc-t')).toHaveCount(0, { timeout: 15_000 }); expect(errors, errors.join('\n')).toEqual([]);
 });

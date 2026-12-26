@@ -83,7 +83,7 @@ The animal of Lunar New Year is in `ZODIAC`, up to 2030; a year without one show
 
 New Year's looks also play differently: 2 sends up drones, 3 has a bell to ring while the hand is at the top, 4 keeps a line to yourself in this browser (`sv-toys`, `capsule`) and opens it next new year in any look, 5 lets a bulb down with every firework, 6 blows paper ribbons. The countdown and the year in the sky are in all of them. A pack reads `ctx.edition` for this.
 
-Christmas, Lunar New Year, Ramadan and Independence Day have a page game of their own in every look. Look 1 plays the pack's own (ornaments, red envelopes, takjil card, sack race), the others a panel under the terminal in Stats:
+The other eight themes have a page game of their own in every look. Look 1 plays the pack's own (ornaments, red envelopes, takjil card, sack race, biscuit tin, the lost cow, the kite, the torch), the others a panel under the terminal in Stats:
 
 | Look | Christmas | Lunar New Year | Ramadan | Independence Day |
 |---|---|---|---|---|
@@ -93,14 +93,21 @@ Christmas, Lunar New Year, Ramadan and Independence Day have a page game of thei
 | 5 | an umbrella over the present that gets rained on | six pairs of buds | four things to find with a telescope | six film frames in order |
 | 6 | six candles, each changes its neighbours | repeat the puppets' bows | bunches of dates that add up exactly | stack the beams of the gate |
 
+| Look | Lebaran | Iduladha | Summer break | Halloween |
+|---|---|---|---|---|
+| 2 | sort the biscuit jars | dog, goat and leaves across the stream | draw between the stars in one line | the hall where only one board per row is quiet |
+| 3 | weave the ketupat | the same weight on both sides of the truck | the duck that glides until it bumps | the coin under one of three pumpkins |
+| 4 | find the other sandal | fill the tiffin from memory | brake in time for the platform | carve the mirror image |
+| 5 | keep the paper balloon level | fence the cow in | the right cabin of the big wheel | points for the ghost train |
+| 6 | a photo with all eyes open | | three shells under the sand | three colours in the right order |
+
 - They are in `seasons/games-<id>.js`, downloaded only for look 2 and up. `byLook()` in `season-kit.js` picks one. On a day that two themes share with a game of their own, the first look's game stays too, because that game builds on it (the ornaments go up as fireworks, an envelope holds a takjil).
 - `season-games.js` has the tools: `game(title, text, build)` makes the panel, and everything that goes through `g` stops off screen, after the win and when the theme ends. Every game has to work with `g.quiet` (no motion), with a finger, a mouse and the keyboard, and it never holds the scroll. `lanes()` is shared by the umbrella and the boat.
 - A won game gives the theme's stamp and its place in the album, and 10 coins once a year for each look.
-- `tests/edition-games.spec.ts` plays all twenty to the end, with and without motion. A new game needs a player there.
+- What an Iduladha game is about: animals in the meadow and boxes for the neighbours. Never the slaughter, never worship.
+- `tests/edition-games.spec.ts` plays all thirty-nine to the end, with and without motion. A new game needs a player there.
 
-Every look of these four also sends a parade down the city's street, `ride` in `LOOKS`: about once a minute, and after a tap on the look's thing. `rideSvg()` in `season-city.js` draws it on carts, on wheels, carried by people or as one long dragon. Flags are always red above white, also the small ones.
-
-Lebaran, Iduladha, summer break and Halloween play the same game in every look for now.
+Every look past the first of these eight also sends a parade down the city's street, `ride` in `LOOKS`: about once a minute, and after a tap on the look's thing. `rideSvg()` in `season-city.js` draws it on carts, on wheels, carried by people or as one long dragon. Flags are always red above white, also the small ones.
 
 ### What drifts through the page
 
