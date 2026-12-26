@@ -29,7 +29,7 @@ const diamond = c => g => { g.fillStyle = c; g.rotate(.785); g.fillRect(-9, -9, 
 const disc = l => (g, i) => { g.fillStyle = l[i % l.length]; g.beginPath(); g.arc(0, 0, 11, 0, 7); g.fill() };
 
 // the game is done: say so, throw some paper and give the stamp
-const won = (k, c, text, colors, at = [T[0], 1.2, T[1]]) => { const s = stampText(c.finish()); k.say(text + (s ? ' · ' + s : ''), 5200); k.snd('open'); k.burst(...at, colors); k.wave() };
+const won = (k, c, text, colors, at = [T[0], 1.2, T[1]]) => { const s = stampText(c.finish()); k.say(text + (s ? ' · ' + s : ''), 5200, true); k.snd('open'); k.burst(...at, colors); k.wave() };
 const pop = (k, g, s = 1) => { g.visible = true; return k.anim(320, q => g.scale.setScalar(max(.01, s * (q < .7 ? q / .7 * 1.18 : 1.18 - (q - .7) / .3 * .18)))) };
 // a low round table with a cloth
 const table = (k, [x, z], cloth, trim, r = .52) => { const g = k.group(x, 0, z); k.tube(r, .06, cloth, 0, .46, 0, g); k.tube(r + .015, .12, trim, 0, .39, 0, g, r - .02); k.tube(.09, .4, '#6b4a2f', 0, .2, 0, g, .22); k.block(x, z, r * .72); return g };

@@ -37,7 +37,7 @@ const flag = h => `<i class="szw-fl" style="bottom:${h}px"></i>`;
 
 // what a theme gets to work with in one world
 function tools(sc, P, c) {
-  const offs = [], ts = new Set(), el = sc.el, moon = sc.w === 'moon', b = sc.b; let gone = false, told = 0;
+  const offs = [], ts = new Set(), el = sc.el, moon = sc.w === 'moon', b = sc.b; let gone = false, told = 0, held = 0;
   const z = {
     moon, b, P, el, reduce: c.reduce, W0: moon ? b - 245 : b - 280, // the free ground west of the base
     keep: f => { offs.push(f); return f },
@@ -45,7 +45,9 @@ function tools(sc, P, c) {
     // something that just stands there, at x on the ground, behind everybody
     put(x, w, html, cls = '') { const e = z.node('wl-o szw-o ' + cls, html, sc.l1); e.style.left = x - w / 2 + 'px'; e.at = X => { e.style.left = X - w / 2 + 'px' }; return e },
     thing(o) { const t = P.add({ ...o, cls: 'szw-th ' + (o.cls || ''), act: o.act && (() => o.act(t)) }); offs.push(() => P.drop(t)); return t },
-    tick(f) { offs.push(P.on(f)) }, say: P.say,
+    tick(f) { offs.push(P.on(f)) },
+    // the last line of a game (won) stays for a moment, also when the visitor presses on
+    say(text, ms) { if (performance.now() > held) P.say(text, ms) },
     later(f, ms) { const t = setTimeout(() => { ts.delete(t); if (!gone) f() }, ms); ts.add(t) },
     wait: ms => new Promise(f => z.later(f, ms)),
     snd: (n, ...a) => sound(sfx[n], ...a),
@@ -63,7 +65,7 @@ function tools(sc, P, c) {
     spark(x, y, col, r = 60) { const e = z.node('szw-fw', Array.from({ length: 16 }, (_, i) => `<i style="--a:${i * 22.5}deg;--r:${i % 2 ? r : r * .62}px"></i>`).join('')); e.style.cssText = `left:${x}%;top:${y}%;color:${col}`; z.later(() => e.remove(), z.reduce ? 1400 : 1900) },
     show(n, colors) { for (let i = 0; i < n; i++) z.later(() => z.spark(18 + random() * 64, 14 + random() * 26, colors[i % colors.length], 40 + random() * 34), i * 380) },
     // the game is done: the stamp, and coins for the city the first time each year
-    won(text) { const s = stampText(c.finish()), d = saved(`w-${c.id}-${sc.w}-${c.season.date.slice(0, 4)}`, c, { n: 0 }); if (!d.v.n++) coins(15, c); d.save(); P.say(text + (s ? ' · ' + s : ''), 5200); z.snd('open') },
+    won(text) { const s = stampText(c.finish()), d = saved(`w-${c.id}-${sc.w}-${c.season.date.slice(0, 4)}`, c, { n: 0 }); if (!d.v.n++) coins(15, c); d.save(); held = performance.now() + 3500; P.say(text + (s ? ' · ' + s : ''), 5200); z.snd('open') },
     best(key, v, low) { const d = saved('w-best-' + key, c, {}); if (d.v.b == null || (low ? v < d.v.b : v > d.v.b)) { d.v.b = v; d.save() } return d.v.b },
     // carry something from one place to another with the rover: it loads when the rover stands beside it (E in the rover always means get out), then drive to x
     haul(from, x, label, near, there) {

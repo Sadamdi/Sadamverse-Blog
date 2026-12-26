@@ -7,7 +7,7 @@ import { say, sfx } from './sfx.js';
 export default function roomKit(X) {
   const { R, room, M, B, reduce, lite } = X, anims = new Set(), frames = new Set(), lights = new Set(), bits = new Set();
   const shade = () => { R.shadowMap.needsUpdate = true };
-  let mood = null, look = null, capT = 0;
+  let mood = null, look = null, capT = 0, held = 0;
 
   // a voxel object (season-kit.js shape), size tall. glow adds a light at night, hang a cord to the wall. Returns how to take it
   // away, with the object itself as .g
@@ -73,7 +73,8 @@ export default function roomKit(X) {
       peek() { if (look) { look.draw(look.g, 288, 180, performance.now() / 1000, X.night()); look.tex.needsUpdate = true } },
       // the thing to use, with E, a tap, or its button in the row at the bottom. at: where Adam stands; tag: where its label floats
       use(o) { const s = X.station({ key: 'szn', ...o }); (o.parts || []).forEach(g => { g.traverse(n => { n.userData.st = s.key }); X.pick.push(g) }); keep(() => { s.drop(); (o.parts || []).forEach(g => X.pick.splice(X.pick.indexOf(g), 1)) }); return s },
-      say(text, ms = 3200) { cap.textContent = text; cap.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => cap.classList.remove('on'), ms) },
+      // end: the last line of a game. It stays for a moment, also when the visitor presses on
+      say(text, ms = 3200, end) { const n = performance.now(); if (n < held && !end) return; held = end ? n + 3500 : 0; cap.textContent = text; cap.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => cap.classList.remove('on'), ms) },
       snd: (n, ...a) => { if (!X.muted()) say(sfx[n], ...a) },
       anim: (ms, f) => new Promise(done => { if (gone) return; if (reduce) { f(1); k.later(done, Math.min(ms, 250)); return } const a = { t: 0, ms, f, done }; anims.add(a); keep(() => anims.delete(a)) }),
       wait: ms => new Promise(f => k.later(f, ms)),
@@ -101,7 +102,7 @@ export default function roomKit(X) {
           to(X1, Z1, v = 2.2) { const x0 = g.position.x, z0 = g.position.z, d = Math.hypot(X1 - x0, Z1 - z0); g.rotation.y = Math.atan2(X1 - x0, Z1 - z0);
             return k.anim(d / v * 1000, q => { g.position.set(x0 + (X1 - x0) * q, 0, z0 + (Z1 - z0) * q); const s = q < 1 ? Math.sin(q * d * 4) * .6 : 0; a.legL.rotation.x = s; a.legR.rotation.x = -s; a.armL.rotation.x = -s; a.armR.rotation.x = s }) } };
       },
-      off() { gone = true; ts.forEach(clearTimeout); cap.classList.remove('on'); X.focus(); offs.splice(0).reverse().forEach(f => { try { f() } catch {} }); shade() },
+      off() { gone = true; held = 0; ts.forEach(clearTimeout); cap.classList.remove('on'); X.focus(); offs.splice(0).reverse().forEach(f => { try { f() } catch {} }); shade() },
     };
     return k;
   }
