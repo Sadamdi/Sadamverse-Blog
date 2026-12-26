@@ -1,18 +1,10 @@
 // The voxel objects: the floating figure (voxel-fx.js) and the section stickers (tools/build_stickers.mjs) are built from these.
-// 5x7 letters, each lit pixel becomes 2x2 cubes
-const G = {
- S: ['.###.', '#...#', '#....', '.###.', '....#', '#...#', '.###.'],
- A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
- D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
- M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
-};
 // a point is [x, y, z, colour] in cube units; colour 0 keeps the cube's own teal, the others are a fixed
 // palette (OVR in voxel-fx.js): 1 flame, 2 glass, 3 dark steel, 4 steel, 5 gold, 6 paper, 7 wood, 8 screen, 9 teal light, 10 teal dark
 const build = fn => { const a = []; const add = (x, y, z, c = 0) => a.push([x, y, z, c]); fn(add, (x0, y0, z0, w, h, d, shell, c) => { for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) for (let z = 0; z < d; z++) { if (shell && x > 0 && x < w - 1 && y > 0 && y < h - 1 && z > 0 && z < d - 1) continue; add(x0 + x, y0 + y, z0 + z, c) } });
  const mn = [0, 1, 2].map(k => Math.min(...a.map(p => p[k]))), mx = [0, 1, 2].map(k => Math.max(...a.map(p => p[k])));
  return a.map(p => [p[0] - (mn[0] + mx[0]) / 2, p[1] - (mn[1] + mx[1]) / 2, p[2] - (mn[2] + mx[2]) / 2, p[3]]) };
 export const SHAPES = {
- text: () => build(add => { let ox = 0; for (const ch of 'SADAM') { G[ch].forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) add((ox + x) * 2 + i, (6 - y) * 2 + j, 0) })); ox += 6 } }),
  // skills: a server rack, steel case with rows of status lights (teal and gold) on the front
  rack: () => build((add, box) => { box(0, 0, 0, 6, 11, 5, true, 3); for (const y of [1, 3, 5, 7, 9]) { box(1, y, 5, 4, 1, 1, false, 4); add(1, y, 6, y % 4 === 1 ? 5 : 9); add(2, y, 6, 9) } box(0, -1, 0, 1, 1, 1, false, 3); box(5, -1, 0, 1, 1, 1, false, 3); box(0, -1, 4, 1, 1, 1, false, 3); box(5, -1, 4, 1, 1, 1, false, 3) }),
  // stats: a bar chart on a base, the tallest bar in gold

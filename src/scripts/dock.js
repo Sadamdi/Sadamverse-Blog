@@ -8,6 +8,8 @@ const ct=document.getElementById('contact'),low=()=>!!ct&&ct.getBoundingClientRe
 let jump=0,jt=0;const quiet=ms=>{clearTimeout(jt);jt=setTimeout(()=>{jump=0},ms)};
 document.getElementById('dkB').onclick=()=>open(2600);// on a phone the open dock sits over the text, so reading down keeps it folded and scrolling back up brings it out
 let ly=scrollY;addEventListener('scroll',()=>{const y=scrollY,up=y<ly-2,dn=y>ly+2;if(up||dn)ly=y;if(jump){quiet(200);return}if(innerWidth>860||up)auto();else if(dn&&!d.classList.contains('c')&&Date.now()-(d._o||0)>700)fold()},{passive:true});
-items.forEach(a=>a.addEventListener('click',()=>{if(!a.matches('a')){open(2600);return}jump=1;quiet(1000);open(1200)}));auto();
+items.forEach(a=>a.addEventListener('click',()=>{if(!a.matches('a')){open(2600);return}jump=1;quiet(1000);open(1200)}));
+// while the arrival animation plays the dock stays folded; on a phone it stays so afterwards, because it would open over the name that just landed
+if(document.getElementById('m3i')){fold();addEventListener('m3-intro',()=>{if(innerWidth>860)auto()},{once:true})}else auto();
 const secs=as.map(a=>document.getElementById(a.dataset.s)).filter(Boolean);
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)as.forEach(a=>a.classList.toggle('on',a.dataset.s===e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});secs.forEach(s=>io.observe(s))})();

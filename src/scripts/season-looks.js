@@ -173,6 +173,9 @@ export function lookOf(id, n, year) {
   return { thing: [THING[t], PAL], hang: charm(l.charms), dry: !!l.dry, fly: !!l.fly, ride: l.ride && [l.ride[0], l.ride[1].map(x => { const [q, a, b] = [].concat(x === 'zodiac' ? t : x), n = q.replace('<', ''), l = ART[n] || THING[n], w = Math.max(...l.map(r => r.length)); return [q === n ? l : l.map(r => [...r.padEnd(w, '.')].reverse().join('')), tint(a, b)] }), l.ride[2]] };
 }
 
+// the same as plain rows and colours, for the arrival animation (intro-scene.js)
+export function introOf(id, n, year) { const l = LOOKS[id] && LOOKS[id][n - 2]; return l && l.thing ? { thing: Array.isArray(l.thing) ? l.thing : [THING[l.thing === 'zodiac' ? ZODIAC[year] || 'medal' : l.thing], PAL], ...(l.charms && { charms: l.charms.map(rowsOf) }), fly: !!l.fly, dry: !!l.dry } : null }
+
 // ---------- what drifts through the page: [picture, way of moving, share, [colour 1, colour 2] choices, size]
 const SNOW = ['snow'], CONF = [[PAL.y], [PAL.p], [PAL.t], ['#60a5fa']], DRY = [[PAL.o, PAL.n], ['#d97706', '#78350f'], ['#b45309', PAL.N]], GREEN = [[PAL.g, PAL.l], ['#22c55e', PAL.G]], WARM = [['#fbbf24'], ['#fde68a'], ['#fb923c']], RW = [[PAL.r, PAL.w], [PAL.w, PAL.r]];
 const snow = (k = 1, how = 'fall') => [['flake', how, .3 * k, SNOW], ['flake2', how, .4 * k, SNOW], ['dot', how, .3 * k, SNOW]];

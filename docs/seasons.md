@@ -51,7 +51,7 @@ Nine big themes have a strength for each day: 0.2 on the first day, up in a stra
 | `people` | a pattern of 20 people that repeats | shared by percent |
 | `desk` | the hero desk | main in front on the right, second on the left and smaller |
 | `terminal` | the lines under the stats | both |
-| `monitor`, `intro`, `sky`, `pad` | hero monitor, boot intro, city sky, launch pad | main only |
+| `monitor`, `sky`, `pad` | hero monitor, city sky, launch pad | main only |
 | `timeline`, `carousel`, `contact`, `player` | their own section | main only |
 | `playground`, `moon`, `mars` | the 3D room and the two worlds, see below | main only; a special day without a big theme puts its object in the room |
 | `toyPage`, `toyCity` | the games | every theme of the day, guests too, and a pair's own game |

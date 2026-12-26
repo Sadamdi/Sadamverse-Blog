@@ -15,6 +15,7 @@ src/
   assets/icons/           skill and social logos, written by scripts/vendor-icons.mjs (no CDN at runtime)
   scripts/dock.js         the floating section nav on mobile
   scripts/scroll-scenes.js  the section stickers and the cable in Selected work (see Scroll scenes)
+  scripts/intro-scene.js  the pixel town of the arrival animation
   scripts/voxel-shapes.js the voxel objects, shared by voxel-fx.js and tools/build_stickers.mjs
   scripts/phone.js        phone layout: the scroll-direction class (html.scr-dn) and the folded lists
   scripts/season.js       yearly themes: which one is on, and what it fills (docs/seasons.md)
@@ -73,12 +74,28 @@ Each row lives in `src/components/` (for example `#skills` is `Skills.astro`); t
 | `#mp`, `#mpPill` | Music player window and its pill. See `docs/player.md`. |
 | `.ft` | Footer: the server rack `#rack` (tap to ping it) and the city `#site` that grows from it. The city code is `src/scripts/city/` (`index.js` runs it, `data.js` holds the drawings and tables); the HUD, shop and save are `src/scripts/city-game.js`. |
 
+## Arrival animation
+
+`src/components/Intro.astro` (markup, an inline script and a small one that loads the town), `src/scripts/intro-scene.js` (the town) and `.m3i`/`.m3w` in site.css. The page starts like a computer: the screen powers on, a short boot log runs, a caret types "sadamverse" while a pixel town rises behind it and turns its lights on, then each letter flies to its own letter in the logo in the bar while the town sinks and the page opens.
+
+- First page of a visit from outside: about four seconds. A reload, or coming back within 30 minutes (`localStorage['sv-visit']`): no log, and the same town, but the word is there at once and flies after 0.75 s.
+- The log takes 1.35 s. The town is built behind it and stands still until the log is over; it also waits for the 3D desk (2.8 s at most), whose loading would make the town stutter. On a slow connection the log stays up for at most 3.8 s. Its last line names today's theme, or the light or dark page.
+- Not at all when moving inside the site, for a link with `#…`, under reduced motion and for crawlers. A tap, key or wheel skips it. A preview address (`#season-natal-3`) always gets the full one.
+- The town: on an ordinary day the sky follows the visitor's clock (dawn, day, dusk) on the light page and is always night on the dark one. While a theme or special day is on, `LOOK` gives its sky, buildings and letter colours, and `introOf()`/`airOf()` in `season-looks.js` give the pictures of today's edition: the thing in the street, what hangs on the string, what drifts by. `FIRST` holds the same for first looks, whose packs draw their own things.
+- A new theme needs one line in `LOOK` and one in `FIRST`; a new edition needs nothing. Nyepi and the days of remembrance get the log and the letters, no town.
+- It is drawn once on canvases with one pixel to a cell and then only moved with transforms, so it doesn't stutter while the 3D desk is built. If it isn't there in time the letters fly without it.
+- The host sends a new browser through a check page that comes back with `?i=1`. The referrer is then the page itself, which counts as an arrival from outside, and the `?i=1` is taken out of the address.
+- `m3-intro` fires on `window` when it is over. The voxel layer loads after that, and the dock stays folded until then.
+- It relies on the logo starting with the same word. If that changes, or the logo is off screen, the word just fades.
+
+`tests/arrival.spec.ts` checks these.
+
 ## Light by default
 
 - Pictures below the hero use `loading="lazy"`. The CV page (`cv-p1.webp`) is switched to `eager` when its button is pressed, so it is there before the letter unfolds.
 - `lite()` in `src/scripts/events/perf.js` is true on a weak device (2 GB of memory or less, or a phone with 4 GB or 4 cores or less) and when the visitor picks graphics level 1. A level the visitor picked themselves wins over the device check. Then:
   - the hero draws at pixel ratio 1, at most 30 frames a second, without shadows;
-  - `voxel-fx.js` is never downloaded, and the boot screen closes by itself after its log.
+  - `voxel-fx.js` is never downloaded. The arrival animation needs neither it nor three.js, so it plays there too, without the pieces that drift by.
 - Safari reports 4 cores for anything under 8 and no memory, so without a memory figure a phone counts as weak only at 2 cores or less. Otherwise every iPhone would.
 - Reduced motion alone doesn't make a computer weak: the hero stays sharp and only stops moving.
 - `tests/light-page.spec.ts` checks these.
@@ -100,7 +117,7 @@ Each row lives in `src/components/` (for example `#skills` is `Skills.astro`); t
 
 - `html.scr-dn` is on while the visitor scrolls down (after 24 px) and off after 12 px up or within 80 px of the top. `.mp-pill` shrinks to its cover and `.dk-b` slips to the edge with it.
 - Folded items stay in the page with the class `fold-i`; only the phone media query hides them. The buttons (`.fold-b`) carry `aria-expanded` and take their numbers from the data.
-- The floating voxel object (`voxel-fx.js`) doesn't appear on phones. The SADAM intro and the burst to the playground do.
+- The floating voxel object (`voxel-fx.js`) doesn't appear on phones. The burst to the playground does.
 
 `tests/phone.spec.ts` checks these.
 

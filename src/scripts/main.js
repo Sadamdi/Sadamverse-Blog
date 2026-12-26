@@ -20,11 +20,9 @@ const roles=['Backend Engineer','System Architect','AI Agent Builder','Technolog
 import('./hero-scene.js').then(m=>m.default({$,reduce})).catch(()=>{document.querySelector('.hero').classList.add('no3d');window.__ready=true});
 const cl=v=>Math.min(1,Math.max(0,v));
 let flipSrc=null,flipPend=null,flipAt=0,flipAn=null;// project panel flip (see flipIn)
-// ---- voxel layer (voxel-fx.js, shares the three.js chunk): the intro on the first page of a visit (Intro.astro has the rules), the object that follows the scroll, the burst on the way to the playground
-{const ov=$('m3i'),drop=()=>{if(!ov||!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>{ov.remove();document.documentElement.classList.remove('m3i-on')},550)};
- // a weak device, or graphics level 1, never downloads the cubes (events/perf.js); the boot log types out and the page opens, or a tap opens it sooner
- const plain=()=>{const s=window.__m3shown;if(!ov||!ov.isConnected||!s)return drop();s(()=>{setTimeout(drop,Math.max(0,(window.__m3at||performance.now())+(window.__m3boot||0)-performance.now()));['pointerdown','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,drop,{once:true,passive:true}))})};
- if(reduce)drop();else import('./events/perf.js').then(p=>p.lite()?plain():Promise.all([import('./voxel-fx.js'),import('./season.js').then(s=>s.introTheme()).catch(()=>{})]).then(([m,theme])=>{if(!m.default({reduce,theme}))drop()})).catch(drop)}
+// ---- voxel layer (voxel-fx.js, shares the three.js chunk): the object that follows the scroll and the burst on the way to the playground. It waits until the arrival animation (Intro.astro) is over
+{const ov=$('m3i'),cubes=()=>import('./events/perf.js').then(p=>{if(!p.lite())return import('./voxel-fx.js').then(m=>m.default({reduce}))}).catch(()=>{});// a weak device, or graphics level 1, never downloads the cubes
+ if(ov)addEventListener('m3-intro',cubes,{once:true});else if(!reduce)cubes()}
 
 // ---- nav: the link of the section in view is marked, like the dock on phones
 {const links=[...document.querySelectorAll('nav ul a[href^="#"]')],io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
