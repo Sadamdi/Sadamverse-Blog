@@ -51,7 +51,7 @@ if (cmd === 'art') {
 
 if (cmd === 'live') await Promise.all(list.map(async (host, i) => {
   const { ctx, page, errors } = await visitor(browser, a.size || 'phone'), at = `address ${i + 1}`; // never the address itself: this output ends up in logs and chats
-  const say = async k => { await over(page, true); const log = await page.evaluate(() => __arrival); console.log(at, k.padEnd(16), log.map(l => l[0]).join(' > '), `${Math.round(log.at(-1)[1] - log[0][1])} ms`) };
+  const say = async k => { await over(page, true); const log = await page.evaluate(() => __arrival); if (log.length < 2) bad++; console.log(at, k.padEnd(16), log.map(l => l[0]).join(' > '), log.length < 2 ? 'NO ANIMATION' : `${Math.round(log.at(-1)[1] - log[0][1])} ms`) };
   try { await page.goto(host.replace(/\/$/, '') + '/', { waitUntil: 'commit' }); await say('first visit'); for (const n of [1, 2]) { await page.reload({ waitUntil: 'commit' }); await say('reload ' + n) }
     await page.evaluate(() => { location.hash = '#work' }); await page.reload({ waitUntil: 'commit' }); await say('reload at #work'); await report(at, page, errors) } catch (e) { bad++; console.log(at, 'FAILED', e.message.split('\n')[0].replace(/https?:\/\/\S+/g, 'the address')) }
   await ctx.close();
