@@ -19,7 +19,7 @@ agents/
 
 ## Keep it alive
 
-- **Changed how something works?** The doc about it, `features.md` if a visitor notices, then `node agents/tools/map.mjs`.
+- **Changed how something works?** The doc about it, `features.md` if a visitor notices, then `git add` and `node agents/tools/map.mjs`.
 - **Fell into a trap?** `node agents/tools/lesson.mjs "<group>" "What happened. Why, and what to do."`
 - **The owner decided something?** `project.md`, with the date and the reason.
 - **Wrote a script you would use twice?** `agents/tools/`, and its table.
