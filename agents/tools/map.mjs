@@ -26,6 +26,7 @@ function says(f) {
   if (SAY[f]) return SAY[f]; const s = read(f).replace(/^#!.*\n/, ''); let t = '';
   if (/SKILL\.md$/.test(f)) t = s.match(/^description:\s*(.*)$/m)?.[1] || ''; else if (/\.md$/.test(f)) t = s.match(/^# (.*)$/m)?.[1] || '';
   else if (/\.py$/.test(f)) t = (s.match(/^"""([\s\S]*?)"""/) || s.match(/^((?:#.*\n)+)/))?.[1]?.replace(/^# ?/gm, '') || '';
+  else if (/\.html$/.test(f)) t = s.match(/<!--([\s\S]*?)-->/)?.[1] || '';
   else if (/\.(ya?ml)$|\.htaccess$/.test(f)) t = s.match(/^((?:#.*\n)+)/m)?.[1].replace(/^# ?/gm, '') || '';
   else t = (s.match(/^\s*(?:<\?php\s*)?((?:\s*\/\/.*\n)+)/) || s.match(/^\s*\/\*([\s\S]*?)\*\//) || s.match(/((?:^\s*\/\/.*\n)+)/m))?.[1].replace(/^\s*\/\/ ?-*/gm, '') || '';
   t = strip(t); const end = t.slice(0, 230).search(/[.:](\s|$)(?=[^a-z]|$)/); return (end > 25 ? t.slice(0, end) : t.length > 200 ? t.slice(0, 197).replace(/\s\S*$/, '') + ' …' : t).replace(/[.:]$/, '');

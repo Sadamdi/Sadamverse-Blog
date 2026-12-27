@@ -125,12 +125,21 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 
 | File | For |
 |---|---|
+| `AI_AGENT_WORKFLOW.md` | Workflow for AI agents |
 | `content.md` | Updating content |
 | `deploy.md` | Deploy |
 | `player.md` | Music player |
 | `seasons.md` | Seasons |
 | `seo.md` | Search and sharing |
 | `structure.md` | Structure |
+
+## `docs/design/`
+
+| File | For |
+|---|---|
+| `README.md` | The first design |
+| `first-prototype.html` | The first prototype of this site, kept to look back at |
+| `first_design.py` | Draws the first design of this site as one SVG |
 
 ## `public/`
 
@@ -408,6 +417,7 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 
 | Folder | Files |
 |---|---|
+| `docs/design/` | 2 webp |
 | `public/assets/` | 8 svg, 10 webp, 1 pdf, 1 png, 4 jpg |
 | `public/assets/shots/apk-resep-ai/` | 4 webp |
 | `public/assets/shots/asisten-cilik/` | 3 webp |

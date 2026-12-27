@@ -6,7 +6,8 @@ Guide for AI coding agents (Claude Code, Cursor, Copilot, Codex, Gemini and othe
 
 1. Read this file, then in [`agents/knowledge/`](agents/README.md): [`project.md`](agents/knowledge/project.md) (what the owner wants and what was decided), [`features.md`](agents/knowledge/features.md) (everything there is), [`lessons.md`](agents/knowledge/lessons.md) (traps). For anything visible also [`design.md`](agents/knowledge/design.md). To find a file: [`map.md`](agents/knowledge/map.md).
 2. Open the skill for your job. Each is a short manual; a tool that knows `.agents/skills/` finds them by itself, any other just reads the file.
-3. Say how you will do it if it takes more than one step, do it, and check it before you call it done.
+3. Work in the order of [`docs/AI_AGENT_WORKFLOW.md`](docs/AI_AGENT_WORKFLOW.md): from the request to the live site, who decides what, and what may never go into a public repo.
+4. Say how you will do it if it takes more than one step, do it, and check it before you call it done.
 
 | Job | Skill |
 |---|---|
@@ -134,6 +135,8 @@ Gotchas we hit:
 
 ## Where things are documented
 
+- `docs/AI_AGENT_WORKFLOW.md`: the order of the work, for any agent.
+- `docs/design/`: the first design and prototype, to look back at.
 - `docs/structure.md`: files and every section of the page.
 - `docs/content.md`: projects, screenshots, the stats terminal and the timeline.
 - `docs/player.md`: the music player, songs and lyrics.

@@ -1,6 +1,6 @@
 # Design
 
-What makes something look like it belongs here. The values are in `src/styles/site.css`; this says when to use them.
+What makes something look like it belongs here (the very first design is in [`docs/design/`](../../docs/design/README.md)). The values are in `src/styles/site.css`; this says when to use them.
 
 ## The idea
 
