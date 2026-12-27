@@ -1,13 +1,13 @@
 // Draws public/assets/hero-desk-<n>.webp, the desk shown when WebGL can't start (.hero.no3d in site.css): the finished desk in
 // the light theme, without the halo behind the monitor and the glowing edge of the desk, on a clear ground.
 //   npm run dev                                       (in another terminal; the built site won't do, it hides the scene)
-//   node tools/build_hero_picture.mjs hero-desk-3 [http://localhost:4321]
+//   node agents/tools/hero_picture.mjs hero-desk-3 [http://localhost:4321]
 // Give it a new number: the deploy never replaces a picture that is already on the server. Then put the new name in site.css,
-// AGENTS.md, .htaccess and tests/light-page.spec.ts, and make its PHP copy with tools/picture_to_php.mjs.
+// AGENTS.md, .htaccess and tests/light-page.spec.ts, and make its PHP copy with agents/tools/picture_to_php.mjs.
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
-const [name, base = 'http://localhost:4321'] = process.argv.slice(2); if (!/^[\w-]+$/.test(name || '')) { console.error('usage: node tools/build_hero_picture.mjs <name without .webp> [address]'); process.exit(1) }
+const [name, base = 'http://localhost:4321'] = process.argv.slice(2); if (!/^[\w-]+$/.test(name || '')) { console.error('usage: node agents/tools/hero_picture.mjs <name without .webp> [address]'); process.exit(1) }
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL, args: ['--ignore-gpu-blocklist', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] });
 // with reduced motion the desk is finished from the start
 const page = await browser.newPage({ viewport: { width: 1500, height: 1500 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });

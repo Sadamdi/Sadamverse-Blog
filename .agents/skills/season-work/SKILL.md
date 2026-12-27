@@ -21,10 +21,10 @@ Read `docs/seasons.md` first; it is the reference. This is the order that works.
 
 ## A new look
 
-1. Pick a scene of its own, not another colour of an old one. Look at what is there: `node tools/look.mjs art <id>`.
+1. Pick a scene of its own, not another colour of an old one. Look at what is there: `node agents/tools/look.mjs art <id>`.
 2. Add it at the same place in `NAMES`, `LOOKS` and `AIR`, draw the thing, and raise the number in `EDITIONS`.
 3. A big theme also needs a game in `games-<id>.js` and a player for it in `tests/edition-games.spec.ts`.
-4. `node tools/look.mjs still "#season-<id>-<n>"` and `film "#season-<id>-<n>"`, light and dark.
+4. `node agents/tools/look.mjs still "#season-<id>-<n>"` and `film "#season-<id>-<n>"`, light and dark.
 5. `npx playwright test season editions edition-games`, `npm run check:size`, and the tables in `docs/seasons.md`.
 
 ## Rules that are easy to break

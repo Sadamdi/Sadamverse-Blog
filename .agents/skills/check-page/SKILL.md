@@ -1,6 +1,6 @@
 ---
 name: check-page
-description: Use after any visible change, and to look into a bug a visitor saw. Covers local servers, stills and frame-by-frame films with tools/look.mjs, the Playwright tests, previews of any day or theme, and how to write a test that also holds on a slow machine.
+description: Use after any visible change, and to look into a bug a visitor saw. Covers local servers, stills and frame-by-frame films with agents/tools/look.mjs, the Playwright tests, previews of any day or theme, and how to write a test that also holds on a slow machine.
 ---
 
 # Check the page
@@ -16,17 +16,18 @@ npm run build && npm run preview         # what visitors get. Use this for tests
 
 ## Look at it
 
-`tools/look.mjs` opens the page like a visitor and puts one sheet of pictures in `tools/_cap/`. Open the sheet; don't trust "no errors" alone.
+`agents/tools/look.mjs` opens the page like a visitor and puts one sheet of pictures in `agents/work/out/`. Open the sheet; don't trust "no errors" alone.
 
 | You want to see | Command |
 |---|---|
-| a few places, on a phone and a computer | `node tools/look.mjs still "home,#work,playground.html"` |
-| a theme and one of its looks | `node tools/look.mjs still "#season-imlek-3"` |
-| another day and hour | `node tools/look.mjs still home --day 2027-06-15T19:00 --theme dark` |
-| an animation, frame by frame | `node tools/look.mjs film home` |
-| the reload | `node tools/look.mjs film home --reload --step 130 --frames 12` |
-| all pictures of a theme's looks | `node tools/look.mjs art natal,hantu` |
-| the live site after a deploy | `node tools/look.mjs live https://<first>,https://<second>` |
+| a few places, on a phone and a computer | `node agents/tools/look.mjs still "home,#work,playground.html"` |
+| a theme and one of its looks | `node agents/tools/look.mjs still "#season-imlek-3"` |
+| another day and hour | `node agents/tools/look.mjs still home --day 2027-06-15T19:00 --theme dark` |
+| an animation, frame by frame | `node agents/tools/look.mjs film home` |
+| the reload | `node agents/tools/look.mjs film home --reload --step 130 --frames 12` |
+| all pictures of a theme's looks | `node agents/tools/look.mjs art natal,hantu` |
+| a video or gif of the page | `node agents/tools/clip.mjs "#work" --scroll 1600 --as mp4` |
+| the live site after a deploy | `node agents/tools/look.mjs live https://<first>,https://<second>` |
 
 Previews by address: `#season-<theme>`, `#season-<theme>-<look>`, `#season-2027-12-28` (the whole site as on that day), `#p/<project>` (a project's details), `#evtest` (the city's test handle, `window.__ev`).
 

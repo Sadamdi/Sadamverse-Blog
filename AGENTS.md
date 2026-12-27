@@ -4,7 +4,7 @@ Guide for AI coding agents (Claude Code, Cursor, Copilot, Codex, Gemini and othe
 
 ## Start here
 
-1. Read this file, then [`agents/knowledge/lessons.md`](agents/knowledge/lessons.md) (traps) and [`agents/knowledge/project.md`](agents/knowledge/project.md) (what the owner wants and what was decided).
+1. Read this file, then in [`agents/knowledge/`](agents/README.md): [`project.md`](agents/knowledge/project.md) (what the owner wants and what was decided), [`features.md`](agents/knowledge/features.md) (everything there is), [`lessons.md`](agents/knowledge/lessons.md) (traps). For anything visible also [`design.md`](agents/knowledge/design.md). To find a file: [`map.md`](agents/knowledge/map.md).
 2. Open the skill for your job. Each is a short manual; a tool that knows `.agents/skills/` finds them by itself, any other just reads the file.
 3. Say how you will do it if it takes more than one step, do it, and check it before you call it done.
 
@@ -12,12 +12,15 @@ Guide for AI coding agents (Claude Code, Cursor, Copilot, Codex, Gemini and othe
 |---|---|
 | every change, from branch to live site | [`ship-change`](.agents/skills/ship-change/SKILL.md) |
 | look at the page, chase a bug, write or run tests | [`check-page`](.agents/skills/check-page/SKILL.md) |
+| a section, card, dialog or layout, phone and dark mode | [`design-page`](.agents/skills/design-page/SKILL.md) |
+| a character or mascot with poses | [`make-mascot`](.agents/skills/make-mascot/SKILL.md) |
+| animations and transitions | [`make-motion`](.agents/skills/make-motion/SKILL.md) |
 | draw, render, record or fix a picture, 3D thing, icon, sound or song | [`make-asset`](.agents/skills/make-asset/SKILL.md) |
 | yearly themes, looks, special days, their games and dates | [`season-work`](.agents/skills/season-work/SKILL.md) |
 | stories and events in the city, on the Moon and Mars | [`city-story`](.agents/skills/city-story/SKILL.md) |
 | projects, screenshots, skills, timeline, texts, songs | [`content-update`](.agents/skills/content-update/SKILL.md) |
 
-[`agents/README.md`](agents/README.md) says where notes, tools and one-off scripts go.
+Tools for all of this are in [`agents/tools/`](agents/tools/README.md): characters, pixel pictures, voxels, movements, sounds, a gallery of what is drawn, stills, films and clips of the page, and `check.mjs` before a pull request.
 
 ## Project
 
@@ -27,7 +30,7 @@ A static, single-page portfolio built with Astro (static output, no server code 
 - Markup: one component per section in `src/components/`, put together in `src/pages/index.astro`.
 - CSS: `src/styles/site.css`. JS: `src/scripts/` (bundled) and `public/js/` (classic scripts, copied as is).
 - `public/` holds everything served under its own name: `stats.php`, `music/`, `assets/`. The playground is `src/pages/playground.astro`, built to `playground.html` (`build.format: 'file'`), and shares the three.js chunk with the hero.
-- `public/assets/hero-desk-2.webp` is the hero desk picture shown when WebGL can't start (`.hero.no3d`). One picture serves both themes, so it is rendered in the light theme, without the halo and the glowing desk edge. It is rendered from the scene; if the desk changes, render it again under a new file name with `tools/build_hero_picture.mjs`, because the deploy skips media that is already on the server.
+- `public/assets/hero-desk-2.webp` is the hero desk picture shown when WebGL can't start (`.hero.no3d`). One picture serves both themes, so it is rendered in the light theme, without the halo and the glowing desk edge. It is rendered from the scene; if the desk changes, render it again under a new file name with `agents/tools/hero_picture.mjs`, because the deploy skips media that is already on the server.
 
 Project data is in `public/assets/projects.js` (`window.PROJECTS`) and `public/assets/media.js` (`window.MEDIA`). Both are generated; never edit them by hand, see `docs/content.md`.
 
@@ -137,7 +140,7 @@ Gotchas we hit:
 - `docs/seasons.md`: the yearly themes, their dates, previews and how to write one.
 - `docs/deploy.md`: auto deploy and the secrets it needs. Never write the host name or domains into the repo.
 - `.agents/skills/`: how each kind of job is done, step by step.
-- `agents/knowledge/`: lessons, decisions and the yearly upkeep.
+- `agents/knowledge/`: features, design, map of the files, lessons, decisions and the yearly upkeep.
 - This file: rules, the footer city, gotchas.
 
 Keep these up to date in the same commit as the change, so another agent can pick the work up. A new trap goes in `agents/knowledge/lessons.md`.

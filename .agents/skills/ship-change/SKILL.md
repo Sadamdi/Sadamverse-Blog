@@ -32,7 +32,7 @@ A change to `package.json` needs a real `npm ci`.
 
 ## 3. Done means
 
-- [ ] `npm run check:css`, `npm run build` and `npm run check:size` pass; `npm run check:events` too if you touched a story
+- [ ] `npm run build`, then `node agents/tools/check.mjs`: keyframes, sizes, stories, pictures, links, the map, AI names, keys
 - [ ] the tests about this place pass at both sizes (`check-page` skill), and a fixed bug has a test
 - [ ] you looked at it yourself, on a phone and on a computer, light and dark
 - [ ] no error in the console, no sideways scroll, still fine with reduced motion
@@ -62,7 +62,7 @@ Merge only when all checks are green and the owner agreed. Changes in `docs/`, `
 ```bash
 gh pr merge <number> --merge
 gh run watch <id of the Deploy run> --exit-status
-node tools/look.mjs live https://<first>,https://<second>      # ask the owner for the addresses, don't write them down
+node agents/tools/look.mjs live https://<first>,https://<second>      # ask the owner for the addresses, don't write them down
 ```
 
 New pictures: open each one on both addresses. If one is cut off, see "A picture arrives broken" in `make-asset`.

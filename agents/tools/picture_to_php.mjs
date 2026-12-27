@@ -1,7 +1,7 @@
 // Keeps a picture as text in a PHP file. The host often cuts a new picture off during the upload, and the deploy never sends a
 // picture twice, so a broken one would stay. Text files are sent on every deploy, and .htaccess serves them at the picture's address.
-//   node tools/picture_to_php.mjs public/assets/<picture>          update the copy that exists, or make one
-//   node tools/picture_to_php.mjs --check                          is every copy the same as its picture?
+//   node agents/tools/picture_to_php.mjs public/assets/<picture>          update the copy that exists, or make one
+//   node agents/tools/picture_to_php.mjs --check                          is every copy the same as its picture?
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -10,9 +10,9 @@ const copies = () => fs.readdirSync('public').filter(f => f.endsWith('.php')).ma
 const arg = process.argv[2];
 if (arg === '--check') { let bad = 0; for (const [f, s, pic] of copies()) { const same = Buffer.from(s.match(B64)[1], 'base64').equals(fs.readFileSync(pic)); bad += !same; console.log(same ? 'same     ' : 'DIFFERENT', f, pic) } process.exit(bad ? 1 : 0) }
 const pic = arg && path.posix.normalize(arg.replaceAll('\\', '/')), ext = pic && pic.split('.').pop();
-if (!pic || !TYPE[ext] || !fs.existsSync(pic) || !pic.startsWith('public/assets/')) { console.error('usage: node tools/picture_to_php.mjs public/assets/<picture>.webp|jpg|png, or --check'); process.exit(1) }
+if (!pic || !TYPE[ext] || !fs.existsSync(pic) || !pic.startsWith('public/assets/')) { console.error('usage: node agents/tools/picture_to_php.mjs public/assets/<picture>.webp|jpg|png, or --check'); process.exit(1) }
 const data = fs.readFileSync(pic).toString('base64'), old = copies().find(c => c[2] === pic);
 if (old) { fs.writeFileSync(old[0], old[1].replace(B64, () => `base64_decode('${data}'`)); console.log('updated', old[0]) }
 else { const name = path.basename(pic, '.' + ext), file = `public/${name}.php`; if (fs.existsSync(file)) { console.error(file + ' already exists and is something else'); process.exit(1) }
-  fs.writeFileSync(file, `<?php\n// assets/${name}.${ext} kept as text: the upload arrives broken over FTP (see og.php). .htaccess points that address here.\n// After changing the picture: node tools/picture_to_php.mjs ${pic}\nheader('Content-Type: ${TYPE[ext]}');\nheader('Cache-Control: public, max-age=2592000');\necho base64_decode('${data}');\n`);
+  fs.writeFileSync(file, `<?php\n// assets/${name}.${ext} kept as text: the upload arrives broken over FTP (see og.php). .htaccess points that address here.\n// After changing the picture: node agents/tools/picture_to_php.mjs ${pic}\nheader('Content-Type: ${TYPE[ext]}');\nheader('Cache-Control: public, max-age=2592000');\necho base64_decode('${data}');\n`);
   console.log('made', file, '\nnow add to public/.htaccess, next to the others:\n  RewriteRule ^assets/' + name.replaceAll('.', '\\.') + '\\.' + ext + '$ ' + name + '.php [L]') }

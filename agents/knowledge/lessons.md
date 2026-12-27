@@ -5,7 +5,7 @@ Traps that already cost time on this project. Add yours at the end of its group:
 ## The host
 
 - **A new browser never lands on the page directly.** The host shows a check page first, which comes back to the same address with `?i=1`. The referrer is then the site itself. Code that reads `document.referrer` has to count that as a visit from outside. It repeats when its cookie runs out, after six hours.
-- **New pictures often arrive cut off,** and the deploy never sends a media file twice, so a broken one stays. Give a changed picture a new file name. If it still breaks, keep it as text with `tools/picture_to_php.mjs`. After a deploy with a new picture, open the picture on both addresses.
+- **New pictures often arrive cut off,** and the deploy never sends a media file twice, so a broken one stays. Give a changed picture a new file name. If it still breaks, keep it as text with `agents/tools/picture_to_php.mjs`. After a deploy with a new picture, open the picture on both addresses.
 - **Bots don't get past the check page,** so a link to the site has no preview in chat apps. The share pages in `docs/seo.md` exist for that. It can't be fixed in this repo.
 - **`public/music/tracks.js` is not deployed.** The list on the server is kept by hand. A local change to it belongs to the owner: never commit it.
 
@@ -19,12 +19,12 @@ Traps that already cost time on this project. Add yours at the end of its group:
 
 ## Tests and checks
 
-- **An automated browser doesn't see what a visitor sees.** The arrival animation is skipped when `navigator.webdriver` is set. `tools/look.mjs` and `tests/arrival.spec.ts` hide it.
+- **An automated browser doesn't see what a visitor sees.** The arrival animation is skipped when `navigator.webdriver` is set. `agents/tools/look.mjs` and `tests/arrival.spec.ts` hide it.
 - **The site changes with the date.** Tests import from `tests/base.ts`, which sets an ordinary day and the first look. A test written with the plain Playwright `test` breaks on the next holiday.
 - **Don't act on a short moment from outside the page.** Between two `page.evaluate` calls a slow machine loses seconds and the animation is over. Put a small watcher in `addInitScript` that does it all in one go and writes down what it saw.
 - **A test that blocks requests with `page.route(..., abort)` and reloads can hang when its browser closes.** Leave the requests alone if the test doesn't need it.
 - **Two desktop-size browsers with the live city open crashed a tab once.** The cause was never found. Run at most two test browsers on one computer.
-- **"It works" in numbers isn't "it looks right".** A reload once played a shorter version of the arrival. Every test was green, and the owner still saw "the intro again", because the pictures were the same. Look at the frames yourself (`tools/look.mjs film`) and ask what a visitor would call it.
+- **"It works" in numbers isn't "it looks right".** A reload once played a shorter version of the arrival. Every test was green, and the owner still saw "the intro again", because the pictures were the same. Look at the frames yourself (`agents/tools/look.mjs film`) and ask what a visitor would call it.
 - **When the owner says something is odd, believe it and copy what they did:** the same address with its `#part`, a phone, a reload, a second visit. The cause was found that way each time.
 
 ## Data and pictures
