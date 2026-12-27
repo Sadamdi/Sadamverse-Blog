@@ -81,15 +81,19 @@ test('a tap skips it', async ({ page }) => {
   await expect(page.locator('html')).not.toHaveClass(/m3i-on/);
 });
 
-test('the screen boots first: the log runs, then the town lights up; a reload skips the log', async ({ page }) => {
+test('the screen boots first: the log runs, then the town lights up; a reload fills a bar instead', async ({ page }) => {
   await visitor(page);
   // notes what was on screen when the log was up and when the word took over
-  await page.addInitScript(() => { const w = window as any; w.__boot = []; const f = () => { const o = document.getElementById('m3i'); if (o?.classList.contains('run')) { const s = o.classList.contains('on') ? 'word' : 'log', wide = Math.max(...[...o.querySelectorAll('.m3i-log p')].map(p => p.scrollWidth + p.getBoundingClientRect().left)) <= innerWidth; if (w.__boot.at(-1)?.[0] !== s) w.__boot.push([s, wide]) } if (!o && w.__boot.length) return; requestAnimationFrame(f) }; f() });
+  await page.addInitScript(() => { const w = window as any; w.__boot = []; w.__town = false; const f = () => { const o = document.getElementById('m3i'); if (o?.querySelector('.m3w')) w.__town = true; if (o?.classList.contains('run')) { const s = o.classList.contains('again') ? 'bar' : o.classList.contains('on') ? 'word' : 'log', wide = Math.max(...[...o.querySelectorAll(s === 'bar' ? '.m3i-r p,.m3i-r span' : '.m3i-log p')].map(p => p.scrollWidth + p.getBoundingClientRect().left)) <= innerWidth; if (w.__boot.at(-1)?.[0] !== s) w.__boot.push([s, wide]) } if (!o && w.__boot.length) return; requestAnimationFrame(f) }; f() });
   const boot = () => page.evaluate(() => (window as any).__boot);
   await page.goto(URL, { waitUntil: 'commit' }); await page.waitForSelector('#stats', { state: 'attached' }); await over(page);
   expect(await boot()).toEqual([['log', true], ['word', true]]);
   await page.reload({ waitUntil: 'domcontentloaded' }); await over(page);
-  expect((await boot()).map((x: any) => x[0])).toEqual(['word']);
+  expect(await boot()).toEqual([['bar', true]]);
+  // the town never shows on a reload, and the bar knows today's colours and thing from the page before
+  const bar = await page.evaluate(() => JSON.parse(sessionStorage.getItem('sv-bar')!));
+  expect(bar.c.length).toBeGreaterThan(0); expect(bar.p).toContain('data:image/png');
+  expect(await page.evaluate(() => (window as any).__town)).toBe(false);
 });
 
 test('every reload gets the short one: down the page, in a preview, and after a long break', async ({ page }) => {

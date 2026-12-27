@@ -787,7 +787,7 @@ html.fx-low :is(.unit,.stk,#work .vis),html.fx-low .unit::after{animation-name:n
 .m3i.on .m3i-w span{animation:m3Key .01s forwards}
 .m3i.on .m3i-w span:nth-child(1){animation-delay:.16s}.m3i.on .m3i-w span:nth-child(2){animation-delay:.21s}.m3i.on .m3i-w span:nth-child(3){animation-delay:.26s}.m3i.on .m3i-w span:nth-child(4){animation-delay:.31s}.m3i.on .m3i-w span:nth-child(5){animation-delay:.36s}.m3i.on .m3i-w span:nth-child(6){animation-delay:.41s}.m3i.on .m3i-w span:nth-child(7){animation-delay:.46s}.m3i.on .m3i-w span:nth-child(8){animation-delay:.51s}.m3i.on .m3i-w span:nth-child(9){animation-delay:.56s}.m3i.on .m3i-w span:nth-child(10){animation-delay:.61s}
 .m3i.on .m3i-w i{opacity:1;animation:m3Caret .5s .11s steps(10) forwards,m3Blink .8s .8s steps(1) infinite}
-.m3i.again.on .m3i-w span{animation:m3Key .14s forwards;animation-delay:0s}.m3i.again .m3i-w i,.m3i.out .m3i-w i,.m3i.again .m3i-log{display:none}
+.m3i.out .m3i-w i,.m3i.again>:not(.m3i-r),.m3i:not(.again)>.m3i-r{display:none}
 @keyframes m3Key{to{opacity:1}}@keyframes m3Caret{to{transform:translateX(10ch)}}@keyframes m3Blink{50%{opacity:0}}
 .m3i-log{position:absolute;inset:0;padding:clamp(24px,5vw,56px);background:#0a0f12;color:#a9bcbb;font:400 clamp(13px,3.9vw,22px)/1.6 var(--pix);transition:opacity .22s}
 .m3i.on .m3i-log,.m3i.out .m3i-log{opacity:0}
@@ -798,6 +798,15 @@ html.fx-low :is(.unit,.stk,#work .vis),html.fx-low .unit::after{animation-name:n
 .m3i-log u{display:inline-block;width:.55em;height:.8em;margin-left:.4em;vertical-align:-.08em;background:#2dd4bf}.m3i.run .m3i-log u{animation:m3Blink .5s 1.5s steps(1) infinite}
 .m3i-log>i{position:absolute;inset:0;background:#d6fff6;opacity:0}.m3i.run .m3i-log>i{animation:m3Power .34s linear}
 @keyframes m3Power{0%{opacity:1;transform:scale(0,.004)}45%{opacity:1;transform:scale(1,.004);animation-timing-function:cubic-bezier(.23,1,.32,1)}100%{opacity:0;transform:none}}
+/* a reload: a line, a bar of 12 cells that fills while the thing of the day walks on it, and the two halves of the screen slide apart */
+.m3i-r{position:absolute;inset:0;display:grid;place-content:center;gap:3em;font:400 clamp(15px,4.4vw,26px)/1 var(--pix);color:var(--tx)}
+.m3i-r>i{position:absolute;left:0;right:0;top:0;height:50.1%;background:var(--bg);transition:transform .42s cubic-bezier(.77,0,.175,1)}.m3i-r>i+i{top:auto;bottom:0}
+.m3i-r p{position:relative;margin:0;text-align:center}.m3i-r>div{position:relative;display:grid;grid-template-columns:repeat(12,1em);gap:.25em;justify-content:center}
+.m3i-r span{height:1em;background:var(--ac);opacity:.16}.m3i-r b{position:absolute;left:50%;bottom:1.2em;margin-left:-7.375em;width:0;display:flex;justify-content:center}.m3i-r img{flex:none;display:block;height:2em;image-rendering:pixelated}
+.m3i.run .m3i-r b{animation:m3Walk .6s .08s steps(12) forwards}.m3i.run .m3i-r span{animation:m3Fill .01s forwards}
+.m3i.run .m3i-r span:nth-of-type(1){animation-delay:.08s}.m3i.run .m3i-r span:nth-of-type(2){animation-delay:.13s}.m3i.run .m3i-r span:nth-of-type(3){animation-delay:.18s}.m3i.run .m3i-r span:nth-of-type(4){animation-delay:.23s}.m3i.run .m3i-r span:nth-of-type(5){animation-delay:.28s}.m3i.run .m3i-r span:nth-of-type(6){animation-delay:.33s}.m3i.run .m3i-r span:nth-of-type(7){animation-delay:.38s}.m3i.run .m3i-r span:nth-of-type(8){animation-delay:.43s}.m3i.run .m3i-r span:nth-of-type(9){animation-delay:.48s}.m3i.run .m3i-r span:nth-of-type(10){animation-delay:.53s}.m3i.run .m3i-r span:nth-of-type(11){animation-delay:.58s}.m3i.run .m3i-r span:nth-of-type(12){animation-delay:.63s}
+.m3i.part .m3i-r p,.m3i.part .m3i-r>div{opacity:0;transition:opacity .12s}.m3i.part .m3i-r>i{transform:translateY(-101%)}.m3i.part .m3i-r>i+i{transform:translateY(101%)}
+@keyframes m3Fill{to{opacity:1}}@keyframes m3Walk{to{transform:translateX(14.75em)}}
 html.m3i-on .hero .copy>*{opacity:0}
 html.m3i-in .hero .copy>*{opacity:1;animation:m3Up .5s calc(var(--m3t,680ms) - 60ms + var(--n,0) * 50ms) cubic-bezier(.23,1,.32,1) backwards}
 html.m3i-in nav .logo{animation:m3Show .26s var(--m3t,680ms) linear backwards}
