@@ -2,8 +2,8 @@
 <script is:inline>/* Arrival animation: the page starts like a computer. The screen powers on, a boot log runs, "sadamverse" is typed over a pixel town in the colours of the day (intro-scene.js), then the word flies letter by letter into the logo in the bar while the page opens behind it.
  One visit is a run of page views with less than 30 minutes between them (localStorage 'sv-visit' holds the last one).
  - first page of a visit, arriving from outside (search, link, typed address): all of it, about 4 s. The town and the 3D desk are built while the log runs, and the log waits for them
- - a reload, or coming back from outside within the same visit: no log, the word is there at once and flies after a moment
- - nothing when moving inside the site (back from the playground, links between the two Sadamverse domains, back/forward), for deep links (#..., but a #season- preview gets the full one), reduced motion and crawlers.
+ - every reload (also further down the page or in a #season- preview), or coming back from outside within the same visit: no log, the word is there at once and flies after a moment
+ - nothing when moving inside the site (back from the playground, links between the two Sadamverse domains, back/forward), for deep links (#..., but a #season- preview gets the full one; #p/... not on a reload either, its dialog lies on top), reduced motion and crawlers.
  The host sends a new browser through a check page first, which comes back to this same address with ?i=1. The referrer is then this very page: that is an arrival from outside, not a move inside the site.
  A prerendered page or a background tab starts only once it is on screen. Without the bundled scripts the log and the word play alone, and the content underneath is in the page all along */
 (function () {
@@ -14,9 +14,9 @@
     try { rh = document.referrer ? new URL(document.referrer).hostname : '' } catch (e) {}
     var checked = ty === 'navigate' && !!rh && bare(document.referrer) === bare(location.href), own = !checked && (rh === location.hostname || ['__SITE_URL__', '__SITE_ALT_URL__'].indexOf('https://' + rh) >= 0);
     if (/^\?i=\d$/.test(location.search)) history.replaceState(history.state, '', location.pathname + location.hash); // so a copied link stays clean
-    if (sessionStorage.getItem('pt') || ty === 'back_forward' || (own && ty !== 'reload') || (location.hash.length > 1 && !demo) || navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent) || matchMedia('(prefers-reduced-motion: reduce)').matches) { o.remove(); return }
+    if (sessionStorage.getItem('pt') || ty === 'back_forward' || (own && ty !== 'reload') || (location.hash.length > 1 && !demo && (ty !== 'reload' || /^#p\//.test(location.hash))) || navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent) || matchMedia('(prefers-reduced-motion: reduce)').matches) { o.remove(); return }
   } catch (e) { o.remove(); return }
-  var again = !demo && last && now - last < 18e5, gone = 0, L = [].slice.call(o.querySelectorAll('.m3i-w span')), OUT = 'cubic-bezier(.23,1,.32,1)', IO = 'cubic-bezier(.77,0,.175,1)';
+  var again = ty === 'reload' || (!demo && last && now - last < 18e5), gone = 0, L = [].slice.call(o.querySelectorAll('.m3i-w span')), OUT = 'cubic-bezier(.23,1,.32,1)', IO = 'cubic-bezier(.77,0,.175,1)';
   d.classList.add('m3i-on'); if (again) o.classList.add('again');
   var shown = function (f) {
     if (document.prerendering) return document.addEventListener('prerenderingchange', function () { shown(f) }, { once: true });
@@ -57,7 +57,12 @@
       (function log() { var t = performance.now() - t0; if (gone) return; if (t > 3800 || t > 1350 && (o._start || o._wait === 0) && (window.__ready || t > 2800)) return on(); setTimeout(log, 40) })()
     };
     try { Promise.race([document.fonts.load('40px "Departure Mono"'), new Promise(function (r) { setTimeout(r, 400) })]).then(go, go) } catch (e) { go() }
-    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (t) { addEventListener(t, function () { fly(true) }, { once: true, passive: true }) })
+    // the keys of a reload (Ctrl+R, F5) may still be down when the new page is there: they don't count as a skip
+    var T = ['pointerdown', 'keydown', 'wheel', 'touchstart'], skip = function (e) {
+      if (e.type === 'keydown' && (e.repeat || e.ctrlKey || e.metaKey || /^(Control|Meta|Shift|Alt|F5)$/.test(e.key))) return;
+      T.forEach(function (t) { removeEventListener(t, skip) }); fly(true)
+    };
+    T.forEach(function (t) { addEventListener(t, skip, { passive: true }) })
   })
 })()</script>
 <script>

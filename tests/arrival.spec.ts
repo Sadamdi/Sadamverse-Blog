@@ -91,3 +91,32 @@ test('the screen boots first: the log runs, then the town lights up; a reload sk
   await page.reload({ waitUntil: 'domcontentloaded' }); await over(page);
   expect((await boot()).map((x: any) => x[0])).toEqual(['word']);
 });
+
+test('every reload gets the short one: down the page, in a preview, and after a long break', async ({ page }) => {
+  await visitor(page);
+  for (const hash of ['#work', '#season-imlek-2']) {
+    await page.goto('about:blank'); await page.goto(URL + hash, { waitUntil: 'domcontentloaded' });
+    expect(await seen(page)).toEqual(hash === '#work' ? [] : ['full']);
+    await page.evaluate(() => localStorage.setItem('sv-visit', '1'));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    expect(await seen(page), hash).toEqual(['short']);
+    await over(page);
+  }
+});
+
+test('nothing plays on a reload under an open project', async ({ page }) => {
+  await visitor(page);
+  await page.goto(URL + '#p/kelilink', { waitUntil: 'domcontentloaded' }); await page.reload({ waitUntil: 'load' });
+  expect(await seen(page)).toEqual([]);
+});
+
+test('the keys of the reload itself do not skip it, another key does', async ({ page }) => {
+  await visitor(page);
+  // all keys in one go, the moment the animation runs, so a slow machine doesn't let it end in between
+  await page.addInitScript(() => { const f = () => { const o = document.querySelector('.m3i.run'); if (!o) return setTimeout(f, 10);
+    const press = (key: string, more = {}) => { dispatchEvent(new KeyboardEvent('keydown', { key, ...more })); return o.classList.contains('out') };
+    (window as any).__keys = [press('Control', { ctrlKey: true }), press('r', { ctrlKey: true }), press('F5', { repeat: true }), press('Enter')] }; f() });
+  await page.goto(URL, { waitUntil: 'commit' });
+  await expect.poll(() => page.evaluate(() => (window as any).__keys), { timeout: 20_000 }).toEqual([false, false, false, true]);
+  await over(page);
+});
