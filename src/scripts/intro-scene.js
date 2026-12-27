@@ -75,14 +75,19 @@ export default function introScene(ov, { season: s, ed }, nameOf) {
   const year = +s.date.slice(0, 4), note = ov.querySelector('.m3i-n'); if (note) note.firstChild.textContent = '[ ok ]', note.lastElementChild.textContent = [s.main || s.special[0], s.second].filter(Boolean).map(nameOf).join(' + ').toLowerCase() || (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   const box = ov.querySelector('.m3i-b'); if (s.quiet || !box || ov.classList.contains('out')) return false;
   const W = innerWidth, H = innerHeight, small = W <= 860, u = small ? Math.max(3, Math.round(W / 125)) : Math.max(4, Math.round(W / 290)), cw = Math.ceil(W / u), ch = Math.ceil(H / u);
-  const dark = document.documentElement.dataset.theme === 'dark', hr = new Date().getHours(), again = ov.classList.contains('again'), q = again ? .45 : 1; // q: a reload shows the same town in less time
+  const dark = document.documentElement.dataset.theme === 'dark', hr = new Date().getHours();
   const id = s.main || s.special[0], own = LOOK[id] || [], hour = hr < 5 || hr >= 20 ? 'dusk' : hr < 7 ? 'dawn' : hr >= 17 ? 'dusk' : 'day';
   const pal = SKY[own[0] ? own[0][+dark] : dark ? 'night' : hour], [bands, far, mid, near, win] = pal, [farB, midB] = own[1] || TOWN, gloom = /^#[0-6]/.test(bands[0]) && pal !== SKY.beach;
   const parts = (k => { const l = k && introOf(k, ed[k] || 1, year), f = k ? FIRST[k] : ordinary(); return l && l.thing ? { charms: f && f[1] && f[1].map(art), ...l } : f ? { thing: art(f[0]), charms: f[1] && f[1].map(art), fly: f[2] } : {} })(id);
   const extra = s.second && (introOf(s.second, ed[s.second] || 1, year)?.charms || (FIRST[s.second]?.[1] || []).map(art)), hang = parts.charms && (extra ? parts.charms.flatMap((c, i) => [c, extra[i % extra.length]]) : parts.charms);
   const face = own[2] || L([dark ? PAL.t : hour === 'day' ? '#ffffff' : PAL.Y], dark ? '#0f766e' : hour === 'day' ? '#0f766e' : '#7c2d12');
+  // a reload has no town: its bar takes the colours of the day, and the thing of the day walks on it. Kept for the next reload in this tab
+  const again = ov.classList.contains('again'), k = [s.date, id, ed[id], dark].join(); let old; try { old = JSON.parse(sessionStorage.getItem('sv-bar')) } catch {}
+  if (again && old && old.k === k) return true; // on an ordinary day the thing is picked by chance: not another one halfway
+  const bar = { k, c: face[0].map(c => c === '#ffffff' ? face[1] : c), p: parts.thing ? picture(parts.thing, 1).toDataURL() : '' }; try { sessionStorage.setItem('sv-bar', JSON.stringify(bar)) } catch {}
+  if (again) { ov._bar(bar); return true }
   const w = document.createElement('div'); w.className = 'm3w'; sky(bands, canvas(cw, ch, 'm3w-s', w, u));
-  const outs = [], show = (el, from, ms, delay, ease = OUT) => el.animate([{ transform: from, opacity: from ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: ms * q, delay: delay * q, easing: ease, fill: 'backwards' });
+  const outs = [], show = (el, from, ms, delay, ease = OUT) => el.animate([{ transform: from, opacity: from ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: ms, delay: delay, easing: ease, fill: 'backwards' });
 
   // the sky: stars at night, the sun or the moon, and clouds by day
   if (gloom) { const c = canvas(cw, ch * .6 | 0, 'm3w-s', w, u), g = c.getContext('2d'); for (let i = cw * .22 | 0; i--;) { g.fillStyle = pick(['#ffffffcc', '#ffffff66', '#ffffff44', '#fde68a88']); g.fillRect(rnd(0, c.width) | 0, rnd(0, c.height) | 0, 1, 1) } show(c, '', 500, 0) }
@@ -103,7 +108,7 @@ export default function introScene(ov, { season: s, ed }, nameOf) {
 
   // the thing of the day in the street (or in the air)
   if (parts.thing) { const k = u * 3, c = picture(parts.thing, k, 'm3w-t', w), size = c.height * k; c.style.left = `calc(${parts.fly ? 20 : small ? 72 : 78}% - ${c.width * k / 2}px)`; c.style[parts.fly ? 'top' : 'bottom'] = parts.fly ? '16%' : (street - 5) * u + 'px';
-    if (parts.fly) { show(c, `translate(${-W * .3}px,${-H * .2}px)`, 1000, 250); outs.push([c, -H * .5]) } else { c.animate([{ transform: `translateY(${size + street * u}px)`, easing: OUT }, { transform: `translateY(${-6 * u}px)`, offset: .6, easing: 'cubic-bezier(.55,0,1,.45)' }, { transform: 'none' }], { duration: 620 * q, delay: 480 * q, fill: 'backwards' }); outs.push([c, H * .5]) } }
+    if (parts.fly) { show(c, `translate(${-W * .3}px,${-H * .2}px)`, 1000, 250); outs.push([c, -H * .5]) } else { c.animate([{ transform: `translateY(${size + street * u}px)`, easing: OUT }, { transform: `translateY(${-6 * u}px)`, offset: .6, easing: 'cubic-bezier(.55,0,1,.45)' }, { transform: 'none' }], { duration: 620, delay: 480, fill: 'backwards' }); outs.push([c, H * .5]) } }
 
   // a string across the top with what the look hangs on its cable
   if (hang) { const n = small ? 5 : 11, dip = small ? 9 : 14, y = x => Math.round(4 * dip * (x / cw) * (1 - x / cw)) + 3, hold = document.createElement('div'); hold.className = 'm3w-h'; w.append(hold); const c = canvas(cw, dip + 6, '', hold, u), g = c.getContext('2d'); g.fillStyle = gloom ? '#e8dcc0' : '#3b4a4f'; for (let x = 0; x < cw; x++) g.fillRect(x, y(x), 1, 1);
@@ -116,7 +121,7 @@ export default function introScene(ov, { season: s, ed }, nameOf) {
       el.style.left = rnd(m === 'cruise' ? -40 : -5, 100) + '%'; el.style.top = still ? rnd(2, 60) + '%' : '0'; let y0 = up > 0 ? -60 : H + 60; const y1 = up > 0 ? H + 60 : -60, turn = m === 'flutter' || m === 'gust' ? rnd(180, 540) : 0;
       el.animate(still ? [{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }] : m === 'cruise' ? [{ transform: `translate(0,${y0 = rnd(.05, .5) * H}px)` }, { transform: `translate(${side}px,${y0 - 20}px)` }] : [{ transform: `translate(0,${y0}px)` }, { transform: `translate(${side}px,${y1}px) rotate(${turn}deg)` }], { duration: still ? rnd(700, 1600) : rnd(3200, 6500) / (m === 'rain' ? 5 : 1), delay: -rnd(0, 6500), iterations: Infinity }) }
     show(sky, '', 400, 150); outs.push([sky, 0]) }
-  if (id === 'newyear' || s.second === 'newyear') for (let i = 0; i < (small ? 4 : 7); i++) { const r = int(9, 15), c = canvas(r * 2 + 1, r * 2 + 1, 'm3w-f', w, u), g = c.getContext('2d'); g.fillStyle = pick([PAL.y, PAL.p, PAL.t, '#60a5fa', PAL.o]); for (let k = 0; k < 12; k++) for (let d = 3; d <= r; d += k % 2 ? 2 : 3) g.fillRect(Math.round(r + Math.cos(k * Math.PI / 6) * d), Math.round(r + Math.sin(k * Math.PI / 6) * d), 1, 1); c.style.left = rnd(4, 82) + '%'; c.style.top = rnd(4, 30) + '%'; c.animate([{ transform: 'scale(.15)', opacity: 1 }, { transform: 'scale(1)', opacity: 1, offset: .6 }, { transform: 'scale(1.08) translateY(8px)', opacity: 0 }], { duration: 900, delay: (300 + i * 230) * q, easing: OUT, fill: 'both' }) }
+  if (id === 'newyear' || s.second === 'newyear') for (let i = 0; i < (small ? 4 : 7); i++) { const r = int(9, 15), c = canvas(r * 2 + 1, r * 2 + 1, 'm3w-f', w, u), g = c.getContext('2d'); g.fillStyle = pick([PAL.y, PAL.p, PAL.t, '#60a5fa', PAL.o]); for (let k = 0; k < 12; k++) for (let d = 3; d <= r; d += k % 2 ? 2 : 3) g.fillRect(Math.round(r + Math.cos(k * Math.PI / 6) * d), Math.round(r + Math.sin(k * Math.PI / 6) * d), 1, 1); c.style.left = rnd(4, 82) + '%'; c.style.top = rnd(4, 30) + '%'; c.animate([{ transform: 'scale(.15)', opacity: 1 }, { transform: 'scale(1)', opacity: 1, offset: .6 }, { transform: 'scale(1.08) translateY(8px)', opacity: 0 }], { duration: 900, delay: 300 + i * 230, easing: OUT, fill: 'both' }) }
 
   // the letters take the colours of the day; the page's own caret goes on blinking
   [...ov.querySelectorAll('.m3i-w span')].forEach((e, i) => { e.style.color = face[0][i % face[0].length] }); ov.style.setProperty('--m3e', face[1]); ov.style.setProperty('--m3c', face[0][0]); ov.classList.add('town');
@@ -124,7 +129,7 @@ export default function introScene(ov, { season: s, ed }, nameOf) {
   // the page opens: the town sinks, the string goes up
   ov._exit = T => outs.forEach(([el, y]) => el.animate([{ transform: 'none' }, { transform: `translateY(${y}px)` }], { duration: T, easing: IO, fill: 'forwards' }));
   // everything stands still until the boot log is over
-  const all = w.getAnimations({ subtree: true }), start = () => { ov._start = null; all.forEach(x => x.play()); ov._hold = performance.now() + (again ? 750 : 1800) };
+  const all = w.getAnimations({ subtree: true }), start = () => { ov._start = null; all.forEach(x => x.play()); ov._hold = performance.now() + 1800 };
   if (ov._on) start(); else { all.forEach(x => x.pause()); ov._start = start }
   return true;
 }
