@@ -504,7 +504,7 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 | `season` | 20 | strength runs from 0.2 to 1 and back; the first and last day of every theme in 2027 |
 | `skills-map` | 1 | skills map filters and cards get an accent |
 | `soak-stories` | 1 | 200 stories in a row leave nothing behind |
-| `special-days` | 4 | the older games start another way in every look, and can still be finished; nyepi: a real constellation in the second look, and its name at the end |
+| `special-days` | 6 | muharram: the torches, ${OLDER}; musicday: the piano, ${OLDER} |
 | `stories` | 1 | a story runs and its variant lands in the book |
 | `world-stories` | 2 | a Moon story plays at the base and lands in the book; a Mars story plays at the base and lands in the book |
 

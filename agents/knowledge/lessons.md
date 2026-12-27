@@ -26,6 +26,7 @@ Traps that already cost time on this project. Add yours at the end of its group:
 - **Two desktop-size browsers with the live city open crashed a tab once.** The cause was never found. Run at most two test browsers on one computer.
 - **"It works" in numbers isn't "it looks right".** A reload once played a shorter version of the arrival. Every test was green, and the owner still saw "the intro again", because the pictures were the same. Look at the frames yourself (`agents/tools/look.mjs film`) and ask what a visitor would call it.
 - **When the owner says something is odd, believe it and copy what they did:** the same address with its `#part`, a phone, a reload, a second visit. The cause was found that way each time.
+- **One long test that walks through many looks runs out of time on a slow CI machine.** Some machines are half as fast as others, so a test that needs more than half its limit there fails now and then: give every game or theme a test of its own instead of a longer limit.
 
 ## Data and pictures
 
