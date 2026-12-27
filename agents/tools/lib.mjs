@@ -78,7 +78,7 @@ export async function visitor(browser, size, { theme, day } = {}) {
   await ctx.addInitScript(([theme, at]) => {
     Object.defineProperty(navigator, 'webdriver', { get: () => false }); try { if (theme) localStorage.setItem('theme', theme) } catch {}
     if (at) { const Real = Date, off = at - Real.now(); window.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(Real.now() + off) } static now() { return Real.now() + off } } }
-    const log = window.__arrival = [], f = () => { const o = document.getElementById('m3i'), on = document.documentElement?.classList.contains('m3i-on'), has = c => o.classList.contains(c), s = !document.body ? '' : !o ? 'over' : !on ? '' : has('out') ? 'leaves' : has('again') ? 'reload bar' : has('on') ? 'word and town' : 'boot log'; if (s && log.at(-1)?.[0] !== s) log.push([s, performance.timeOrigin + performance.now()]); if (s !== 'over') setTimeout(f, 10) }; f();
+    const log = window.__arrival = [], f = () => { const o = document.getElementById('m3i'), on = document.documentElement?.classList.contains('m3i-on'), has = c => o.classList.contains(c), s = !o ? log.length || document.readyState !== 'loading' ? 'over' : '' : !on ? '' : has('out') ? 'leaves' : has('again') ? 'reload bar' : has('on') ? 'word and town' : 'boot log'; if (s && log.at(-1)?.[0] !== s) log.push([s, performance.timeOrigin + performance.now()]); if (s !== 'over') setTimeout(f, 10) }; f();
   }, [theme || null, day ? Date.parse(day) : 0]);
   await page.route(/music\/.*\.mp3/, r => r.abort()); page.on('pageerror', e => errors.push(e.message));
   return { ctx, page, errors };
