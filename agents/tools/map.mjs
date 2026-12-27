@@ -1,6 +1,8 @@
 // Writes agents/knowledge/map.md: every file of the project with what it is for, the keys kept in the browser, the page's own events, the
 // tests and the commands. It reads the comment at the top of each file, so a new file is in it as soon as it says what it does.
 //
+// Only files that git knows are in it: git add a new one first. Whatever else lies in the folder belongs to the owner and stays out.
+//
 //   node agents/tools/map.mjs            write it
 //   node agents/tools/map.mjs --check    is it up to date? (exit code 1 if not, or if a file doesn't say what it is for)
 import fs from 'node:fs';
@@ -8,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { args, fail } from './lib.mjs';
 
 const OUTF = 'agents/knowledge/map.md', read = f => fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
-const files = [...new Set(execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { encoding: 'utf8', maxBuffer: 1e8 }).split('\n').filter(f => f && fs.existsSync(f)))].sort();
+const files = [...new Set(execFileSync('git', ['ls-files'], { encoding: 'utf8', maxBuffer: 1e8 }).split('\n').filter(f => f && fs.existsSync(f)))].sort();
 // files that can't say it themselves
 const SAY = {
   'src/pages/index.astro': 'The home page: puts the sections together', 'src/layouts/Base.astro': 'Head, fonts, share tags and the scripts every page needs', 'src/styles/site.css': 'All CSS of the home page, the city, the Moon and Mars. One namespace for class names and keyframes',

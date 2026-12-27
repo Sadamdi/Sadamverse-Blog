@@ -44,4 +44,4 @@ Run them from anywhere in the repo: `node agents/tools/<name>.mjs`. Without word
 
 ## A new tool
 
-Say at the top what it does and how to run it, take everything through arguments, use `lib.mjs`, put results in `agents/work/out/`, add it to a table here, and run `map.mjs`.
+Say at the top what it does and how to run it, take everything through arguments, use `lib.mjs`, put results in `agents/work/out/`, add it to a table here, `git add` it, and run `map.mjs`. That tool and `check.mjs` read only what git knows, so the owner's own files in the folder stay out.
