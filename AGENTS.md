@@ -2,6 +2,23 @@
 
 Guide for AI coding agents (Claude Code, Cursor, Copilot, Codex, Gemini and others) working on this repo.
 
+## Start here
+
+1. Read this file, then [`agents/knowledge/lessons.md`](agents/knowledge/lessons.md) (traps) and [`agents/knowledge/project.md`](agents/knowledge/project.md) (what the owner wants and what was decided).
+2. Open the skill for your job. Each is a short manual; a tool that knows `.agents/skills/` finds them by itself, any other just reads the file.
+3. Say how you will do it if it takes more than one step, do it, and check it before you call it done.
+
+| Job | Skill |
+|---|---|
+| every change, from branch to live site | [`ship-change`](.agents/skills/ship-change/SKILL.md) |
+| look at the page, chase a bug, write or run tests | [`check-page`](.agents/skills/check-page/SKILL.md) |
+| draw, render, record or fix a picture, 3D thing, icon, sound or song | [`make-asset`](.agents/skills/make-asset/SKILL.md) |
+| yearly themes, looks, special days, their games and dates | [`season-work`](.agents/skills/season-work/SKILL.md) |
+| stories and events in the city, on the Moon and Mars | [`city-story`](.agents/skills/city-story/SKILL.md) |
+| projects, screenshots, skills, timeline, texts, songs | [`content-update`](.agents/skills/content-update/SKILL.md) |
+
+[`agents/README.md`](agents/README.md) says where notes, tools and one-off scripts go.
+
 ## Project
 
 A static, single-page portfolio built with Astro (static output, no server code besides `stats.php`).
@@ -10,7 +27,7 @@ A static, single-page portfolio built with Astro (static output, no server code 
 - Markup: one component per section in `src/components/`, put together in `src/pages/index.astro`.
 - CSS: `src/styles/site.css`. JS: `src/scripts/` (bundled) and `public/js/` (classic scripts, copied as is).
 - `public/` holds everything served under its own name: `stats.php`, `music/`, `assets/`. The playground is `src/pages/playground.astro`, built to `playground.html` (`build.format: 'file'`), and shares the three.js chunk with the hero.
-- `public/assets/hero-desk-2.webp` is the hero desk picture shown when WebGL can't start (`.hero.no3d`). One picture serves both themes, so it is rendered in the light theme, without the halo and the glowing desk edge. It is rendered from the scene; if the desk changes, render it again under a new file name, because the deploy skips media that is already on the server.
+- `public/assets/hero-desk-2.webp` is the hero desk picture shown when WebGL can't start (`.hero.no3d`). One picture serves both themes, so it is rendered in the light theme, without the halo and the glowing desk edge. It is rendered from the scene; if the desk changes, render it again under a new file name with `tools/build_hero_picture.mjs`, because the deploy skips media that is already on the server.
 
 Project data is in `public/assets/projects.js` (`window.PROJECTS`) and `public/assets/media.js` (`window.MEDIA`). Both are generated; never edit them by hand, see `docs/content.md`.
 
@@ -33,7 +50,7 @@ Project data is in `public/assets/projects.js` (`window.PROJECTS`) and `public/a
   - Neutrals: warm (`--bg`, `--panel`, `--line`, `--mu`).
   - Accent: one teal, `--ac`.
   - Dark mode via `[data-theme=dark]`.
-- **Fonts:** Inter Variable for text and JetBrains Mono Variable for code-like labels (`GET /projects` kickers, the terminal), self-hosted from npm via `--sans` and `--mono` in site.css. Use those variables, including in canvas text, never a hard-coded family.
+- **Fonts:** Inter Variable for text, JetBrains Mono Variable for code-like labels (`GET /projects` kickers, the terminal) and Departure Mono for pixel lettering (the logo, the name, the arrival), self-hosted from npm via `--sans`, `--mono` and `--pix` in site.css. Use those variables, including in canvas text, never a hard-coded family.
 - **Icons:** logos live in `src/assets/icons/`. To add one, add it to the list in `scripts/vendor-icons.mjs`, run `node scripts/vendor-icons.mjs` and reference the file name in main.js with `I('name.svg')`. Don't load logos from a CDN. The script also rewrites `sizes.json`, which evens out how big the logos look, and draws the two heaviest ones (Linux, Zustand) as small webp files. Run it after adding a logo by hand too.
 - **Sections:** each one is `<section class="s" id="…"><div class="unit"><div class="wrap">`. The unit slides under the next section while it leaves (see "Scroll scenes" in `docs/structure.md`), so never put `position:fixed` inside one.
 - **Section kickers:** numbered in page order (`<span class="kn">01</span>GET /skills`). Renumber them all when a section is added or moved.
@@ -45,9 +62,9 @@ Project data is in `public/assets/projects.js` (`window.PROJECTS`) and `public/a
 
 1. `npm ci` once, then `npm run dev` and edit `src/` (or run the generators in `tools/`).
 2. `npm run check:css`, then `npm run build`.
-3. Check desktop and mobile: `npx playwright test` builds nothing itself, so build first. CI runs the same check on every push and pull request, split over five machines (`--shard`), and keeps screenshots of the old and new page.
+3. Check desktop and mobile: `npx playwright test` builds nothing itself, so build first. CI runs the same check on every pull request, split over five machines (`--shard`), and keeps screenshots of the old and new page.
    The site changes with the calendar, so tests import `test` from `tests/base.ts`, which sets the date to 15 June 2027. Use its `onDay()` for another day.
-4. Commit, then deploy as in `docs/deploy.md`.
+4. Commit on a branch, open a pull request, and merge it when CI is green and the owner agrees. A push to `main` goes online at once, so never push there directly. The `ship-change` skill has every step.
 
 `tools/_shot.py`, `_err.py` and `_pw.py` still read the old single `index.html` and are kept only for reference.
 
@@ -119,13 +136,16 @@ Gotchas we hit:
 - `docs/player.md`: the music player, songs and lyrics.
 - `docs/seasons.md`: the yearly themes, their dates, previews and how to write one.
 - `docs/deploy.md`: auto deploy and the secrets it needs. Never write the host name or domains into the repo.
+- `.agents/skills/`: how each kind of job is done, step by step.
+- `agents/knowledge/`: lessons, decisions and the yearly upkeep.
 - This file: rules, the footer city, gotchas.
 
-Keep these up to date in the same commit as the change, so another agent can pick the work up.
+Keep these up to date in the same commit as the change, so another agent can pick the work up. A new trap goes in `agents/knowledge/lessons.md`.
 
 ## Skills
 
-The skills used to build this site live in `SKILLS\` (see its `README.md`), each linked into `~/.claude/skills`:
+General skills (design, motion, writing) that helped build this site are not in the repo. On the owner's computer they live in `SKILLS\` (see its `README.md`), each linked into `~/.claude/skills`:
 
 - `anti-slop`, `impeccable`, `taste-skill`, `humanizer`;
+- for motion: `emil-skills` (`animate`, `animation-performance`), `motion-design-skill`;
 - `adam-workflows`: `playwright-viewport-check`, `lyric-forced-alignment`, `no-ai-attribution-commit`, `anchored-html-patch`.

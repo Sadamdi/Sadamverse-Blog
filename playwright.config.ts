@@ -8,7 +8,8 @@ export default defineConfig({
   retries: 1,
   expect: { timeout: 15_000 }, // some CI machines are half as fast as others
   reporter: [['list'], ['html', { open: 'never' }]],
-  use: { trace: 'retain-on-failure' },
+  // PW_CHANNEL=chrome runs the tests in the Chrome on this machine instead of Playwright's own browser
+  use: { trace: 'retain-on-failure', ...(process.env.PW_CHANNEL && { channel: process.env.PW_CHANNEL, launchOptions: { args: ['--mute-audio', '--ignore-gpu-blocklist', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] } }) },
   projects: [
     { name: 'mobile', use: { viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } },
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },

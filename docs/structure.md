@@ -48,7 +48,9 @@ public/                   copied to dist/ as is, under the same names
     *.png|jpg|svg         covers, photo, CV pdf
 tests/base.ts             every test imports from here: it sets the date to an ordinary day, 15 June 2027
 tests/port.spec.ts        Playwright: compares the build with main at 412 px and 1440 px
-tools/                    generators and dev helpers (not deployed)
+tools/                    generators and dev helpers (not deployed); look.mjs takes stills and films of the page
+agents/                   notes for AI agents: lessons, decisions, one-off work
+.agents/skills/           how each kind of job is done, step by step
 docs/                     these docs
 dist/                     build output (not committed); this is what goes to htdocs
 ```
