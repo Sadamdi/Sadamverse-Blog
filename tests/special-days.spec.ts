@@ -56,16 +56,30 @@ for (const reduce of [false, true]) test(`the games of the holidays can be won i
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('the older games start another way in every look, and can still be finished', async ({ page }) => {
-  const errors = errorsOf(page); await open(page, '#season-muharram-1'); const said = (s: string, re: RegExp) => expect(page.locator(s + ' p').first()).toContainText(re);
+// the older games, one test each: 23 looks in one test ran out of time on a slow CI machine
+const OLDER = 'another way in every look, and still to be finished', gameSaid = (page: Page, s: string, re: RegExp) => expect(page.locator(s + ' p').first()).toContainText(re);
+test(`muharram: the torches, ${OLDER}`, async ({ page }) => {
+  const errors = errorsOf(page); await open(page, '#season-muharram-1');
   for (let n = 1; n <= 5; n++) { // the flame only takes the torch beside a burning one
-    await look(page, 'muharram', n); await expect(page.locator('.so-ob')).toHaveCount(1); await page.evaluate(() => { const b = [...document.querySelectorAll<HTMLElement>('.so-ob button')], on = (i: number) => !!b[i]?.classList.contains('on'); for (let k = 0; k < 9; k++) { const i = b.findIndex((_, i) => !on(i) && (on(i - 1) || on(i + 1))); if (i < 0) break; b[i].click() } }); await said('.so-ob', /whole road is lit/);
+    await look(page, 'muharram', n); await expect(page.locator('.so-ob')).toHaveCount(1); await page.evaluate(() => { const b = [...document.querySelectorAll<HTMLElement>('.so-ob button')], on = (i: number) => !!b[i]?.classList.contains('on'); for (let k = 0; k < 9; k++) { const i = b.findIndex((_, i) => !on(i) && (on(i - 1) || on(i + 1))); if (i < 0) break; b[i].click() } }); await gameSaid(page, '.so-ob', /whole road is lit/);
   }
-  for (let n = 1; n <= 5; n++) { await look(page, 'musicday', n); await expect(page.locator('.so-pi .next')).toHaveCount(1); await page.evaluate(() => { for (let k = 0; k < 20 && !/whole tune/.test(document.querySelector('.so-pi p')!.textContent!); k++) document.querySelector<HTMLElement>('.so-pi .next')!.click() }); await said('.so-pi', /whole tune/) }
-  for (const id of ['sale11', 'sale12']) for (let n = 2; n <= 5; n++) { // the truck: a search over the rows, with the parcels in the order of this look
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+test(`musicday: the piano, ${OLDER}`, async ({ page }) => {
+  const errors = errorsOf(page); await open(page, '#season-musicday-1');
+  for (let n = 1; n <= 5; n++) { await look(page, 'musicday', n); await expect(page.locator('.so-pi .next')).toHaveCount(1); await page.evaluate(() => { for (let k = 0; k < 20 && !/whole tune/.test(document.querySelector('.so-pi p')!.textContent!); k++) document.querySelector<HTMLElement>('.so-pi .next')!.click() }); await gameSaid(page, '.so-pi', /whole tune/) }
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+for (const id of ['sale11', 'sale12']) test(`${id}: the truck, ${OLDER}`, async ({ page }) => {
+  const errors = errorsOf(page); await open(page, `#season-${id}-1`);
+  for (let n = 2; n <= 5; n++) { // the truck: a search over the rows, with the parcels in the order of this look
     await look(page, id, n); await expect(page.locator('.sk-p button')).toHaveCount(6); expect(await page.evaluate(() => { const b = () => [...document.querySelectorAll<HTMLButtonElement>('.sk-p .c button')], msg = () => document.querySelector('.sk-p p')!.textContent!; for (let t = 0; t < 1500; t++) { for (let k = 0; k < 8; k++) { const o = b().filter(x => !x.disabled); if (/left on the pavement/.test(msg())) break; o[Math.random() * o.length | 0].click() } if (/All eight/.test(msg())) return true; b()[0].click() } return false }), `${id} ${n}`).toBe(true);
   }
-  for (let n = 1; n <= 5; n++) { await look(page, 'sysadmin', n); await expect(page.locator('.su-cab ol button')).toHaveCount(5); await page.evaluate(() => { const b = [...document.querySelectorAll<HTMLElement>('.su-cab ol button')], W = ['db', 'api', 'web', 'cache', 'mail'], at = () => b.map(x => W.findIndex(w => x.getAttribute('aria-label')!.includes(' ' + w + ' '))); for (let i = 0; i < 5; i++) { const j = at().indexOf(i); if (j !== i) { b[i].click(); b[j].click() } } }); await said('.su-cab', /Tidy enough/) }
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+test(`sysadmin: the rack, ${OLDER}`, async ({ page }) => {
+  const errors = errorsOf(page); await open(page, '#season-sysadmin-1');
+  for (let n = 1; n <= 5; n++) { await look(page, 'sysadmin', n); await expect(page.locator('.su-cab ol button')).toHaveCount(5); await page.evaluate(() => { const b = [...document.querySelectorAll<HTMLElement>('.su-cab ol button')], W = ['db', 'api', 'web', 'cache', 'mail'], at = () => b.map(x => W.findIndex(w => x.getAttribute('aria-label')!.includes(' ' + w + ' '))); for (let i = 0; i < 5; i++) { const j = at().indexOf(i); if (j !== i) { b[i].click(); b[j].click() } } }); await gameSaid(page, '.su-cab', /Tidy enough/) }
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
