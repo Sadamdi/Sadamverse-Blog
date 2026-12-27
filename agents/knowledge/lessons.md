@@ -34,6 +34,7 @@ Traps that already cost time on this project. Add yours at the end of its group:
 - **A picture picked by chance has to be picked once.** Drawn again by a later script it changes in front of the visitor.
 - **`public/assets/projects.js`, `media.js` and `readmes.js` are generated.** A change by hand is gone after the next run.
 - **`sizes.json` belongs to the logos.** Run `node scripts/vendor-icons.mjs` after adding one, or it looks too big or too small.
+- **A picture can hold what the checks look for in text.** A screenshot can show an email, an address or a face, and no search finds it. Open every picture before it goes into the repo.
 
 ## Windows
 
