@@ -146,6 +146,7 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 | File | For |
 |---|---|
 | `.htaccess` | Each domain names itself to search engines: the pages, robots.txt and sitemap.xml go through site.php, which puts in the address of the domain they were opened on |
+| `gandengin.php` | assets/gandengin.webp kept as text: the upload arrives broken over FTP (see og.php) |
 | `hero-desk-2.php` | assets/hero-desk-2.webp kept as text: the upload arrives broken over FTP (see og.php) |
 | `himatif-berita.php` | assets/himatif-berita.webp kept as text: the upload arrives broken over FTP (see og.php) |
 | `himatif-enco.php` | assets/himatif-enco.webp kept as text: the upload arrives broken over FTP (see og.php) |
@@ -154,6 +155,12 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 | `hosts.txt` | The two addresses, filled in by the deploy |
 | `og.php` | The share image (assets/og-sadamverse-2.jpg) kept as text |
 | `robots.txt` | For search engines |
+| `shots-gandengin-00.php` | assets/shots/gandengin/00.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-gandengin-01.php` | assets/shots/gandengin/01.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-gandengin-02.php` | assets/shots/gandengin/02.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-gandengin-03.php` | assets/shots/gandengin/03.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-gandengin-04.php` | assets/shots/gandengin/04.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-gandengin-05.php` | assets/shots/gandengin/05.webp kept as text: the upload arrives broken over FTP (see og.php) |
 | `site.php` | Serves the pages, robots.txt and sitemap.xml with the address of the domain they were opened on, so each of the two domains points search engines at itself (canonical, og:url, sitemap, robots) |
 | `sitemap.xml` | For search engines |
 | `stats.php` | Live numbers for the stats terminal on the home page. views: the GitHub profile-view counter (komarev), bumped once per visit. repos / commits: public GitHub data, cached for an hour to stay under the API limit |
