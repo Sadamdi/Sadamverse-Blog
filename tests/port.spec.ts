@@ -18,6 +18,9 @@ const COUNTS: Record<string, string> = {
   playlist: '#mpList > *',
 };
 const MOVING = new Set(['skillLogos']);
+// GROWS: the owner's content. A pull request may add to it; losing an entry, or showing one twice, is the bug this looks for.
+// Everything else must keep its exact count.
+const GROWS: Record<string, string> = { projectCards: '#grid > * > p', timeline: '#tl .tc p', playlist: '#mpList .tt' };
 
 async function open(page: Page, url: string) {
   const errors: string[] = [];
@@ -91,7 +94,14 @@ test('new build renders the same content as the live version', async ({ browser 
   await scrollThrough(b);
   const after = await counts(b);
   await testInfo.attach('counts', { body: JSON.stringify({ before, after }, null, 2), contentType: 'application/json' });
-  // a pull request may add projects or resume entries; losing one is the bug this looks for
-  for (const k of Object.keys(before)) expect(after[k], `${k}: ${before[k]} live, ${after[k]} here`).toBeGreaterThanOrEqual(before[k]);
+  for (const k of Object.keys(before)) {
+    const what = expect(after[k], `${k}: ${before[k]} live, ${after[k]} here`);
+    if (k in GROWS) what.toBeGreaterThanOrEqual(before[k]); else what.toBe(before[k]);
+  }
+  for (const [k, sel] of Object.entries(GROWS)) {
+    const names = await b.locator(sel).allTextContents();
+    expect(names.length, k).toBeGreaterThan(0);
+    expect(names.filter((n, i) => names.indexOf(n) !== i), `${k}: shown twice`).toEqual([]);
+  }
   await ctx.close();
 });

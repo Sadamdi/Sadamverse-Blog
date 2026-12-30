@@ -1,13 +1,14 @@
 ﻿"""Fetch every public, non-fork repo of the owner with its README and write assets/projects.js.
 Usage: python tools/build_projects.py            (needs the GitHub CLI `gh`, logged in)
-       python tools/build_projects.py --images   (offline: only puts the pictures from LOCAL into the current projects.js)"""
+       python tools/build_projects.py --images   (offline: only puts the pictures from LOCAL into the current projects.js)
+       python tools/build_projects.py --readmes  (offline: takes mail addresses out of the current readmes.js)"""
 import json,subprocess,re,os,base64,sys
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','public','assets','projects.js')
 USER='Sadamdi'
 def gh(*a,inp=None):
     r=subprocess.run(['gh',*a],input=inp,capture_output=True)
     return r.stdout.decode('utf-8') if r.returncode==0 else None
-# local screenshots win over README images; curated category, featured order and blurbs
+# local screenshots win over README images; curated category and blurbs
 LOCAL={'smart':'assets/smart.webp','SekitarKampus':'assets/sekitarkampus.webp','TalentHub':'assets/talenthub.jpg','APK-Resep-AI':'assets/resepai.webp',
  'smartcook':'assets/smartcook.svg','GDGOC-Ecommerce':'assets/gdgoc-ecommerce.svg','BGN':'assets/bgn.svg','DOT_Challenge':'assets/bengkel-api.svg',
  'image-organize':'assets/photo-organizer.svg','hmps':'assets/himatif-berita.webp'}
@@ -31,6 +32,15 @@ SKIP={'Sadamdi','hasil-oprec-gdgoc','smartcook-backend','moltbook-agentic-ai','d
 DEMO={'gandengin':'https://gandengin.vercel.app','BGN':'https://bgn-xi.vercel.app','smart':'https://smart-web-three.vercel.app','deep-notes':'https://deepnotes-app.vercel.app','kaneo-mcp':None}
 NAME.update({'gandengin':'Gandengin','deep-notes':'Deep Notes','smartcook':'SmartCook','kaneo-mcp':'kaneo-mcp','SKAKMAT':'SKAKMAT','smartcook-backend':'SmartCook API'})
 LOCAL['deep-notes']='assets/deepnotes.webp'; LOCAL['gandengin']='assets/gandengin.webp'; LOCAL['SKAKMAT']='assets/shots/skakmat/00.webp'; LOCAL['Sadamverse-Blog']='assets/og-sadamverse-2.jpg'
+def no_mail(html):
+    """a README may give a mail address; the page never shows one, visitors use the contact form"""
+    html=re.sub(r'<a [^>]*href="mailto:[^"]*"[^>]*>.*?</a>','(contact form)',html,flags=re.S)
+    return re.sub(r'\b[\w.+-]+@(?!github\.com|example\.)[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|id|dev|io)\b','(contact form)',html)
+if '--readmes' in sys.argv:  # the filter again on the READMEs that are here, without going online
+    f=os.path.join(os.path.dirname(OUT),'readmes.js')
+    rm=json.loads(open(f,encoding='utf-8').read().removeprefix('window.READMES=').rstrip().removesuffix(';')); new={k:no_mail(v) for k,v in rm.items()}
+    open(f,'w',encoding='utf-8',newline='\n').write('window.READMES='+json.dumps(new,ensure_ascii=False,separators=(',',':'))+';')
+    sys.exit(print('changed:',', '.join(k for k in rm if rm[k]!=new[k]) or 'nothing'))
 if '--images' in sys.argv:
     cur=json.loads(open(OUT,encoding='utf-8').read().removeprefix('window.PROJECTS=').rstrip().removesuffix(';'))
     for p in cur:
@@ -86,7 +96,7 @@ for r in repos:
         # README paths like design/logo.png only work on github.com: point them at the raw file
         html=re.sub(r'(<img[^>]*?\ssrc=")(?!https?:|data:|#)([^"]+)"',lambda m:m.group(1)+f'https://raw.githubusercontent.com/{USER}/{n}/HEAD/'+re.sub(r'^\./','',m.group(2))+'"',html)
         html=re.sub(r'(<a[^>]*?\shref=")(?!https?:|mailto:|#)([^"]+)"',lambda m:m.group(1)+f'https://github.com/{USER}/{n}/blob/HEAD/'+re.sub(r'^\./','',m.group(2))+'"',html)
-        html=html.replace('<a ','<a target="_blank" rel="noopener" ')
+        html=no_mail(html).replace('<a ','<a target="_blank" rel="noopener" ')
         m=re.search(r'<img[^>]+src="(https://[^"]+\.(?:png|jpe?g|gif|webp))"',html,re.I)
         if m and not any(x in m.group(1) for x in ['shields.io','badge','github.com/'+'Sadamdi.png','avatars']) and not re.match(r'https://github.com/[^/]+\.png',m.group(1)): img=m.group(1)
     out.append({'repo':n,'name':NAME.get(n,n),'desc':BLURB.get(n) or r['description'] or '',
