@@ -94,14 +94,14 @@ skFill();
 
 // ---- resume line fills as you scroll through it
 const tl=$('tl'),tlf=$('tlFill');
-// oldest at the top of each group, newest at the bottom: the tree grows upward through time
-(()=>{let grp=[];const flush=()=>{grp.sort((a,b)=>b.y-a.y||b.z-a.z||a.k-b.k);let at=grp.anchor;grp.forEach(({e},j)=>{e.classList.toggle('r',j%2===1);at.after(e);at=e});grp=[]};
- [...tl.children].forEach((e,k)=>{if(e.classList.contains('tl-g')){if(grp.length)flush();grp.anchor=e}else if(e.classList.contains('ti'))grp.push({e,k,y:+(e.querySelector('.yr').textContent.match(/\d{4}/)||[0])[0],z:(t=>/present/i.test(t)?9999:+((t.match(/\d{4}/g)||[0]).pop()))(e.querySelector('.yr').textContent)})});if(grp.length)flush()})();
+// newest start first in each group; inside a year the order of the file counts, so keep Resume.astro sorted by start
+(()=>{let grp=[];const flush=()=>{grp.sort((a,b)=>b.y-a.y||a.k-b.k);let at=grp.anchor;grp.forEach(({e},j)=>{e.classList.toggle('r',j%2===1);at.after(e);at=e});grp=[]};
+ [...tl.children].forEach((e,k)=>{if(e.classList.contains('tl-g')){if(grp.length)flush();grp.anchor=e}else if(e.classList.contains('ti'))grp.push({e,k,y:+(e.querySelector('.yr').textContent.match(/\d{4}/)||[0])[0]})});if(grp.length)flush()})();
 // phones: Experience starts with its three newest entries
 foldExperience(tl);
 // thumbnails + links into the project viewer for entries that have a project
 setTimeout(()=>{const PIC={'HIMATIF Encoder website':'assets/himatif-store.webp','Gemini · OpenAI':'assets/himatif-enco.webp'}; // two entries share one project: each gets its own picture
- const TLP={'Kelilink':'Kelilink','Soko':'Soko','HIMATIF Encoder website':'HIMATIF Encoder platform','SekitarKampus':'SekitarKampus','TalentHub':'TalentHub','Tastify':'Tastify','Gemini · OpenAI':'HIMATIF Encoder platform'};
+ const TLP={'Kelilink':'Kelilink','Soko':'Soko','HIMATIF Encoder website':'HIMATIF Encoder platform','SekitarKampus':'SekitarKampus','TalentHub':'TalentHub','Deep Notes':'Deep Notes','Tastify':'Tastify','Gemini · OpenAI':'HIMATIF Encoder platform'};
 tl.querySelectorAll('.tc').forEach(c=>{const at=c.querySelector('.at').textContent;const key=Object.keys(TLP).find(k=>at.includes(k));if(!key)return;
  const i=P.findIndex(p=>p.name===TLP[key]);if(i<0)return;const p=P[i];const m=PIC[key]?{src:PIC[key]}:p.media.find(x=>x.kind!=='video'&&x.kind!=='diagram')||(p.img?{src:p.img}:null);
  if(m)c.insertAdjacentHTML('afterbegin',`<div class="tth"><img src="${m.src}" alt="" loading="lazy"></div>`);

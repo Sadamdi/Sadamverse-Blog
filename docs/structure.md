@@ -94,7 +94,7 @@ Each row lives in `src/components/` (for example `#skills` is `Skills.astro`); t
 
 ## Light by default
 
-- Pictures below the hero use `loading="lazy"`. The CV page (`cv-p1.webp`) is switched to `eager` when its button is pressed, so it is there before the letter unfolds.
+- Pictures below the hero use `loading="lazy"`. The CV page (`cv-2-p1.webp`) is switched to `eager` when its button is pressed, so it is there before the letter unfolds.
 - `lite()` in `src/scripts/events/perf.js` is true on a weak device (2 GB of memory or less, or a phone with 4 GB or 4 cores or less) and when the visitor picks graphics level 1. A level the visitor picked themselves wins over the device check. Then:
   - the hero draws at pixel ratio 1, at most 30 frames a second, without shadows;
   - `voxel-fx.js` is never downloaded. The arrival animation needs neither it nor three.js, so it plays there too, without the pieces that drift by.

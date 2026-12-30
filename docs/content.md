@@ -5,11 +5,14 @@
 `tools/build_projects.py` reads the owner's GitHub repos and writes `public/assets/projects.js`.
 
 - **Hide a repo:** add it to `SKIP` in that script.
-- **Curated data:** category, featured order, blurbs and the frontend/backend split live in the script too.
+- **Order:** newest start first. The dates are in `START`; a repo without one goes last, so add its date when you add a project.
+- **Curated data:** category, blurbs and the frontend/backend split live in the script too.
 
 ```powershell
 python tools/build_projects.py
 ```
+
+Mail addresses in a README are taken out before it is stored (`no_mail()`); `python tools/build_projects.py --readmes` does it again on the stored ones.
 
 Only changed a picture in `LOCAL`? `python tools/build_projects.py --images` puts it into the current `projects.js` without going online.
 
@@ -44,4 +47,10 @@ Only real, checkable numbers go here.
 
 ## Timeline
 
-Add a `.ti` (left) or `.ti r` (right) block under the right `.tl-g` group. The layout is computed by `layTL()`.
+Add a `.ti` block under the right `.tl-g` group, in order of its start, newest first. The page sorts each group by the first year in `.yr` and keeps the order of the file inside a year; it also picks left or right itself. The layout is computed by `layTL()`.
+
+Awards are in three places that must say the same in the same order: `Resume.astro`, the award shelf in `src/pages/playground.astro`, and `award` in the structured data of `src/layouts/Base.astro`.
+
+## CV
+
+The two pages (`cv-<n>-p1.webp`, `cv-<n>-p2.webp`) and the PDF need new file names with every new version, because the deploy skips media that is already on the server. Change them in `CvViewer.astro`, `Nav.astro`, `playground.astro`, `public/sitemap.xml`, `tests/light-page.spec.ts` and `docs/structure.md`.

@@ -203,6 +203,8 @@ test('reduced motion: the new themes stand still', async ({ page }) => {
 
 test('the city: every new game can be played from its button', async ({ page }, info) => {
   test.setTimeout(300_000); await strong(page); const errors = errorsOf(page);
+  // on Auto a slow CI machine drops to the power saver, where the drum has no beat to light up and any calm tap counts
+  await page.addInitScript(() => localStorage.setItem('sv-saver', 'off'));
   await page.route(/piped|audius|itunes|lrclib|komarev|github/, r => r.abort());
   await page.goto(URL + '#season-imlek', { waitUntil: 'load' }); await see(page, '.ft', 'end');
   await page.waitForFunction(() => (document.querySelector('.ft') as any)?._city && document.querySelector('.si-hb'), null, { timeout: 60_000 });

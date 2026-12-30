@@ -130,7 +130,7 @@ const CSS = `.sq-v{position:absolute;right:72px;bottom:64px;z-index:1;display:fl
 .wd.sq-ny .bld .body i,.wd.sq-ny .bld.door-on .body i.on{background:#1b2221!important;box-shadow:none!important;animation:none!important}.wd.sq-ny .bld .door{background:#10171a}.sq-ny .lamp::after{visibility:hidden}.lot.sq-ny .mall{filter:brightness(.3) saturate(.5)}.sq-ny .sq-out{opacity:0!important;pointer-events:none}.wd.sq-ny .stars{opacity:1}
 .sq-eg{position:absolute;width:14px;height:16px;z-index:4;line-height:0}.sq-eg svg{width:14px;height:16px}.sq-eg.got{opacity:0;translate:0 -18px;transition:opacity .4s,translate .4s}.sq-kid .bd{scale:.78;transform-origin:50% 100%}.sq-b{position:absolute;left:13px;top:22px;width:10px;height:7px;background:#d97706;border-radius:1px 1px 4px 4px}.sq-b::before{content:"";position:absolute;left:1px;top:-3px;width:3px;height:3px;background:#f472b6;box-shadow:4px 0 #38bdf8}
 .fx-low .sq-fr svg{animation-play-state:paused}
-@media (max-width:860px){.sq-v{position:static;margin-top:4px}}
+@media (max-width:860px){.sq-v{position:static;margin-top:4px}.contact:has(>.sq-v)>.resp{order:1}}
 @media (prefers-reduced-motion:reduce){.sq-fr svg{animation:none}.sq-n i,.sq-n svg,.sq-eg.got{transition:none}}`;
 if (!document.getElementById('sq-css')) { const s = document.createElement('style'); s.id = 'sq-css'; s.textContent = CSS; document.head.append(s) }
 

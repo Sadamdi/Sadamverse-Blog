@@ -28,6 +28,7 @@ M={
    (SDR+'W4 Detail Beasiswa Web.png','design','Scholarship detail (FigCraft)'),
    (SDR+'W5 Kalender Web.png','design','Deadline calendar (FigCraft)'),(SDR+'W7 Dokumen Web.png','design','Documents (FigCraft)'),
    (SDR+'W1 Dashboard Web.png','design','Web dashboard (FigCraft)'),(SDR+'W3 Rekomendasi Web.png','design','Web recommendations (FigCraft)'),(SDR+'W8 Chat Web.png','design','Web chat (FigCraft)'),(CAP+'sm-0.png','web','Live web: sign in')],
+ 'gandengin':[('crop:48','mobile','Home'),('crop:466','mobile','Search results with the agent’s reasons'),('crop:884','mobile','Programme details'),('crop:1302','mobile','Studio: scripts and claim check'),('crop:1720','mobile','Teleprompter while recording'),('crop:2138','mobile','Commission log')],
  'deep-notes':[(DNE+'companion-study-flow-desktop-1440.webm','video','Study flow with Bubi'),(DNE+'home-desktop-1440.png','web','Home'),(DNE+'workspaces-desktop-1440.png','web','Notebooks'),
    (DNE+'workspace-detail-desktop-1440.png','web','Notebook detail'),(DNE+'game-round-reaction-mobile-390.webm','video','Quiz round, mobile'),(DNE+'home-mobile-390.png','mobile','Home, mobile'),
    (DNE+'companion-citation-mobile-390.png','mobile','Answer with citations')],
@@ -53,6 +54,8 @@ M={
 def load(src):
     if src.startswith('rec:'):  # newest Kelilink build, frame 3/4 into each screen recording
         d=KLR+src[4:]; fs=sorted(os.listdir(d)); return open(os.path.join(d,fs[int(len(fs)*.75)]),'rb').read()
+    if src.startswith('crop:'):  # one phone out of the gandengin overview picture
+        x=int(src[5:]); b=io.BytesIO(); Image.open(A+'pecut-eyay/gandengin/design/render/Aplikasi.png').convert('RGB').crop((x,55,x+390,899)).save(b,'PNG'); return b.getvalue()
     if src.startswith('gh:'):
         _,repo,path=src.split(':',2)
         r=subprocess.run(['gh','api',f'repos/Sadamdi/{repo}/contents/{path}','-H','Accept: application/vnd.github.raw'],capture_output=True)
