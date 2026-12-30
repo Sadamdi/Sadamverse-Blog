@@ -91,6 +91,7 @@ test('new build renders the same content as the live version', async ({ browser 
   await scrollThrough(b);
   const after = await counts(b);
   await testInfo.attach('counts', { body: JSON.stringify({ before, after }, null, 2), contentType: 'application/json' });
-  expect(after).toEqual(before);
+  // a pull request may add projects or resume entries; losing one is the bug this looks for
+  for (const k of Object.keys(before)) expect(after[k], `${k}: ${before[k]} live, ${after[k]} here`).toBeGreaterThanOrEqual(before[k]);
   await ctx.close();
 });

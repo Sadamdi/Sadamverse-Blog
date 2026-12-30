@@ -9,7 +9,7 @@ test('pictures further down wait, and the CV page loads when its button is press
   const urls = seen(page);
   await page.goto(URL, { waitUntil: 'load' });
   await page.waitForTimeout(2000);
-  for (const f of ['cv-p1.webp', 'himatif-2.jpg', 'deepnotes.webp', 'shots/sekitarkampus/']) expect(urls.filter(u => u.includes(f)), f).toEqual([]);
+  for (const f of ['cv-2-p1.webp', 'himatif-2.jpg', 'deepnotes.webp', 'shots/sekitarkampus/']) expect(urls.filter(u => u.includes(f)), f).toEqual([]);
   await page.locator('#cvBtn').click();
   await expect.poll(() => page.evaluate(() => { const i = document.querySelector<HTMLImageElement>('.cv-pages img')!; return i.complete && i.naturalWidth > 0 })).toBe(true);
   await page.locator('#cvSkip').click();

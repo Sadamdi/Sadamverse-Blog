@@ -418,7 +418,7 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 | Folder | Files |
 |---|---|
 | `docs/design/` | 2 webp |
-| `public/assets/` | 8 svg, 10 webp, 1 pdf, 1 png, 4 jpg |
+| `public/assets/` | 8 svg, 8 webp, 1 png, 4 jpg |
 | `public/assets/shots/apk-resep-ai/` | 4 webp |
 | `public/assets/shots/asisten-cilik/` | 3 webp |
 | `public/assets/shots/bgn/` | 1 webp |
