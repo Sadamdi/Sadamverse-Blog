@@ -240,6 +240,7 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 | `shots-smart-2-12.php` | assets/shots/smart-2/12.webp kept as text: the upload arrives broken over FTP (see og.php) |
 | `shots-smart-2-13.php` | assets/shots/smart-2/13.webp kept as text: the upload arrives broken over FTP (see og.php) |
 | `shots-smart-2-14.php` | assets/shots/smart-2/14.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-15.php` | assets/shots/smart-2/15.webp kept as text: the upload arrives broken over FTP (see og.php) |
 
 ## `scripts/`
 
@@ -500,7 +501,7 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 | `public/assets/shots/sahabatbuku/` | 1 webp |
 | `public/assets/shots/sekitarkampus/` | 4 webp |
 | `public/assets/shots/skakmat-2/` | 6 webp |
-| `public/assets/shots/smart-2/` | 15 webp |
+| `public/assets/shots/smart-2/` | 16 webp |
 | `public/assets/shots/smartcook/` | 10 webp |
 | `public/assets/shots/soko/` | 6 webp |
 | `public/assets/shots/talenthub/` | 6 webp |

@@ -1004,5 +1004,5 @@ html.scr-dn .dock.c .dk-b:not(:focus-visible) svg{transform:translateX(-11px) sc
 .cfn{display:flex;justify-content:center;align-items:center;gap:18px;padding:16px 24px 22px;font:13px var(--mono);color:var(--mu)}
 @media (hover:hover) and (pointer:fine){.cfg button:hover img{transform:scale(1.04)}.cfg button:hover .cfp{border-color:var(--ac)}}
 @media (max-width:1080px) and (min-width:861px){.cfg{grid-template-columns:repeat(3,minmax(0,1fr))}.cfw:not(.open) li:nth-child(n+7){display:none}}
-@media (max-width:860px){.cfg{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.cfw:not(.open) li:nth-child(n+7){display:none}.cfg b{font-size:14px}.cfb{width:100%}.cfh{padding:16px 16px 12px}.cfh h3{font-size:18px}.cfs{padding:0 12px}.cfn{padding:14px 16px 18px}.cfn .btn,.cfh .btn{min-height:44px}}
+@media (max-width:860px){.cfg{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.cfw:not(.open) li:nth-child(n+7){display:none}.cfg b{font-size:14px}.fold-b.cfb{width:100%;margin-bottom:90px}.cfh{padding:16px 16px 12px}.cfh h3{font-size:18px}.cfs{padding:0 12px}.cfn{padding:14px 16px 18px}.cfn .btn,.cfh .btn{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.cfp img{transition:none}}

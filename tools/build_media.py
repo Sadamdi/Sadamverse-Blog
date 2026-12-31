@@ -23,7 +23,7 @@ M={
    ('rec:b4-chat','mobile','Chat with the vendor'),('rec:b5-status','mobile','Calls and order status'),('rec:s1-home','mobile','Vendor: go live'),('rec:s2-heat','mobile','Demand heatmap'),
    ('rec:s3-saran','mobile','Where to sell next'),('rec:s4-ask','mobile','Sales summary + AI assistant'),('rec:s6-menu','mobile','Menu & stock'),('rec:s7-spots','mobile','Regular spots'),
    (A+'Kelilink/logo/Logo only.png','logo','Kelilink')],
- 'smart':[(A+'SmartAI/SMART/design/logo/ikon-512.png','logo','SMART'),('duo:web:s6:hp:s12','design','Web and Android app (FigCraft)'),
+ 'smart':[('duo:web:s3:hp:s8','design','Sign in, web and Android app (FigCraft)'),('duo:web:s6:hp:s12','design','Home, web and Android app (FigCraft)'),(A+'SmartAI/SMART/design/logo/ikon-512.png','logo','SMART'),
    ('proto:web:s6','design','Web home (FigCraft)'),('proto:web:s32','design','Web: scholarships on a globe (FigCraft)'),('proto:web:s13','design','Web recommendations (FigCraft)'),
    ('proto:web:s25','design','Web: scholarship detail (FigCraft)'),('proto:web:s17','design','Web assistant (FigCraft)'),('proto:web:s30','design','Web calendar (FigCraft)'),
    (CAP+'sm-2.png','web','Live web: sign in'),
