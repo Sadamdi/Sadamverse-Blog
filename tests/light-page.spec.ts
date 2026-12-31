@@ -1,5 +1,5 @@
 // The first download stays small, and a weak device gets the lighter hero: see "Light by default" in docs/structure.md.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test, expect, type Page } from './base';
 
 const URL = 'http://localhost:4321/';
@@ -69,6 +69,10 @@ test('the text copy of each picture that PHP serves matches its file', () => {
   const text = (f: string) => readFileSync(`public/${f}.php`, 'utf8').match(/base64_decode\('([^']+)'\)/)![1];
   for (const [php, pic] of [['himatif', 'himatif-2.jpg'], ...['himatif-berita', 'himatif-store', 'himatif-enco', 'hero-desk-2', 'gandengin'].map(n => [n, `${n}.webp`]), ...[0, 1, 2, 3, 4, 5].map(i => [`shots-gandengin-0${i}`, `shots/gandengin/0${i}.webp`])])
     expect(text(php) === readFileSync(`public/assets/${pic}`).toString('base64'), pic).toBe(true);
+  // public/pics holds the newer ones, a whole folder of pictures at a time
+  for (const dir of ['certs', 'shots/smart-2', 'shots/skakmat-2']) for (const f of readdirSync(`public/assets/${dir}`)) {
+    expect(text(`pics/${dir.replace('/', '-')}-${f.replace('.webp', '')}`) === readFileSync(`public/assets/${dir}/${f}`).toString('base64'), f).toBe(true);
+  }
 });
 
 test('phone: Repo, Live demo and Details line up on a project card', async ({ page }, info) => {

@@ -2,6 +2,7 @@
 // Moved out of index.html as is. The desk scene lives in hero-scene.js and loads as its own chunk, so three.js no longer holds up the rest of the page.
 import {share,checkShare} from './share.js';
 import {PHONE,readingDown,foldButton,foldExperience} from './phone.js';
+import './certs.js';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id);
 // ---- request line + typing role, same rhythm as the old site
@@ -105,7 +106,7 @@ setTimeout(()=>{const PIC={'HIMATIF Encoder website':'assets/himatif-store.webp'
 tl.querySelectorAll('.tc').forEach(c=>{const at=c.querySelector('.at').textContent;const key=Object.keys(TLP).find(k=>at.includes(k));if(!key)return;
  const i=P.findIndex(p=>p.name===TLP[key]);if(i<0)return;const p=P[i];const m=PIC[key]?{src:PIC[key]}:p.media.find(x=>x.kind!=='video'&&x.kind!=='diagram')||(p.img?{src:p.img}:null);
  if(m)c.insertAdjacentHTML('afterbegin',`<div class="tth"><img src="${m.src}" alt="" loading="lazy"></div>`);
- c.insertAdjacentHTML('beforeend',`<button class="tmore" type="button">${esc(p.name)} details →</button>`);c.querySelector('.tmore').onclick=()=>open_(i)});layTL()});
+ c.insertAdjacentHTML('beforeend',`<button class="tmore" type="button">${esc(p.name)} details →</button>`);c.lastElementChild.onclick=()=>open_(i)});layTL()});
 // any card tilts toward the pointer in 3D with a soft glare (mouse/pen only; touch keeps the scroll-in animations), one rAF per frame
 if(!reduce&&matchMedia('(hover:hover) and (pointer:fine)').matches){const SEL='.card,.tc,.stat,.tth';let cur=null,ev=null,raf=0;
  const apply=()=>{raf=0;if(!cur||!ev)return;if(cur.classList.contains('tc')&&!cur.parentNode.classList.contains('in'))return;

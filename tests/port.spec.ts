@@ -21,6 +21,17 @@ const MOVING = new Set(['skillLogos']);
 // GROWS: the owner's content. A pull request may add to it; losing an entry, or showing one twice, is the bug this looks for.
 // Everything else must keep its exact count.
 const GROWS: Record<string, string> = { projectCards: '#grid > * > p', timeline: '#tl .tc p', playlist: '#mpList .tt' };
+// GONE: entries the owner took out of a list, word for word. Only these may be missing, and they must not come back.
+const GONE: Record<string, string[]> = {
+  projectCards: ['Educational AR app for children with an AI virtual assistant.'],
+  // the certificates have their own gallery below the timeline
+  timeline: [
+    'Spoke at the informatics incubation programme, theme “SYNAPSE: Connecting Ideas, Empowering Communities”, October 2026.',
+    'Skill certificate, June 2026.',
+    '15 learning hours on working with AI, October 2025.',
+    'Passed in October 2025.',
+  ],
+};
 
 async function open(page: Page, url: string) {
   const errors: string[] = [];
@@ -88,6 +99,7 @@ test('new build renders the same content as the live version', async ({ browser 
   await open(a, OLD);
   await scrollThrough(a);
   const before = await counts(a);
+  for (const [k, gone] of Object.entries(GONE)) before[k] -= (await a.locator(GROWS[k]).allTextContents()).filter((t) => gone.includes(t.trim())).length;
   await shots(a, 'old', testInfo);
   const b = await ctx.newPage();
   await open(b, NEW);
@@ -102,6 +114,7 @@ test('new build renders the same content as the live version', async ({ browser 
     const names = await b.locator(sel).allTextContents();
     expect(names.length, k).toBeGreaterThan(0);
     expect(names.filter((n, i) => names.indexOf(n) !== i), `${k}: shown twice`).toEqual([]);
+    expect(names.filter((n) => GONE[k]?.includes(n.trim())), `${k}: taken out by the owner`).toEqual([]);
   }
   await ctx.close();
 });
