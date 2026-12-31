@@ -187,6 +187,61 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 |---|---|
 | `tracks.js` | The list of songs. Not deployed: the one on the server is kept by hand |
 
+## `public/pics/`
+
+| File | For |
+|---|---|
+| `certs-amd-classroom-2024.php` | assets/certs/amd-classroom-2024.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-animate-book-2024.php` | assets/certs/animate-book-2024.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-arabic-programme-2025.php` | assets/certs/arabic-programme-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-berinovasi-dengan-ai.php` | assets/certs/berinovasi-dengan-ai.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-blockchain-2024.php` | assets/certs/blockchain-2024.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-code-to-impact-2025.php` | assets/certs/code-to-impact-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-computational-thinking-2024.php` | assets/certs/computational-thinking-2024.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-dicoding-web-2019.php` | assets/certs/dicoding-web-2019.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-flutter-fusion-2026.php` | assets/certs/flutter-fusion-2026.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-gemini-certified-student.php` | assets/certs/gemini-certified-student.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-google-student-ambassador.php` | assets/certs/google-student-ambassador.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-gsa-mini-bootcamp-2025.php` | assets/certs/gsa-mini-bootcamp-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-hackerrank-problem-solving.php` | assets/certs/hackerrank-problem-solving.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-it-incubation-2024-best-project.php` | assets/certs/it-incubation-2024-best-project.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-it-incubation-2025-speaker.php` | assets/certs/it-incubation-2025-speaker.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-it-incubation-2026-committee.php` | assets/certs/it-incubation-2026-committee.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-it-incubation-2026-speaker.php` | assets/certs/it-incubation-2026-speaker.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-kajian-islami-2025.php` | assets/certs/kajian-islami-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-maliki-tech-fest-express.php` | assets/certs/maliki-tech-fest-express.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-maliki-tech-fest-webinar.php` | assets/certs/maliki-tech-fest-webinar.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-maliki-tech-fest-winner.php` | assets/certs/maliki-tech-fest-winner.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-mti-webinar-2025.php` | assets/certs/mti-webinar-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-roar-2026.php` | assets/certs/roar-2026.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-seminar-dot-2026.php` | assets/certs/seminar-dot-2026.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-stack-2026.php` | assets/certs/stack-2026.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-tech-for-good-2025.php` | assets/certs/tech-for-good-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-vibes-coding-2025.php` | assets/certs/vibes-coding-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-web-in-action-2025.php` | assets/certs/web-in-action-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-skakmat-2-00.php` | assets/shots/skakmat-2/00.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-skakmat-2-01.php` | assets/shots/skakmat-2/01.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-skakmat-2-02.php` | assets/shots/skakmat-2/02.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-skakmat-2-03.php` | assets/shots/skakmat-2/03.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-skakmat-2-04.php` | assets/shots/skakmat-2/04.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-skakmat-2-05.php` | assets/shots/skakmat-2/05.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-00.php` | assets/shots/smart-2/00.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-01.php` | assets/shots/smart-2/01.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-02.php` | assets/shots/smart-2/02.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-03.php` | assets/shots/smart-2/03.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-04.php` | assets/shots/smart-2/04.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-05.php` | assets/shots/smart-2/05.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-06.php` | assets/shots/smart-2/06.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-07.php` | assets/shots/smart-2/07.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-08.php` | assets/shots/smart-2/08.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-09.php` | assets/shots/smart-2/09.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-10.php` | assets/shots/smart-2/10.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-11.php` | assets/shots/smart-2/11.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-12.php` | assets/shots/smart-2/12.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-13.php` | assets/shots/smart-2/13.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-14.php` | assets/shots/smart-2/14.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-smart-2-15.php` | assets/shots/smart-2/15.webp kept as text: the upload arrives broken over FTP (see og.php) |
+
 ## `scripts/`
 
 | File | For |
@@ -219,6 +274,7 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 
 | File | For |
 |---|---|
+| `Certs.astro` | The certificates below the resume timeline: a wall of small pictures, each opens large in #cfD (src/scripts/certs.js) |
 | `Contact.astro` | Contact: form, links, the mailbox |
 | `Curtain.astro` | The curtain to and from the playground |
 | `CvViewer.astro` | The CV as a letter that comes out of an envelope |
@@ -234,6 +290,12 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 | `Stats.astro` | Numbers in a terminal, and the panel of the theme games |
 | `Sticker.astro` | A voxel sticker beside a title |
 | `Work.astro` | Selected work: five screens on a cable |
+
+## `src/data/`
+
+| File | For |
+|---|---|
+| `certs.js` | Every certificate in the Resume gallery, newest first |
 
 ## `src/layouts/`
 
@@ -252,6 +314,7 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 
 | File | For |
 |---|---|
+| `certs.js` | The certificates in the Resume section (src/components/Certs.astro): the fold button, and the large view with arrows, keys and swipe |
 | `city-game.js` | The game layer on top of the footer city (src/scripts/city/index.js) |
 | `crew.js` | Named crews for the Moon and Mars flights |
 | `decode.js` | Titles "decode" like terminal output the first time they scroll into view: every letter cycles through random glyphs, then locks, left to right |
@@ -383,6 +446,7 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 | `actions-events.spec.ts` | City actions: tap someone walking in the street, pick one of three things for them to do, watch it play with its props, and find it in the Event Book's Actions tab |
 | `arrival.spec.ts` | The arrival animation (Intro.astro): who gets it, and that the letters land on the logo |
 | `base.ts` | The site changes with the calendar, so every test runs on an ordinary day |
+| `certs.spec.ts` | The certificates below the resume timeline: folded wall, large view, and the buttons on the awards |
 | `city-cheats.spec.ts` | The ⚙ menu: jumping stages while scenes play (up and down), the search-and-pick boxes and the graphics levels |
 | `city-life.spec.ts` | City life: people swing their arms, wheels turn, the bakso cart is drawn, mountains sit behind the city and move with the pan, and the 📍 chip in the log zooms to the event |
 | `crew.spec.ts` | The crew capsule must stay close to person-sized and keep one size from the pad to the landing |
@@ -415,6 +479,7 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 | `_pw.py` | Dev helper (not deployed): drive a local app with Playwright and save screenshots to tools/_cap/. usage: python tools/_pw.py URL prefix W H "step;step;..." step: wait:ms / click:x,y / shot:name / … |
 | `_shot.py` | Dev helper (not deployed): headless screenshot of index.html. usage: python _shot.py name W H pos theme [modal] pos |
 | `align_lyrics.py` | Word-level lyric timing for the bundled songs |
+| `build_certs.py` | Certificates for the Resume section: one webp each in public/assets/certs/, from the owner's own folder of certificates |
 | `build_images.mjs` | Makes WebP copies of big PNG covers (max 1280 px wide), so cards and the playground load a fraction of the bytes |
 | `build_media.py` | Collect real screenshots, design renders and demo clips for each project into assets/shots/ and write assets/media.js (window.MEDIA = {project key |
 | `build_projects.py` | Fetch every public, non-fork repo of the owner with its README and write assets/projects.js |
@@ -425,18 +490,18 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 | Folder | Files |
 |---|---|
 | `docs/design/` | 2 webp |
-| `public/assets/` | 8 svg, 11 webp, 1 pdf, 1 png, 4 jpg |
+| `public/assets/` | 7 svg, 11 webp, 1 pdf, 1 png, 4 jpg |
+| `public/assets/certs/` | 28 webp |
 | `public/assets/shots/apk-resep-ai/` | 4 webp |
-| `public/assets/shots/asisten-cilik/` | 3 webp |
 | `public/assets/shots/bgn/` | 1 webp |
-| `public/assets/shots/deep-notes/` | 2 webm, 5 webp |
+| `public/assets/shots/deep-notes/` | 2 webm, 4 webp |
 | `public/assets/shots/gandengin/` | 6 webp |
 | `public/assets/shots/gdgoc-ecommerce/` | 2 webp |
 | `public/assets/shots/kelilink/` | 1 jpg, 1 mp4, 1 webm, 13 webp |
 | `public/assets/shots/sahabatbuku/` | 1 webp |
 | `public/assets/shots/sekitarkampus/` | 4 webp |
-| `public/assets/shots/skakmat/` | 6 webp |
-| `public/assets/shots/smart/` | 15 webp |
+| `public/assets/shots/skakmat-2/` | 6 webp |
+| `public/assets/shots/smart-2/` | 16 webp |
 | `public/assets/shots/smartcook/` | 10 webp |
 | `public/assets/shots/soko/` | 6 webp |
 | `public/assets/shots/talenthub/` | 6 webp |
@@ -504,6 +569,7 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 |---|---|---|
 | `actions-events` | 1 | a passer-by can be tapped and given an action |
 | `arrival` | 9 | a new browser that the host checks first still gets the full animation, then the short one on a reload; moving inside the site, a deep link and reduced motion open the page at once |
+| `certs` | 3 | every certificate has a picture, and the newest is first; the wall folds, a certificate opens large, and arrows go around |
 | `city-cheats` | 1 | cheats work while events run, and graphics has levels |
 | `city-life` | 1 | city life details and event chip |
 | `crew` | 1 | crew capsule keeps its size next to people |

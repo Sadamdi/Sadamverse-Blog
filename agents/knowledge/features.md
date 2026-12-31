@@ -16,6 +16,7 @@ Everything a visitor can find, where it lives and how to try it. For a single fi
 | Stats terminal with live numbers | `Stats.astro`, `public/stats.php` | `content.md` | | `page-fx` |
 | Projects: carousel, search, filters, details, share link | `Projects.astro`, `main.js`, `share.js` | `content.md`, `seo.md` | `#p/kelilink` | `phone`, `port` |
 | Resume as a train line | `Resume.astro`, `page-fx.js` | `content.md` | | `page-fx` |
+| Certificates, fold and large view | `Certs.astro`, `certs.js`, `data/certs.js` | `content.md` | | `certs` |
 | CV in an envelope | `CvViewer.astro` | | "Download CV" | `light-page` |
 | Contact form | `Contact.astro` | `structure.md` | don't send it for a test | |
 | Interface sounds | `sfx.js` | | the speaker button | |

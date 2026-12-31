@@ -9,7 +9,7 @@ def gh(*a,inp=None):
     r=subprocess.run(['gh',*a],input=inp,capture_output=True)
     return r.stdout.decode('utf-8') if r.returncode==0 else None
 # local screenshots win over README images; curated category and blurbs
-LOCAL={'smart':'assets/smart.webp','SekitarKampus':'assets/sekitarkampus.webp','TalentHub':'assets/talenthub.jpg','APK-Resep-AI':'assets/resepai.webp',
+LOCAL={'smart':'assets/shots/smart-2/00.webp','SekitarKampus':'assets/sekitarkampus.webp','TalentHub':'assets/talenthub.jpg','APK-Resep-AI':'assets/resepai.webp',
  'smartcook':'assets/smartcook.svg','GDGOC-Ecommerce':'assets/gdgoc-ecommerce.svg','BGN':'assets/bgn.svg','DOT_Challenge':'assets/bengkel-api.svg',
  'image-organize':'assets/photo-organizer.svg','hmps':'assets/himatif-berita.webp'}
 CAT={'hmps':'web ai','smart':'ai mobile web','smartcook':'mobile backend ai','kaneo-mcp':'ai backend','GDGOC-Ecommerce':'backend web','BGN':'backend web',
@@ -31,7 +31,7 @@ SKIP={'Sadamdi','hasil-oprec-gdgoc','smartcook-backend','moltbook-agentic-ai','d
  'shield-up','smartcook-uas-multiplatform','smartcook-uas-mobile','sipeka-lab','Sadamdi.github.io'}  # kept off the portfolio on purpose
 DEMO={'gandengin':'https://gandengin.vercel.app','BGN':'https://bgn-xi.vercel.app','smart':'https://smart-web-three.vercel.app','deep-notes':'https://deepnotes-app.vercel.app','kaneo-mcp':None}
 NAME.update({'gandengin':'Gandengin','deep-notes':'Deep Notes','smartcook':'SmartCook','kaneo-mcp':'kaneo-mcp','SKAKMAT':'SKAKMAT','smartcook-backend':'SmartCook API'})
-LOCAL['deep-notes']='assets/deepnotes.webp'; LOCAL['gandengin']='assets/gandengin.webp'; LOCAL['SKAKMAT']='assets/shots/skakmat/00.webp'; LOCAL['Sadamverse-Blog']='assets/og-sadamverse-2.jpg'
+LOCAL['deep-notes']='assets/deepnotes.webp'; LOCAL['gandengin']='assets/gandengin.webp'; LOCAL['SKAKMAT']='assets/shots/skakmat-2/00.webp'; LOCAL['Sadamverse-Blog']='assets/og-sadamverse-2.jpg'
 def no_mail(html):
     """a README may give a mail address; the page never shows one, visitors use the contact form"""
     html=re.sub(r'<a [^>]*href="mailto:[^"]*"[^>]*>.*?</a>','(contact form)',html,flags=re.S)
@@ -51,18 +51,15 @@ repos=json.loads(gh('api',f'users/{USER}/repos?per_page=100&type=owner&sort=upda
 # when each project started (first commit, or what the resume says); the page shows the newest first
 START={'gandengin':'2026-12-24','deep-notes':'2026-11-19','SKAKMAT':'2026-11-17','smart':'2026-10-27','kaneo-mcp':'2026-07-02','Kelilink':'2026-06-23',
  'DOT_Challenge':'2026-06-15','GDGOC-Ecommerce':'2026-05-04','BGN':'2026-04-28','Soko':'2026-03','smartcook':'2026-02-17','SahabatBuku':'2026-01-19',
- 'image-organize':'2025-11-23','SekitarKampus':'2025-10','Asisten Cilik':'2025-09','TalentHub':'2025-08','hmps':'2025-03','APK-Resep-AI':'2024-10-26','Sadamverse-Blog':'2024-10-25'}
+ 'image-organize':'2025-11-23','SekitarKampus':'2025-10','TalentHub':'2025-08','hmps':'2025-03','APK-Resep-AI':'2024-10-26','Sadamverse-Blog':'2024-10-25'}
 PRIVATE=[
  {'repo':None,'name':'Soko','desc':'Digital cooperative aggregator: five Go services (core, aggregator, supply chain, savings and loans, accounting) on one shared infrastructure.','private':True,
   'langs':['Go','PostgreSQL','Redis','MinIO'],'cat':'backend','img':'assets/soko.svg','facts':[['553','REST endpoints'],['240+','SQL migrations'],['5','Go services']],'role':'Backend engineer · Mar 2026 – now'},
  {'repo':None,'name':'Kelilink','desc':'Location-based platform that connects street vendors with nearby customers, with radius search and realtime tracking.','private':True,
-  'langs':['TypeScript','PostGIS','Socket.IO','Prisma'],'cat':'backend mobile','img':'assets/kelilink.svg','facts':[['15','modules'],['85','endpoints'],['19','tables']],'role':'Backend engineer · Jun 2026 – now'},
- {'repo':None,'name':'Asisten Cilik','desc':'Educational AR app for children with an AI virtual assistant.','private':True,
-  'langs':['Flutter','Node.js','Gemini'],'cat':'mobile ai','img':'assets/asistencilik.svg','facts':[],'role':'Mobile developer'}]
+  'langs':['TypeScript','PostGIS','Socket.IO','Prisma'],'cat':'backend mobile','img':'assets/kelilink.svg','facts':[['15','modules'],['85','endpoints'],['19','tables']],'role':'Backend engineer · Jun 2026 – now'}]
 # frontend / backend split shown on every card and in the detail view
 FEBE={'Soko':('Web & mobile clients (team)','Go · Fiber · GORM · PostgreSQL · Redis · MinIO'),
  'Kelilink':('Flutter app (Android)','Express · Prisma · PostGIS · Socket.IO · FCM'),
- 'Asisten Cilik':('Flutter · AR','Node.js · Gemini'),
  'gandengin':('Flutter · go_router','Express 5 · TypeScript · PostgreSQL · AI agent'),
  'deep-notes':('React 19 · Vite · three.js','Express 5 · PostgreSQL · Vitest'),
  'smart':('Flutter app + web','Python API · ML recommendations'),
