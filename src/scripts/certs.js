@@ -5,11 +5,11 @@ const $ = id => document.getElementById(id), box = $('certs'), d = $('cfD');
 if (box && d) {
   const all = [...box.querySelectorAll('button[data-id]')]; let at = 0;
   // eight stay in view, six on phones (site.css hides the rest until .open)
-  box.append(foldButton('cfb', 'cfG', `show all ${all.length} certificates`, 'show fewer', open => {
-    const was = box.classList.contains('open'); box.classList.toggle('open', open);
-    // closing takes several rows away, which would leave the page below, where the next section already covers this one
-    if (was && !open) box.scrollIntoView({ block: 'start', behavior: 'instant' });
-  }).el);
+  const more = foldButton('cfb', 'cfG', `show all ${all.length} certificates`, 'show fewer', open => box.classList.toggle('open', open)).el;
+  box.append(more);
+  // closing takes several rows away, which would leave the page below, where the next section already covers this one. A listener
+  // runs after the button's own onclick, which may scroll too
+  more.addEventListener('click', () => { if (!box.classList.contains('open')) box.scrollIntoView({ block: 'start', behavior: 'instant' }) });
 
   const show = k => {
     at = (k + all.length) % all.length; const b = all[at], s = b.querySelector('img'), t = b.querySelector('b').textContent, m = [...b.querySelectorAll('.cfr,.cfm')].map(e => e.textContent);
