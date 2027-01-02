@@ -191,34 +191,35 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 
 | File | For |
 |---|---|
-| `certs-amd-classroom-2024.php` | assets/certs/amd-classroom-2024.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-animate-book-2024.php` | assets/certs/animate-book-2024.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-arabic-programme-2025.php` | assets/certs/arabic-programme-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-berinovasi-dengan-ai.php` | assets/certs/berinovasi-dengan-ai.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-blockchain-2024.php` | assets/certs/blockchain-2024.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-code-to-impact-2025.php` | assets/certs/code-to-impact-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-computational-thinking-2024.php` | assets/certs/computational-thinking-2024.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-dicoding-web-2019.php` | assets/certs/dicoding-web-2019.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-flutter-fusion-2026.php` | assets/certs/flutter-fusion-2026.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-gemini-certified-student.php` | assets/certs/gemini-certified-student.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-google-student-ambassador.php` | assets/certs/google-student-ambassador.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-gsa-mini-bootcamp-2025.php` | assets/certs/gsa-mini-bootcamp-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-hackerrank-problem-solving.php` | assets/certs/hackerrank-problem-solving.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-it-incubation-2024-best-project.php` | assets/certs/it-incubation-2024-best-project.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-it-incubation-2025-speaker.php` | assets/certs/it-incubation-2025-speaker.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-it-incubation-2026-committee.php` | assets/certs/it-incubation-2026-committee.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-it-incubation-2026-speaker.php` | assets/certs/it-incubation-2026-speaker.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-kajian-islami-2025.php` | assets/certs/kajian-islami-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-maliki-tech-fest-express.php` | assets/certs/maliki-tech-fest-express.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-maliki-tech-fest-webinar.php` | assets/certs/maliki-tech-fest-webinar.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-maliki-tech-fest-winner.php` | assets/certs/maliki-tech-fest-winner.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-mti-webinar-2025.php` | assets/certs/mti-webinar-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-roar-2026.php` | assets/certs/roar-2026.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-seminar-dot-2026.php` | assets/certs/seminar-dot-2026.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-stack-2026.php` | assets/certs/stack-2026.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-tech-for-good-2025.php` | assets/certs/tech-for-good-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-vibes-coding-2025.php` | assets/certs/vibes-coding-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
-| `certs-web-in-action-2025.php` | assets/certs/web-in-action-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-amd-classroom-2024.php` | assets/certs-2/amd-classroom-2024.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-animate-book-2024.php` | assets/certs-2/animate-book-2024.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-arabic-programme-2025.php` | assets/certs-2/arabic-programme-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-berinovasi-dengan-ai.php` | assets/certs-2/berinovasi-dengan-ai.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-blockchain-2024.php` | assets/certs-2/blockchain-2024.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-code-to-impact-2025.php` | assets/certs-2/code-to-impact-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-computational-thinking-2024.php` | assets/certs-2/computational-thinking-2024.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-dicoding-web-2019.php` | assets/certs-2/dicoding-web-2019.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-flutter-fusion-2026.php` | assets/certs-2/flutter-fusion-2026.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-gemini-certified-student.php` | assets/certs-2/gemini-certified-student.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-google-student-ambassador.php` | assets/certs-2/google-student-ambassador.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-gsa-mini-bootcamp-2025.php` | assets/certs-2/gsa-mini-bootcamp-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-hackerrank-problem-solving.php` | assets/certs-2/hackerrank-problem-solving.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-it-incubation-2024-best-project.php` | assets/certs-2/it-incubation-2024-best-project.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-it-incubation-2025-speaker.php` | assets/certs-2/it-incubation-2025-speaker.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-it-incubation-2026-committee.php` | assets/certs-2/it-incubation-2026-committee.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-it-incubation-2026-speaker.php` | assets/certs-2/it-incubation-2026-speaker.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-kajian-islami-2025.php` | assets/certs-2/kajian-islami-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-maliki-tech-fest-express.php` | assets/certs-2/maliki-tech-fest-express.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-maliki-tech-fest-webinar.php` | assets/certs-2/maliki-tech-fest-webinar.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-maliki-tech-fest-winner.php` | assets/certs-2/maliki-tech-fest-winner.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-mti-webinar-2025.php` | assets/certs-2/mti-webinar-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-roar-2026.php` | assets/certs-2/roar-2026.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-seminar-dot-2026.php` | assets/certs-2/seminar-dot-2026.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-stack-2026.php` | assets/certs-2/stack-2026.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-tech-for-good-2025.php` | assets/certs-2/tech-for-good-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-vibes-coding-2025.php` | assets/certs-2/vibes-coding-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `certs-2-web-in-action-2025.php` | assets/certs-2/web-in-action-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `shots-sekitarkampus-2-00.php` | assets/shots/sekitarkampus-2/00.webp kept as text: the upload arrives broken over FTP (see og.php) |
 | `shots-skakmat-2-00.php` | assets/shots/skakmat-2/00.webp kept as text: the upload arrives broken over FTP (see og.php) |
 | `shots-skakmat-2-01.php` | assets/shots/skakmat-2/01.webp kept as text: the upload arrives broken over FTP (see og.php) |
 | `shots-skakmat-2-02.php` | assets/shots/skakmat-2/02.webp kept as text: the upload arrives broken over FTP (see og.php) |
@@ -479,7 +480,7 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 | `_pw.py` | Dev helper (not deployed): drive a local app with Playwright and save screenshots to tools/_cap/. usage: python tools/_pw.py URL prefix W H "step;step;..." step: wait:ms / click:x,y / shot:name / … |
 | `_shot.py` | Dev helper (not deployed): headless screenshot of index.html. usage: python _shot.py name W H pos theme [modal] pos |
 | `align_lyrics.py` | Word-level lyric timing for the bundled songs |
-| `build_certs.py` | Certificates for the Resume section: one webp each in public/assets/certs/, from the owner's own folder of certificates |
+| `build_certs.py` | Certificates for the Resume section: one webp each in public/assets/certs-2/, from the owner's own folder of certificates |
 | `build_images.mjs` | Makes WebP copies of big PNG covers (max 1280 px wide), so cards and the playground load a fraction of the bytes |
 | `build_media.py` | Collect real screenshots, design renders and demo clips for each project into assets/shots/ and write assets/media.js (window.MEDIA = {project key |
 | `build_projects.py` | Fetch every public, non-fork repo of the owner with its README and write assets/projects.js |
@@ -491,7 +492,7 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 |---|---|
 | `docs/design/` | 2 webp |
 | `public/assets/` | 7 svg, 11 webp, 1 pdf, 1 png, 4 jpg |
-| `public/assets/certs/` | 28 webp |
+| `public/assets/certs-2/` | 28 webp |
 | `public/assets/shots/apk-resep-ai/` | 4 webp |
 | `public/assets/shots/bgn/` | 1 webp |
 | `public/assets/shots/deep-notes/` | 2 webm, 4 webp |
@@ -499,7 +500,8 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 | `public/assets/shots/gdgoc-ecommerce/` | 2 webp |
 | `public/assets/shots/kelilink/` | 1 jpg, 1 mp4, 1 webm, 13 webp |
 | `public/assets/shots/sahabatbuku/` | 1 webp |
-| `public/assets/shots/sekitarkampus/` | 4 webp |
+| `public/assets/shots/sekitarkampus/` | 3 webp |
+| `public/assets/shots/sekitarkampus-2/` | 1 webp |
 | `public/assets/shots/skakmat-2/` | 6 webp |
 | `public/assets/shots/smart-2/` | 16 webp |
 | `public/assets/shots/smartcook/` | 10 webp |

@@ -23,7 +23,7 @@ async function press(page: Page, sel: string) {
 
 test('every certificate has a picture, and the newest is first', () => {
   const at = (d: string) => Date.parse('1 ' + d);
-  for (const [id] of CERTS) expect(existsSync(`public/assets/certs/${id}.webp`), id as string).toBe(true);
+  for (const [id] of CERTS) expect(existsSync(`public/assets/certs-2/${id}.webp`), id as string).toBe(true);
   expect(new Set(CERTS.map(c => c[0])).size).toBe(CERTS.length);
   const d = CERTS.map(c => at(c[3] as string)); expect(d).toEqual([...d].sort((a, b) => b - a));
 });
@@ -58,7 +58,7 @@ test('the wall folds, a certificate opens large, and arrows go around', async ({
 
 test('an award opens its own certificate, and its project button still opens the project', async ({ page }) => {
   await page.goto(URL, { waitUntil: 'load' });
-  await expect(page.locator('#tl [data-cert]')).toHaveCount(4);
+  await expect(page.locator('#tl [data-cert]')).toHaveCount(5);
   await page.locator('#tl [data-cert="maliki-tech-fest-winner"]').click();
   await expect(page.locator('#cfT')).toHaveText('Maliki Tech Fest 2025');
   await page.keyboard.press('Escape');

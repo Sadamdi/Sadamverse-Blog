@@ -9,7 +9,7 @@ test('pictures further down wait, and the CV page loads when its button is press
   const urls = seen(page);
   await page.goto(URL, { waitUntil: 'load' });
   await page.waitForTimeout(2000);
-  for (const f of ['cv-2-p1.webp', 'himatif-2.jpg', 'deepnotes.webp', 'shots/sekitarkampus/']) expect(urls.filter(u => u.includes(f)), f).toEqual([]);
+  for (const f of ['cv-2-p1.webp', 'himatif-2.jpg', 'deepnotes.webp', 'shots/sekitarkampus']) expect(urls.filter(u => u.includes(f)), f).toEqual([]);
   await page.locator('#cvBtn').click();
   await expect.poll(() => page.evaluate(() => { const i = document.querySelector<HTMLImageElement>('.cv-pages img')!; return i.complete && i.naturalWidth > 0 })).toBe(true);
   await page.locator('#cvSkip').click();
@@ -70,7 +70,7 @@ test('the text copy of each picture that PHP serves matches its file', () => {
   for (const [php, pic] of [['himatif', 'himatif-2.jpg'], ...['himatif-berita', 'himatif-store', 'himatif-enco', 'hero-desk-2', 'gandengin'].map(n => [n, `${n}.webp`]), ...[0, 1, 2, 3, 4, 5].map(i => [`shots-gandengin-0${i}`, `shots/gandengin/0${i}.webp`])])
     expect(text(php) === readFileSync(`public/assets/${pic}`).toString('base64'), pic).toBe(true);
   // public/pics holds the newer ones, a whole folder of pictures at a time
-  for (const dir of ['certs', 'shots/smart-2', 'shots/skakmat-2']) for (const f of readdirSync(`public/assets/${dir}`)) {
+  for (const dir of ['certs-2', 'shots/smart-2', 'shots/skakmat-2', 'shots/sekitarkampus-2']) for (const f of readdirSync(`public/assets/${dir}`)) {
     expect(text(`pics/${dir.replace('/', '-')}-${f.replace('.webp', '')}`) === readFileSync(`public/assets/${dir}/${f}`).toString('base64'), f).toBe(true);
   }
 });

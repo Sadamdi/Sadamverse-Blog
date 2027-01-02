@@ -59,9 +59,9 @@ An award with a certificate gets a button: `<button class="tmore" type="button" 
 
 The wall below the timeline is `src/components/Certs.astro`; the list is `src/data/certs.js`, newest first. To add one:
 
-1. Put its file and the parts to blur in `tools/build_certs.py`: signatures, stamps, staff and student numbers, QR codes. Then `CERTS_DIR=<folder> python tools/build_certs.py <id>`, and look at the picture.
-2. `node agents/tools/picture_to_php.mjs public/assets/certs/<id>.webp`.
-3. Add its line to `src/data/certs.js`, with only what the certificate itself says.
+1. Put its file in `tools/build_certs.py`, then `CERTS_DIR=<folder> python tools/build_certs.py <id>`. Certificates are shown as they are, nothing blurred: the owner's decision.
+2. `node agents/tools/picture_to_php.mjs public/assets/certs-2/<id>.webp`.
+3. Add its line to `src/data/certs.js`, with only what the certificate or the owner says.
 
 Certificates of campus orientation, the university entrance test and personal papers stay off the site.
 

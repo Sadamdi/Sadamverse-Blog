@@ -11,8 +11,8 @@ DirectoryIndex index.html home.html
   RewriteRule ^assets/himatif-2\.jpg$ himatif.php [L]
   RewriteRule ^assets/(himatif-(berita|store|enco)|hero-desk-2|gandengin)\.webp$ $1.php [L]
   RewriteRule ^assets/shots/gandengin/(0[0-5])\.webp$ shots-gandengin-$1.php [L]
-  RewriteRule ^assets/shots/(smart-2|skakmat-2)/(\d\d)\.webp$ pics/shots-$1-$2.php [L]
-  RewriteRule ^assets/certs/([\w-]+)\.webp$ pics/certs-$1.php [L]
+  RewriteRule ^assets/shots/(smart-2|skakmat-2|sekitarkampus-2)/(\d\d)\.webp$ pics/shots-$1-$2.php [L]
+  RewriteRule ^assets/certs-2/([\w-]+)\.webp$ pics/certs-2-$1.php [L]
 </IfModule>
 AddType video/webm .webm
 AddType video/mp4 .mp4

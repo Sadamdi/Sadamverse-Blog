@@ -3,7 +3,7 @@
 import CERTS from '../data/certs.js';
 ---
 <div class="cfw" id="certs"><div class="tl-g"><span>Certificates</span></div>
-<ul class="cfg" id="cfG">{CERTS.map(([id, title, by, date, role, size = [1200, 848]]) => <li><button type="button" data-id={id} data-by={by}><span class="cfp"><img src={`assets/certs/${id}.webp`} width={size[0]} height={size[1]} alt="" loading="lazy" decoding="async"></span><span class="cfr">{role}</span><b>{title}</b><span class="cfm">{by}</span><span class="cfm">{date}</span></button></li>)}</ul></div>
+<ul class="cfg" id="cfG">{CERTS.map(([id, title, by, date, role, size = [1200, 848]]) => <li><button type="button" data-id={id} data-by={by}><span class="cfp"><img src={`assets/certs-2/${id}.webp`} width={size[0]} height={size[1]} alt="" loading="lazy" decoding="async"></span><span class="cfr">{role}</span><b>{title}</b><span class="cfm">{by}</span><span class="cfm">{date}</span></button></li>)}</ul></div>
 <dialog id="cfD" aria-labelledby="cfT"><div class="cfh"><div><h3 id="cfT"></h3><p id="cfI"></p></div><button type="button" class="btn s" id="cfX">Close</button></div>
 <div class="cfs" id="cfS"></div>
 <div class="cfn"><button type="button" class="btn s" id="cfP" aria-label="Previous certificate">←</button><span id="cfC" aria-live="polite"></span><button type="button" class="btn s" id="cfN" aria-label="Next certificate">→</button></div></dialog>

@@ -17,4 +17,4 @@ else { const at = pic.slice('public/assets/'.length, -ext.length - 1), name = at
   if (fs.existsSync(file)) { console.error(file + ' already exists and is something else'); process.exit(1) }
   fs.mkdirSync('public/pics', { recursive: true });
   fs.writeFileSync(file, `<?php\n// assets/${at}.${ext} kept as text: the upload arrives broken over FTP (see og.php). .htaccess points that address here.\n// After changing the picture: node agents/tools/picture_to_php.mjs ${pic}\nheader('Content-Type: ${TYPE[ext]}');\nheader('Cache-Control: public, max-age=2592000');\necho base64_decode('${data}');\n`);
-  console.log('made', file, '\nnow add to public/.htaccess, next to the others:\n  RewriteRule ^assets/' + at.replaceAll('.', '\\.') + '\\.' + ext + '$ pics/' + name + '.php [L]\n(certs/ and shots/<folder>/00.webp may have a rule for the whole folder already)') }
+  console.log('made', file, '\nnow add to public/.htaccess, next to the others:\n  RewriteRule ^assets/' + at.replaceAll('.', '\\.') + '\\.' + ext + '$ pics/' + name + '.php [L]\n(certs-2/ and shots/<folder>/00.webp may have a rule for the whole folder already)') }

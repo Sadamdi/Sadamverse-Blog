@@ -42,8 +42,8 @@ M={
  'APK-Resep-AI':[(CAP+'tf-0.png','mobile','Welcome'),(CAP+'tf-1.png','mobile','What is in your kitchen?'),(CAP+'tf-2.png','mobile','Recipe detail'),
    ('gh:APK-Resep-AI:img/APP.png','art','Tastify')],
  'GDGOC-Ecommerce':[(CAP+'gd-0.png','web','Storefront, local run with seed data'),(CAP+'gd-1.png','web','Catalogue')],
- 'SekitarKampus':[(CAP+'skp-0.png','web','Home: find small businesses around campus'),(CAP+'skp-map.png','web','Interactive map (Leaflet)'),
-   (CAP+'skp-1.png','web','Directory cards'),(CAP+'skp-2.png','web','Filter by campus and category')],
+ 'SekitarKampus':[(CAP+'skp-home.png','web','Home: find small businesses around campus'),('site:assets/shots/sekitarkampus/01.webp','web','Interactive map (Leaflet)'),
+   ('site:assets/shots/sekitarkampus/02.webp','web','Directory cards'),('site:assets/shots/sekitarkampus/03.webp','web','Filter by campus and category')],
  'BGN':[(CAP+'bgn-login.png','web','Sign in, live on Vercel')],
  'SahabatBuku':[('gh:SahabatBuku:preview.png','web','SahabatBuku')],
  'smartcook':[(CAP+'sc-8.png','mobile','Home: what shall we cook today?'),(CAP+'sc-12.png','mobile','Recipe search'),(CAP+'sc-13.png','mobile','Recipe detail + ingredients'),
@@ -52,7 +52,7 @@ M={
    ('gh:smartcook-frontend:image/mainLogo.jpg','logo','SmartCook')],
 }
 # a picture that is on the server already is never sent again, so new pictures for a project go in a new folder
-FOLDER={'smart':'smart-2','SKAKMAT':'skakmat-2'}
+FOLDER={'smart':'smart-2','SKAKMAT':'skakmat-2','SekitarKampus':'sekitarkampus-2'}
 PROTO={}
 def proto(which,sid):  # one screen out of SMART's clickable prototype, which holds every screen as a picture
     if which not in PROTO: PROTO[which]=open(A+f'SmartAI/SMART/design/prototipe-{which}.html',encoding='utf-8').read()
