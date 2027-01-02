@@ -9,7 +9,7 @@ def gh(*a,inp=None):
     r=subprocess.run(['gh',*a],input=inp,capture_output=True)
     return r.stdout.decode('utf-8') if r.returncode==0 else None
 # local screenshots win over README images; curated category and blurbs
-LOCAL={'smart':'assets/shots/smart-2/00.webp','SekitarKampus':'assets/sekitarkampus.webp','TalentHub':'assets/talenthub.jpg','APK-Resep-AI':'assets/resepai.webp',
+LOCAL={'smart':'assets/shots/smart-2/00.webp','SekitarKampus':'assets/shots/sekitarkampus-2/00.webp','TalentHub':'assets/talenthub.jpg','APK-Resep-AI':'assets/resepai.webp',
  'smartcook':'assets/smartcook.svg','GDGOC-Ecommerce':'assets/gdgoc-ecommerce.svg','BGN':'assets/bgn.svg','DOT_Challenge':'assets/bengkel-api.svg',
  'image-organize':'assets/photo-organizer.svg','hmps':'assets/himatif-berita.webp'}
 CAT={'hmps':'web ai','smart':'ai mobile web','smartcook':'mobile backend ai','kaneo-mcp':'ai backend','GDGOC-Ecommerce':'backend web','BGN':'backend web',

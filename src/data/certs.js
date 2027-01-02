@@ -1,4 +1,4 @@
-// Every certificate in the Resume gallery, newest first. The picture is public/assets/certs/<id>.webp, made by tools/build_certs.py.
+// Every certificate in the Resume gallery, newest first. The picture is public/assets/certs-2/<id>.webp, made by tools/build_certs.py.
 // [id, title, who gave it, date, role on the certificate, width / height when it is not the usual 1200 x 848]
 export default [
   ['stack-2026', 'STACK 2026 Hackathon', 'GDGOC ITB', 'Dec 2026', 'Semifinalist'],
@@ -7,7 +7,7 @@ export default [
   ['it-incubation-2026-committee', 'IT Incubation 2026', 'HMPS Teknik Informatika “Encoder”', 'Oct 2026', 'Committee'],
   ['hackerrank-problem-solving', 'Problem Solving (Basic)', 'HackerRank', 'Jun 2026', 'Skill test passed', [1200, 914]],
   ['seminar-dot-2026', 'All About Full Stack Developer', 'HMPS Teknik Informatika “Encoder” · DOT Indonesia', 'Apr 2026', 'Participant', [1200, 674]],
-  ['flutter-fusion-2026', 'Flutter Fusion: Connect & Create Competition', 'GDG Surabaya', 'Feb 2026', 'Participant'],
+  ['flutter-fusion-2026', 'Flutter Fusion: Connect & Create Competition', 'GDG Surabaya', 'Feb 2026', 'Participant, runner-up'],
   ['google-student-ambassador', 'Google Student Ambassador, Class of 2025', 'Google', 'Feb 2026', 'Graduate'],
   ['vibes-coding-2025', 'Vibes Coding Asik: a portfolio with AI', 'Devcode · GetHired', 'Dec 2025', 'Participant'],
   ['web-in-action-2025', 'Web in Action, Multimedia in Action 2025', 'KSM Multimedia, UPN “Veteran” Jakarta', 'Nov 2025', 'Participant'],
