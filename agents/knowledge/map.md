@@ -219,6 +219,8 @@ Every file and what it is for. Written by `node agents/tools/map.mjs` from the c
 | `certs-2-tech-for-good-2025.php` | assets/certs-2/tech-for-good-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
 | `certs-2-vibes-coding-2025.php` | assets/certs-2/vibes-coding-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
 | `certs-2-web-in-action-2025.php` | assets/certs-2/web-in-action-2025.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `cv-3-p1.php` | assets/cv-3-p1.webp kept as text: the upload arrives broken over FTP (see og.php) |
+| `cv-3-p2.php` | assets/cv-3-p2.webp kept as text: the upload arrives broken over FTP (see og.php) |
 | `shots-sekitarkampus-2-00.php` | assets/shots/sekitarkampus-2/00.webp kept as text: the upload arrives broken over FTP (see og.php) |
 | `shots-skakmat-2-00.php` | assets/shots/skakmat-2/00.webp kept as text: the upload arrives broken over FTP (see og.php) |
 | `shots-skakmat-2-01.php` | assets/shots/skakmat-2/01.webp kept as text: the upload arrives broken over FTP (see og.php) |

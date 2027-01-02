@@ -67,4 +67,4 @@ Certificates of campus orientation, the university entrance test and personal pa
 
 ## CV
 
-The two pages (`cv-<n>-p1.webp`, `cv-<n>-p2.webp`) and the PDF need new file names with every new version, because the deploy skips media that is already on the server. Change them in `CvViewer.astro`, `Nav.astro`, `playground.astro`, `public/sitemap.xml`, `tests/light-page.spec.ts` and `docs/structure.md`.
+The two pages (`cv-<n>-p1.webp`, `cv-<n>-p2.webp`) and the PDF need new file names with every new version, because the deploy skips media that is already on the server. Change them in `CvViewer.astro`, `Nav.astro`, `playground.astro`, `public/sitemap.xml`, `tests/light-page.spec.ts` and `docs/structure.md`. Give both pages a text copy too: `node agents/tools/picture_to_php.mjs`, and its line in `public/.htaccess`.
